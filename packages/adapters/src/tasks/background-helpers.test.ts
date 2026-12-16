@@ -38,7 +38,12 @@ function providerIds(provider: unknown): string[] | null {
 }
 
 function harness(
-  overrides: { trigger?: string; threadBotId?: string | null; providers?: string[] } = {},
+  overrides: {
+    trigger?: string;
+    threadBotId?: string | null;
+    providers?: string[];
+    activeHelpers?: number;
+  } = {},
 ) {
   const createRun = vi.fn(async (_args: unknown) => ({ id: "helper-run" }));
   const credentials = (overrides.providers ?? []).map((provider) => ({
@@ -69,7 +74,7 @@ function harness(
     task: { create: vi.fn(async () => ({ id: "helper-task" })) },
     run: {
       findFirst: vi.fn(async () => null),
-      count: vi.fn(async () => 0),
+      count: vi.fn(async () => overrides.activeHelpers ?? 0),
       create: createRun,
     },
   };
@@ -143,6 +148,24 @@ describe("starting a background helper", () => {
     });
   });
 
+  it.each([
+    ["2", 2],
+    [" 50 ", 50],
+    ["", 4],
+    ["0", 4],
+    ["-1", 4],
+    ["2.5", 4],
+    ["lots", 4],
+  ])("with RAKAZO_MAX_PARALLEL_SUBAGENTS=%j allows %i working helpers", async (value, limit) => {
+    vi.stubEnv("RAKAZO_MAX_PARALLEL_SUBAGENTS", value);
+    const full = harness({ activeHelpers: limit });
+    await expect(startBackgroundHelper(full.ctx, START)).resolves.toEqual({
+      error: expect.stringContaining(`${limit} subagents are already working`),
+    });
+    const free = harness({ activeHelpers: limit - 1 });
+    await expect(startBackgroundHelper(free.ctx, START)).resolves.toMatchObject({ ok: true });
+    vi.unstubAllEnvs();
+  });
   it("preserves the source user's attachments on the independent run", async () => {
     const h = harness();
     h.ctx.run.sourceMessageId = "user-message";
