@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Jeenora Desk dùng camera để bạn đính kèm ảnh vào tin nhắn gửi trợ lý.",
+    "NSPhotoLibraryUsageDescription": "Jeenora Desk dùng thư viện ảnh để bạn đính kèm ảnh vào tin nhắn gửi trợ lý.",
+    "NSPhotoLibraryAddUsageDescription": "Jeenora Desk lưu ảnh và video bạn tải từ tác phẩm vào thư viện ảnh của bạn.",
+    "NSLocalNetworkUsageDescription": "Jeenora Desk kết nối tới máy chủ Jeenora Desk tự lưu trữ trong mạng nội bộ của bạn.",
+    "NSMicrophoneUsageDescription": "Jeenora Desk dùng micro khi bạn trò chuyện bằng giọng nói với trợ lý.",
+    "NSSpeechRecognitionUsageDescription": "Jeenora Desk chuyển lời nói của bạn thành chữ khi trò chuyện bằng giọng nói.",
+    "NSFaceIDUsageDescription": "Cho phép Jeenora Desk dùng Face ID"
+  }
+}

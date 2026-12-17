@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Jeenora Desk використовує камеру, щоб ви могли додавати фото до повідомлень ботові.",
+    "NSPhotoLibraryUsageDescription": "Jeenora Desk використовує бібліотеку фото, щоб ви могли додавати фото до повідомлень ботові.",
+    "NSPhotoLibraryAddUsageDescription": "Jeenora Desk зберігає фото й відео, які ви завантажуєте з артефактів, у вашу бібліотеку фото.",
+    "NSLocalNetworkUsageDescription": "Jeenora Desk з'єднується з вашим власним сервером Jeenora Desk у локальній мережі.",
+    "NSMicrophoneUsageDescription": "Jeenora Desk використовує мікрофон, коли ви говорите з ботом голосом.",
+    "NSSpeechRecognitionUsageDescription": "Jeenora Desk перетворює вашу мову на текст, коли ви говорите з ботом голосом.",
+    "NSFaceIDUsageDescription": "Дозвольте Jeenora Desk використовувати Face ID"
+  }
+}

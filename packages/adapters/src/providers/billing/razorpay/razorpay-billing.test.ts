@@ -1,0 +1,145 @@
+import { createHmac } from "node:crypto";
+import { describe, expect, it, vi } from "vitest";
+import {
+  mapRazorpaySubscriptionStatus,
+  parseRazorpayWebhook,
+  RazorpayBillingProvider,
+  razorpayBillingConfigFromEnv,
+} from "./razorpay-billing.js";
+
+function signBody(secret: string, rawBody: string): string {
+  return createHmac("sha256", secret).update(rawBody).digest("hex");
+}
+
+describe("RazorpayBillingProvider", () => {
+  it("parses env config only when complete", () => {
+    expect(razorpayBillingConfigFromEnv({})).toBeUndefined();
+    expect(() => razorpayBillingConfigFromEnv({ razorpayKeyId: "rzp_test_1" })).toThrow(
+      /RAZORPAY_KEY_SECRET/,
+    );
+    expect(
+      razorpayBillingConfigFromEnv({
+        razorpayKeyId: "rzp_test_1",
+        razorpayKeySecret: "sec_1",
+        razorpayWebhookSecret: "whsec_1",
+      }),
+    ).toMatchObject({ keyId: "rzp_test_1", keySecret: "sec_1", webhookSecret: "whsec_1" });
+  });
+
+  it("maps Razorpay subscription statuses cleanly", () => {
+    expect(mapRazorpaySubscriptionStatus("active")).toBe("active");
+    expect(mapRazorpaySubscriptionStatus("authenticated")).toBe("incomplete");
+    expect(mapRazorpaySubscriptionStatus("halted")).toBe("past_due");
+    expect(mapRazorpaySubscriptionStatus("cancelled")).toBe("canceled");
+  });
+
+  it("creates customers, credit payment links, subscriptions, and executes refunds", async () => {
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const target = String(url);
+      if (target.endsWith("/v1/customers")) {
+        return new Response(JSON.stringify({ id: "cust_rzp_1" }), { status: 200 });
+      }
+      if (target.includes("/v1/subscriptions") && (!init?.method || init.method === "GET")) {
+        return new Response(JSON.stringify({ items: [] }), { status: 200 });
+      }
+      if (target.endsWith("/v1/payment_links")) {
+        return new Response(
+          JSON.stringify({ id: "plink_1", short_url: "https://rzp.io/i/plink_1" }),
+          { status: 200 },
+        );
+      }
+      if (target.endsWith("/v1/subscriptions") && init?.method === "POST") {
+        return new Response(
+          JSON.stringify({
+            id: "sub_rzp_1",
+            status: "created",
+            short_url: "https://rzp.io/i/sub_1",
+          }),
+          { status: 200 },
+        );
+      }
+      if (target.endsWith("/v1/payments/pay_123/refund")) {
+        return new Response(
+          JSON.stringify({
+            id: "rfnd_1",
+            payment_id: "pay_123",
+            amount: 49900,
+            status: "processed",
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      defaultPlanId: "plan_pro_inr",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+    });
+
+    expect(await provider.createCustomer({ email: "a@b.com", organizationId: "org_1" })).toEqual({
+      customerId: "cust_rzp_1",
+    });
+
+    expect(
+      await provider.createCreditCheckout({
+        customerId: "cust_rzp_1",
+        amountCents: 50000,
+        monthly: false,
+        currency: "INR",
+        successUrl: "https://app.example.com/api/v1/billing/return",
+        cancelUrl: "https://app.example.com/app",
+      }),
+    ).toEqual({ id: "plink_1", url: "https://rzp.io/i/plink_1" });
+
+    expect(
+      await provider.createByokCheckout({
+        customerId: "cust_rzp_1",
+        amountCents: 49900,
+        amountMinor: 49900,
+        tier: "pro",
+        interval: "month",
+        currency: "INR",
+        successUrl: "https://app.example.com/api/v1/billing/return",
+        cancelUrl: "https://app.example.com/app",
+      }),
+    ).toEqual({ id: "sub_rzp_1", url: "https://rzp.io/i/sub_1" });
+
+    expect(
+      await provider.refundPayment({
+        paymentId: "pay_123",
+        amountMinor: 49900,
+        reason: "requested_by_customer",
+        idempotencyKey: "rfnd_key_1",
+      }),
+    ).toEqual({ refundId: "rfnd_1", amountMinor: 49900, status: "processed" });
+  });
+
+  it("verifies HMAC webhook signatures and ignores unknown events", () => {
+    const secret = "whsec_test_rzp";
+    const body = JSON.stringify({
+      event: "subscription.charged",
+      payload: {
+        subscription: { entity: { id: "sub_1", notes: { customerId: "cust_rzp_1" } } },
+      },
+    });
+    const validHeaders = new Headers({ "x-razorpay-signature": signBody(secret, body) });
+    expect(parseRazorpayWebhook(secret, body, validHeaders)).toEqual({ customerId: "cust_rzp_1" });
+
+    const invalidHeaders = new Headers({ "x-razorpay-signature": "bad_sig" });
+    expect(parseRazorpayWebhook(secret, body, invalidHeaders)).toBeNull();
+
+    const ignoredBody = JSON.stringify({ event: "order.paid", payload: {} });
+    expect(
+      parseRazorpayWebhook(
+        secret,
+        ignoredBody,
+        new Headers({ "x-razorpay-signature": signBody(secret, ignoredBody) }),
+      ),
+    ).toBe("ignored");
+  });
+});

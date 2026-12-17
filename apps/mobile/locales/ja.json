@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Jeenora Desk はボットへのメッセージに写真を添付するためにカメラを使用します。",
+    "NSPhotoLibraryUsageDescription": "Jeenora Desk はボットへのメッセージに画像を添付するために写真ライブラリを使用します。",
+    "NSPhotoLibraryAddUsageDescription": "Jeenora Desk は成果物からダウンロードした写真やビデオを写真ライブラリに保存します。",
+    "NSLocalNetworkUsageDescription": "Jeenora Desk はローカルネットワーク上のセルフホストの Jeenora Desk サーバーに接続します。",
+    "NSMicrophoneUsageDescription": "Jeenora Desk はボットとの音声通話にマイクを使用します。",
+    "NSSpeechRecognitionUsageDescription": "Jeenora Desk は音声通話中にあなたの話した内容をメッセージに変換します。",
+    "NSFaceIDUsageDescription": "Jeenora Desk に Face ID の使用を許可します。"
+  }
+}

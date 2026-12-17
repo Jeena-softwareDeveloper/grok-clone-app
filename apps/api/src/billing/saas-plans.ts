@@ -1,0 +1,265 @@
+import { ORPCError } from "@orpc/server";
+import type { BillingProvider } from "@rakazo/adapter-kit";
+import type { ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
+import { ComputerSizeSchema, SaasPlanKindSchema } from "@rakazo/contracts";
+import type { PrismaClient, SaasPlan } from "@rakazo/db";
+import { runAsSystem } from "@rakazo/db";
+
+const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
+  {
+    id: "pro",
+    name: "Pro",
+    description: "Fast everyday AI bots, web search, and routines.",
+    kind: "subscription",
+    monthlyPriceMinor: 49900,
+    annualPriceMinor: 499000,
+    includedCreditCents: 1500,
+    computerAllowanceCents: 500,
+    computerSize: "standard",
+    providerPlanMonthlyId: null,
+    providerPlanAnnualId: null,
+    features: [
+      "Instant access to all hosted AI models",
+      "Automated routines & daily workflows",
+      "Shared bots across web, desktop & mobile",
+    ],
+    sortOrder: 10,
+    active: true,
+    isDefaultStarter: false,
+  },
+  {
+    id: "max",
+    name: "Max",
+    description: "Higher monthly AI allowances and faster large computers.",
+    kind: "subscription",
+    monthlyPriceMinor: 149900,
+    annualPriceMinor: 1499000,
+    includedCreditCents: 5000,
+    computerAllowanceCents: 2000,
+    computerSize: "large",
+    providerPlanMonthlyId: null,
+    providerPlanAnnualId: null,
+    features: [
+      "3x monthly AI credit allowance",
+      "Large cloud computers & browser automation",
+      "Priority model throughput",
+    ],
+    sortOrder: 20,
+    active: true,
+    isDefaultStarter: false,
+  },
+  {
+    id: "pack-500",
+    name: "AI Top-Up Pack",
+    description: "One-time extra AI credits that never expire.",
+    kind: "credit_pack",
+    monthlyPriceMinor: 50000,
+    annualPriceMinor: null,
+    includedCreditCents: 5000,
+    computerAllowanceCents: 0,
+    computerSize: "standard",
+    providerPlanMonthlyId: null,
+    providerPlanAnnualId: null,
+    features: ["Pay once via UPI, cards, or netbanking", "Non-expiring top-up balance"],
+    sortOrder: 30,
+    active: true,
+    isDefaultStarter: false,
+  },
+];
+
+export function saasPlanDto(row: SaasPlan): SaasPlanSummary {
+  const kind = SaasPlanKindSchema.safeParse(row.kind);
+  const computerSize = ComputerSizeSchema.safeParse(row.computerSize);
+  const features = Array.isArray(row.features)
+    ? row.features.filter((f): f is string => typeof f === "string")
+    : [];
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    kind: kind.success ? kind.data : "subscription",
+    currency: row.currency,
+    monthlyPriceMinor: row.monthlyPriceMinor,
+    annualPriceMinor: row.annualPriceMinor,
+    includedCreditCents: Number(row.includedCreditMicros / 10_000n),
+    computerAllowanceCents: row.computerAllowanceCents,
+    computerSize: computerSize.success ? computerSize.data : "standard",
+    providerPlanMonthlyId: row.providerPlanMonthlyId,
+    providerPlanAnnualId: row.providerPlanAnnualId,
+    features,
+    sortOrder: row.sortOrder,
+    active: row.active,
+    isDefaultStarter: row.isDefaultStarter,
+  };
+}
+
+export async function listActiveSaasPlans(
+  prisma: PrismaClient,
+  fallbackCurrency = "inr",
+): Promise<SaasPlanSummary[]> {
+  const rows = await runAsSystem("list active SaaS plans", () =>
+    prisma.saasPlan.findMany({
+      where: { active: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    }),
+  );
+  if (rows.length > 0) return rows.map(saasPlanDto);
+  return DEFAULT_HOSTED_PLANS.map((plan) => ({
+    ...plan,
+    currency: fallbackCurrency.toLowerCase(),
+  }));
+}
+
+export async function isOrganizationSuspended(
+  prisma: PrismaClient,
+  organizationId: string,
+): Promise<boolean> {
+  const org = await runAsSystem("check organization suspension", () =>
+    prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { suspendedAt: true },
+    }),
+  );
+  return Boolean(org?.suspendedAt);
+}
+
+export async function syncCustomerPaymentRecords(
+  prisma: PrismaClient,
+  provider: Pick<BillingProvider, "describe" | "listCustomerPayments">,
+  customerId: string,
+  organizationId: string,
+): Promise<void> {
+  if (!provider.listCustomerPayments) return;
+  const payments = await provider.listCustomerPayments(customerId);
+  if (payments.length === 0) return;
+  const providerId = provider.describe().id;
+  const org = await runAsSystem("find organization owner for payment sync", () =>
+    prisma.member.findFirst({
+      where: { organizationId, role: "owner" },
+      select: { userId: true },
+    }),
+  );
+  await runAsSystem("sync customer payment records", async () => {
+    for (const payment of payments) {
+      await prisma.billingPaymentRecord.upsert({
+        where: { providerPaymentId: payment.id },
+        create: {
+          provider: providerId,
+          providerPaymentId: payment.id,
+          providerOrderId: payment.orderId,
+          providerInvoiceId: payment.invoiceId,
+          organizationId,
+          userId: org?.userId ?? null,
+          customerId,
+          planId: payment.planId,
+          kind: payment.kind,
+          amountMinor: payment.amountMinor,
+          refundedMinor: payment.refundedMinor,
+          currency: payment.currency,
+          status: payment.status,
+          refundId: payment.refundId,
+          createdAt: payment.createdAt,
+        },
+        update: {
+          organizationId,
+          refundedMinor: payment.refundedMinor,
+          status: payment.status,
+          ...(payment.refundId ? { refundId: payment.refundId } : {}),
+        },
+      });
+    }
+  });
+}
+
+export async function findPlanForCheckout(
+  prisma: PrismaClient,
+  planId: string,
+  fallbackCurrency = "inr",
+): Promise<SaasPlanSummary> {
+  const row = await runAsSystem("read SaaS plan for checkout", () =>
+    prisma.saasPlan.findUnique({ where: { id: planId } }),
+  );
+  if (row) {
+    if (!row.active) throw new ORPCError("BAD_REQUEST", { message: "This plan is not available" });
+    return saasPlanDto(row);
+  }
+  const fallback = DEFAULT_HOSTED_PLANS.find((entry) => entry.id === planId);
+  if (!fallback) throw new ORPCError("NOT_FOUND", { message: "Plan not found" });
+  return { ...fallback, currency: fallbackCurrency.toLowerCase() };
+}
+
+function resolvePlanTier(planId: string): "standard" | "pro" | "max" | "ultra" {
+  if (planId === "pro" || planId === "max" || planId === "ultra") return planId;
+  return "pro";
+}
+
+export function resolvePlanPriceMinor(plan: SaasPlanSummary, interval: ByokInterval): number {
+  const price =
+    interval === "year"
+      ? (plan.annualPriceMinor ?? plan.monthlyPriceMinor)
+      : plan.monthlyPriceMinor;
+  if (!price || price <= 0) {
+    throw new ORPCError("BAD_REQUEST", { message: "Plan price is not configured" });
+  }
+  return price;
+}
+
+export async function runRefundPayment(
+  provider: Pick<BillingProvider, "refundPayment">,
+  input: { paymentId: string; amountMinor?: number; reason?: string; idempotencyKey: string },
+) {
+  if (!provider.refundPayment) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: "Refunds are not supported by the configured payment provider",
+    });
+  }
+  return provider.refundPayment(input);
+}
+
+export async function runSaasPlanCheckout(input: {
+  prisma: PrismaClient;
+  provider: BillingProvider;
+  plan: SaasPlanSummary;
+  interval: ByokInterval;
+  priceMinor: number;
+  customerId: string;
+  customerEmail: string;
+  successUrl: string;
+  cancelUrl: string;
+}) {
+  const { provider, plan, interval, priceMinor, customerId, customerEmail, successUrl, cancelUrl } =
+    input;
+  if (plan.kind === "credit_pack") {
+    if (!provider.createCreditCheckout) throw new ORPCError("NOT_FOUND");
+    return provider.createCreditCheckout({
+      customerId,
+      amountCents: priceMinor,
+      monthly: false,
+      currency: plan.currency,
+      providerPlanId: plan.providerPlanMonthlyId ?? undefined,
+      planId: plan.id,
+      description: plan.name,
+      customerEmail,
+      successUrl,
+      cancelUrl,
+    });
+  }
+  if (!provider.createByokCheckout) throw new ORPCError("NOT_FOUND");
+  const providerPlanId =
+    interval === "year"
+      ? (plan.providerPlanAnnualId ?? plan.providerPlanMonthlyId ?? undefined)
+      : (plan.providerPlanMonthlyId ?? undefined);
+  return provider.createByokCheckout({
+    customerId,
+    amountCents: plan.includedCreditCents > 0 ? plan.includedCreditCents : priceMinor,
+    amountMinor: priceMinor,
+    currency: plan.currency,
+    interval,
+    tier: resolvePlanTier(plan.id),
+    providerPlanId,
+    planId: plan.id,
+    description: plan.name,
+    successUrl,
+    cancelUrl,
+  });
+}

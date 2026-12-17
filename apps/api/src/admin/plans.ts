@@ -1,0 +1,100 @@
+import { ORPCError } from "@orpc/server";
+import type { AdminPlan, AdminPlanUpsert } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { recordSecurityEvent, runAsSystem } from "@rakazo/db";
+import { listActiveSaasPlans, saasPlanDto } from "../billing/saas-plans.js";
+
+export async function listAdminPlans(prisma: PrismaClient): Promise<AdminPlan[]> {
+  return runAsSystem("list admin SaaS plans", async () => {
+    const rows = await prisma.saasPlan.findMany({
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+    if (rows.length > 0) return rows.map(saasPlanDto);
+    const settings = await prisma.deploymentSettings.findUnique({
+      where: { id: "default" },
+      select: { billingCurrency: true },
+    });
+    return listActiveSaasPlans(prisma, settings?.billingCurrency ?? "inr");
+  });
+}
+
+export async function upsertAdminPlan(
+  prisma: PrismaClient,
+  actor: { userId: string; spaceId: string },
+  input: AdminPlanUpsert,
+): Promise<AdminPlan> {
+  const saved = await runAsSystem("upsert admin SaaS plan", async () =>
+    prisma.$transaction(async (tx) => {
+      if (input.isDefaultStarter) {
+        await tx.saasPlan.updateMany({
+          where: { id: { not: input.id }, isDefaultStarter: true },
+          data: { isDefaultStarter: false },
+        });
+      }
+      return tx.saasPlan.upsert({
+        where: { id: input.id },
+        create: {
+          id: input.id,
+          name: input.name,
+          description: input.description ?? null,
+          kind: input.kind,
+          currency: input.currency.toLowerCase(),
+          monthlyPriceMinor: input.monthlyPriceMinor ?? null,
+          annualPriceMinor: input.annualPriceMinor ?? null,
+          includedCreditMicros: BigInt(input.includedCreditCents) * 10_000n,
+          computerAllowanceCents: input.computerAllowanceCents,
+          computerSize: input.computerSize,
+          providerPlanMonthlyId: input.providerPlanMonthlyId || null,
+          providerPlanAnnualId: input.providerPlanAnnualId || null,
+          features: input.features,
+          sortOrder: input.sortOrder,
+          active: input.active,
+          isDefaultStarter: input.isDefaultStarter,
+        },
+        update: {
+          name: input.name,
+          description: input.description ?? null,
+          kind: input.kind,
+          currency: input.currency.toLowerCase(),
+          monthlyPriceMinor: input.monthlyPriceMinor ?? null,
+          annualPriceMinor: input.annualPriceMinor ?? null,
+          includedCreditMicros: BigInt(input.includedCreditCents) * 10_000n,
+          computerAllowanceCents: input.computerAllowanceCents,
+          computerSize: input.computerSize,
+          providerPlanMonthlyId: input.providerPlanMonthlyId || null,
+          providerPlanAnnualId: input.providerPlanAnnualId || null,
+          features: input.features,
+          sortOrder: input.sortOrder,
+          active: input.active,
+          isDefaultStarter: input.isDefaultStarter,
+        },
+      });
+    }),
+  );
+  await recordSecurityEvent({
+    type: "deployment.settings.changed",
+    userId: actor.userId,
+    spaceId: actor.spaceId,
+    metadata: { action: "admin.plans.upsert", planId: saved.id },
+  });
+  return saasPlanDto(saved);
+}
+
+export async function archiveAdminPlan(
+  prisma: PrismaClient,
+  actor: { userId: string; spaceId: string },
+  id: string,
+): Promise<{ ok: true }> {
+  await runAsSystem("archive admin SaaS plan", async () => {
+    const existing = await prisma.saasPlan.findUnique({ where: { id }, select: { id: true } });
+    if (!existing) throw new ORPCError("NOT_FOUND", { message: "Plan not found" });
+    await prisma.saasPlan.update({ where: { id }, data: { active: false } });
+  });
+  await recordSecurityEvent({
+    type: "deployment.settings.changed",
+    userId: actor.userId,
+    spaceId: actor.spaceId,
+    metadata: { action: "admin.plans.archive", planId: id },
+  });
+  return { ok: true };
+}

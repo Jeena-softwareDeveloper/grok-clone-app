@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Jeenora Desk korzysta z aparatu, aby umożliwić dołączanie zdjęć do wiadomości do bota.",
+    "NSPhotoLibraryUsageDescription": "Jeenora Desk korzysta z biblioteki zdjęć, aby umożliwić dołączanie obrazów do wiadomości do bota.",
+    "NSPhotoLibraryAddUsageDescription": "Jeenora Desk zapisuje zdjęcia i filmy pobrane z Artefaktów w bibliotece zdjęć.",
+    "NSLocalNetworkUsageDescription": "Jeenora Desk łączy się z własnym serwerem Jeenora Desk w Twojej sieci lokalnej.",
+    "NSMicrophoneUsageDescription": "Jeenora Desk korzysta z mikrofonu podczas rozmów głosowych z botami.",
+    "NSSpeechRecognitionUsageDescription": "Jeenora Desk zamienia Twoją mowę na wiadomości podczas rozmów głosowych.",
+    "NSFaceIDUsageDescription": "Zezwól Jeenora Desk na korzystanie z Face ID."
+  }
+}

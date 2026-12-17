@@ -1,0 +1,597 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import type { AdminCustomerFilter, ByokTier } from "@rakazo/contracts";
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+  Field,
+  FieldLabel,
+  Input,
+  ListSearchInput,
+  OptionSelect,
+  SectionHeading,
+  Spinner,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  ToggleGroup,
+  ToggleGroupItem,
+  toast,
+} from "@rakazo/ui-web";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Notice } from "../../components/Notice";
+import { useSave, useSpaceQueries } from "../../lib/query/query";
+import { errorText } from "../../lib/query/user-error";
+import { AdminLayout, AdminStatCard } from "./AdminShellPage";
+import { formatCreditCents, formatMinorMoney, formatShortDate } from "./format";
+
+const FILTERS: readonly AdminCustomerFilter[] = [
+  "all",
+  "paid",
+  "free",
+  "trialing",
+  "past_due",
+  "suspended",
+];
+
+function badgeForStatus(status: string): "default" | "secondary" | "destructive" | "outline" {
+  if (status === "paid") return "default";
+  if (status === "suspended" || status === "past_due") return "destructive";
+  if (status === "trialing") return "secondary";
+  return "outline";
+}
+
+export function AdminCustomersPage() {
+  const { t } = useLingui();
+  const queries = useSpaceQueries();
+  const queryClient = useQueryClient();
+
+  const [filter, setFilter] = useState<AdminCustomerFilter>("all");
+  const [search, setSearch] = useState("");
+  const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
+
+  const [creditDeltaDollars, setCreditDeltaDollars] = useState("5.00");
+  const [creditReason, setCreditReason] = useState("");
+  const [grantTier, setGrantTier] = useState<ByokTier>("standard");
+  const [grantMonths, setGrantMonths] = useState("1");
+  const [suspendReason, setSuspendReason] = useState("");
+  const [confirmSuspendOpen, setConfirmSuspendOpen] = useState(false);
+
+  const listQueryKey = queries.admin.customers.list.queryKey({
+    input: { filter, search: search || undefined, limit: 100 },
+  });
+
+  const summaryQuery = useQuery(queries.admin.dashboard.summary.queryOptions());
+  const summary = summaryQuery.data;
+
+  const {
+    data: customers,
+    isLoading,
+    error,
+  } = useQuery(
+    queries.admin.customers.list.queryOptions({
+      input: { filter, search: search || undefined, limit: 100 },
+    }),
+  );
+
+  const visibleRuns = (customers ?? []).reduce((acc, row) => acc + row.runsLast30d, 0);
+  const visibleWalletCents = (customers ?? []).reduce(
+    (acc, row) => acc + row.creditBalanceCents,
+    0,
+  );
+  const visibleSpentCents = (customers ?? []).reduce((acc, row) => acc + row.totalSpent30dCents, 0);
+
+  const detailQuery = useQuery({
+    ...queries.admin.customers.get.queryOptions({
+      input: { organizationId: selectedOrgId ?? "" },
+    }),
+    enabled: Boolean(selectedOrgId),
+  });
+
+  const invalidateCustomer = async () => {
+    await queryClient.invalidateQueries({ queryKey: listQueryKey });
+    if (selectedOrgId) {
+      await queryClient.invalidateQueries({
+        queryKey: queries.admin.customers.get.queryKey({
+          input: { organizationId: selectedOrgId },
+        }),
+      });
+    }
+    await queryClient.invalidateQueries({
+      queryKey: queries.admin.dashboard.summary.queryKey(),
+    });
+  };
+
+  const adjustSave = useSave<void>({
+    save: async (_input, rpc) => {
+      if (!selectedOrgId) return;
+      const cents = Math.round(Number(creditDeltaDollars) * 100);
+      if (!Number.isFinite(cents) || cents === 0) {
+        throw new Error(t`Enter a non-zero credit adjustment amount.`);
+      }
+      await rpc.admin.customers.adjustCredits({
+        organizationId: selectedOrgId,
+        deltaCents: cents,
+        reason: creditReason.trim() || "Admin adjustment",
+      });
+    },
+    failed: t`Could not adjust credits.`,
+    onSaved: async () => {
+      toast.success(t`Credits updated`);
+      setCreditReason("");
+      await invalidateCustomer();
+    },
+  });
+
+  const planSave = useSave<void>({
+    save: async (_input, rpc) => {
+      if (!selectedOrgId) return;
+      const freeMonths = Math.max(0, Math.round(Number(grantMonths) || 0));
+      await rpc.admin.customers.setPlan({
+        organizationId: selectedOrgId,
+        tier: grantTier,
+        freeMonths,
+        bonusCreditCents: 0,
+      });
+    },
+    failed: t`Could not update plan.`,
+    onSaved: async () => {
+      toast.success(t`Plan updated`);
+      await invalidateCustomer();
+    },
+  });
+
+  const syncSave = useSave<void>({
+    save: async (_input, rpc) => {
+      if (!selectedOrgId) return;
+      await rpc.admin.customers.syncBilling({ organizationId: selectedOrgId });
+    },
+    failed: t`Could not sync billing.`,
+    onSaved: async () => {
+      toast.success(t`Billing synced`);
+      await invalidateCustomer();
+    },
+  });
+
+  const suspendSave = useSave<{ suspended: boolean }>({
+    save: async (input, rpc) => {
+      if (!selectedOrgId) return;
+      await rpc.admin.customers.setSuspended({
+        organizationId: selectedOrgId,
+        suspended: input.suspended,
+        reason: suspendReason.trim() || undefined,
+      });
+    },
+    failed: t`Could not update account status.`,
+    onSaved: async (_saved, input) => {
+      setConfirmSuspendOpen(false);
+      setSuspendReason("");
+      toast.success(input.suspended ? t`Organization suspended` : t`Organization restored`);
+      await invalidateCustomer();
+    },
+  });
+
+  const filterLabels: Record<AdminCustomerFilter, string> = {
+    all: t`All`,
+    paid: t`Paid`,
+    free: t`Free`,
+    trialing: t`Trialing`,
+    past_due: t`Past due`,
+    suspended: t`Suspended`,
+  };
+
+  return (
+    <AdminLayout
+      title={<Trans>Customers</Trans>}
+      actions={
+        <div className="flex w-full flex-wrap items-center justify-end gap-2.5 sm:w-auto">
+          <ToggleGroup
+            variant="segmented"
+            spacing={1}
+            size="sm"
+            className="flex flex-wrap rounded-lg bg-slate-100 p-0.5"
+            value={[filter]}
+            onValueChange={(next) => {
+              const first = next[0] as AdminCustomerFilter | undefined;
+              if (first) setFilter(first);
+            }}
+          >
+            {FILTERS.map((key) => (
+              <ToggleGroupItem key={key} value={key} className="rounded-lg">
+                {filterLabels[key]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+
+          <div className="w-full sm:w-64">
+            <ListSearchInput
+              query={search}
+              setQuery={setSearch}
+              label={t`Search customers`}
+              placeholder={t`Search name or email`}
+            />
+          </div>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <AdminStatCard
+            label={t`Total customers`}
+            value={String(summary?.totalUsers ?? customers?.length ?? 0)}
+            sub={
+              summary
+                ? t`+${summary.newUsersLast7d} in last 7 days`
+                : t`${customers?.length ?? 0} showing`
+            }
+          />
+          <AdminStatCard
+            label={t`Paid & trialing`}
+            value={String((summary?.paidCustomers ?? 0) + (summary?.trialingCustomers ?? 0))}
+            sub={
+              summary
+                ? t`${summary.paidCustomers} paid, ${summary.trialingCustomers} trialing, ${summary.freeUsers} free`
+                : t`${filterLabels[filter]} view`
+            }
+          />
+          <AdminStatCard
+            label={t`Total revenue`}
+            value={
+              summary
+                ? formatMinorMoney(summary.totalRevenueMinor, summary.currency)
+                : formatCreditCents(visibleWalletCents)
+            }
+            sub={
+              summary
+                ? t`${formatCreditCents(summary.outstandingCreditCents)} wallet balance`
+                : t`${formatCreditCents(visibleWalletCents)} in view`
+            }
+          />
+          <AdminStatCard
+            label={t`30d AI spend & runs`}
+            value={formatCreditCents(summary?.aiSpendLast30dCents ?? visibleSpentCents)}
+            sub={t`${visibleRuns} runs across ${customers?.length ?? 0} customers`}
+          />
+        </div>
+
+        {isLoading ? (
+          <div className="flex justify-center py-12">
+            <Spinner />
+          </div>
+        ) : error ? (
+          <Notice tone="error">{errorText(error, t`Could not load customers.`)}</Notice>
+        ) : !customers || customers.length === 0 ? (
+          <Empty className="rounded-lg border border-slate-200 bg-white py-12">
+            <EmptyHeader>
+              <EmptyTitle>
+                <Trans>No matching customers</Trans>
+              </EmptyTitle>
+              <EmptyDescription>
+                <Trans>Try another filter or search query.</Trans>
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ) : (
+          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-slate-200 bg-slate-100/90 hover:bg-slate-100/90">
+                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>Customer</Trans>
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>Status</Trans>
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>Wallet</Trans>
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>30d burn</Trans>
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>Total paid</Trans>
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>Runs</Trans>
+                  </TableHead>
+                  <TableHead className="text-right text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>Actions</Trans>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {customers.map((row) => (
+                  <TableRow key={row.organizationId}>
+                    <TableCell>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">
+                          {row.ownerName || row.organizationName}
+                        </p>
+                        <p className="truncate text-body-xs text-muted-foreground">
+                          {row.ownerEmail || row.organizationName}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5">
+                        <Badge variant={badgeForStatus(row.planStatus)}>{row.planStatus}</Badge>
+                        {row.planTier ? (
+                          <span className="text-body-xs text-muted-foreground">{row.planTier}</span>
+                        ) : null}
+                      </div>
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatCreditCents(row.creditBalanceCents)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatCreditCents(row.totalSpent30dCents)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatMinorMoney(row.totalPaidMinor, row.paymentCurrency)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">{row.runsLast30d}</TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="rounded-lg"
+                        onClick={() => setSelectedOrgId(row.organizationId)}
+                      >
+                        <Trans>Manage</Trans>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
+
+      <Dialog
+        open={Boolean(selectedOrgId)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedOrgId(null);
+        }}
+      >
+        <DialogContent
+          data-theme="light"
+          className="max-h-[90dvh] overflow-y-auto rounded-lg sm:max-w-2xl"
+        >
+          <DialogHeader>
+            <DialogTitle>
+              {detailQuery.data?.ownerName || detailQuery.data?.organizationName || (
+                <Trans>Customer details</Trans>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+
+          {detailQuery.isLoading ? (
+            <div className="flex justify-center py-8">
+              <Spinner />
+            </div>
+          ) : detailQuery.error ? (
+            <Notice tone="error">
+              {errorText(detailQuery.error, t`Could not load customer.`)}
+            </Notice>
+          ) : detailQuery.data ? (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="truncate text-body-sm font-semibold text-slate-900">
+                    {detailQuery.data.ownerEmail}
+                  </p>
+                  <p className="text-body-xs text-slate-500">
+                    <Trans>
+                      Joined {formatShortDate(detailQuery.data.createdAt)},{" "}
+                      {detailQuery.data.botsCount} bots
+                    </Trans>
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Badge variant={badgeForStatus(detailQuery.data.planStatus)}>
+                    {detailQuery.data.planStatus}
+                  </Badge>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="rounded-lg"
+                    disabled={syncSave.pending}
+                    onClick={() => syncSave.run()}
+                  >
+                    <Trans>Sync billing</Trans>
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4">
+                  <div className="space-y-3">
+                    <div>
+                      <SectionHeading>
+                        <Trans>Adjust AI credits</Trans>
+                      </SectionHeading>
+                      <p className="mt-1 text-body-xs text-slate-500">
+                        <Trans>
+                          Current balance: {formatCreditCents(detailQuery.data.creditBalanceCents)}
+                        </Trans>
+                      </p>
+                    </div>
+                    <Field>
+                      <FieldLabel htmlFor="admin-credit-delta">
+                        <Trans>Amount (USD, use negative to deduct)</Trans>
+                      </FieldLabel>
+                      <Input
+                        id="admin-credit-delta"
+                        size="sm"
+                        type="number"
+                        step="0.50"
+                        value={creditDeltaDollars}
+                        onChange={(e) => setCreditDeltaDollars(e.target.value)}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="admin-credit-reason">
+                        <Trans>Reason</Trans>
+                      </FieldLabel>
+                      <Input
+                        id="admin-credit-reason"
+                        size="sm"
+                        value={creditReason}
+                        onChange={(e) => setCreditReason(e.target.value)}
+                        placeholder={t`Support grant or manual correction`}
+                      />
+                    </Field>
+                  </div>
+                  <div className="flex justify-end pt-1">
+                    <Button
+                      size="sm"
+                      className="w-full rounded-lg bg-orange-600 text-white hover:bg-orange-700"
+                      disabled={adjustSave.pending}
+                      onClick={() => adjustSave.run()}
+                    >
+                      <Trans>Apply credit adjustment</Trans>
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4">
+                  <div className="space-y-3">
+                    <SectionHeading>
+                      <Trans>Plan access & status</Trans>
+                    </SectionHeading>
+                    <Field>
+                      <FieldLabel htmlFor="admin-grant-tier">
+                        <Trans>Tier</Trans>
+                      </FieldLabel>
+                      <OptionSelect
+                        id="admin-grant-tier"
+                        size="sm"
+                        value={grantTier}
+                        onValueChange={(v) => setGrantTier(v as ByokTier)}
+                        options={[
+                          { value: "standard", label: t`Standard` },
+                          { value: "pro", label: t`Pro` },
+                          { value: "max", label: t`Max` },
+                          { value: "ultra", label: t`Ultra` },
+                        ]}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="admin-grant-months">
+                        <Trans>Comp access months</Trans>
+                      </FieldLabel>
+                      <Input
+                        id="admin-grant-months"
+                        size="sm"
+                        type="number"
+                        min={0}
+                        max={120}
+                        value={grantMonths}
+                        onChange={(e) => setGrantMonths(e.target.value)}
+                      />
+                    </Field>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    {detailQuery.data.suspendedAt ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="rounded-lg"
+                        disabled={suspendSave.pending}
+                        onClick={() => suspendSave.run({ suspended: false })}
+                      >
+                        <Trans>Restore account</Trans>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="destructive-secondary"
+                        size="sm"
+                        className="rounded-lg"
+                        disabled={suspendSave.pending}
+                        onClick={() => setConfirmSuspendOpen(true)}
+                      >
+                        <Trans>Suspend</Trans>
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      className="rounded-lg bg-orange-600 text-white hover:bg-orange-700"
+                      disabled={planSave.pending}
+                      onClick={() => planSave.run()}
+                    >
+                      <Trans>Save plan</Trans>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {detailQuery.data.payments.length > 0 ? (
+                <div className="space-y-2">
+                  <SectionHeading>
+                    <Trans>Payments</Trans>
+                  </SectionHeading>
+                  <div className="divide-y divide-border rounded-lg border">
+                    {detailQuery.data.payments.map((pay) => (
+                      <div
+                        key={pay.id}
+                        className="flex items-center justify-between gap-2 px-3 py-2 text-body-xs"
+                      >
+                        <span className="truncate font-mono">{pay.providerPaymentId}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="tabular-nums font-medium">
+                            {formatMinorMoney(pay.amountMinor, pay.currency)}
+                          </span>
+                          <Badge variant="outline">{pay.status}</Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={confirmSuspendOpen}
+        onCancel={() => setConfirmSuspendOpen(false)}
+        title={<Trans>Suspend organization?</Trans>}
+        description={
+          <Trans>
+            Suspended accounts cannot run AI tasks until restored. Billing records remain intact.
+          </Trans>
+        }
+        confirmLabel={<Trans>Suspend account</Trans>}
+        busy={suspendSave.pending}
+        onConfirm={() => suspendSave.run({ suspended: true })}
+      >
+        <Field>
+          <FieldLabel htmlFor="admin-suspend-reason">
+            <Trans>Reason (optional)</Trans>
+          </FieldLabel>
+          <Input
+            id="admin-suspend-reason"
+            size="sm"
+            value={suspendReason}
+            onChange={(e) => setSuspendReason(e.target.value)}
+            placeholder={t`Abuse or unpaid balance`}
+          />
+        </Field>
+      </ConfirmDialog>
+    </AdminLayout>
+  );
+}

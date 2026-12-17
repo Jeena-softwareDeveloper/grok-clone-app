@@ -1,0 +1,670 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import type {
+  BillingByokCheckoutRequest,
+  BillingCheckoutRequest,
+  BillingCreditCheckoutRequest,
+  BillingCreditPurchase,
+  BillingInvoiceRefund,
+  BillingPaymentSnapshot,
+  BillingPlanPayment,
+  BillingPrice,
+  BillingProvider,
+  BillingRefundResult,
+  BillingSubscriptionSnapshot,
+  BillingSubscriptionStatus,
+} from "@rakazo/adapter-kit";
+import { BillingCheckoutCompletedError, BillingCustomerNotFoundError } from "@rakazo/adapter-kit";
+import { abortableDelay, ClientError, readBoundedJsonResponse, retry } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
+import { z } from "zod";
+import { holdsBillingSubscription, pickBillingSubscription } from "../stripe/stripe-billing.js";
+
+const MAX_RETRIES = 2;
+const MAX_RETRY_DELAY_MS = 5_000;
+const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
+const DEFAULT_BILLING_CYCLES_MONTHLY = 120;
+const DEFAULT_BILLING_CYCLES_ANNUAL = 10;
+
+interface RazorpayBillingConfig {
+  keyId: string;
+  keySecret: string;
+  webhookSecret: string;
+  defaultPlanId?: string;
+  currency?: string;
+  fetch?: typeof fetch;
+  apiBase?: string;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+const customerSchema = z.object({ id: z.string().min(1) });
+const planSchema = z.object({
+  id: z.string().min(1),
+  period: z.string().optional(),
+  interval: z.number().int().optional(),
+  item: z.object({ amount: z.number().int(), currency: z.string() }),
+});
+const subscriptionSchema = z.object({
+  id: z.string().min(1),
+  plan_id: z.string().optional(),
+  customer_id: z.string().nullish(),
+  status: z.string(),
+  quantity: z.number().int().nullish(),
+  current_start: z.number().int().nullish(),
+  current_end: z.number().int().nullish(),
+  charge_at: z.number().int().nullish(),
+  ended_at: z.number().int().nullish(),
+  created_at: z.number().int().optional(),
+  short_url: z.string().nullish(),
+  notes: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullish(),
+});
+const paymentLinkSchema = z.object({
+  id: z.string().min(1),
+  short_url: z.string().min(1),
+  amount: z.number().int().optional(),
+  currency: z.string().optional(),
+  status: z.string().optional(),
+  notes: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullish(),
+});
+const paymentSchema = z.object({
+  id: z.string().min(1),
+  entity: z.string().optional(),
+  amount: z.number().int().nonnegative(),
+  amount_refunded: z.number().int().nonnegative().default(0),
+  currency: z.string(),
+  status: z.string(),
+  order_id: z.string().nullish(),
+  invoice_id: z.string().nullish(),
+  customer_id: z.string().nullish(),
+  created_at: z.number().int(),
+  notes: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullish(),
+});
+const refundSchema = z.object({
+  id: z.string().min(1),
+  payment_id: z.string().optional(),
+  amount: z.number().int().nonnegative(),
+  status: z.string().optional(),
+});
+const listResponseSchema = <T extends z.ZodTypeAny>(item: T) =>
+  z.object({ items: z.array(item).default([]) });
+
+class RazorpayRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "RazorpayRequestError";
+  }
+}
+
+export function mapRazorpaySubscriptionStatus(status: string): BillingSubscriptionStatus {
+  switch (status) {
+    case "active":
+      return "active";
+    case "created":
+    case "authenticated":
+      return "incomplete";
+    case "pending":
+    case "halted":
+      return "past_due";
+    case "paused":
+      return "paused";
+    case "cancelled":
+    case "completed":
+    case "expired":
+      return "canceled";
+    default:
+      return "incomplete";
+  }
+}
+
+function readNoteString(
+  notes: Record<string, string | number | null> | null | undefined,
+  key: string,
+): string | undefined {
+  const value = notes?.[key];
+  if (typeof value === "string" && value.trim()) return value.trim();
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return undefined;
+}
+
+/** Razorpay REST API adapter behind the provider-neutral BillingProvider interface. */
+export class RazorpayBillingProvider implements BillingProvider {
+  private readonly config: RazorpayBillingConfig;
+  private readonly fetchImpl: typeof fetch;
+  private readonly apiBase: string;
+  private readonly sleep: (ms: number) => Promise<void>;
+
+  constructor(config: RazorpayBillingConfig) {
+    this.config = config;
+    this.fetchImpl = config.fetch ?? fetch;
+    this.apiBase = config.apiBase ?? "https://api.razorpay.com";
+    this.sleep = config.sleep ?? ((ms) => abortableDelay(ms));
+  }
+
+  describe() {
+    return {
+      id: "razorpay",
+      contractVersion: "1",
+      adapterVersion: "0.1.0",
+      capabilities: { trials: false, portal: false, modelCredits: true },
+    };
+  }
+
+  async getPrice(): Promise<BillingPrice> {
+    if (!this.config.defaultPlanId) {
+      return {
+        amount: 49900,
+        currency: this.config.currency ?? "inr",
+        interval: "month",
+        intervalCount: 1,
+      };
+    }
+    const plan = planSchema.parse(
+      await this.request("GET", `/v1/plans/${encodeURIComponent(this.config.defaultPlanId)}`),
+    );
+    return {
+      amount: plan.item.amount,
+      currency: plan.item.currency.toLowerCase(),
+      interval: plan.period === "yearly" ? "year" : "month",
+      intervalCount: plan.interval ?? 1,
+    };
+  }
+
+  async createCustomer(input: { email: string; organizationId: string }) {
+    const created = customerSchema.parse(
+      await this.request("POST", "/v1/customers", {
+        name: input.email.split("@")[0] || "Customer",
+        email: input.email,
+        fail_existing: "0",
+        notes: { organization_id: input.organizationId },
+      }),
+    );
+    return { customerId: created.id };
+  }
+
+  async createCheckout(input: BillingCheckoutRequest) {
+    const live = await this.getCustomerSubscription(input.customerId);
+    if (live && holdsBillingSubscription(live.status)) {
+      throw new BillingCheckoutCompletedError();
+    }
+    const planId =
+      input.providerPlanId ??
+      this.config.defaultPlanId ??
+      (await this.createDynamicPlan({
+        name: input.planId ?? "SaaS Plan",
+        amountMinor: input.amountMinor ?? 49900,
+        currency: (input.currency ?? this.config.currency ?? "inr").toUpperCase(),
+        interval: input.interval ?? "month",
+      }));
+    const interval = input.interval ?? "month";
+    const sub = subscriptionSchema.parse(
+      await this.request("POST", "/v1/subscriptions", {
+        plan_id: planId,
+        customer_notify: 1,
+        quantity: input.seats,
+        total_count:
+          interval === "year" ? DEFAULT_BILLING_CYCLES_ANNUAL : DEFAULT_BILLING_CYCLES_MONTHLY,
+        notes: {
+          customerId: input.customerId,
+          ...(input.planId ? { planId: input.planId } : {}),
+          interval,
+        },
+      }),
+    );
+    if (!sub.short_url) throw new Error("Razorpay subscription did not return a checkout url");
+    return { id: sub.id, url: sub.short_url };
+  }
+
+  async createByokCheckout(input: BillingByokCheckoutRequest) {
+    const live = await this.getCustomerSubscription(input.customerId);
+    if (live && holdsBillingSubscription(live.status)) {
+      throw new BillingCheckoutCompletedError();
+    }
+    const interval = input.interval ?? "month";
+    const currency = (input.currency ?? this.config.currency ?? "inr").toUpperCase();
+    const amountMinor = input.amountMinor ?? input.amountCents;
+    const planId =
+      input.providerPlanId ??
+      this.config.defaultPlanId ??
+      (await this.createDynamicPlan({
+        name: input.description ?? `Plan (${input.tier ?? "standard"})`,
+        amountMinor,
+        currency,
+        interval,
+      }));
+    const sub = subscriptionSchema.parse(
+      await this.request("POST", "/v1/subscriptions", {
+        plan_id: planId,
+        customer_notify: 1,
+        total_count:
+          interval === "year" ? DEFAULT_BILLING_CYCLES_ANNUAL : DEFAULT_BILLING_CYCLES_MONTHLY,
+        notes: {
+          customerId: input.customerId,
+          tier: input.tier ?? "standard",
+          interval,
+          ...(input.planId ? { planId: input.planId } : {}),
+          ...(input.amountMinor ? { amountMinor: String(input.amountMinor) } : {}),
+        },
+      }),
+    );
+    if (!sub.short_url) throw new Error("Razorpay subscription did not return a checkout url");
+    return { id: sub.id, url: sub.short_url };
+  }
+
+  async createCreditCheckout(input: BillingCreditCheckoutRequest) {
+    if (input.monthly && input.providerPlanId) {
+      return this.createCheckout({
+        customerId: input.customerId,
+        seats: 1,
+        successUrl: input.successUrl,
+        cancelUrl: input.cancelUrl,
+        providerPlanId: input.providerPlanId,
+        planId: input.planId,
+        currency: input.currency,
+        amountMinor: input.amountCents,
+        interval: "month",
+      });
+    }
+    const currency = (input.currency ?? this.config.currency ?? "inr").toUpperCase();
+    const link = paymentLinkSchema.parse(
+      await this.request("POST", "/v1/payment_links", {
+        amount: input.amountCents,
+        currency,
+        description: input.description ?? "AI Workspace Credits",
+        ...(input.customerEmail ? { customer: { email: input.customerEmail } } : {}),
+        callback_url: input.successUrl,
+        callback_method: "get",
+        notes: {
+          customerId: input.customerId,
+          creditPurchase: "true",
+          amountCents: String(input.amountCents),
+          ...(input.planId ? { planId: input.planId } : {}),
+        },
+      }),
+    );
+    return { id: link.id, url: link.short_url };
+  }
+
+  async expireOpenCheckouts(_customerId: string): Promise<void> {
+    // Razorpay links & unauthenticated subscriptions do not block parallel sessions.
+  }
+
+  async expireCheckout(id: string): Promise<void> {
+    if (!id.startsWith("plink_")) return;
+    await bestEffort(
+      "cancel razorpay payment link",
+      this.request("POST", `/v1/payment_links/${encodeURIComponent(id)}/cancel`),
+    );
+  }
+
+  async createPortal(): Promise<{ url: string }> {
+    throw new ClientError(
+      "BAD_REQUEST",
+      "Self-serve customer billing portal is not supported by this payment provider",
+    );
+  }
+
+  async getCustomerSubscription(customerId: string): Promise<BillingSubscriptionSnapshot | null> {
+    const subs = await this.listMatchingSubscriptions(customerId);
+    if (subs.length === 0) return null;
+    const snapshots = subs.map((sub) => {
+      const interval = readNoteString(sub.notes, "interval") === "year" ? "year" : "month";
+      const tierRaw = readNoteString(sub.notes, "tier");
+      const byokTier =
+        tierRaw === "pro" || tierRaw === "max" || tierRaw === "ultra" ? tierRaw : "standard";
+      const amountNote = Number(readNoteString(sub.notes, "amountMinor"));
+      const snapshot: BillingSubscriptionSnapshot = {
+        subscriptionId: sub.id,
+        subscriptionItemId: sub.plan_id ?? sub.id,
+        priceId: sub.plan_id ?? "razorpay_plan",
+        status: mapRazorpaySubscriptionStatus(sub.status),
+        seats: sub.quantity ?? 1,
+        trialEndsAt: null,
+        currentPeriodStartsAt: sub.current_start ? new Date(sub.current_start * 1000) : null,
+        currentPeriodEndsAt: sub.current_end ? new Date(sub.current_end * 1000) : null,
+        cancelAtPeriodEnd: false,
+        endedAt: sub.ended_at ? new Date(sub.ended_at * 1000) : null,
+        byokPlan: true,
+        byokTier,
+        byokInterval: interval,
+        ...(Number.isFinite(amountNote) && amountNote > 0 ? { byokPriceCents: amountNote } : {}),
+      };
+      return {
+        status: snapshot.status,
+        created: sub.created_at ?? 0,
+        snapshot,
+      };
+    });
+    return pickBillingSubscription(snapshots)?.snapshot ?? null;
+  }
+
+  async listCreditPurchases(customerId: string): Promise<BillingCreditPurchase[]> {
+    const payments = await this.listCustomerPayments(customerId);
+    return payments
+      .filter((payment) => payment.kind === "credit_pack" && payment.status !== "failed")
+      .map((payment) => ({
+        id: payment.id,
+        amountCents: Math.max(0, payment.amountMinor - payment.refundedMinor),
+      }));
+  }
+
+  async listPlanPayments(customerId: string, since: Date): Promise<BillingPlanPayment[]> {
+    const payments = await this.listCustomerPayments(customerId);
+    return payments
+      .filter(
+        (payment) =>
+          payment.kind === "subscription" &&
+          payment.createdAt >= since &&
+          payment.status !== "pending" &&
+          payment.status !== "failed",
+      )
+      .map((payment) => ({
+        invoiceId: payment.invoiceId ?? payment.id,
+        amountCents: payment.amountMinor,
+        currency: payment.currency,
+        createdAt: payment.createdAt,
+        reversed: payment.refundedMinor >= payment.amountMinor,
+      }));
+  }
+
+  async listCustomerPayments(customerId: string): Promise<BillingPaymentSnapshot[]> {
+    const list = listResponseSchema(paymentSchema).parse(
+      await this.request("GET", "/v1/payments?count=100"),
+    );
+    return list.items
+      .filter(
+        (payment) =>
+          payment.customer_id === customerId ||
+          readNoteString(payment.notes, "customerId") === customerId,
+      )
+      .map((payment) => {
+        const isCredit = readNoteString(payment.notes, "creditPurchase") === "true";
+        const refunded = payment.amount_refunded ?? 0;
+        const status: BillingPaymentSnapshot["status"] =
+          payment.status === "failed"
+            ? "failed"
+            : payment.status === "created" || payment.status === "authorized"
+              ? "pending"
+              : refunded >= payment.amount && payment.amount > 0
+                ? "refunded"
+                : refunded > 0
+                  ? "partially_refunded"
+                  : "captured";
+        return {
+          id: payment.id,
+          orderId: payment.order_id ?? null,
+          invoiceId: payment.invoice_id ?? null,
+          amountMinor: payment.amount,
+          refundedMinor: refunded,
+          currency: payment.currency.toLowerCase(),
+          status,
+          kind: isCredit ? "credit_pack" : "subscription",
+          planId: readNoteString(payment.notes, "planId") ?? null,
+          refundId: null,
+          createdAt: new Date(payment.created_at * 1000),
+        };
+      });
+  }
+
+  async refundPayment(input: {
+    paymentId: string;
+    amountMinor?: number;
+    reason?: string;
+    idempotencyKey: string;
+  }): Promise<BillingRefundResult> {
+    const refund = refundSchema.parse(
+      await this.request("POST", `/v1/payments/${encodeURIComponent(input.paymentId)}/refund`, {
+        ...(input.amountMinor ? { amount: input.amountMinor } : {}),
+        notes: {
+          rakazo_operator_refund: input.idempotencyKey,
+          ...(input.reason ? { reason: input.reason } : {}),
+        },
+      }),
+    );
+    return {
+      refundId: refund.id,
+      amountMinor: refund.amount,
+      status: refund.status ?? "processed",
+    };
+  }
+
+  async refundInvoice(
+    customerId: string,
+    reference: string | undefined,
+    confirm: boolean,
+    amountMinor?: number,
+  ): Promise<BillingInvoiceRefund | null> {
+    const payments = await this.listCustomerPayments(customerId);
+    const matches = reference
+      ? payments.filter(
+          (p) => p.invoiceId === reference || p.id === reference || p.orderId === reference,
+        )
+      : payments.filter((p) => p.amountMinor > 0 && p.status !== "failed").slice(0, 1);
+    const target = matches[0];
+    if (!target) return null;
+    if (!confirm) {
+      return {
+        invoiceId: target.invoiceId ?? target.id,
+        invoiceNumber: target.invoiceId,
+        createdAt: target.createdAt.toISOString(),
+        creditPurchaseId: target.id,
+        amountMinor: target.amountMinor,
+        currency: target.currency,
+        state: target.refundedMinor >= target.amountMinor ? "succeeded" : "refundable",
+        ...(target.refundedMinor > 0 ? { refundedMinor: target.refundedMinor } : {}),
+      };
+    }
+    const refunded = await this.refundPayment({
+      paymentId: target.id,
+      amountMinor,
+      idempotencyKey: `${customerId}:${target.id}`,
+    });
+    return {
+      invoiceId: target.invoiceId ?? target.id,
+      invoiceNumber: target.invoiceId,
+      createdAt: target.createdAt.toISOString(),
+      creditPurchaseId: target.id,
+      amountMinor: target.amountMinor,
+      currency: target.currency,
+      state: refunded.status === "pending" ? "pending" : "succeeded",
+      refundId: refunded.refundId,
+      refundedMinor: refunded.amountMinor,
+    };
+  }
+
+  async updateSeats(_customerId: string, _seats: number): Promise<void> {
+    // Razorpay hosted subscriptions track plan/quantity per subscription entity.
+  }
+
+  async cancelCustomerSubscriptions(customerId: string): Promise<void> {
+    const subs = await this.listMatchingSubscriptions(customerId);
+    for (const sub of subs) {
+      const mapped = mapRazorpaySubscriptionStatus(sub.status);
+      if (mapped === "canceled") continue;
+      await this.request("POST", `/v1/subscriptions/${encodeURIComponent(sub.id)}/cancel`, {
+        cancel_at_cycle_end: 0,
+      }).catch((err) => {
+        if (err instanceof RazorpayRequestError && err.status === 404) return;
+        throw err;
+      });
+    }
+  }
+
+  parseWebhook(
+    rawBody: string,
+    headers: Headers,
+  ): { customerId: string } | { paymentId: string } | "ignored" | null {
+    return parseRazorpayWebhook(this.config.webhookSecret, rawBody, headers);
+  }
+
+  async customerForPayment(paymentId: string): Promise<string | null> {
+    try {
+      const payment = paymentSchema.parse(
+        await this.request("GET", `/v1/payments/${encodeURIComponent(paymentId)}`),
+      );
+      return readNoteString(payment.notes, "customerId") ?? payment.customer_id ?? null;
+    } catch (error) {
+      if (error instanceof RazorpayRequestError && error.status === 404) return null;
+      throw error;
+    }
+  }
+
+  private async createDynamicPlan({
+    name,
+    amountMinor,
+    currency,
+    interval,
+  }: {
+    name: string;
+    amountMinor: number;
+    currency: string;
+    interval: "month" | "year";
+  }): Promise<string> {
+    const created = planSchema.parse(
+      await this.request("POST", "/v1/plans", {
+        period: interval === "year" ? "yearly" : "monthly",
+        interval: 1,
+        item: {
+          name,
+          amount: Math.max(100, amountMinor),
+          currency,
+        },
+      }),
+    );
+    return created.id;
+  }
+
+  private async listMatchingSubscriptions(customerId: string) {
+    const list = listResponseSchema(subscriptionSchema).parse(
+      await this.request("GET", "/v1/subscriptions?count=50"),
+    );
+    return list.items.filter(
+      (sub) =>
+        sub.customer_id === customerId || readNoteString(sub.notes, "customerId") === customerId,
+    );
+  }
+
+  private async request(
+    method: "GET" | "POST",
+    path: string,
+    body?: Record<string, unknown>,
+  ): Promise<unknown> {
+    const auth = Buffer.from(`${this.config.keyId}:${this.config.keySecret}`).toString("base64");
+    return retry(
+      async () => {
+        const res = await this.fetchImpl(`${this.apiBase}${path}`, {
+          method,
+          headers: {
+            Authorization: `Basic ${auth}`,
+            ...(body ? { "Content-Type": "application/json" } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const text = await res.text();
+        if (!res.ok) {
+          if (res.status === 404) throw new BillingCustomerNotFoundError();
+          let message = `Razorpay HTTP ${res.status}`;
+          try {
+            const parsed = JSON.parse(text) as { error?: { description?: string } };
+            if (parsed.error?.description) message = parsed.error.description;
+          } catch {
+            // Keep HTTP error fallback message.
+          }
+          throw new RazorpayRequestError(message, res.status);
+        }
+        if (text.length > MAX_RESPONSE_BYTES) {
+          return readBoundedJsonResponse(new Response(text), MAX_RESPONSE_BYTES);
+        }
+        return text ? (JSON.parse(text) as unknown) : {};
+      },
+      {
+        attempts: MAX_RETRIES + 1,
+        retryable: (err: unknown) =>
+          err instanceof RazorpayRequestError && (err.status === 429 || err.status >= 500),
+        delayMs: (attempt: number) => Math.min(250 * 2 ** attempt, MAX_RETRY_DELAY_MS),
+        delay: (ms: number) => this.sleep(ms),
+      },
+    );
+  }
+}
+
+const syncEventPrefixes = ["subscription.", "payment.captured", "payment_link.paid", "refund."];
+
+export function parseRazorpayWebhook(
+  secret: string,
+  rawBody: string,
+  headers: Headers,
+): { customerId: string } | { paymentId: string } | "ignored" | null {
+  const sig = headers.get("x-razorpay-signature")?.trim();
+  if (!sig) return null;
+  const expected = Buffer.from(createHmac("sha256", secret).update(rawBody).digest("hex"));
+  const candidate = Buffer.from(sig);
+  if (candidate.length !== expected.length || !timingSafeEqual(candidate, expected)) return null;
+
+  let payload: {
+    event?: unknown;
+    payload?: {
+      subscription?: {
+        entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
+      };
+      payment?: {
+        entity?: {
+          id?: string;
+          customer_id?: string;
+          notes?: Record<string, string | number | null>;
+        };
+      };
+      payment_link?: {
+        entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
+      };
+    };
+  };
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return "ignored";
+  }
+  const event = typeof payload.event === "string" ? payload.event : "";
+  if (!syncEventPrefixes.some((prefix) => event.startsWith(prefix))) return "ignored";
+
+  const sub = payload.payload?.subscription?.entity;
+  const link = payload.payload?.payment_link?.entity;
+  const pay = payload.payload?.payment?.entity;
+  const customerId =
+    readNoteString(sub?.notes, "customerId") ??
+    readNoteString(link?.notes, "customerId") ??
+    readNoteString(pay?.notes, "customerId") ??
+    sub?.customer_id ??
+    pay?.customer_id;
+  if (customerId) return { customerId };
+  if (typeof pay?.id === "string" && pay.id) return { paymentId: pay.id };
+  return "ignored";
+}
+
+export function razorpayBillingConfigFromEnv(env: {
+  razorpayKeyId?: string;
+  razorpayKeySecret?: string;
+  razorpayWebhookSecret?: string;
+  razorpayPlanId?: string;
+}): RazorpayBillingConfig | undefined {
+  const values = {
+    RAZORPAY_KEY_ID: env.razorpayKeyId?.trim(),
+    RAZORPAY_KEY_SECRET: env.razorpayKeySecret?.trim(),
+    RAZORPAY_WEBHOOK_SECRET: env.razorpayWebhookSecret?.trim(),
+  };
+  if (!Object.values(values).some(Boolean)) return undefined;
+  const missing = Object.entries(values)
+    .filter(([, value]) => !value)
+    .map(([name]) => name);
+  if (missing.length > 0) {
+    throw new Error(`Razorpay billing is partially configured; set ${missing.join(", ")}`);
+  }
+  return {
+    keyId: values.RAZORPAY_KEY_ID!,
+    keySecret: values.RAZORPAY_KEY_SECRET!,
+    webhookSecret: values.RAZORPAY_WEBHOOK_SECRET!,
+    ...(env.razorpayPlanId?.trim() ? { defaultPlanId: env.razorpayPlanId.trim() } : {}),
+  };
+}

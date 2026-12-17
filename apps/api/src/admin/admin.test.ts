@@ -1,0 +1,451 @@
+import type { BillingProvider } from "@rakazo/adapter-kit";
+import type { PrismaClient } from "@rakazo/db";
+import { describe, expect, it, vi } from "vitest";
+import { requireAdmin } from "../auth/admins.js";
+import type { BillingService } from "../billing/billing.js";
+import type { RouterDeps } from "../router.js";
+import { getAdminConfig, updateAdminConfig } from "./config.js";
+import { listAdminCredentials, upsertAdminCredential } from "./credentials.js";
+import { getAdminDashboardSummary } from "./dashboard.js";
+import { executeAdminRefund, previewAdminRefund } from "./refunds.js";
+
+const actor = { userId: "admin-1", spaceId: "space-1" };
+
+describe("requireAdmin", () => {
+  it("allows verified emails in RAKAZO_ADMIN_EMAILS and rejects others", async () => {
+    const prisma = {
+      user: {
+        findUnique: vi
+          .fn()
+          .mockResolvedValueOnce({ email: "owner@example.com", emailVerified: true })
+          .mockResolvedValueOnce({ email: "user@example.com", emailVerified: true })
+          .mockResolvedValueOnce({ email: "owner@example.com", emailVerified: false }),
+      },
+    } as unknown as PrismaClient;
+
+    await expect(
+      requireAdmin({ prisma, env: { adminEmails: ["owner@example.com"] } }, "u1"),
+    ).resolves.toBeUndefined();
+    await expect(
+      requireAdmin({ prisma, env: { adminEmails: ["owner@example.com"] } }, "u2"),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      requireAdmin({ prisma, env: { adminEmails: ["owner@example.com"] } }, "u3"),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+});
+
+describe("getAdminDashboardSummary", () => {
+  it("aggregates users, revenue, credits, and run health", async () => {
+    const prisma = {
+      user: {
+        count: vi.fn().mockResolvedValueOnce(12).mockResolvedValueOnce(4),
+      },
+      deploymentSettings: {
+        findUnique: vi.fn().mockResolvedValue({
+          saasMode: "hosted_only",
+          freeTierEnabled: false,
+          billingProvider: "test_billing",
+          billingCurrency: "inr",
+        }),
+      },
+      organization: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: "org-1",
+            name: "Paid Org",
+            createdAt: new Date(),
+            suspendedAt: null,
+            billing: { status: "active", byokTier: "pro", creditAmountCents: null },
+            modelCredits: { balanceMicros: 500_000n },
+            members: [{ user: { email: "paid@example.com" } }],
+          },
+          {
+            id: "org-2",
+            name: "Suspended Org",
+            createdAt: new Date(),
+            suspendedAt: new Date(),
+            billing: { status: "active", byokTier: "pro", creditAmountCents: null },
+            modelCredits: { balanceMicros: 0n },
+            members: [{ user: { email: "sus@example.com" } }],
+          },
+          {
+            id: "org-3",
+            name: "Free Org",
+            createdAt: new Date(),
+            suspendedAt: null,
+            billing: null,
+            modelCredits: { balanceMicros: 100_000n },
+            members: [{ user: { email: "free@example.com" } }],
+          },
+        ]),
+      },
+      run: {
+        count: vi.fn().mockResolvedValueOnce(40).mockResolvedValueOnce(2),
+      },
+      deploymentCredential: {
+        count: vi.fn().mockResolvedValue(3),
+      },
+      billingPaymentRecord: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: "pay-1",
+            amountMinor: 49900,
+            refundedMinor: 10000,
+            currency: "inr",
+            status: "partially_refunded",
+            createdAt: new Date(),
+            organizationId: "org-1",
+            customerId: "cus-1",
+            userId: null,
+          },
+        ]),
+      },
+      modelCreditEntry: {
+        aggregate: vi.fn().mockResolvedValue({ _sum: { amountMicros: -250_000n } }),
+      },
+      modelCreditAccount: {
+        aggregate: vi.fn().mockResolvedValue({ _sum: { balanceMicros: 600_000n } }),
+      },
+    } as unknown as PrismaClient;
+
+    const summary = await getAdminDashboardSummary({ prisma, billing: undefined });
+    expect(summary.totalUsers).toBe(12);
+    expect(summary.newUsersLast7d).toBe(4);
+    expect(summary.paidCustomers).toBe(1);
+    expect(summary.suspendedOrganizations).toBe(1);
+    expect(summary.freeUsers).toBe(1);
+    expect(summary.totalRevenueMinor).toBe(39900);
+    expect(summary.revenueLast30dMinor).toBe(39900);
+    expect(summary.refundedLast30dMinor).toBe(10000);
+    expect(summary.activeAiCredentials).toBe(3);
+    expect(summary.runsLast24h).toBe(40);
+    expect(summary.failedRunsLast24h).toBe(2);
+    expect(summary.saasMode).toBe("hosted_only");
+    expect(summary.freeTierEnabled).toBe(false);
+  });
+});
+
+describe("admin refunds", () => {
+  it("computes refundable amount and estimated credit clawback", async () => {
+    const prisma = {
+      billingPaymentRecord: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "pay-1",
+          provider: "test_billing",
+          providerPaymentId: "pay_ext_1",
+          organizationId: "org-1",
+          currency: "inr",
+          amountMinor: 50000,
+          refundedMinor: 10000,
+        }),
+      },
+      modelCreditAccount: {
+        findUnique: vi.fn().mockResolvedValue({ balanceMicros: 3_000_000n }),
+      },
+      modelCreditEntry: {
+        findUnique: vi.fn().mockResolvedValue({ amountMicros: 5_000_000n }),
+      },
+    } as unknown as PrismaClient;
+
+    const preview = await previewAdminRefund({ prisma }, "pay-1");
+    expect(preview.refundableMinor).toBe(40000);
+    expect(preview.currentCreditBalanceCents).toBe(300);
+    expect(preview.estimatedCreditClawbackCents).toBe(300);
+  });
+
+  it("executes a partial refund and claws back proportional credits", async () => {
+    const createEntry = vi.fn();
+    const updateAccount = vi.fn();
+    const updatePayment = vi.fn();
+    const createAudit = vi.fn();
+
+    const tx = {
+      modelCreditEntry: { create: createEntry },
+      modelCreditAccount: { update: updateAccount },
+    };
+    const prisma = {
+      billingPaymentRecord: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "pay-1",
+          provider: "test_billing",
+          providerPaymentId: "pay_ext_1",
+          organizationId: "org-1",
+          currency: "inr",
+          amountMinor: 50000,
+          refundedMinor: 0,
+        }),
+        update: updatePayment,
+      },
+      modelCreditAccount: {
+        findUnique: vi.fn().mockResolvedValue({ balanceMicros: 10_000_000n }),
+      },
+      modelCreditEntry: {
+        findUnique: vi.fn().mockResolvedValue({ amountMicros: 10_000_000n }),
+      },
+      billingAuditEvent: { create: createAudit },
+      organization: {
+        update: vi.fn().mockResolvedValue({ syncVersion: 2 }),
+      },
+      $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
+    } as unknown as PrismaClient;
+
+    const billing = {
+      providerId: "test_billing",
+      refundPayment: vi.fn().mockResolvedValue({
+        refundId: "rfnd_1",
+        amountMinor: 25000,
+        currency: "inr",
+        status: "processed",
+      }),
+    } as unknown as BillingProvider;
+
+    const res = await executeAdminRefund(
+      { prisma, billing: billing as unknown as BillingService },
+      actor,
+      {
+        paymentId: "pay-1",
+        amountMinor: 25000,
+        reason: "requested",
+        clawbackCredits: true,
+      },
+    );
+
+    expect(res).toEqual({
+      ok: true,
+      refundId: "rfnd_1",
+      refundedMinor: 25000,
+      status: "partially_refunded",
+    });
+    expect(updatePayment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ refundedMinor: 25000, status: "partially_refunded" }),
+      }),
+    );
+    expect(createEntry).toHaveBeenCalledWith({
+      data: {
+        organizationId: "org-1",
+        source: "refund_clawback:rfnd_1",
+        amountMicros: -5_000_000n,
+      },
+    });
+    expect(createAudit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("admin config & credentials", () => {
+  it("lists credentials without returning ciphertext secrets", async () => {
+    const prisma = {
+      deploymentCredential: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: "cred-1",
+            category: "ai_model",
+            provider: "ai_pool",
+            label: "Primary Key",
+            ciphertext: "super-secret-encrypted-blob",
+            keyHint: "••••9876",
+            enabled: true,
+            isDefault: true,
+            allowedModels: ["default-model"],
+            priority: 100,
+            lastVerifiedAt: null,
+            lastError: null,
+            updatedAt: new Date("2026-12-16T00:00:00Z"),
+          },
+        ]),
+      },
+    } as unknown as PrismaClient;
+
+    const result = await listAdminCredentials({ prisma });
+    expect(result.saved).toHaveLength(1);
+    expect(result.saved[0]?.keyHint).toBe("••••9876");
+    expect(JSON.stringify(result)).not.toContain("super-secret-encrypted-blob");
+  });
+
+  it("updates SaaS mode and optional free-tier toggle", async () => {
+    const upsert = vi.fn().mockResolvedValue({});
+    const prisma = {
+      deploymentSettings: {
+        upsert,
+        findUnique: vi.fn().mockResolvedValue({
+          saasMode: "hosted_only",
+          freeTierEnabled: true,
+          starterCreditCents: 300,
+          starterRefreshMonthly: false,
+          billingProvider: "test_billing",
+          billingCurrency: "inr",
+          defaultModelProvider: null,
+          defaultModelId: null,
+        }),
+      },
+    } as unknown as PrismaClient;
+
+    const config = await updateAdminConfig(
+      {
+        prisma,
+        billing: undefined,
+        events: undefined as unknown as RouterDeps["events"],
+        env: { signupsEnabled: "true" } as RouterDeps["env"],
+      },
+      actor,
+      { saasMode: "hosted_only", freeTierEnabled: true, starterCreditCents: 300 },
+    );
+    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(config.saasMode).toBe("hosted_only");
+    expect(config.freeTierEnabled).toBe(true);
+    expect(config.starterCreditCents).toBe(300);
+
+    const readBack = await getAdminConfig({
+      prisma,
+      billing: undefined,
+      env: { signupsEnabled: "true" } as RouterDeps["env"],
+    });
+    expect(readBack.billingCurrency).toBe("inr");
+  });
+
+  it("syncs active deployment default model when saving an enabled default AI credential", async () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 0 });
+    const create = vi.fn().mockImplementation(async ({ data }) => ({
+      ...data,
+      lastError: null,
+      updatedAt: new Date("2026-12-17T00:00:00Z"),
+    }));
+    const upsertSettings = vi.fn().mockResolvedValue({});
+    const tx = {
+      deploymentCredential: { updateMany, create },
+      deploymentSettings: { upsert: upsertSettings },
+      secretCleanup: { create: vi.fn().mockResolvedValue({}) },
+    };
+    const prisma = {
+      deploymentCredential: { updateMany, create },
+      deploymentSettings: { upsert: upsertSettings },
+      $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
+    } as unknown as PrismaClient;
+    const secrets = {
+      put: vi.fn().mockResolvedValue({ ciphertext: "sealed-key-1", keyId: "k1" }),
+      delete: vi.fn().mockResolvedValue(undefined),
+      isRemote: vi.fn().mockReturnValue(false),
+    };
+    const publishSpaceChange = vi.fn();
+
+    const saved = await upsertAdminCredential(
+      {
+        prisma,
+        secrets: secrets as unknown as RouterDeps["secrets"],
+        jobs: undefined as unknown as RouterDeps["jobs"],
+        events: { publishSpaceChange } as unknown as RouterDeps["events"],
+        modelConnectionFetch: vi.fn().mockResolvedValue(
+          new Response(JSON.stringify({ data: [] }), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+        ) as unknown as RouterDeps["modelConnectionFetch"],
+      },
+      actor,
+      {
+        category: "ai_model",
+        provider: "openai",
+        label: "OpenAI Pool",
+        secretValue: "sk-test-123456",
+        enabled: true,
+        isDefault: true,
+        allowedModels: ["gpt-4o-mini"],
+        defaultModelId: "gpt-4o",
+        priority: 100,
+      },
+    );
+
+    const encryptRecordId = secrets.put.mock.calls[0]?.[2]?.recordId;
+    expect(encryptRecordId).toBeTruthy();
+    expect(saved.id).toBe(encryptRecordId);
+    expect(saved.isDefault).toBe(true);
+    expect(upsertSettings).toHaveBeenCalledWith({
+      where: { id: "default" },
+      create: {
+        id: "default",
+        defaultModelProvider: "openai",
+        defaultModelId: "gpt-4o",
+      },
+      update: {
+        defaultModelProvider: "openai",
+        defaultModelId: "gpt-4o",
+      },
+    });
+  });
+
+  it("verifies E2B sandbox credentials before saving them to the vault", async () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 0 });
+    const create = vi.fn().mockImplementation(async ({ data }) => ({
+      ...data,
+      lastError: null,
+      updatedAt: new Date("2026-12-17T00:00:00Z"),
+    }));
+    const tx = {
+      deploymentCredential: { updateMany, create },
+      secretCleanup: { create: vi.fn().mockResolvedValue({}) },
+    };
+    const prisma = {
+      deploymentCredential: { updateMany, create },
+      $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
+    } as unknown as PrismaClient;
+    const secrets = {
+      put: vi.fn().mockResolvedValue({ ciphertext: "sealed-e2b-1", keyId: "k1" }),
+      delete: vi.fn().mockResolvedValue(undefined),
+      isRemote: vi.fn().mockReturnValue(false),
+    };
+    const modelConnectionFetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("Unauthorized", { status: 401 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }));
+
+    await expect(
+      upsertAdminCredential(
+        {
+          prisma,
+          secrets: secrets as unknown as RouterDeps["secrets"],
+          jobs: undefined as unknown as RouterDeps["jobs"],
+          events: undefined as unknown as RouterDeps["events"],
+          modelConnectionFetch:
+            modelConnectionFetch as unknown as RouterDeps["modelConnectionFetch"],
+        },
+        actor,
+        {
+          category: "sandbox",
+          provider: "e2b",
+          label: "E2B Vault",
+          secretValue: "e2b_wrong",
+          enabled: true,
+          isDefault: true,
+          allowedModels: [],
+          priority: 100,
+        },
+      ),
+    ).rejects.toThrow("Invalid E2B API key");
+    expect(create).not.toHaveBeenCalled();
+
+    const saved = await upsertAdminCredential(
+      {
+        prisma,
+        secrets: secrets as unknown as RouterDeps["secrets"],
+        jobs: undefined as unknown as RouterDeps["jobs"],
+        events: undefined as unknown as RouterDeps["events"],
+        modelConnectionFetch: modelConnectionFetch as unknown as RouterDeps["modelConnectionFetch"],
+      },
+      actor,
+      {
+        category: "sandbox",
+        provider: "e2b",
+        label: "E2B Vault",
+        secretValue: "e2b_good",
+        enabled: true,
+        isDefault: true,
+        allowedModels: [],
+        priority: 100,
+      },
+    );
+    expect(saved.provider).toBe("e2b");
+    expect(saved.category).toBe("sandbox");
+    expect(create).toHaveBeenCalledOnce();
+  });
+});
