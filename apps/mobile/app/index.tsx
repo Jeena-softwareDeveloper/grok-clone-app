@@ -172,6 +172,7 @@ function Home({
   });
   const {
     bots,
+    unreadOverrides,
     setBots,
     groups,
     setGroups,
@@ -268,7 +269,6 @@ function Home({
   const archivedCount = useArchivedCount(me?.spaceId, hasSession);
   const hasPinnedPages = usePinnedPages(hasSession && !onShareSelect).length > 0;
   const {
-    unreadOverrides,
     archiving,
     updateChat,
     botAction,
