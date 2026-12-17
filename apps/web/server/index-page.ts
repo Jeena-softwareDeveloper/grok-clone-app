@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 
@@ -20,17 +20,29 @@ export function withAbsoluteSocialImage(html: string, origin: string): string {
 }
 
 /**
- * The built page, rewritten once, for `vite preview`. Runs after Vite's SPA fallback has
- * rewritten the request to `/index.html`, so it answers exactly the requests that get the app.
+ * The built page, rewritten and refreshed whenever `dist/index.html` changes on disk, for
+ * `vite preview`. Runs after Vite's SPA fallback has rewritten the request to `/index.html`, so
+ * it answers exactly the requests that get the app without going stale across rebuilds.
  */
 export function indexPageMiddleware(outDir: string, rewrite: (html: string) => string) {
-  const html = rewrite(readFileSync(path.join(outDir, "index.html"), "utf8"));
+  const indexPath = path.join(outDir, "index.html");
+  let cachedMtimeMs = -1;
+  let html = "";
+  const currentHtml = () => {
+    const mtimeMs = statSync(indexPath).mtimeMs;
+    if (mtimeMs !== cachedMtimeMs || !html) {
+      html = rewrite(readFileSync(indexPath, "utf8"));
+      cachedMtimeMs = mtimeMs;
+    }
+    return html;
+  };
+  currentHtml();
   return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     if (req.url?.split("?", 1)[0] !== "/index.html" || req.headers["sec-fetch-dest"] === "script") {
       return next();
     }
     res.setHeader("content-type", "text/html; charset=utf-8");
     res.setHeader("cache-control", "no-cache");
-    res.end(req.method === "HEAD" ? undefined : html);
+    res.end(req.method === "HEAD" ? undefined : currentHtml());
   };
 }
