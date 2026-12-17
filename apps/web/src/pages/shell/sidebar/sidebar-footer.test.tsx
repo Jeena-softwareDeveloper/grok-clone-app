@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { DesktopUpdateState, WorkspaceAppDescriptor } from "@rakazo/contracts";
-import { CHANGELOG_URL, WORKSPACE_APPS } from "@rakazo/contracts";
+import { WORKSPACE_APPS } from "@rakazo/contracts";
 import { Toaster } from "@rakazo/ui-web";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -141,63 +141,23 @@ it("opens integrations and keeps the existing account actions and links", async 
     "Calendar",
     "Tasks",
     "CRM",
-    "Get the mobile app",
-    "Docs",
-    "Changelog",
     "Log out",
   ]);
-  const changelog = [...menu.querySelectorAll("a")].find(
-    (link) => link.textContent === "Changelog",
-  );
-  expect(changelog?.getAttribute("href")).toBe(CHANGELOG_URL);
+  expect(menu.textContent).not.toContain("Bot templates");
+  expect(menu.textContent).not.toContain("Get the mobile app");
+  expect(menu.textContent).not.toContain("Docs");
+  expect(menu.textContent).not.toContain("Changelog");
+  expect(menu.textContent).not.toContain("Send feedback");
   expect(host.querySelector('[data-testid="user-menu-trigger"]')?.getAttribute("aria-label")).toBe(
     "Account menu for Demo User",
   );
 });
 
-it("triggers onFeedback when Send feedback is clicked", async () => {
-  const onFeedback = vi.fn();
-  await act(async () =>
-    root.render(
-      <DesktopUpdatesProvider>
-        <SidebarFooter
-          name="Demo User"
-          initials="DU"
-          open
-          onOpenChange={() => {}}
-          onIntegrations={() => {}}
-          onSkills={() => {}}
-          onArtifacts={() => {}}
-          onSettings={() => {}}
-          onFeedback={onFeedback}
-          onLogOut={() => {}}
-          signingOut={false}
-          logOutError={null}
-        />
-        <Toaster />
-      </DesktopUpdatesProvider>,
-    ),
-  );
-  const button = [...document.querySelectorAll("button")].find(
-    (row) => row.textContent === "Send feedback",
-  )!;
-  await act(async () => button.click());
-  expect(onFeedback).toHaveBeenCalledOnce();
-});
 it("omits Board when unavailable", async () => {
   await render();
   expect(document.querySelector('[data-slot="popover-content"]')?.textContent).not.toContain(
     "Tasks",
   );
-});
-
-it("offers Google Play on Android", async () => {
-  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Android");
-  await render();
-  const mobile = [...document.querySelectorAll("a")].find(
-    (link) => link.textContent === "Get the mobile app",
-  )!;
-  expect(mobile.href).toBe("https://play.google.com/store/apps/details?id=com.jeenora.desk");
 });
 
 it("falls back when app artwork fails and accepts replacement artwork", async () => {

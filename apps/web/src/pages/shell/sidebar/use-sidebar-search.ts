@@ -5,7 +5,6 @@ import { sliceWellFormed } from "@rakazo/core";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ActivityListFilters } from "../../../lib/activity-list-filters";
 import { emptyActivityFilters } from "../../../lib/activity-list-filters";
-import { activityModePreference } from "../../../lib/preferences/activity-mode";
 import type { createSpaceRpc } from "../../../lib/query/rpc";
 import { errorText } from "../../../lib/query/user-error";
 import type { useShellNavigation } from "../use-shell-navigation";
@@ -26,7 +25,8 @@ export function useSidebarSearch({
     error: string | null;
   } | null>(null);
   const [searchAttempt, setSearchAttempt] = useState(0);
-  const activityMode = activityModePreference.use();
+  // The sidebar shows the chats themselves. Stored activity mode stays off this list.
+  const activityMode = false;
   const [activityFilters, setActivityFilters] = useState<ActivityListFilters>(emptyActivityFilters);
   const [activityFiltersExpanded, setActivityFiltersExpanded] = useState(false);
   const activityFiltersId = useId();
@@ -34,12 +34,7 @@ export function useSidebarSearch({
     Number(activityFilters.status !== "all") +
     Number(Boolean(activityFilters.dateRange.from)) +
     Number(Boolean(activityFilters.dateRange.to));
-  const toggleActivityMode = useCallback(() => {
-    setQuery("");
-    setActivityFilters(emptyActivityFilters());
-    setActivityFiltersExpanded(false);
-    activityModePreference.set(!activityModePreference.get());
-  }, []);
+  const toggleActivityMode = useCallback(() => undefined, []);
   const spaceQuery = query.trim();
   const showSpaceSearch = !activityMode && spaceQuery.length > 0;
 

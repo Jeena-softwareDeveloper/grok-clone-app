@@ -48,8 +48,6 @@ const collapsedSidebarHeader = (
     mini
     createMenuOpen={false}
     setCreateMenuOpen={noop}
-    activityMode={false}
-    toggleActivityMode={noop}
     setBotsSidebarCollapsedPref={noop}
     bots={[]}
     setMobileSidebarOpen={noop}

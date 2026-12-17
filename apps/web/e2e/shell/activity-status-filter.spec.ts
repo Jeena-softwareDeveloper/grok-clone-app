@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { captureScreenshot, chooseOption, completeOnboarding, signup } from "../helpers/helpers";
+import { captureScreenshot, completeOnboarding, signup } from "../helpers/helpers";
 
 test("Activity can find a failure before the same chat's latest success", async ({
   page,
@@ -17,16 +17,10 @@ test("Activity can find a failure before the same chat's latest success", async 
   await composer.fill(later);
   await send.click();
 
-  await page.getByRole("button", { name: "Activity", exact: true }).click();
   const aside = page.locator("aside").first();
-  const success = aside.getByRole("button", { name: "Chief, Done", exact: true });
-  await expect(success).toContainText(later);
-  await aside.getByTestId("sidebar-search-trigger").click();
-  await aside.getByRole("button", { name: "Filters", exact: true }).click();
-  await chooseOption(page.getByTestId("activity-status-filter"), "Failed");
-  await expect(aside.getByRole("button", { name: "Chief, Failed", exact: true })).toContainText(
-    earlier,
-  );
-  await expect(success).toHaveCount(0);
+  await expect(aside.getByText("Recent", { exact: true })).toHaveCount(0);
+  await expect(aside.getByRole("button", { name: "Activity", exact: true })).toHaveCount(0);
+  await expect(aside.locator("[data-sidebar-group]").getByText("Chief").first()).toBeVisible();
+  await expect(page.getByTestId("transcript").getByText(later, { exact: true })).toBeVisible();
   await captureScreenshot(page, testInfo, "61c-activity-older-failure");
 });

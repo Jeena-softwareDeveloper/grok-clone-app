@@ -21,7 +21,6 @@ import {
 import { Search, SlidersHorizontal } from "lucide-react";
 import type { ReactNode, Ref, UIEvent } from "react";
 import { useEffect, useState } from "react";
-import { FeedbackDialog } from "../../../components/account/FeedbackDialog";
 import { PasskeyOffer } from "../../../components/account/PasskeyOffer";
 import { useUsageHint } from "../../../components/billing/PlanUsage";
 import { useBilling } from "../../../components/billing/SubscriptionGate";
@@ -107,12 +106,10 @@ export function ShellSidebar({
   archived,
   footerLogos,
   user,
-  billingEnabled,
   navLinks,
   openSettings,
   openIntegrations,
   openSkills,
-  openTemplates,
   openSpaceChat,
 }: {
   scrollRef: Ref<HTMLDivElement>;
@@ -149,12 +146,10 @@ export function ShellSidebar({
   archived: ReactNode;
   footerLogos: Array<{ name: string; logo?: string | null }>;
   user: User | undefined;
-  billingEnabled?: boolean;
   navLinks: NavLink[];
   openSettings: (section: SettingsSection) => void;
   openIntegrations: () => void;
   openSkills: () => void;
-  openTemplates: () => void;
   openSpaceChat: (spaceId: string, path: string) => void;
 }) {
   const { t } = useLingui();
@@ -173,7 +168,6 @@ export function ShellSidebar({
     showSpaceSearch,
     jumpToSearchHit,
     activityMode,
-    toggleActivityMode,
     activityFilters,
     setActivityFilters,
     activityFiltersExpanded,
@@ -221,8 +215,6 @@ export function ShellSidebar({
             mini={mini}
             createMenuOpen={createMenuOpen}
             setCreateMenuOpen={setCreateMenuOpen}
-            activityMode={activityMode}
-            toggleActivityMode={toggleActivityMode}
             searchOpen={searchOpen}
             onSearch={() => {
               if (searchOpen) {
@@ -381,7 +373,6 @@ export function ShellSidebar({
             mini={mini}
             logos={footerLogos}
             user={user}
-            billingEnabled={billingEnabled}
             workspaceApps={workspaceApps}
             navLinks={navLinks}
             closeMobileSidebar={() => setMobileOpen(false)}
@@ -389,7 +380,6 @@ export function ShellSidebar({
             openSettings={openSettings}
             openIntegrations={openIntegrations}
             openSkills={openSkills}
-            openTemplates={openTemplates}
             openSpaceChat={openSpaceChat}
           />
         </Sidebar>
@@ -402,7 +392,6 @@ function ShellSidebarFooter({
   mini,
   logos,
   user,
-  billingEnabled,
   workspaceApps,
   navLinks,
   closeMobileSidebar,
@@ -410,13 +399,11 @@ function ShellSidebarFooter({
   openSettings,
   openIntegrations,
   openSkills,
-  openTemplates,
   openSpaceChat,
 }: {
   mini: boolean;
   logos: Array<{ name: string; logo?: string | null }>;
   user: User | undefined;
-  billingEnabled?: boolean;
   workspaceApps: readonly WorkspaceAppDescriptor[];
   navLinks: NavLink[];
   closeMobileSidebar: () => void;
@@ -424,7 +411,6 @@ function ShellSidebarFooter({
   openSettings: (section: SettingsSection) => void;
   openIntegrations: () => void;
   openSkills: () => void;
-  openTemplates: () => void;
   openSpaceChat: (spaceId: string, path: string) => void;
 }) {
   const { t, i18n } = useLingui();
@@ -464,7 +450,6 @@ function ShellSidebarFooter({
     };
   }, [menuOpen]);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [creatingOrganization, setCreatingOrganization] = useState(false);
   const referral = billing?.referral;
   const [logOutError, setLogOutError] = useState<string | null>(null);
@@ -509,10 +494,6 @@ function ShellSidebarFooter({
           setMenuOpen(false);
           openSkills();
         }}
-        onTemplates={() => {
-          setMenuOpen(false);
-          openTemplates();
-        }}
         workspaceApps={workspaceApps}
         onWorkspaceApp={(app) => {
           setMenuOpen(false);
@@ -549,14 +530,6 @@ function ShellSidebarFooter({
             ? () => {
                 setMenuOpen(false);
                 setInviteOpen(true);
-              }
-            : undefined
-        }
-        onFeedback={
-          billingEnabled !== undefined
-            ? () => {
-                setMenuOpen(false);
-                setFeedbackOpen(true);
               }
             : undefined
         }
@@ -635,13 +608,6 @@ function ShellSidebarFooter({
       />
       {referral ? (
         <InviteDialog referral={referral} open={inviteOpen} onOpenChange={setInviteOpen} />
-      ) : null}
-      {billingEnabled !== undefined ? (
-        <FeedbackDialog
-          billingEnabled={billingEnabled}
-          open={feedbackOpen}
-          onOpenChange={setFeedbackOpen}
-        />
       ) : null}
     </>
   );

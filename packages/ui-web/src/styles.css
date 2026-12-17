@@ -207,9 +207,9 @@
 }
 
 [data-theme="light"] .assistant-message-card {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
-  color: #0f172a;
+  background-color: #f7f7f7;
+  border: 1px solid #e6e6e6;
+  color: var(--foreground);
 }
 
 /* Native <details> fold-outs slide open and closed instead of snapping. */

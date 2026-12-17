@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { useTimeout } from "@rakazo/chat-ui/hooks";
 import type { Bot } from "@rakazo/contracts";
 import { Button, JeenoraEmblem, Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web";
-import { Activity, PanelLeft, PanelLeftClose, Plus, Search } from "lucide-react";
+import { PanelLeft, PanelLeftClose, Plus, Search } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -23,8 +23,6 @@ export function SidebarHeader({
   mini = false,
   createMenuOpen,
   setCreateMenuOpen,
-  activityMode,
-  toggleActivityMode,
   searchOpen = false,
   onSearch,
   setBotsSidebarCollapsedPref,
@@ -40,8 +38,6 @@ export function SidebarHeader({
   mini?: boolean;
   createMenuOpen: boolean;
   setCreateMenuOpen: (open: boolean) => void;
-  activityMode: boolean;
-  toggleActivityMode: () => void;
   searchOpen?: boolean;
   onSearch?: () => void;
   setBotsSidebarCollapsedPref: (collapsed: boolean) => void;
@@ -72,7 +68,7 @@ export function SidebarHeader({
   // In the rail the buttons share the bot tiles' box, so hover shapes line up. Elsewhere they
   // float like the chat header's.
   const railTile = mini ? "size-12 rounded-xl text-muted-foreground" : "";
-  // Beside the macOS traffic lights the toggle keeps the spot it has in the open sidebar.
+  // The collapsed rail pins its restore button beside the macOS traffic lights.
   const pinnedToggle = chromeKind === "darwin" && !rail;
   // Beside the rail, the first tile lines up with the rail's, below the window controls.
   const miniPadding = hasWindowChrome ? (rail ? "pt-10 pb-3" : "pt-5 pb-3") : "pt-0.5 pb-4.5";
@@ -94,34 +90,108 @@ export function SidebarHeader({
       </Button>
     </IconTooltip>
   );
+  const logo = (
+    <button
+      type="button"
+      data-testid="jeenora-logo-greet"
+      aria-label={t`Say hi to Jeenora Desk`}
+      onClick={sayHi}
+      className="app-no-drag flex size-9 shrink-0 items-center justify-center rounded-lg transition-transform hover:bg-accent/60 active:scale-95"
+    >
+      <JeenoraEmblem size={32} greeting={greetingOpen} />
+    </button>
+  );
   return (
     <div
-      className={`app-drag flex items-center ${mini ? `flex-col gap-1 px-0 ${miniPadding}` : "justify-between px-3 pt-2 pb-2.5"}`}
+      className={`app-drag flex ${mini ? `flex-col items-center gap-1 px-0 ${miniPadding}` : "sticky top-0 z-10 h-14 shrink-0 items-center justify-between gap-2 bg-sidebar px-3"}`}
     >
-      <div className={`flex items-center ${mini ? "flex-col gap-2" : "gap-2"}`}>
-        {hasWindowChrome ? (
-          mini ? (
-            <WindowChrome className={rail ? "md:hidden" : undefined} />
-          ) : (
-            <WindowChrome besideRail={rail} />
-          )
-        ) : null}
-        {toggle}
-      </div>
-      {!mini ? (
-        <button
-          type="button"
-          data-testid="jeenora-logo-greet"
-          aria-label={t`Say hi to Jeenora Desk`}
-          onClick={sayHi}
-          className="app-no-drag flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-0.5 text-start transition-transform hover:bg-accent/60 active:scale-95"
-        >
-          <JeenoraEmblem size={26} greeting={greetingOpen} />
-          <span className="truncate text-body-sm font-semibold text-foreground">
-            {t`Jeenora Desk`}
-          </span>
-        </button>
-      ) : null}
+      {mini ? (
+        <div className="flex flex-col items-center gap-2">
+          {hasWindowChrome ? <WindowChrome className={rail ? "md:hidden" : undefined} /> : null}
+          {toggle}
+        </div>
+      ) : (
+        <div className="flex min-w-0 items-center gap-1">
+          {hasWindowChrome ? <WindowChrome besideRail={rail} /> : null}
+          {logo}
+        </div>
+      )}
+      {mini ? null : (
+        <div className="relative flex items-center gap-0.5">
+          {onSearch ? (
+            <IconTooltip label={t`Search`} side={labelSide}>
+              <Button
+                variant="ghost"
+                size="icon-lg"
+                aria-label={t`Search`}
+                aria-pressed={searchOpen}
+                data-testid="sidebar-search-trigger"
+                onClick={onSearch}
+                className="app-no-drag text-muted-foreground hover:text-foreground"
+              >
+                <Search className={ICON} strokeWidth={STROKE} aria-hidden="true" />
+              </Button>
+            </IconTooltip>
+          ) : null}
+          <Popover open={createMenuOpen} onOpenChange={setCreateMenuOpen}>
+            <IconTooltip label={t`Create`} side={labelSide}>
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-lg"
+                    className="app-no-drag text-muted-foreground hover:text-foreground"
+                  />
+                }
+                aria-label={t`Create`}
+                data-testid="create-menu-trigger"
+              >
+                <Plus className={ICON} strokeWidth={STROKE} aria-hidden="true" />
+              </PopoverTrigger>
+            </IconTooltip>
+            {createMenuOpen ? (
+              <PopoverContent
+                align="end"
+                className="app-no-drag w-auto gap-0 overflow-hidden p-0 data-closed:animate-none"
+              >
+                <PolicyBotCreatePicker
+                  bots={bots}
+                  onCreateBot={() => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    setCreateBotOpen(true);
+                  }}
+                  onImportAgent={() => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    openAgentImport();
+                  }}
+                  onOpenBot={(id) => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    navigate(`/app/${id}`);
+                  }}
+                  onCreateGroup={() => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    setPanel("create-group");
+                  }}
+                  onCreateSection={() => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    openNewSection();
+                  }}
+                  onCreateSpace={() => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    setNewSpaceOpen(true);
+                  }}
+                />
+              </PopoverContent>
+            ) : null}
+          </Popover>
+        </div>
+      )}
       {greetingOpen && typeof document !== "undefined"
         ? createPortal(
             <div
@@ -150,95 +220,67 @@ export function SidebarHeader({
             document.body,
           )
         : null}
-      {/* Fits beside the macOS window controls at the narrowest sidebar width. */}
-      <div className={`relative flex items-center gap-0.5 ${mini ? "flex-col" : ""}`}>
-        {onSearch && !mini ? (
-          <IconTooltip label={t`Search`} side={labelSide}>
-            <Button
-              variant="ghost"
-              size="icon-lg"
-              aria-label={t`Search`}
-              aria-pressed={searchOpen}
-              data-testid="sidebar-search-trigger"
-              onClick={onSearch}
-              className="app-no-drag text-muted-foreground hover:text-foreground"
-            >
-              <Search className={ICON} strokeWidth={STROKE} aria-hidden="true" />
-            </Button>
-          </IconTooltip>
-        ) : null}
-        <IconTooltip label={t`Activity`} side={labelSide}>
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            aria-label={t`Activity`}
-            aria-pressed={activityMode}
-            data-activity-mode={activityMode ? "on" : "off"}
-            onClick={toggleActivityMode}
-            className={`app-no-drag text-muted-foreground hover:text-foreground ${railTile}`}
-          >
-            <Activity className={ICON} strokeWidth={STROKE} aria-hidden="true" />
-          </Button>
-        </IconTooltip>
-        <Popover open={createMenuOpen} onOpenChange={setCreateMenuOpen}>
-          <IconTooltip label={t`Create`} side={labelSide}>
-            <PopoverTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-lg"
-                  className={`app-no-drag text-muted-foreground hover:text-foreground ${railTile}`}
+      {mini ? (
+        <div className="relative flex flex-col items-center gap-0.5">
+          <Popover open={createMenuOpen} onOpenChange={setCreateMenuOpen}>
+            <IconTooltip label={t`Create`} side={labelSide}>
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-lg"
+                    className={`app-no-drag text-muted-foreground hover:text-foreground ${railTile}`}
+                  />
+                }
+                aria-label={t`Create`}
+                data-testid="create-menu-trigger"
+              >
+                <Plus className={ICON} strokeWidth={STROKE} aria-hidden="true" />
+              </PopoverTrigger>
+            </IconTooltip>
+            {createMenuOpen ? (
+              <PopoverContent
+                align="end"
+                className="app-no-drag w-auto gap-0 overflow-hidden p-0 data-closed:animate-none"
+              >
+                <PolicyBotCreatePicker
+                  bots={bots}
+                  onCreateBot={() => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    setCreateBotOpen(true);
+                  }}
+                  onImportAgent={() => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    openAgentImport();
+                  }}
+                  onOpenBot={(id) => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    navigate(`/app/${id}`);
+                  }}
+                  onCreateGroup={() => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    setPanel("create-group");
+                  }}
+                  onCreateSection={() => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    openNewSection();
+                  }}
+                  onCreateSpace={() => {
+                    setCreateMenuOpen(false);
+                    setMobileSidebarOpen(false);
+                    setNewSpaceOpen(true);
+                  }}
                 />
-              }
-              aria-label={t`Create`}
-              data-testid="create-menu-trigger"
-            >
-              <Plus className={ICON} strokeWidth={STROKE} aria-hidden="true" />
-            </PopoverTrigger>
-          </IconTooltip>
-          {/* Unmount with the state change so the panel it opens never coexists with the menu. */}
-          {createMenuOpen ? (
-            <PopoverContent
-              align="end"
-              className="app-no-drag w-auto gap-0 overflow-hidden p-0 data-closed:animate-none"
-            >
-              <PolicyBotCreatePicker
-                bots={bots}
-                onCreateBot={() => {
-                  setCreateMenuOpen(false);
-                  setMobileSidebarOpen(false);
-                  setCreateBotOpen(true);
-                }}
-                onImportAgent={() => {
-                  setCreateMenuOpen(false);
-                  setMobileSidebarOpen(false);
-                  openAgentImport();
-                }}
-                onOpenBot={(id) => {
-                  setCreateMenuOpen(false);
-                  setMobileSidebarOpen(false);
-                  navigate(`/app/${id}`);
-                }}
-                onCreateGroup={() => {
-                  setCreateMenuOpen(false);
-                  setMobileSidebarOpen(false);
-                  setPanel("create-group");
-                }}
-                onCreateSection={() => {
-                  setCreateMenuOpen(false);
-                  setMobileSidebarOpen(false);
-                  openNewSection();
-                }}
-                onCreateSpace={() => {
-                  setCreateMenuOpen(false);
-                  setMobileSidebarOpen(false);
-                  setNewSpaceOpen(true);
-                }}
-              />
-            </PopoverContent>
-          ) : null}
-        </Popover>
-      </div>
+              </PopoverContent>
+            ) : null}
+          </Popover>
+        </div>
+      ) : null}
     </div>
   );
 }

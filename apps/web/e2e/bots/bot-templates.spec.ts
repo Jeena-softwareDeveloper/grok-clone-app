@@ -10,7 +10,9 @@ test("a bot template previews what it adds, then creates a bot with a paused rou
   await completeOnboarding(page);
 
   await page.getByTestId("user-menu-trigger").click();
-  await page.getByRole("button", { name: "Bot templates", exact: true }).click();
+  await page.getByRole("button", { name: "Skills", exact: true }).click();
+  await page.getByTestId("skills-add-menu").click();
+  await page.getByTestId("open-bot-templates").click();
   const dialog = page.getByRole("dialog", { name: "Bot templates", exact: true });
   const cards = dialog.getByTestId("bot-template-card");
   await expect(cards).toHaveCount(4);

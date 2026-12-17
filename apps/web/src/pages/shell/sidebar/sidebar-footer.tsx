@@ -5,16 +5,8 @@ import type {
   WorkspaceAppDescriptor,
   WorkspaceAppId,
 } from "@rakazo/contracts";
-import { ANDROID_APP_STORE_URL, CHANGELOG_URL, IOS_APP_STORE_URL } from "@rakazo/contracts";
 import { workspaceAppLabel } from "@rakazo/i18n/workspace-apps";
-import {
-  AppMarkStack,
-  Button,
-  buttonVariants,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@rakazo/ui-web";
+import { AppMarkStack, Button, Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web";
 import {
   BookOpen,
   Building2,
@@ -25,20 +17,16 @@ import {
   ExternalLink,
   FolderOpen,
   Gauge,
-  History,
   LayoutGrid,
-  LayoutTemplate,
   Link2,
   LogOut,
   Mail,
-  MessageSquare,
   Plug,
   Plus,
   Power,
   ScrollText,
   Server,
   Settings,
-  Smartphone,
   SquareKanban,
   Table2,
   UserPlus,
@@ -60,7 +48,6 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   onIntegrations: () => void;
   onSkills: () => void;
-  onTemplates?: () => void;
   workspaceApps?: readonly WorkspaceAppDescriptor[];
   onWorkspaceApp?: (app: WorkspaceAppDescriptor) => void;
   links?: NavLink[];
@@ -72,7 +59,6 @@ type Props = {
   usage?: string | null;
   onUsage?: () => void;
   onInvite?: () => void;
-  onFeedback?: () => void;
   onLogOut: () => void;
   signingOut: boolean;
   logOutError: string | null;
@@ -108,7 +94,6 @@ export function SidebarFooter({
   onOpenChange,
   onIntegrations,
   onSkills,
-  onTemplates,
   workspaceApps = [],
   onWorkspaceApp,
   links = [],
@@ -119,7 +104,6 @@ export function SidebarFooter({
   usage,
   onUsage,
   onInvite,
-  onFeedback,
   onLogOut,
   signingOut,
   logOutError,
@@ -252,17 +236,6 @@ export function SidebarFooter({
               <ScrollText className="text-muted-foreground" strokeWidth={1.75} />
               <Trans>Skills</Trans>
             </Button>
-            {onTemplates ? (
-              <Button
-                variant="ghost"
-                size="lg"
-                className="w-full justify-start gap-2.5 font-normal"
-                onClick={onTemplates}
-              >
-                <LayoutTemplate className="text-muted-foreground" strokeWidth={1.75} />
-                <Trans>Bot templates</Trans>
-              </Button>
-            ) : null}
             <Button
               variant="ghost"
               size="lg"
@@ -321,18 +294,6 @@ export function SidebarFooter({
                 {link.label}
               </Button>
             ))}
-            <div className="my-1 border-t border-border" />
-            <a
-              className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
-              href={
-                /Android/i.test(navigator.userAgent) ? ANDROID_APP_STORE_URL : IOS_APP_STORE_URL
-              }
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Smartphone className="text-muted-foreground" strokeWidth={1.75} />
-              <Trans>Get the mobile app</Trans>
-            </a>
             {onInvite ? (
               <Button
                 variant="ghost"
@@ -342,35 +303,6 @@ export function SidebarFooter({
               >
                 <UserPlus className="text-muted-foreground" strokeWidth={1.75} />
                 <Trans>Invite friends</Trans>
-              </Button>
-            ) : null}
-            <a
-              className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
-              href="https://jeenora.com/docs/self-host"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <BookOpen className="text-muted-foreground" strokeWidth={1.75} />
-              <Trans>Docs</Trans>
-            </a>
-            <a
-              className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
-              href={CHANGELOG_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <History className="text-muted-foreground" strokeWidth={1.75} />
-              <Trans>Changelog</Trans>
-            </a>
-            {onFeedback ? (
-              <Button
-                variant="ghost"
-                size="lg"
-                className="w-full justify-start gap-2.5 font-normal"
-                onClick={onFeedback}
-              >
-                <MessageSquare className="text-muted-foreground" strokeWidth={1.75} />
-                <Trans>Send feedback</Trans>
               </Button>
             ) : null}
             <div className="my-1 border-t border-border" />

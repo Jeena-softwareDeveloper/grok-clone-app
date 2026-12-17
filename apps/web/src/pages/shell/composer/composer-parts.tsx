@@ -323,7 +323,8 @@ export function ComposerActions({
       } as CSSProperties)
     : undefined;
   const callLabel = voiceCall?.active ? t`Open call` : t`Start voice chat`;
-  const sendClassName = `brand-accent-surface shrink-0 rounded-full transition-transform active:scale-95 disabled:bg-primary-disabled disabled:text-foreground/30 disabled:opacity-100 ${sendColors ? "bg-chat-user text-chat-user-foreground hover:bg-chat-user/90" : ""}`;
+  const sendClassName =
+    "shrink-0 rounded-full bg-chat-user text-chat-user-foreground transition-transform hover:bg-chat-user/90 active:scale-95 disabled:bg-primary-disabled disabled:text-foreground/30 disabled:opacity-100";
   return (
     <div
       ref={actionsRef}

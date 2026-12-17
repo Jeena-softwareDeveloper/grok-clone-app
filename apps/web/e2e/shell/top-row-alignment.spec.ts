@@ -117,9 +117,7 @@ for (const shell of [false, true]) {
     const centreY = (await box(pill)).centreY;
     await expectIconButtons(
       [
-        page.getByTestId("minimize-bots-sidebar"),
         page.getByTestId("sidebar-search-trigger"),
-        page.getByRole("button", { name: "Activity" }),
         page.getByTestId("create-menu-trigger"),
         page.getByRole("button", { name: "Meetings" }),
         panelMore,

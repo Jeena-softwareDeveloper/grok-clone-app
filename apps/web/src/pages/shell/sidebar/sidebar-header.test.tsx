@@ -37,8 +37,7 @@ function renderHeader(mini = false) {
         mini={mini}
         createMenuOpen={false}
         setCreateMenuOpen={noop}
-        activityMode={false}
-        toggleActivityMode={noop}
+        onSearch={noop}
         setBotsSidebarCollapsedPref={noop}
         bots={[]}
         setMobileSidebarOpen={noop}
@@ -60,9 +59,14 @@ it.each([
 ] as const)("uses the compact header %s", (_surface, desktop) => {
   window.rakazoDesktop = desktop;
   const header = renderHeader();
-  const leadingActions = header.firstElementChild!;
-  expect(leadingActions.children).toHaveLength(1);
-  expect(leadingActions.firstElementChild?.getAttribute("aria-label")).toBe("Minimize bots");
+  const leading = header.firstElementChild!;
+  expect(leading.querySelector('[data-testid="jeenora-logo-greet"]')).not.toBeNull();
+  expect(header.textContent).not.toContain("Jeenora Desk");
+  expect(header.querySelector('[data-testid="sidebar-search-trigger"]')).not.toBeNull();
+  expect(header.querySelector('[data-testid="create-menu-trigger"]')).not.toBeNull();
+  expect(header.querySelector('[data-testid="minimize-bots-sidebar"]')).toBeNull();
+  expect(header.querySelector('[aria-label="Activity"]')).toBeNull();
+  expect(header.classList).toContain("h-14");
 
   const miniHeader = renderHeader(true);
   expect(miniHeader.classList).toContain("pt-0.5");

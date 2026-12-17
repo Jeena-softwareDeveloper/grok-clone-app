@@ -16,6 +16,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
   GroupAvatar,
+  resolvePersonaColorDef,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -30,6 +31,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 import { IconTooltip } from "../../../components/IconTooltip";
 import { useChatPreload } from "../../../lib/chat/preload-chats";
 import {
@@ -290,6 +292,10 @@ export function SidebarRoster({
                 const selected =
                   (item.kind === "bot" && !inGroup && active?.id === item.chat.id) ||
                   (item.kind === "group" && inGroup && activeGroup?.id === item.chat.id);
+                const selectedTint =
+                  selected && item.kind === "bot"
+                    ? resolvePersonaColorDef(item.chat.id, item.chat.color).hex
+                    : undefined;
                 const compact = botsSidebarDensity === "compact";
                 const workStatusLabel =
                   item.kind === "bot" ? rosterWorkStatusLabel(item.chat.status) : null;
@@ -447,6 +453,13 @@ export function SidebarRoster({
                         item.kind === "bot" ? `/app/${item.chat.id}` : `/app/g/${item.chat.id}`,
                       );
                     }}
+                    style={
+                      selectedTint
+                        ? ({
+                            "--selection-fill": `color-mix(in srgb, ${selectedTint} 22%, var(--sidebar))`,
+                          } as CSSProperties)
+                        : undefined
+                    }
                     // Focus the row so closing the menu returns focus here.
                     onContextMenu={(event) => event.currentTarget.focus()}
                     className={`flex items-center ${
@@ -545,7 +558,7 @@ export function SidebarRoster({
                             ) : !compact ? (
                               <span
                                 data-roster-time
-                                className="text-label font-medium text-foreground/70 tabular-nums"
+                                className="text-label font-medium text-muted-foreground tabular-nums"
                               >
                                 {formatRosterTime(item.chat.updatedAt)}
                               </span>

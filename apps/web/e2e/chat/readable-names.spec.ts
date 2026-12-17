@@ -99,16 +99,10 @@ test("legacy opaque names never appear in navigation, account, chats or Activity
     await captureScreenshot(page, testInfo, "readable-names-localized");
     await page.evaluate(() => localStorage.setItem("rakazo.uiLocale", "en"));
     await page.goto(`/app/${bot.id}`);
-    await rpc(page, "threads/send", { botId: bot.id, text: "keep working until I stop you" });
-    await page.getByRole("button", { name: "Activity", exact: true }).click();
-    await page.reload();
-    await expect(page.getByRole("status", { name: "Loading activity…" })).toBeHidden();
-    // Activity folds its Working section by default; open it so the run row is visible.
-    await page
-      .locator("aside")
-      .getByRole("button", { name: /^Working/ })
-      .click();
-    await expect(page.locator("aside").getByRole("button", { name: /^Bot, / })).toBeVisible();
+    await expect(page.getByTestId("bots-sidebar").getByText("Bot", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("bots-sidebar").getByText("Recent", { exact: true })).toHaveCount(
+      0,
+    );
     await expectReadableNames(page.locator("body"));
     await captureScreenshot(page, testInfo, "readable-names-activity");
   } finally {
