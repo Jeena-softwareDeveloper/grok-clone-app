@@ -42,7 +42,7 @@ function unconfiguredError(): ClientError {
  * (`category: "billing"`) and `DeploymentSettings.billingProvider`, falling back to
  * environment-configured billing when no database credential is enabled.
  */
-export class ConfiguredBillingProvider implements BillingProvider {
+class ConfiguredBillingProvider implements BillingProvider {
   private active: BillingProvider | undefined;
   private cacheKey: string | undefined;
   private refreshing: Promise<BillingProvider | undefined> | undefined;

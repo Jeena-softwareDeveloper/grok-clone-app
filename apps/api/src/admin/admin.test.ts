@@ -448,4 +448,72 @@ describe("admin config & credentials", () => {
     expect(saved.category).toBe("sandbox");
     expect(create).toHaveBeenCalledOnce();
   });
+
+  it("refreshes dynamic billing configuration when saving a billing credential", async () => {
+    const create = vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+      ...data,
+      lastError: null,
+      updatedAt: new Date("2026-12-17T00:00:00Z"),
+    }));
+    const upsertSettings = vi.fn(async () => ({}));
+    const tx = {
+      deploymentCredential: { updateMany: vi.fn(), create },
+      secretCleanup: { create: vi.fn().mockResolvedValue({}) },
+    };
+    const prisma = {
+      deploymentCredential: { updateMany: vi.fn(), create, findMany: vi.fn().mockResolvedValue([]) },
+      deploymentSettings: { upsert: upsertSettings, findUnique: vi.fn().mockResolvedValue(null) },
+      $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
+    } as unknown as PrismaClient;
+    const secrets = {
+      put: vi.fn().mockResolvedValue({ ciphertext: "sealed-rzp-1", keyId: "k1" }),
+      load: vi.fn().mockResolvedValue(
+        JSON.stringify({
+          kind: "api_key",
+          key: "rzp_test_1",
+          secondary: "sec_1",
+          webhookSecret: "whsec_1",
+        }),
+      ),
+      delete: vi.fn().mockResolvedValue(undefined),
+      isRemote: vi.fn().mockReturnValue(false),
+    };
+    const billingProvider = {
+      describe: vi.fn().mockReturnValue({
+        id: "razorpay",
+        name: "Razorpay",
+        capabilities: { trials: true, portal: false, modelCredits: true },
+      }),
+    } as unknown as BillingProvider;
+
+    const saved = await upsertAdminCredential(
+      {
+        prisma,
+        secrets: secrets as unknown as RouterDeps["secrets"],
+        jobs: undefined as unknown as RouterDeps["jobs"],
+        events: undefined as unknown as RouterDeps["events"],
+        billingProvider,
+      },
+      actor,
+      {
+        category: "billing",
+        provider: "razorpay",
+        label: "Razorpay Live",
+        secretValue: "rzp_test_1",
+        secondarySecret: "sec_1",
+        webhookSecret: "whsec_1",
+        enabled: true,
+        isDefault: true,
+        allowedModels: [],
+        priority: 10,
+      },
+    );
+
+    expect(saved.category).toBe("billing");
+    expect(upsertSettings).toHaveBeenCalledWith({
+      where: { id: "default" },
+      create: { id: "default", modelCreditsEnabled: true },
+      update: { modelCreditsEnabled: true },
+    });
+  });
 });
