@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import type {
   AgentHomeStore,
   ArtifactStore,
+  BillingProvider,
   JobPublisher,
   MediaGenerationProvider,
   MemoryStore,
@@ -189,6 +190,8 @@ export interface RouterDeps {
   };
   /** Present only when the deployment bills; self-hosted installs leave it unset. */
   billing?: BillingService;
+  /** Backing billing provider (supports live credential refresh from Admin → Credentials). */
+  billingProvider?: BillingProvider;
   email?: TransactionalEmailProvider;
   onEmailError?: (error: unknown) => void;
   speechSummary?: VoiceDeps["speechSummary"];

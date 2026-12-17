@@ -224,6 +224,7 @@ export {
 } from "./phone-calls/phone-call-service.js";
 export { configuredPhoneCalls } from "./phone-calls/telephony-provider.js";
 export * from "./providers/billing/billing-catalog.js";
+export * from "./providers/billing/configured-billing.js";
 export * from "./providers/billing/razorpay/razorpay-billing.js";
 export * from "./providers/billing/stripe/stripe-billing.js";
 export * from "./providers/cloud-agent/cursor/cursor-cloud-agent.js";

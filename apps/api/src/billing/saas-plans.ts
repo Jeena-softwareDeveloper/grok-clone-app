@@ -110,6 +110,9 @@ export async function listActiveSaasPlans(
   }));
 }
 
+export const SUSPENDED_ORGANIZATION_MESSAGE =
+  "This organization is suspended. Contact support or an administrator.";
+
 export async function isOrganizationSuspended(
   prisma: PrismaClient,
   organizationId: string,
@@ -121,6 +124,23 @@ export async function isOrganizationSuspended(
     }),
   );
   return Boolean(org?.suspendedAt);
+}
+
+/** Refuses work in Spaces whose organization was suspended by an operator. */
+export async function assertSpaceOrganizationNotSuspended(
+  prisma: Partial<Pick<PrismaClient, "space">>,
+  spaceId: string,
+): Promise<void> {
+  if (!prisma.space) return;
+  const row = await runAsSystem("check space organization suspension", () =>
+    prisma.space!.findUnique({
+      where: { id: spaceId },
+      select: { organization: { select: { suspendedAt: true } } },
+    }),
+  );
+  if (row?.organization?.suspendedAt) {
+    throw new ORPCError("FORBIDDEN", { message: SUSPENDED_ORGANIZATION_MESSAGE });
+  }
 }
 
 export async function syncCustomerPaymentRecords(

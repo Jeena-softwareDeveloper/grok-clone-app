@@ -55,6 +55,7 @@ import {
   withTransactionRetry,
 } from "@rakazo/db";
 import { assertRoutineModel } from "../bots/model-pins.js";
+import { assertSpaceOrganizationNotSuspended } from "../billing/saas-plans.js";
 import {
   lockPageRoutineAction,
   pageRoutineRevision,
@@ -178,6 +179,7 @@ export function routinesRoutes(ctx: RouterContext) {
     clientNonce: string | undefined,
     pageAction?: PageRoutineAction & { revision: string },
   ) {
+    await assertSpaceOrganizationNotSuspended(deps.prisma, actor.spaceId);
     const nonce = clientNonce ? routineTestRunNonce(actor, clientNonce) : undefined;
     // Access is checked first, so a retry can't return a run for a bot the caller lost.
     // A Page that was published again since the first try must not hide the run it started.

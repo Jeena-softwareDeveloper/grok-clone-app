@@ -33,6 +33,7 @@ import {
   createAgentHomeStore,
   createArtifactStore,
   createCloudAgentConnection,
+  createConfiguredBillingProvider,
   createConnectorRuntime,
   createDubPartnerProgram,
   createLifecycleEmailSender,
@@ -56,6 +57,7 @@ import {
   PostgresRealtimeFanout,
   piSessionsRoot,
   RazorpayBillingProvider,
+  refreshBillingProvider,
   RemoteDiskAgentHomeStore,
   RUN_DRAIN_MS,
   RunJobPublisher,
@@ -383,7 +385,15 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
           : stripeBilling
             ? new StripeBillingProvider(stripeBilling)
             : localBillingEmulator;
-  const billingProvider: BillingProvider | undefined = billingOverride ?? preferredBilling;
+  let billingProvider: BillingProvider | undefined = billingOverride;
+  if (!billingProvider) {
+    const configuredBilling = createConfiguredBillingProvider(prisma, secrets, {
+      envFallback: preferredBilling,
+      preferredEnvProvider: env.billingProvider,
+    });
+    await bestEffort("load deployment billing credentials", refreshBillingProvider(configuredBilling));
+    billingProvider = configuredBilling;
+  }
   // One instance: chat runs submit videos and, in single-process mode, background polls finish them.
   const mediaGeneration = createMediaGenerationProvider();
   const billing = await setupDeploymentBilling({
@@ -542,7 +552,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   const phoneCalls = await apiPhoneCalls({ ...foundation, jobs, notifications, env });
   const { runtime, executor, jobHandlers, messagingDelivery, teamChat, pageRevisions } =
     createRunRuntime(runtimeEnv, connectors, {
-      billingEnabled: modelCreditsEnabled,
+      billingEnabled: billingOverride ? modelCreditsEnabled : undefined,
       phoneCalls: phoneCalls.service,
       analytics,
       mediaGeneration,
@@ -740,6 +750,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     onEmailError,
     dataDir: env.dataDir,
     billing,
+    billingProvider,
     messagingInstallations,
     messagingDelivery,
     messaging: messagingRouterStatus(messaging, env.messagingOpenSignup, env.teamChatBotId),
@@ -922,7 +933,10 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
         ),
         messaging: Boolean(messaging),
         email: email?.describe().id ?? null,
-        billing: billingProvider?.describe().id ?? null,
+        billing:
+          billingProvider && billingProvider.describe().id !== "unconfigured"
+            ? billingProvider.describe().id
+            : null,
         jobs: env.wakeupDriver,
         realtime: realtime.describe().id,
         secrets: secrets.describe(),

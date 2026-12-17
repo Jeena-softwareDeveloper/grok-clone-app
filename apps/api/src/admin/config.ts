@@ -2,7 +2,9 @@ import { BILLING_PROVIDER_CATALOG } from "@rakazo/adapters";
 import type { AdminConfig, AdminConfigUpdate } from "@rakazo/contracts";
 import { signupsOpen } from "@rakazo/core";
 import { deploymentModelChangesScope, recordSecurityEvent, runAsSystem } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import type { RouterDeps } from "../router.js";
+import { syncBillingConfiguration } from "./credentials.js";
 
 export async function getAdminConfig(
   deps: Pick<RouterDeps, "prisma" | "billing" | "env">,
@@ -43,7 +45,7 @@ export async function getAdminConfig(
 }
 
 export async function updateAdminConfig(
-  deps: Pick<RouterDeps, "prisma" | "billing" | "events" | "env">,
+  deps: Pick<RouterDeps, "prisma" | "billing" | "billingProvider" | "events" | "env">,
   actor: { userId: string; spaceId: string },
   input: AdminConfigUpdate,
 ): Promise<AdminConfig> {
@@ -97,5 +99,8 @@ export async function updateAdminConfig(
     metadata: { action: "admin.config.update", ...input },
   });
   void deps.events?.publishSpaceChange?.(deploymentModelChangesScope, "deploymentModel");
+  if (input.billingProvider !== undefined || input.billingCurrency !== undefined) {
+    await bestEffort("refresh admin billing provider", syncBillingConfiguration(deps));
+  }
   return getAdminConfig(deps);
 }

@@ -7,6 +7,7 @@ import {
   decryptDeploymentCredentialSecret,
   finishSecretCleanup,
   recordSecretCleanup,
+  refreshBillingProvider,
   refreshComputerProvider,
   savedSecretIn,
   verifyCatalogProviderApiKey,
@@ -117,8 +118,28 @@ export async function listAdminCredentials(deps: Pick<RouterDeps, "prisma">): Pr
   };
 }
 
+export async function syncBillingConfiguration(
+  deps: Pick<RouterDeps, "prisma" | "billingProvider">,
+): Promise<void> {
+  if (!deps.billingProvider) return;
+  await refreshBillingProvider(deps.billingProvider);
+  const modelCreditsEnabled = deps.billingProvider.describe().capabilities.modelCredits === true;
+  if ("deploymentSettings" in deps.prisma && deps.prisma.deploymentSettings) {
+    await runAsSystem("sync billing modelCreditsEnabled", () =>
+      deps.prisma.deploymentSettings.upsert({
+        where: { id: "default" },
+        create: { id: "default", modelCreditsEnabled },
+        update: { modelCreditsEnabled },
+      }),
+    );
+  }
+}
+
 export async function upsertAdminCredential(
-  deps: Pick<RouterDeps, "prisma" | "secrets" | "jobs" | "events" | "modelConnectionFetch"> & {
+  deps: Pick<
+    RouterDeps,
+    "prisma" | "secrets" | "jobs" | "events" | "modelConnectionFetch" | "billingProvider"
+  > & {
     sandbox?: RouterDeps["sandbox"];
   },
   actor: { userId: string; spaceId: string },
@@ -307,11 +328,14 @@ export async function upsertAdminCredential(
   if (saved.category === "sandbox" && deps.sandbox) {
     await bestEffort("refresh admin sandbox provider", refreshComputerProvider(deps.sandbox));
   }
+  if (saved.category === "billing") {
+    await bestEffort("refresh admin billing provider", syncBillingConfiguration(deps));
+  }
   return credentialDto(saved);
 }
 
 export async function deleteAdminCredential(
-  deps: Pick<RouterDeps, "prisma" | "secrets" | "jobs" | "events"> & {
+  deps: Pick<RouterDeps, "prisma" | "secrets" | "jobs" | "events" | "billingProvider"> & {
     sandbox?: RouterDeps["sandbox"];
   },
   actor: { userId: string; spaceId: string },
@@ -341,6 +365,9 @@ export async function deleteAdminCredential(
   void deps.events?.publishSpaceChange?.(deploymentModelChangesScope, "deploymentModel");
   if (removed.category === "sandbox" && deps.sandbox) {
     await bestEffort("refresh admin sandbox provider", refreshComputerProvider(deps.sandbox));
+  }
+  if (removed.category === "billing") {
+    await bestEffort("refresh admin billing provider", syncBillingConfiguration(deps));
   }
   return { ok: true };
 }

@@ -208,7 +208,7 @@ export function createBillingService(deps: {
   const returnUrl = `${deps.webOrigin}${BILLING_RETURN_PATH}`;
   const nativeReturnUrl = (client: BillingClient) =>
     client ? `${returnUrl}?client=${client}` : null;
-  const modelCredits = provider.describe().capabilities.modelCredits === true;
+  const isModelCredits = () => provider.describe().capabilities.modelCredits === true;
   const referrals = createReferrals(deps);
   const partnerSales = createPartnerSales({ ...deps, program: deps.partnerProgram });
   const { reportCancellation, reportPlanChange, reportCreditsConnected } = createBillingReporter({
@@ -283,7 +283,7 @@ export function createBillingService(deps: {
   }
 
   async function pullSnapshot(customerId: string): Promise<void> {
-    if (modelCredits && provider.listCreditPurchases) {
+    if (isModelCredits() && provider.listCreditPurchases) {
       const account = await prisma.billingAccount.findUnique({ where: { customerId } });
       if (account) {
         const listCreditPurchases = provider.listCreditPurchases.bind(provider);
@@ -332,7 +332,7 @@ export function createBillingService(deps: {
       }
     if (live && subscriptionStarted(previous, live))
       await schedulePlanStartEmails(
-        { schedule: deps.scheduleLifecycleEmail, modelCredits, ownerUserId },
+        { schedule: deps.scheduleLifecycleEmail, modelCredits: isModelCredits(), ownerUserId },
         previous.organizationId,
         live,
       );
@@ -342,7 +342,7 @@ export function createBillingService(deps: {
       "sync payment records",
       syncCustomerPaymentRecords(prisma, provider, customerId, previous.organizationId),
     );
-    if (!modelCredits || !live) return;
+    if (!isModelCredits() || !live) return;
     // A newly paid own-key plan becomes the funding, wherever its checkout returned.
     if (
       live.byokPlan &&
@@ -541,9 +541,14 @@ export function createBillingService(deps: {
   });
 
   return {
-    modelCreditsEnabled: modelCredits,
+    get modelCreditsEnabled() {
+      return isModelCredits();
+    },
     referralsEnabled: referrals.enabled,
-    providerId: provider.describe().id,
+    get providerId() {
+      const id = provider.describe().id;
+      return id === "unconfigured" ? undefined : id;
+    },
     refundPayment: (input) => runRefundPayment(provider, input),
     async selectFunding(actor, funding, client, interval, tier) {
       const { organizationId } = await managedOrganization(actor);
@@ -577,7 +582,7 @@ export function createBillingService(deps: {
     },
 
     async purchaseCredits(actor, { client, ...input }) {
-      if (!modelCredits || !provider.createCreditCheckout) throw new ORPCError("NOT_FOUND");
+      if (!isModelCredits() || !provider.createCreditCheckout) throw new ORPCError("NOT_FOUND");
       if (deps.managedModelsAvailable === false) throw new ORPCError("PRECONDITION_FAILED");
       const { organizationId } = await managedOrganization(actor);
       const account = await billingAccountFor(actor, organizationId);
@@ -613,7 +618,7 @@ export function createBillingService(deps: {
     },
 
     async setMonthlyCredits(actor, amountCents, expectedAmountCents) {
-      if (!modelCredits) throw new ORPCError("NOT_FOUND");
+      if (!isModelCredits()) throw new ORPCError("NOT_FOUND");
       await changeMonthlyCreditAmount({ prisma, provider, managedOrganization, sync }, actor, {
         amountCents,
         expectedAmountCents,
@@ -624,20 +629,20 @@ export function createBillingService(deps: {
     async computerUsage(actor) {
       const { organizationId, isOwner } = await organization(actor);
       if (!isOwner) throw new ORPCError("FORBIDDEN");
-      if (!modelCredits || !deps.sandbox) return { computers: [], otherHours: 0 };
+      if (!isModelCredits() || !deps.sandbox) return { computers: [], otherHours: 0 };
       return readComputerUsage(prisma, deps.sandbox, organizationId, actor.spaceId);
     },
 
     ...createComputerSizes({
       prisma,
       realtime: deps.realtime,
-      sizable: () => modelCredits && supportsComputerSizing() === true,
+      sizable: () => isModelCredits() && supportsComputerSizing() === true,
       organization,
       managedOrganization,
     }),
 
     async modelFundingAccess(actor) {
-      if (!modelCredits) {
+      if (!isModelCredits()) {
         return { creditsAvailable: false, creditPurchasesEnabled: false };
       }
       const { organizationId, isOwner } = await organization(actor);
@@ -665,7 +670,7 @@ export function createBillingService(deps: {
     },
 
     async status(actor) {
-      if (modelCredits) {
+      if (isModelCredits()) {
         const { organizationId, isOwner } = await organization(actor);
         if (isOwner)
           await applyAccessGrants(prisma, { ...actor, organizationId }).catch((error) =>
@@ -818,7 +823,7 @@ export function createBillingService(deps: {
 
     async checkout(actor, client, interval, tier) {
       const { organizationId } = await managedOrganization(actor);
-      if (modelCredits) return byokCheckout(actor, organizationId, client, interval, tier);
+      if (isModelCredits()) return byokCheckout(actor, organizationId, client, interval, tier);
       let account = await billingAccountForOrganization(prisma, organizationId);
       if (account) {
         // Decide from the provider, not a snapshot a missed webhook may have left stale.

@@ -14,7 +14,9 @@ export function mountBillingRoutes(
   app: Hono,
   deps: {
     billing: BillingService;
-    provider: Pick<BillingProvider, "parseWebhook" | "customerForPayment">;
+    provider: Pick<BillingProvider, "parseWebhook" | "customerForPayment"> & {
+      refresh?: () => Promise<unknown>;
+    };
     webOrigin: string;
     authenticate: (request: Request) => Promise<Actor | null>;
   },
@@ -23,6 +25,7 @@ export function mountBillingRoutes(
   app.post(BILLING_WEBHOOK_PATH, async (c) => {
     const raw = await readBoundedBody(c.req.raw, BILLING_WEBHOOK_MAX_BODY_BYTES);
     if (raw === null) return c.json({ error: "Payload too large" }, 413);
+    if (deps.provider.refresh) await deps.provider.refresh();
     const parsed = deps.provider.parseWebhook(raw, c.req.raw.headers);
     if (parsed === null) return c.json({ error: "Invalid signature" }, 400);
     if (parsed === "ignored") return c.json({ ok: true });

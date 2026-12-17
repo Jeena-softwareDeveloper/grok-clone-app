@@ -5,6 +5,7 @@ import type { Actor } from "@rakazo/contracts";
 import { AttachmentValidationError, ClientError, MODEL_REQUIRED_SEND_ERROR } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import { assertTeachingSendAllowed } from "../bots/taught-skills.js";
+import { SUSPENDED_ORGANIZATION_MESSAGE } from "../billing/saas-plans.js";
 import type { RouterDeps } from "../router.js";
 import { botsRunOwnModels, modelSetup } from "../routes/shared.js";
 import { assertShownThread } from "./chat-moved.js";
@@ -36,6 +37,9 @@ export async function sendAsUser(
   nativeSessionId?: string,
 ) {
   const setup = await modelSetup(deps, actor);
+  if (setup.suspended && !isStopMessage(input)) {
+    throw new ClientError("FORBIDDEN", SUSPENDED_ORGANIZATION_MESSAGE);
+  }
   const target = await resolveThreadTarget(deps.prisma, actor, input);
   assertShownThread(target, input.expectedThreadId);
   // A bot with its own runnable model needs no main model, and stopping work needs none.

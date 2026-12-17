@@ -38,6 +38,7 @@ import {
   withTransactionRetry,
 } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
+import { assertSpaceOrganizationNotSuspended } from "../billing/saas-plans.js";
 import { HANG_UP_PROMPT } from "../bots/hidden-turns.prompt.js";
 import { assertTeachingSendAllowed, teachingHoldsChat } from "../bots/taught-skills.js";
 import {
@@ -158,6 +159,9 @@ export function threadsRoutes(ctx: RouterContext) {
     return result;
   };
   const answerCard = async (actor: Actor, threadId: string, input: CardAnswer) => {
+    if (!input.dismiss) {
+      await assertSpaceOrganizationNotSuspended(deps.prisma, actor.spaceId);
+    }
     const firstBotIntroMethod = deps.analytics
       ? await bestEffort(
           "classify first-bot intro card answer",
@@ -433,6 +437,7 @@ export function threadsRoutes(ctx: RouterContext) {
       }),
       retry: authed.threads.retry.handler(async ({ context, input }) => {
         const { actor } = context;
+        await assertSpaceOrganizationNotSuspended(deps.prisma, actor.spaceId);
         const target = await resolveThreadTarget(deps.prisma, actor, input);
         return retryThreadRun(deps, actor, target, input.runId);
       }),
