@@ -32,7 +32,7 @@ type ComputerOverlayProps = {
   teachBusy: boolean;
   hasControl: boolean;
   composerRunning: boolean;
-  sending: boolean;
+  stopping: boolean;
   booting: boolean;
   sendError: string | null;
   embeddedScreenUrl: string | null;
@@ -59,7 +59,7 @@ export function ComputerOverlay({
   teachBusy,
   hasControl,
   composerRunning,
-  sending,
+  stopping,
   booting,
   sendError,
   embeddedScreenUrl,
@@ -138,7 +138,7 @@ export function ComputerOverlay({
                 aria-label={t`Stop`}
                 data-testid="computer-overlay-stop"
                 onClick={() => void onStopRun()}
-                disabled={sending}
+                disabled={stopping}
               >
                 <Trans>Stop</Trans>
               </Button>
