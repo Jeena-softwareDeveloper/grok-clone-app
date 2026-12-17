@@ -15,6 +15,12 @@ SIGNUP_ALLOWLIST=you@example.com,@company.com
 Server configuration belongs in the operator's environment. App accounts cannot change signup policy,
 server integration credentials, or deployment updates, and cannot read deployment security logs.
 
+Set `BLOCK_DISPOSABLE_EMAILS=true` and restart the API to reject new registrations on known disposable email domains. The default is off. Password, email code and social or OIDC signup use the same exact domain check, even when OIDC bypasses the allowlist. Existing users can still sign in. A blocked email code request returns the usual success response without sending mail.
+
+The API checks a bundled snapshot offline. A domain must appear on at least two of [Disposable Email Domains](https://github.com/disposable-email-domains/disposable-email-domains) (CC0), [Disposable](https://github.com/disposable/disposable-email-domains) (MIT) and [FakeFilter](https://github.com/7c/fakefilter) (BSD-3-Clause). To refresh it, run `node scripts/update-disposable-domains.mjs` and review the changes for false positives before committing.
+
+Only the server operator can change signup policy or grant server admin access. Organization roles and signup order never grant server privileges.
+
 The first account to sign up gets no special rights. Two kinds of admin exist, and neither can
 change server configuration:
 

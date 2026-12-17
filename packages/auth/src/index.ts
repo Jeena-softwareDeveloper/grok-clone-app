@@ -73,6 +73,7 @@ import type { OidcConfig } from "./oidc.js";
 import { isCurrentOidcAccount, oidcDiscovery } from "./oidc.js";
 import { passkeyRelyingParty } from "./passkey.js";
 import { PHONE_PAIRING_CODE_PREFIX, phonePairing } from "./phone-pairing.js";
+import { signupAdmission } from "./signup/admission.js";
 import type { AppleProviderConfig, GoogleProviderConfig, SocialAuthConfig } from "./social.js";
 import {
   appleUserInfo,
@@ -136,6 +137,7 @@ export interface AuthEnv {
   webOrigin: string;
   signupsEnabled: string | undefined;
   signupAllowlist: string | undefined;
+  blockDisposableEmails?: boolean;
   /** When set, only a request it accepts may create an account, whatever the signup policy. */
   admitsSignup?: (headers: Headers | undefined) => boolean;
   /** False on desktop `This computer` stacks while phone access is turned off. */
@@ -272,11 +274,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     }
   };
   const discovery = env.oidc ? oidcDiscovery(env.oidc) : undefined;
-  /** The signup policy as it applies to the request asking. */
-  const admission = (headers: Headers | undefined) => {
-    const policy = signupPolicyFromEnv(env);
-    return env.admitsSignup && !env.admitsSignup(headers) ? { ...policy, enabled: false } : policy;
-  };
+  const { admission, signupEmailAllowed } = signupAdmission(env);
   /** The directory provisioned this account, so it is admitted whatever the signup policy. */
   const provisioned = async (userId: string) =>
     Boolean(env.directoryProvisioning) &&
@@ -472,7 +470,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
           const policy = admission(ctx?.headers);
           const bypassAllowlist = providerId === "oidc" && env.oidc?.allowSignupBypass;
           if (!policy.enabled) return { error: "REGISTRATION_CLOSED" };
-          if (!bypassAllowlist && !emailAllowed(email, policy.allowlist))
+          if (!signupEmailAllowed(email, bypassAllowlist ? [] : policy.allowlist))
             return { error: "EMAIL_NOT_ALLOWED" };
           if (!verified && (builtinSocial || (!bypassAllowlist && policy.allowlist.length > 0)))
             return { error: "EMAIL_VERIFICATION_REQUIRED" };
@@ -696,7 +694,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
             .toLowerCase();
           if (!(await ctx.context.internalAdapter.findUserByEmail(email))) {
             const policy = admission(ctx.headers);
-            if (!policy.enabled || !emailAllowed(email, policy.allowlist)) {
+            if (!policy.enabled || !signupEmailAllowed(email, policy.allowlist)) {
               if (ctx.path === SEND_SIGN_IN_CODE_PATH) return ctx.json({ success: true });
               throw new APIError("BAD_REQUEST", { code: "INVALID_OTP", message: "Invalid OTP" });
             }
@@ -717,7 +715,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
             });
           }
           const email = String(ctx.body?.email ?? "");
-          if (!emailAllowed(email, policy.allowlist)) {
+          if (!signupEmailAllowed(email, policy.allowlist)) {
             throw new APIError("BAD_REQUEST", {
               code: "EMAIL_NOT_ALLOWED",
               message: "Email is not allowed to register",
