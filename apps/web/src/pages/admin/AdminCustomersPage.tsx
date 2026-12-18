@@ -1,5 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { AdminCustomerFilter, ByokTier } from "@rakazo/contracts";
+import type {
+  AdminCustomerFilter,
+  AdminCustomerPlanStatus,
+  AdminCustomerRow,
+  ByokTier,
+} from "@rakazo/contracts";
 import {
   Badge,
   Button,
@@ -28,7 +33,7 @@ import {
   ToggleGroupItem,
   toast,
 } from "@rakazo/ui-web";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Notice } from "../../components/Notice";
@@ -40,23 +45,52 @@ import { formatCreditCents, formatMinorMoney, formatShortDate } from "./format";
 const FILTERS: readonly AdminCustomerFilter[] = [
   "all",
   "paid",
-  "free",
   "trialing",
+  "complimentary",
+  "free",
   "past_due",
   "suspended",
 ];
 
-function badgeForStatus(status: string): "default" | "secondary" | "destructive" | "outline" {
+function badgeForStatus(
+  status: AdminCustomerPlanStatus,
+): "default" | "secondary" | "destructive" | "outline" {
   if (status === "paid") return "default";
   if (status === "suspended" || status === "past_due") return "destructive";
-  if (status === "trialing") return "secondary";
+  if (status === "trialing" || status === "complimentary") return "secondary";
   return "outline";
+}
+
+function PlanStatus({
+  plan,
+  statusLabels,
+  tierLabel,
+}: {
+  plan: Pick<AdminCustomerRow, "planStatus" | "planTier" | "compExpiresAt">;
+  statusLabels: Record<AdminCustomerPlanStatus, string>;
+  tierLabel: (tier: string) => string;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Badge variant={badgeForStatus(plan.planStatus)}>{statusLabels[plan.planStatus]}</Badge>
+      {plan.planTier ? (
+        <span className="text-body-xs text-muted-foreground">
+          {plan.compExpiresAt && plan.planStatus === "complimentary" ? (
+            <Trans>
+              {tierLabel(plan.planTier)} until {formatShortDate(plan.compExpiresAt)}
+            </Trans>
+          ) : (
+            tierLabel(plan.planTier)
+          )}
+        </span>
+      ) : null}
+    </div>
+  );
 }
 
 export function AdminCustomersPage() {
   const { t } = useLingui();
   const queries = useSpaceQueries();
-  const queryClient = useQueryClient();
 
   const [filter, setFilter] = useState<AdminCustomerFilter>("all");
   const [search, setSearch] = useState("");
@@ -68,10 +102,6 @@ export function AdminCustomersPage() {
   const [grantMonths, setGrantMonths] = useState("1");
   const [suspendReason, setSuspendReason] = useState("");
   const [confirmSuspendOpen, setConfirmSuspendOpen] = useState(false);
-
-  const listQueryKey = queries.admin.customers.list.queryKey({
-    input: { filter, search: search || undefined, limit: 100 },
-  });
 
   const summaryQuery = useQuery(queries.admin.dashboard.summary.queryOptions());
   const summary = summaryQuery.data;
@@ -100,21 +130,15 @@ export function AdminCustomersPage() {
     enabled: Boolean(selectedOrgId),
   });
 
-  const invalidateCustomer = async () => {
-    await queryClient.invalidateQueries({ queryKey: listQueryKey });
-    if (selectedOrgId) {
-      await queryClient.invalidateQueries({
-        queryKey: queries.admin.customers.get.queryKey({
-          input: { organizationId: selectedOrgId },
-        }),
-      });
-    }
-    await queryClient.invalidateQueries({
-      queryKey: queries.admin.dashboard.summary.queryKey(),
-    });
-  };
+  // Every filter's list, the open customer and the summary cards all read the changed customer.
+  const stale = [
+    queries.admin.customers.list.key(),
+    queries.admin.customers.get.key(),
+    queries.admin.dashboard.summary.key(),
+  ];
 
   const adjustSave = useSave<void>({
+    stale,
     save: async (_input, rpc) => {
       if (!selectedOrgId) return;
       const cents = Math.round(Number(creditDeltaDollars) * 100);
@@ -128,17 +152,20 @@ export function AdminCustomersPage() {
       });
     },
     failed: t`Could not adjust credits.`,
-    onSaved: async () => {
+    onSaved: () => {
       toast.success(t`Credits updated`);
       setCreditReason("");
-      await invalidateCustomer();
     },
   });
 
   const planSave = useSave<void>({
+    stale,
     save: async (_input, rpc) => {
       if (!selectedOrgId) return;
-      const freeMonths = Math.max(0, Math.round(Number(grantMonths) || 0));
+      const freeMonths = Math.round(Number(grantMonths));
+      if (!Number.isFinite(freeMonths) || freeMonths < 1) {
+        throw new Error(t`Enter at least one month of access.`);
+      }
       await rpc.admin.customers.setPlan({
         organizationId: selectedOrgId,
         tier: grantTier,
@@ -147,25 +174,23 @@ export function AdminCustomersPage() {
       });
     },
     failed: t`Could not update plan.`,
-    onSaved: async () => {
-      toast.success(t`Plan updated`);
-      await invalidateCustomer();
-    },
+    onSaved: () => toast.success(t`Plan updated`),
   });
 
-  const syncSave = useSave<void>({
+  const syncSave = useSave<void, boolean>({
+    stale,
     save: async (_input, rpc) => {
-      if (!selectedOrgId) return;
-      await rpc.admin.customers.syncBilling({ organizationId: selectedOrgId });
+      if (!selectedOrgId) return false;
+      const { synced } = await rpc.admin.customers.syncBilling({ organizationId: selectedOrgId });
+      return synced;
     },
     failed: t`Could not sync billing.`,
-    onSaved: async () => {
-      toast.success(t`Billing synced`);
-      await invalidateCustomer();
-    },
+    onSaved: (synced) =>
+      synced ? toast.success(t`Billing synced`) : toast.success(t`No paid subscription to sync`),
   });
 
   const suspendSave = useSave<{ suspended: boolean }>({
+    stale,
     save: async (input, rpc) => {
       if (!selectedOrgId) return;
       await rpc.admin.customers.setSuspended({
@@ -175,22 +200,39 @@ export function AdminCustomersPage() {
       });
     },
     failed: t`Could not update account status.`,
-    onSaved: async (_saved, input) => {
+    onSaved: (_saved, input) => {
       setConfirmSuspendOpen(false);
       setSuspendReason("");
       toast.success(input.suspended ? t`Organization suspended` : t`Organization restored`);
-      await invalidateCustomer();
     },
   });
 
-  const filterLabels: Record<AdminCustomerFilter, string> = {
-    all: t`All`,
+  const statusLabels: Record<AdminCustomerPlanStatus, string> = {
     paid: t`Paid`,
-    free: t`Free`,
     trialing: t`Trialing`,
+    complimentary: t`Complimentary`,
+    free: t`Free`,
     past_due: t`Past due`,
+    canceled: t`Canceled`,
     suspended: t`Suspended`,
   };
+  const filterLabels: Record<AdminCustomerFilter, string> = {
+    all: t`All`,
+    paid: statusLabels.paid,
+    trialing: statusLabels.trialing,
+    complimentary: statusLabels.complimentary,
+    free: statusLabels.free,
+    past_due: statusLabels.past_due,
+    suspended: statusLabels.suspended,
+  };
+  const tierLabels: Record<string, string> = {
+    credits: t`Credits`,
+    standard: t`Standard`,
+    pro: t`Pro`,
+    max: t`Max`,
+    ultra: t`Ultra`,
+  };
+  const tierLabel = (tier: string) => tierLabels[tier] ?? tier;
 
   return (
     <AdminLayout
@@ -238,25 +280,29 @@ export function AdminCustomersPage() {
             }
           />
           <AdminStatCard
-            label={t`Paid & trialing`}
-            value={String((summary?.paidCustomers ?? 0) + (summary?.trialingCustomers ?? 0))}
+            label={t`Active plans`}
+            value={
+              summary
+                ? String(
+                    summary.paidCustomers +
+                      summary.trialingCustomers +
+                      summary.complimentaryCustomers,
+                  )
+                : "—"
+            }
             sub={
               summary
-                ? t`${summary.paidCustomers} paid, ${summary.trialingCustomers} trialing, ${summary.freeUsers} free`
+                ? t`${summary.paidCustomers} paid, ${summary.trialingCustomers} trialing, ${summary.complimentaryCustomers} complimentary`
                 : t`${filterLabels[filter]} view`
             }
           />
           <AdminStatCard
             label={t`Total revenue`}
-            value={
-              summary
-                ? formatMinorMoney(summary.totalRevenueMinor, summary.currency)
-                : formatCreditCents(visibleWalletCents)
-            }
+            value={summary ? formatMinorMoney(summary.totalRevenueMinor, summary.currency) : "—"}
             sub={
               summary
-                ? t`${formatCreditCents(summary.outstandingCreditCents)} wallet balance`
-                : t`${formatCreditCents(visibleWalletCents)} in view`
+                ? t`${formatCreditCents(summary.outstandingCreditCents)} in AI credits`
+                : t`${formatCreditCents(visibleWalletCents)} in AI credits`
             }
           />
           <AdminStatCard
@@ -295,7 +341,7 @@ export function AdminCustomersPage() {
                     <Trans>Status</Trans>
                   </TableHead>
                   <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                    <Trans>Wallet</Trans>
+                    <Trans>AI credits</Trans>
                   </TableHead>
                   <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>30d burn</Trans>
@@ -325,12 +371,7 @@ export function AdminCustomersPage() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-1.5">
-                        <Badge variant={badgeForStatus(row.planStatus)}>{row.planStatus}</Badge>
-                        {row.planTier ? (
-                          <span className="text-body-xs text-muted-foreground">{row.planTier}</span>
-                        ) : null}
-                      </div>
+                      <PlanStatus plan={row} statusLabels={statusLabels} tierLabel={tierLabel} />
                     </TableCell>
                     <TableCell className="tabular-nums">
                       {formatCreditCents(row.creditBalanceCents)}
@@ -401,9 +442,11 @@ export function AdminCustomersPage() {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <Badge variant={badgeForStatus(detailQuery.data.planStatus)}>
-                    {detailQuery.data.planStatus}
-                  </Badge>
+                  <PlanStatus
+                    plan={detailQuery.data}
+                    statusLabels={statusLabels}
+                    tierLabel={tierLabel}
+                  />
                   <Button
                     variant="secondary"
                     size="sm"
@@ -497,7 +540,7 @@ export function AdminCustomersPage() {
                         id="admin-grant-months"
                         size="sm"
                         type="number"
-                        min={0}
+                        min={1}
                         max={120}
                         value={grantMonths}
                         onChange={(e) => setGrantMonths(e.target.value)}

@@ -10,9 +10,10 @@ type BillingPrisma = Partial<Pick<PrismaClient, "deploymentCredential" | "deploy
 
 const UNCONFIGURED_DESCRIPTOR = {
   id: "unconfigured",
-  name: "Billing (unconfigured)",
+  contractVersion: "1",
+  adapterVersion: "0.1.0",
   capabilities: { trials: false, portal: false, modelCredits: false },
-} as const;
+};
 
 const OPTIONAL_BILLING_METHODS = new Set<keyof BillingProvider>([
   "createCreditCheckout",
@@ -32,7 +33,7 @@ const OPTIONAL_BILLING_METHODS = new Set<keyof BillingProvider>([
 
 function unconfiguredError(): ClientError {
   return new ClientError(
-    "PRECONDITION_FAILED",
+    "SERVICE_UNAVAILABLE",
     "Billing provider is not configured. Add Razorpay or Stripe credentials in Admin → Credentials.",
   );
 }
@@ -126,9 +127,7 @@ class ConfiguredBillingProvider implements BillingProvider {
     const providerId = match.provider.toLowerCase();
     if (providerId === "razorpay") {
       if (!secret.secondary || !secret.webhookSecret) {
-        throw new Error(
-          "Razorpay credential requires Key ID, Key Secret, and Webhook Secret.",
-        );
+        throw new Error("Razorpay credential requires Key ID, Key Secret, and Webhook Secret.");
       }
       const rawKey = secret.key.trim();
       const rawSecondary = secret.secondary.trim();
@@ -220,7 +219,10 @@ class ConfiguredBillingProvider implements BillingProvider {
       const provider = await this.requireProvider();
       const fn = provider[method] as ((...a: unknown[]) => unknown) | undefined;
       if (typeof fn !== "function") {
-        throw new ClientError("NOT_FOUND", "Operation is not supported by the active billing provider.");
+        throw new ClientError(
+          "NOT_FOUND",
+          "Operation is not supported by the active billing provider.",
+        );
       }
       return fn.apply(provider, args);
     }) as BillingProvider[K];

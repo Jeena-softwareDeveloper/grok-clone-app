@@ -7,6 +7,8 @@ import type {
   AdminCustomerRow,
   AdminCustomerSetPlanInput,
 } from "@rakazo/contracts";
+import { ByokTierSchema } from "@rakazo/contracts";
+import type { Prisma } from "@rakazo/db";
 import {
   creditAccount,
   extendByokFreePeriod,
@@ -20,17 +22,122 @@ import {
 import type { RouterDeps } from "../router.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const PAST_DUE_STATUSES = ["past_due", "unpaid"];
+/** Subscription states that decide the plan ahead of a complimentary grant. */
+const SUBSCRIBED_STATUSES = ["trialing", "active", ...PAST_DUE_STATUSES];
+const REVENUE_PAYMENT_STATUSES = ["captured", "partially_refunded", "refunded"];
 
-function derivePlanStatus(
-  suspendedAt: Date | null,
-  billingStatus: string | null | undefined,
-): AdminCustomerRow["planStatus"] {
-  if (suspendedAt) return "suspended";
-  if (billingStatus === "trialing") return "trialing";
-  if (billingStatus === "past_due" || billingStatus === "unpaid") return "past_due";
-  if (billingStatus === "canceled") return "canceled";
-  if (billingStatus && hasBillingAccess(billingStatus)) return "paid";
-  return "free";
+type CustomerPlanSource = {
+  suspendedAt: Date | null;
+  billing: {
+    status: string | null;
+    byokTier: string | null;
+    creditAmountCents: number | null;
+  } | null;
+  modelCredits: {
+    byokFreeUntil: Date | null;
+    freeByokTiers: readonly { tier: string; expiresAt: Date }[];
+  } | null;
+};
+
+export const CUSTOMER_PLAN_SELECT = {
+  suspendedAt: true,
+  billing: { select: { status: true, byokTier: true, creditAmountCents: true } },
+  modelCredits: {
+    select: {
+      balanceMicros: true,
+      byokFreeUntil: true,
+      freeByokTiers: { select: { tier: true, expiresAt: true } },
+    },
+  },
+} as const;
+
+/** The plan a customer has now: a subscription first, then a running complimentary grant. */
+export function customerPlan(
+  org: CustomerPlanSource,
+  now = new Date(),
+): Pick<AdminCustomerRow, "planStatus" | "planTier" | "compExpiresAt"> {
+  const status = org.billing?.status ?? null;
+  const compUntil =
+    org.modelCredits?.byokFreeUntil && org.modelCredits.byokFreeUntil > now
+      ? org.modelCredits.byokFreeUntil
+      : null;
+  const subscribed = status !== null && SUBSCRIBED_STATUSES.includes(status);
+  const comp = compUntil !== null && !subscribed;
+  const compTier = () =>
+    [...ByokTierSchema.options]
+      .reverse()
+      .find((tier) =>
+        org.modelCredits?.freeByokTiers.some(
+          (grant) => grant.tier === tier && grant.expiresAt > now,
+        ),
+      ) ?? "standard";
+  const planTier = hasBillingAccess(status)
+    ? org.billing?.creditAmountCents
+      ? "credits"
+      : (org.billing?.byokTier ?? "standard")
+    : comp
+      ? compTier()
+      : null;
+  const planStatus = org.suspendedAt
+    ? "suspended"
+    : status === "trialing"
+      ? "trialing"
+      : hasBillingAccess(status)
+        ? "paid"
+        : status && PAST_DUE_STATUSES.includes(status)
+          ? "past_due"
+          : comp
+            ? "complimentary"
+            : status === "canceled"
+              ? "canceled"
+              : "free";
+  return { planStatus, planTier, compExpiresAt: compUntil?.toISOString() ?? null };
+}
+
+/** Narrows the query to the filter; rows are still checked against `customerPlan`. */
+function planFilterWhere(
+  filter: AdminCustomerFilter,
+  now: Date,
+): Prisma.OrganizationWhereInput | undefined {
+  const comp = { modelCredits: { is: { byokFreeUntil: { gt: now } } } };
+  const billingIn = (statuses: string[]) => ({ billing: { is: { status: { in: statuses } } } });
+  switch (filter) {
+    case "all":
+      return undefined;
+    case "suspended":
+      return { suspendedAt: { not: null } };
+    case "paid":
+      return { suspendedAt: null, ...billingIn(["active"]) };
+    case "trialing":
+      return { suspendedAt: null, ...billingIn(["trialing"]) };
+    case "past_due":
+      return { suspendedAt: null, ...billingIn(PAST_DUE_STATUSES) };
+    case "complimentary":
+      return { suspendedAt: null, ...comp, NOT: billingIn(SUBSCRIBED_STATUSES) };
+    case "free":
+      return { suspendedAt: null, NOT: [billingIn([...SUBSCRIBED_STATUSES, "canceled"]), comp] };
+  }
+}
+
+/** Net payments in the deployment's billing currency, so totals never mix currencies. */
+export function netPaidMinor(
+  payments: readonly {
+    amountMinor: number;
+    refundedMinor: number;
+    currency: string;
+    status: string;
+  }[],
+  currency: string,
+): number {
+  return payments.reduce(
+    (sum, p) =>
+      REVENUE_PAYMENT_STATUSES.includes(p.status) &&
+      p.currency.toLowerCase() === currency.toLowerCase()
+        ? sum + Math.max(0, p.amountMinor - p.refundedMinor)
+        : sum,
+    0,
+  );
 }
 
 export async function listAdminCustomers(
@@ -40,14 +147,15 @@ export async function listAdminCustomers(
   const filter = input?.filter ?? "all";
   const search = input?.search?.trim().toLowerCase() ?? "";
   const limit = input?.limit ?? 100;
-  const thirtyDaysAgo = new Date(Date.now() - 30 * DAY_MS);
+  const now = new Date();
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY_MS);
 
   return runAsSystem("list admin customers", async () => {
     const settings = await deps.prisma.deploymentSettings.findUnique({
       where: { id: "default" },
       select: { billingCurrency: true },
     });
-    const defaultCurrency = settings?.billingCurrency ?? "inr";
+    const currency = settings?.billingCurrency ?? "inr";
 
     const searchWhere = search
       ? {
@@ -68,30 +176,7 @@ export async function listAdminCustomers(
           ],
         }
       : undefined;
-    const filterWhere =
-      filter === "suspended"
-        ? { suspendedAt: { not: null } }
-        : filter === "trialing"
-          ? { suspendedAt: null, billing: { status: "trialing" } }
-          : filter === "past_due"
-            ? { suspendedAt: null, billing: { status: { in: ["past_due", "unpaid"] } } }
-            : filter === "paid"
-              ? { suspendedAt: null, billing: { status: "active" } }
-              : filter === "free"
-                ? {
-                    suspendedAt: null,
-                    OR: [
-                      { billing: { is: null } },
-                      {
-                        billing: {
-                          status: {
-                            notIn: ["trialing", "active", "past_due", "unpaid", "canceled"],
-                          },
-                        },
-                      },
-                    ],
-                  }
-                : undefined;
+    const filterWhere = planFilterWhere(filter, now);
     const orgs = await deps.prisma.organization.findMany({
       take: Math.max(limit, 300),
       orderBy: { createdAt: "desc" },
@@ -103,18 +188,8 @@ export async function listAdminCustomers(
         id: true,
         name: true,
         createdAt: true,
-        suspendedAt: true,
         suspendedReason: true,
-        billing: {
-          select: {
-            status: true,
-            byokTier: true,
-            creditAmountCents: true,
-          },
-        },
-        modelCredits: {
-          select: { balanceMicros: true, byokFreeUntil: true },
-        },
+        ...CUSTOMER_PLAN_SELECT,
         members: {
           where: { role: { contains: "owner" } },
           take: 1,
@@ -122,8 +197,8 @@ export async function listAdminCustomers(
         },
         spaces: { select: { id: true } },
         paymentRecords: {
-          where: { status: { in: ["captured", "partially_refunded", "refunded"] } },
-          select: { amountMinor: true, refundedMinor: true, currency: true },
+          where: { status: { in: REVENUE_PAYMENT_STATUSES } },
+          select: { amountMinor: true, refundedMinor: true, currency: true, status: true },
         },
       },
     });
@@ -162,34 +237,22 @@ export async function listAdminCustomers(
 
     const rows: AdminCustomerRow[] = [];
     for (const org of orgs) {
-      const planStatus = derivePlanStatus(org.suspendedAt, org.billing?.status);
-      if (filter !== "all" && planStatus !== filter) continue;
+      const plan = customerPlan(org, now);
+      if (filter !== "all" && plan.planStatus !== filter) continue;
       const owner = org.members[0]?.user ?? null;
-      const totalPaidMinor = org.paymentRecords.reduce(
-        (sum, p) => sum + Math.max(0, p.amountMinor - p.refundedMinor),
-        0,
-      );
       const runsLast30d = org.spaces.reduce((sum, s) => sum + (runsBySpace.get(s.id) ?? 0), 0);
-      const planTier = org.billing?.creditAmountCents
-        ? "Credits"
-        : org.billing?.byokTier
-          ? org.billing.byokTier
-          : org.modelCredits?.byokFreeUntil && org.modelCredits.byokFreeUntil > new Date()
-            ? "Complimentary"
-            : null;
       rows.push({
         organizationId: org.id,
         organizationName: org.name,
         ownerUserId: owner?.id ?? null,
         ownerName: owner?.name ?? null,
         ownerEmail: owner?.email ?? null,
-        planStatus,
-        planTier,
+        ...plan,
         billingStatus: org.billing?.status ?? null,
         creditBalanceCents: Math.round(Number(org.modelCredits?.balanceMicros ?? 0n) / 10_000),
         totalSpent30dCents: spendByOrg.get(org.id) ?? 0,
-        totalPaidMinor,
-        paymentCurrency: org.paymentRecords[0]?.currency ?? defaultCurrency,
+        totalPaidMinor: netPaidMinor(org.paymentRecords, currency),
+        paymentCurrency: currency,
         runsLast30d,
         suspendedAt: org.suspendedAt?.toISOString() ?? null,
         suspendedReason: org.suspendedReason ?? null,
@@ -205,32 +268,23 @@ export async function getAdminCustomerDetail(
   deps: Pick<RouterDeps, "prisma">,
   organizationId: string,
 ): Promise<AdminCustomerDetail> {
-  const [listRow] = await runAsSystem("read admin customer summary", async () => {
-    const org = await deps.prisma.organization.findUnique({
-      where: { id: organizationId },
-      select: { id: true },
-    });
-    if (!org) throw new ORPCError("NOT_FOUND", { message: "Customer not found" });
-    return [org];
-  });
-  void listRow;
-
-  const thirtyDaysAgo = new Date(Date.now() - 30 * DAY_MS);
+  const now = new Date();
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY_MS);
   return runAsSystem("read admin customer detail", async () => {
     const settings = await deps.prisma.deploymentSettings.findUnique({
       where: { id: "default" },
       select: { billingCurrency: true },
     });
-    const org = await deps.prisma.organization.findUniqueOrThrow({
+    const currency = settings?.billingCurrency ?? "inr";
+    const org = await deps.prisma.organization.findUnique({
       where: { id: organizationId },
       select: {
         id: true,
         name: true,
         createdAt: true,
-        suspendedAt: true,
         suspendedReason: true,
+        ...CUSTOMER_PLAN_SELECT,
         billing: true,
-        modelCredits: { select: { balanceMicros: true, byokFreeUntil: true } },
         members: {
           where: { role: { contains: "owner" } },
           take: 1,
@@ -240,6 +294,7 @@ export async function getAdminCustomerDetail(
         paymentRecords: { orderBy: { createdAt: "desc" }, take: 25 },
       },
     });
+    if (!org) throw new ORPCError("NOT_FOUND", { message: "Customer not found" });
     const spaceIds = org.spaces.map((s) => s.id);
     const [spent30d, runsLast30d, botsCount, creditEntries] = await Promise.all([
       deps.prisma.modelCreditEntry.aggregate({
@@ -272,32 +327,21 @@ export async function getAdminCustomerDetail(
     ]);
 
     const owner = org.members[0]?.user ?? null;
-    const totalPaidMinor = org.paymentRecords.reduce(
-      (sum, p) => sum + Math.max(0, p.amountMinor - p.refundedMinor),
-      0,
-    );
     return {
       organizationId: org.id,
       organizationName: org.name,
       ownerUserId: owner?.id ?? null,
       ownerName: owner?.name ?? null,
       ownerEmail: owner?.email ?? null,
-      planStatus: derivePlanStatus(org.suspendedAt, org.billing?.status),
-      planTier: org.billing?.creditAmountCents
-        ? "Credits"
-        : org.billing?.byokTier
-          ? org.billing.byokTier
-          : org.modelCredits?.byokFreeUntil && org.modelCredits.byokFreeUntil > new Date()
-            ? "Complimentary"
-            : null,
+      ...customerPlan(org, now),
       billingStatus: org.billing?.status ?? null,
       creditBalanceCents: Math.round(Number(org.modelCredits?.balanceMicros ?? 0n) / 10_000),
       totalSpent30dCents: Math.max(
         0,
         Math.round(Number(-(spent30d._sum.amountMicros ?? 0n)) / 10_000),
       ),
-      totalPaidMinor,
-      paymentCurrency: org.paymentRecords[0]?.currency ?? settings?.billingCurrency ?? "inr",
+      totalPaidMinor: netPaidMinor(org.paymentRecords, currency),
+      paymentCurrency: currency,
       runsLast30d,
       suspendedAt: org.suspendedAt?.toISOString() ?? null,
       suspendedReason: org.suspendedReason ?? null,
@@ -345,6 +389,7 @@ export async function adjustAdminCustomerCredits(
     });
     if (!org) throw new ORPCError("NOT_FOUND", { message: "Customer not found" });
 
+    let appliedMicros = BigInt(input.deltaCents) * 10_000n;
     if (input.deltaCents > 0) {
       await reconcileCreditPurchase(deps.prisma, input.organizationId, {
         id: `admin_adj:${randomUUID()}`,
@@ -356,43 +401,43 @@ export async function adjustAdminCustomerCredits(
       });
     } else {
       await creditAccount(deps.prisma, input.organizationId);
-      const current = await deps.prisma.modelCreditAccount.findUniqueOrThrow({
-        where: { organizationId: input.organizationId },
-        select: { balanceMicros: true },
-      });
-      const deductMicros = BigInt(Math.abs(input.deltaCents)) * 10_000n;
-      const clampedDebit =
-        current.balanceMicros > deductMicros
-          ? deductMicros
-          : Math.max(0, Number(current.balanceMicros));
-      const actualDebitMicros =
-        typeof clampedDebit === "bigint" ? clampedDebit : BigInt(clampedDebit);
-      if (actualDebitMicros > 0n) {
-        const source = `admin_debit:${randomUUID()}`;
-        await deps.prisma.$transaction(async (tx) => {
-          await tx.modelCreditEntry.create({
-            data: {
-              organizationId: input.organizationId,
-              source,
-              amountMicros: -actualDebitMicros,
-            },
-          });
-          await tx.modelCreditAccount.update({
-            where: { organizationId: input.organizationId },
-            data: { balanceMicros: { decrement: actualDebitMicros } },
-          });
+      appliedMicros = await deps.prisma.$transaction(async (tx) => {
+        // Locked so concurrent debits cannot both spend the same balance.
+        const [current] = await tx.$queryRaw<[{ balanceMicros: bigint }]>`
+          SELECT "balanceMicros" FROM model_credit_accounts
+          WHERE "organizationId" = ${input.organizationId} FOR UPDATE`;
+        let debit = -appliedMicros;
+        if (current.balanceMicros < debit) debit = current.balanceMicros;
+        if (debit <= 0n)
+          throw new ORPCError("BAD_REQUEST", { message: "This wallet has no credits to deduct" });
+        await tx.modelCreditEntry.create({
+          data: {
+            organizationId: input.organizationId,
+            source: `admin_debit:${randomUUID()}`,
+            amountMicros: -debit,
+          },
         });
-      }
+        await tx.modelCreditAccount.update({
+          where: { organizationId: input.organizationId },
+          data: { balanceMicros: { decrement: debit } },
+        });
+        return -debit;
+      });
     }
 
+    // The credit entry's trigger journals the amount; repeating it here would make the reconciler
+    // rebuild the wallet from a doubled total.
     await deps.prisma.billingAuditEvent.create({
       data: {
         source: `admin_credit_adj:${randomUUID()}`,
         kind: "admin_credit_adjustment",
         organizationId: input.organizationId,
         userId: actor.userId,
-        amountMicros: BigInt(input.deltaCents) * 10_000n,
-        details: { reason: input.reason, adminUserId: actor.userId },
+        details: {
+          reason: input.reason,
+          adminUserId: actor.userId,
+          appliedMicros: appliedMicros.toString(),
+        },
       },
     });
 
@@ -420,55 +465,75 @@ export async function setAdminCustomerPlan(
   deps: Pick<RouterDeps, "prisma"> & { realtime?: RealtimeFanout },
   actor: { userId: string; spaceId: string },
   input: AdminCustomerSetPlanInput,
-): Promise<{ ok: true }> {
+): Promise<AdminCustomerDetail> {
+  if (input.freeMonths === 0 && input.bonusCreditCents === 0)
+    throw new ORPCError("BAD_REQUEST", { message: "Choose at least one month of access" });
+  const { organizationId } = input;
+  const tier = input.tier ?? "pro";
   await runAsSystem("assign complimentary customer plan", async () => {
-    const org = await deps.prisma.organization.findUnique({
-      where: { id: input.organizationId },
-      select: { id: true },
-    });
+    const [org, settings] = await Promise.all([
+      deps.prisma.organization.findUnique({ where: { id: organizationId }, select: { id: true } }),
+      deps.prisma.deploymentSettings.findUnique({
+        where: { id: "default" },
+        select: { saasMode: true },
+      }),
+    ]);
     if (!org) throw new ORPCError("NOT_FOUND", { message: "Customer not found" });
 
-    if (input.freeMonths > 0 || input.bonusCreditCents > 0) {
-      // free_byok_tiers references model_credit_accounts(organizationId), so create it first.
-      const account = await creditAccount(deps.prisma, input.organizationId);
-      if (input.freeMonths > 0) {
-        await extendByokFreePeriod(
-          deps.prisma,
-          input.organizationId,
-          input.freeMonths * FREE_MONTH_DAYS,
-          input.tier ?? "pro",
-        );
-        if (
-          account.mode === null &&
-          account.balanceMicros <= 0n &&
-          input.bonusCreditCents === 0
-        ) {
-          await deps.prisma.modelCreditAccount.updateMany({
-            where: { organizationId: input.organizationId, mode: null },
+    // free_byok_tiers references model_credit_accounts(organizationId), so create it first.
+    await creditAccount(deps.prisma, organizationId);
+    if (input.freeMonths > 0)
+      await deps.prisma.$transaction(async (tx) => {
+        await extendByokFreePeriod(tx, organizationId, input.freeMonths * FREE_MONTH_DAYS, tier);
+        // A complimentary tier only applies in own-key mode. An unfunded wallet loses nothing by
+        // switching, and hosted-only deployments keep every wallet on credits.
+        if (settings?.saasMode !== "hosted_only" && input.bonusCreditCents === 0)
+          await tx.modelCreditAccount.updateMany({
+            where: {
+              organizationId,
+              balanceMicros: { lte: 0n },
+              OR: [{ mode: null }, { mode: "credits" }],
+            },
             data: { mode: "byok" },
           });
-        }
-      }
-      if (input.bonusCreditCents > 0) {
-        await reconcileCreditPurchase(deps.prisma, input.organizationId, {
-          id: `admin_plan_bonus:${randomUUID()}`,
-          amountCents: input.bonusCreditCents,
+        const grant = await tx.freeByokTier.findUniqueOrThrow({
+          where: { organizationId_tier: { organizationId, tier } },
+          select: { expiresAt: true },
         });
-        await deps.prisma.modelCreditAccount.updateMany({
-          where: { organizationId: input.organizationId, mode: null },
-          data: { mode: "credits" },
+        await tx.billingAuditEvent.create({
+          data: {
+            source: `admin_plan_grant:${randomUUID()}`,
+            kind: "admin_plan_grant",
+            organizationId,
+            userId: actor.userId,
+            details: {
+              tier,
+              freeMonths: input.freeMonths,
+              expiresAt: grant.expiresAt.toISOString(),
+              adminUserId: actor.userId,
+            },
+          },
         });
-      }
+      });
+    if (input.bonusCreditCents > 0) {
+      await reconcileCreditPurchase(deps.prisma, organizationId, {
+        id: `admin_plan_bonus:${randomUUID()}`,
+        amountCents: input.bonusCreditCents,
+      });
+      await deps.prisma.modelCreditAccount.updateMany({
+        where: { organizationId, mode: null },
+        data: { mode: "credits" },
+      });
     }
   });
   await recordSecurityEvent({
     type: "deployment.settings.changed",
     userId: actor.userId,
     spaceId: actor.spaceId,
-    metadata: { action: "admin.customers.setPlan", ...input },
+    metadata: { action: "admin.customers.setPlan", ...input, tier },
   });
-  await publishOrganizationChange(deps.prisma, deps.realtime, input.organizationId);
-  return { ok: true };
+  await publishOrganizationChange(deps.prisma, deps.realtime, organizationId);
+  return getAdminCustomerDetail(deps, organizationId);
 }
 
 export async function setAdminCustomerSuspended(
@@ -476,8 +541,8 @@ export async function setAdminCustomerSuspended(
   actor: { userId: string; spaceId: string },
   input: { organizationId: string; suspended: boolean; reason?: string },
 ): Promise<{ ok: true }> {
-  await runAsSystem("update customer suspension status", () =>
-    deps.prisma.organization.update({
+  const updated = await runAsSystem("update customer suspension status", () =>
+    deps.prisma.organization.updateMany({
       where: { id: input.organizationId },
       data: {
         suspendedAt: input.suspended ? new Date() : null,
@@ -485,6 +550,7 @@ export async function setAdminCustomerSuspended(
       },
     }),
   );
+  if (updated.count === 0) throw new ORPCError("NOT_FOUND", { message: "Customer not found" });
   await recordSecurityEvent({
     type: "deployment.settings.changed",
     userId: actor.userId,

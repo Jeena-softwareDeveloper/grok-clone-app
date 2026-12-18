@@ -129,7 +129,7 @@ vi.mock("../../components/computers/ComputerDeviceSettings", () => ({
 }));
 vi.mock("../../components/DesktopUpdates", () => ({ DesktopUpdateSection: () => null }));
 vi.mock("../../lib/auth/auth", () => ({
-  authClient: { changePassword: vi.fn(), updateUser: vi.fn() },
+  authClient: { changePassword: vi.fn(), signOut: vi.fn(), updateUser: vi.fn() },
 }));
 vi.mock("../../lib/locale/i18n", () => ({
   getActiveUiLocale: () => "en",
@@ -645,3 +645,38 @@ it.each([undefined, ["social-one"], []])(
     }
   },
 );
+
+it("shows a Log out row as the last section in General settings and signs out on click", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.mocked(authClient.signOut).mockResolvedValueOnce({ data: { success: true }, error: null });
+  const assign = vi.fn();
+  const originalLocation = window.location;
+  Object.defineProperty(window, "location", {
+    configurable: true,
+    value: { ...originalLocation, assign },
+  });
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  try {
+    await act(async () =>
+      root.render(<GeneralSettingsPanels name="Naveena" email="naveena@gmail.com" />),
+    );
+    const sections = [...container.querySelectorAll("section")];
+    const lastSection = sections.at(-1);
+    const logOutButton = lastSection?.querySelector<HTMLButtonElement>(
+      '[data-testid="general-settings-logout"]',
+    );
+    expect(logOutButton).not.toBeNull();
+    expect(lastSection?.textContent).toContain("naveena@gmail.com");
+    await act(async () => logOutButton?.click());
+    expect(authClient.signOut).toHaveBeenCalledOnce();
+    expect(assign).toHaveBeenCalledWith("/sign-in");
+  } finally {
+    await act(async () => root.unmount());
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: originalLocation,
+    });
+    vi.unstubAllGlobals();
+  }
+});

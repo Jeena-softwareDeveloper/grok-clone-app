@@ -3,7 +3,7 @@ import { plural, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Bot, BotSection, Group, Me, Space, ThreadSnapshot } from "@rakazo/contracts";
 import { usesBrandLogoAvatar } from "@rakazo/contracts";
-import { formatShortHistoryDate } from "@rakazo/core";
+import { formatShortHistoryDate, isRunWorking } from "@rakazo/core";
 import type { RosterDropAction, RosterDropTarget } from "@rakazo/core/bot-sections";
 import {
   BotAvatar,
@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { IconTooltip } from "../../../components/IconTooltip";
+import { useLiveActivityView } from "../../../lib/chat/live-run-activity";
 import { useChatPreload } from "../../../lib/chat/preload-chats";
 import {
   compactRosterStatusLabel,
@@ -299,6 +300,16 @@ export function SidebarRoster({
                 const compact = botsSidebarDensity === "compact";
                 const workStatusLabel =
                   item.kind === "bot" ? rosterWorkStatusLabel(item.chat.status) : null;
+                // Only the open chat streams what its bot is doing; other rows keep the status.
+                const liveSnapshot =
+                  selected &&
+                  item.kind === "bot" &&
+                  item.chat.status === "running" &&
+                  activeSnapshot?.botId === item.chat.id &&
+                  activeSnapshot.run &&
+                  isRunWorking(activeSnapshot.run.status)
+                    ? activeSnapshot
+                    : null;
                 const rowError =
                   item.kind === "bot" &&
                   (rosterHasUndismissedRunError(item.chat.runErrorId, dismissedRunErrorIds) ||
@@ -592,7 +603,11 @@ export function SidebarRoster({
                               }`}
                             >
                               {rowError ? <CircleAlert size={12} aria-hidden="true" /> : null}
-                              <span>{compactStatusLabel}</span>
+                              {liveSnapshot && !rowError ? (
+                                <RosterLiveActivity snapshot={liveSnapshot} />
+                              ) : (
+                                <span>{compactStatusLabel}</span>
+                              )}
                             </div>
                           ) : null
                         ) : (
@@ -607,7 +622,11 @@ export function SidebarRoster({
                                   : "text-foreground/80"
                             }`}
                           >
-                            {rosterLine}
+                            {liveSnapshot ? (
+                              <RosterLiveActivity snapshot={liveSnapshot} />
+                            ) : (
+                              rosterLine
+                            )}
                           </div>
                         )}
                       </div>
@@ -686,6 +705,22 @@ export function SidebarRoster({
         );
       })}
     </>
+  );
+}
+
+/** The open chat's working line and how long its run has gone, in place of "Working…". */
+function RosterLiveActivity({ snapshot }: { snapshot: ThreadSnapshot }) {
+  const { dialogue, elapsed } = useLiveActivityView({
+    messages: snapshot.messages,
+    startedAt: snapshot.run?.startedAt,
+  });
+  return (
+    <span data-roster-live className="flex min-w-0 items-baseline gap-1.5">
+      <span dir="auto" className="min-w-0 truncate">
+        {dialogue}
+      </span>
+      {elapsed ? <span className="shrink-0 font-medium tabular-nums">{elapsed}</span> : null}
+    </span>
   );
 }
 

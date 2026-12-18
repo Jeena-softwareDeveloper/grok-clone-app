@@ -1,6 +1,7 @@
 import type { AdminDashboardSummary } from "@rakazo/contracts";
-import { hasBillingAccess, runAsSystem } from "@rakazo/db";
+import { runAsSystem } from "@rakazo/db";
 import type { RouterDeps } from "../router.js";
+import { CUSTOMER_PLAN_SELECT, customerPlan, netPaidMinor } from "./customers.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -42,9 +43,7 @@ export async function getAdminDashboardSummary(
           id: true,
           name: true,
           createdAt: true,
-          suspendedAt: true,
-          billing: { select: { status: true, byokTier: true, creditAmountCents: true } },
-          modelCredits: { select: { balanceMicros: true } },
+          ...CUSTOMER_PLAN_SELECT,
           members: {
             where: { role: { contains: "owner" } },
             take: 1,
@@ -80,58 +79,45 @@ export async function getAdminDashboardSummary(
       }),
     ]);
 
-    let paidCustomers = 0;
-    let trialingCustomers = 0;
-    let freeUsers = 0;
-    let pastDueCustomers = 0;
-    let suspendedOrganizations = 0;
+    const counts = {
+      paid: 0,
+      trialing: 0,
+      complimentary: 0,
+      past_due: 0,
+      canceled: 0,
+      free: 0,
+      suspended: 0,
+    };
+    const plans = new Map(orgs.map((org) => [org.id, customerPlan(org, now)]));
+    for (const plan of plans.values()) counts[plan.planStatus] += 1;
 
-    for (const org of orgs) {
-      if (org.suspendedAt) {
-        suspendedOrganizations += 1;
-        continue;
-      }
-      const status = org.billing?.status ?? null;
-      if (status === "trialing") trialingCustomers += 1;
-      else if (status && hasBillingAccess(status)) paidCustomers += 1;
-      else if (status === "past_due" || status === "unpaid") pastDueCustomers += 1;
-      else freeUsers += 1;
-    }
-
-    let totalRevenueMinor = 0;
-    let revenueLast30dMinor = 0;
-    let refundedLast30dMinor = 0;
-
-    for (const pay of payments) {
-      if (pay.status === "failed" || pay.status === "pending") continue;
-      const net = Math.max(0, pay.amountMinor - pay.refundedMinor);
-      totalRevenueMinor += net;
-      if (pay.createdAt >= thirtyDaysAgo) {
-        revenueLast30dMinor += net;
-        refundedLast30dMinor += pay.refundedMinor;
-      }
-    }
+    const currency = settings?.billingCurrency ?? "inr";
+    const recent = payments.filter((pay) => pay.createdAt >= thirtyDaysAgo);
+    const totalRevenueMinor = netPaidMinor(payments, currency);
+    const revenueLast30dMinor = netPaidMinor(recent, currency);
+    const refundedLast30dMinor = recent.reduce(
+      (sum, pay) =>
+        pay.currency.toLowerCase() === currency.toLowerCase() ? sum + pay.refundedMinor : sum,
+      0,
+    );
 
     const userEmailByOrg = new Map(orgs.map((o) => [o.id, o.members[0]?.user.email ?? ""]));
 
     const recentCustomers = orgs.slice(0, 6).map((org) => {
-      const status = org.suspendedAt
-        ? "suspended"
-        : (org.billing?.status ??
-          (org.modelCredits && org.modelCredits.balanceMicros > 0n ? "free" : "free"));
-      const planLabel = org.billing?.creditAmountCents
-        ? "Credits"
-        : org.billing?.byokTier
-          ? org.billing.byokTier.toUpperCase()
-          : settings?.freeTierEnabled
-            ? "Starter"
-            : "Unpaid";
+      const plan = plans.get(org.id) ?? customerPlan(org, now);
+      const planLabel = plan.planTier
+        ? plan.planTier === "credits"
+          ? "Credits"
+          : plan.planTier.toUpperCase()
+        : settings?.freeTierEnabled
+          ? "Starter"
+          : "Unpaid";
       return {
         organizationId: org.id,
         name: org.name,
         ownerEmail: org.members[0]?.user.email ?? "",
         planLabel,
-        status,
+        status: plan.planStatus,
         creditBalanceCents: Math.round(Number(org.modelCredits?.balanceMicros ?? 0n) / 10_000),
         createdAt: org.createdAt.toISOString(),
       };
@@ -152,12 +138,13 @@ export async function getAdminDashboardSummary(
     return {
       totalUsers,
       newUsersLast7d,
-      paidCustomers,
-      trialingCustomers,
-      freeUsers,
-      pastDueCustomers,
-      suspendedOrganizations,
-      currency: settings?.billingCurrency ?? "inr",
+      paidCustomers: counts.paid,
+      trialingCustomers: counts.trialing,
+      complimentaryCustomers: counts.complimentary,
+      freeUsers: counts.free + counts.canceled,
+      pastDueCustomers: counts.past_due,
+      suspendedOrganizations: counts.suspended,
+      currency,
       totalRevenueMinor,
       revenueLast30dMinor,
       refundedLast30dMinor,

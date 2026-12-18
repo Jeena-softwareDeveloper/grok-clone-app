@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { ComputerRef, SandboxProvider } from "@rakazo/adapter-kit";
+import { ClientError } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { DesktopSandboxProvider } from "../../providers/computer/desktop/desktop-sandbox.js";
@@ -303,12 +304,69 @@ it("verifies E2B sandbox API keys via E2B REST API and rejects invalid keys", as
     verifySandboxProviderApiKey("e2b", "e2b_valid_123", okFetch),
   ).resolves.toBeUndefined();
   expect(okFetch).toHaveBeenCalledWith(
-    "https://api.e2b.app/sandboxes?limit=1",
+    "https://api.e2b.app/v2/sandboxes?limit=1",
     expect.objectContaining({ headers: { "X-API-KEY": "e2b_valid_123" } }),
   );
 
   const badFetch = vi.fn(async () => new Response("Unauthorized", { status: 401 }));
   await expect(verifySandboxProviderApiKey("e2b", "e2b_bad", badFetch)).rejects.toThrow(
-    "Invalid E2B API key",
+    "Invalid E2B API key: E2B rejected it (HTTP 401)",
   );
+});
+
+it("tells E2B key problems apart: bad format, rejected, unreachable, timed out, unexpected status", async () => {
+  const neverCalled = vi.fn();
+  const format = await verifySandboxProviderApiKey("e2b", "sk_not_e2b", neverCalled).catch(
+    (error) => error,
+  );
+  expect(format).toBeInstanceOf(ClientError);
+  expect(format).toMatchObject({ kind: "BAD_REQUEST" });
+  expect(format.message).toContain("format");
+  expect(neverCalled).not.toHaveBeenCalled();
+
+  const rejected = await verifySandboxProviderApiKey(
+    "e2b",
+    "e2b_x",
+    vi.fn(async () => new Response("", { status: 403 })),
+  ).catch((error) => error);
+  expect(rejected).toMatchObject({ kind: "BAD_REQUEST" });
+  expect(rejected.message).toContain("rejected it (HTTP 403)");
+
+  const unreachable = await verifySandboxProviderApiKey(
+    "e2b",
+    "e2b_x",
+    vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    }),
+  ).catch((error) => error);
+  expect(unreachable).toMatchObject({ kind: "SERVICE_UNAVAILABLE" });
+  expect(unreachable.message).toContain("Could not reach E2B");
+
+  vi.useFakeTimers();
+  try {
+    const pending = verifySandboxProviderApiKey(
+      "e2b",
+      "e2b_x",
+      vi.fn(
+        (_url, init) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+          }),
+      ) as unknown as typeof fetch,
+    ).catch((error) => error);
+    await vi.advanceTimersByTimeAsync(10_001);
+    const timedOut = await pending;
+    expect(timedOut).toMatchObject({ kind: "SERVICE_UNAVAILABLE" });
+    expect(timedOut.message).toContain("did not answer in time");
+  } finally {
+    vi.useRealTimers();
+  }
+
+  const unexpected = await verifySandboxProviderApiKey(
+    "e2b",
+    "e2b_x",
+    vi.fn(async () => new Response("", { status: 502 })),
+  ).catch((error) => error);
+  expect(unexpected).toMatchObject({ kind: "SERVICE_UNAVAILABLE" });
+  expect(unexpected.message).toContain("unexpected status (HTTP 502)");
 });

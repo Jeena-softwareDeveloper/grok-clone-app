@@ -59,10 +59,10 @@ export function adminRoutes(ctx: RouterContext) {
               select: { customerId: true },
             }),
           );
-          if (account && deps.billing) {
-            await deps.billing.sync(account.customerId);
-          }
-          return { ok: true as const };
+          // Sync only rewrites the subscription snapshot; complimentary grants live on the wallet.
+          if (!account || !deps.billing) return { ok: true as const, synced: false };
+          await deps.billing.sync(account.customerId);
+          return { ok: true as const, synced: true };
         }),
       },
       plans: {

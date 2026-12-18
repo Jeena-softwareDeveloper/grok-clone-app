@@ -362,14 +362,15 @@ export function SidebarFooter({
               />
             </Button>
           </IconTooltip>
-          <IconTooltip label={t`Skills`}>
+          <IconTooltip label={t`Settings`}>
             <Button
+              variant="ghost"
               size="icon-sm"
-              aria-label={t`Skills`}
-              onClick={onSkills}
-              className="brand-accent-surface shrink-0 rounded-full shadow-xs"
+              aria-label={t`Settings`}
+              onClick={onSettings}
+              className="shrink-0 rounded-lg border border-border bg-card text-foreground/80 shadow-2xs hover:bg-accent hover:text-foreground dark:bg-secondary dark:shadow-none"
             >
-              <Plus className="size-4" strokeWidth={2.2} aria-hidden="true" />
+              <Settings className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </Button>
           </IconTooltip>
         </>

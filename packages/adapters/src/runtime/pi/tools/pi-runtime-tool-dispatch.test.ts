@@ -1618,6 +1618,8 @@ describe("Pi connector tool dispatch", () => {
       type: "progress",
       text: "Using destination_write",
       activity: true,
+      phase: "tool",
+      detail: "Destination write",
     });
     expect(events).not.toContainEqual({
       type: "text",

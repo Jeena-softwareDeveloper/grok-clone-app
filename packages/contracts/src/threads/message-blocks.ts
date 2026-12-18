@@ -15,6 +15,13 @@ import { ToolQuestionSchema } from "../integrations/tool-question.js";
 import { PhoneCallEndReason, PhoneCallStatus } from "../phone-calls/phone-calls.js";
 import { MAX_CHART_DATA_ROWS } from "./chart-limits.js";
 
+/**
+ * What a run's working line says it is doing. A run with no line yet is still getting ready,
+ * and its terminal event settles it, so neither is sent as a phase.
+ */
+export const LiveActivityPhase = z.enum(["thinking", "tool", "waiting"]);
+export type LiveActivityPhase = z.infer<typeof LiveActivityPhase>;
+
 export const MessageRole = z.enum(["user", "bot", "system"]);
 export const BotMessageIntent = z.enum(["request", "result", "question", "status", "fyi"]);
 export type BotMessageIntent = z.infer<typeof BotMessageIntent>;
@@ -328,6 +335,12 @@ export const MessageBlock = z.discriminatedUnion("kind", [
     /** The person sees this text as the reply while it is written, so a call can say it then. */
     shown: z.literal(true).optional(),
     pendingToolNames: z.array(z.string()).optional(),
+    /** Set on activity lines: what the run is doing, so a line with no text still says it. */
+    phase: LiveActivityPhase.optional(),
+    /** The running tool's display name. */
+    detail: z.string().optional(),
+    /** Seconds since the run started, as of the server's latest word on it. */
+    elapsedSec: z.number().int().nonnegative().optional(),
   }),
   z.object({
     /** Transient live reasoning text shown when tool activity is on; never persisted. */

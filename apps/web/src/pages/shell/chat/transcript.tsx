@@ -14,7 +14,6 @@ import {
   expandPeerReplies,
   groupVoiceChats,
   isPeerReceiptBlocks,
-  liveActivityLine,
   liveMessageComposing,
   peerExchangeLines,
   projectBotMentions,
@@ -39,7 +38,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { ActiveBotGlyph } from "../../../components/ai/CollaborationMarker";
+import { LiveActivityCard } from "../../../components/ai/CollaborationMarker";
 import { VoiceChatCard } from "../../../components/call/VoiceChatCard";
 import {
   isDetachedRange,
@@ -92,6 +91,7 @@ export const Transcript = memo(function Transcript({
   dismissableAskIds,
   running,
   workingBots,
+  workingSince,
   workingRoutine,
   userBubble,
   onCallBack,
@@ -139,6 +139,8 @@ export const Transcript = memo(function Transcript({
   dismissableAskIds: Set<string>;
   running: boolean;
   workingBots: GroupAvatarMember[];
+  /** When the earliest working run started. */
+  workingSince?: string;
   workingRoutine?: string;
   /** Your bubbles take the bot's color in its own chat. */
   userBubble?: { background: string; foreground: string };
@@ -333,8 +335,11 @@ export const Transcript = memo(function Transcript({
   );
   const shownItems = showTail ? items.slice(-FIRST_FRAME_ROWS) : items;
   const continuedSenderIds = continuedSenderMessageIds(shownItems, separatorIds, unreadDividerId);
-  const workingLabel =
-    liveActivityLine(messages) ?? (workingRoutine ? t`Running ${workingRoutine}…` : t`Thinking…`);
+  const liveSteps = showToolActivity
+    ? undefined
+    : messages
+        .findLast((message) => message.id.startsWith("progress:"))
+        ?.blocks.flatMap((block) => (block.kind === "steps" ? block.steps : []));
   const [quoteDraft, setQuoteDraft] = useState<{
     message: ThreadMessage;
     text: string;
@@ -898,7 +903,13 @@ export const Transcript = memo(function Transcript({
               (message) =>
                 message.id.startsWith("progress:") && liveMessageComposing(message.blocks),
             ) ? (
-              <ActiveBotGlyph bots={workingBots} label={workingLabel} />
+              <LiveActivityCard
+                bots={workingBots}
+                messages={messages}
+                startedAt={workingSince}
+                routine={workingRoutine}
+                steps={liveSteps}
+              />
             ) : null}
           </div>
         </div>

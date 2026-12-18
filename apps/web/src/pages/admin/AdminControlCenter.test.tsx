@@ -22,6 +22,7 @@ const state = vi.hoisted(() => ({
     newUsersLast7d: 7,
     paidCustomers: 18,
     trialingCustomers: 3,
+    complimentaryCustomers: 2,
     freeUsers: 21,
     pastDueCustomers: 0,
     suspendedOrganizations: 0,
@@ -61,6 +62,7 @@ const state = vi.hoisted(() => ({
         label: "Google Gemini",
         vaultConfigured: false,
         envConfigured: true,
+        activeSource: "env",
         supportsTest: true,
         availableModels: [
           { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash" },
@@ -73,6 +75,7 @@ const state = vi.hoisted(() => ({
         label: "OpenAI",
         vaultConfigured: false,
         envConfigured: false,
+        activeSource: "none",
         supportsTest: true,
         availableModels: [{ id: "gpt-4o", label: "GPT-4o" }],
       },
@@ -82,6 +85,7 @@ const state = vi.hoisted(() => ({
         label: "Razorpay",
         vaultConfigured: false,
         envConfigured: false,
+        activeSource: "none",
         supportsTest: false,
       },
       {
@@ -90,6 +94,7 @@ const state = vi.hoisted(() => ({
         label: "E2B Sandbox",
         vaultConfigured: false,
         envConfigured: true,
+        activeSource: "env",
         supportsTest: false,
       },
     ],
@@ -110,6 +115,7 @@ const state = vi.hoisted(() => ({
       ownerEmail: "jeena22@gmail.com",
       planStatus: "paid",
       planTier: "standard",
+      compExpiresAt: null,
       billingStatus: "active",
       creditBalanceCents: 1500,
       totalSpent30dCents: 200,
@@ -144,6 +150,7 @@ vi.mock("../../lib/query/query", async (importOriginal) => ({
     admin: {
       dashboard: {
         summary: {
+          key: () => ["admin-summary"],
           queryKey: () => ["admin-summary"],
           queryOptions: () => ({
             queryKey: ["admin-summary"],
@@ -171,6 +178,7 @@ vi.mock("../../lib/query/query", async (importOriginal) => ({
       },
       customers: {
         list: {
+          key: () => ["admin-customers"],
           queryKey: (arg?: unknown) => ["admin-customers", arg],
           queryOptions: (arg?: unknown) => ({
             queryKey: ["admin-customers", arg],
@@ -178,6 +186,7 @@ vi.mock("../../lib/query/query", async (importOriginal) => ({
           }),
         },
         get: {
+          key: () => ["admin-customer"],
           queryKey: (arg?: unknown) => ["admin-customer", arg],
           queryOptions: (arg?: unknown) => ({
             queryKey: ["admin-customer", arg],
@@ -513,7 +522,8 @@ describe("Admin control center pages", () => {
     const main = host.querySelector("main");
     expect(main?.textContent).toContain("Total customers");
     expect(main?.textContent).toContain("42");
-    expect(main?.textContent).toContain("Paid & trialing");
+    expect(main?.textContent).toContain("Active plans");
+    expect(main?.textContent).toContain("18 paid, 3 trialing, 2 complimentary");
     expect(main?.textContent).toContain("12 runs across 1 customers");
     expect(main?.textContent).toContain("jeena22@gmail.com");
   });

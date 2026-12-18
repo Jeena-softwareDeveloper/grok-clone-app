@@ -15,7 +15,6 @@ import {
   endsSentence,
   humanizeToolName,
   isRunTerminalEvent,
-  liveActivityLine,
   normalizeResponseStreamingPreference,
   noteLastToolStep,
   projectMessages,
@@ -36,6 +35,7 @@ import {
   withToolHistory,
   withToolStepOutcomes,
 } from "./events.js";
+import { liveActivityLine, liveRunActivity } from "./live-activity.js";
 
 describe("containsSecret", () => {
   it("detects secrets that JSON escaping changes", () => {
@@ -1302,6 +1302,75 @@ describe("stale helper projection", () => {
     expect(next.find((m) => m.id === "subagent:resumed")?.blocks[0]).toMatchObject({
       status: "running",
     });
+  });
+});
+
+describe("liveRunActivity", () => {
+  const event = (seq: number, type: string, payload: Record<string, unknown>) => ({
+    id: `e${seq}`,
+    threadId: "t1",
+    seq,
+    type,
+    runId: "r1",
+    payload,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  const line = { activity: true };
+
+  it("hydrates what a reloaded run is doing from its stored events", () => {
+    const started = [
+      event(0, "run.started", {}),
+      event(1, "thread.progress", { ...line, text: "", phase: "thinking", elapsedSec: 2 }),
+      event(2, "thread.progress", {
+        ...line,
+        text: "Running: npm test",
+        phase: "tool",
+        detail: "Shell",
+        elapsedSec: 4,
+      }),
+      event(3, "agent.tool.called", { name: "shell" }),
+      event(4, "thread.progress", { ...line, heartbeat: true, elapsedSec: 19 }),
+    ];
+    expect(liveRunActivity(projectMessages(started))).toEqual({
+      phase: "tool",
+      text: "Running: npm test",
+      detail: "Shell",
+      elapsedSec: 19,
+    });
+
+    // The tool ends and the model is asked again: the line has no text, only its phase.
+    const thinking = projectMessages([
+      ...started,
+      event(5, "thread.progress", { ...line, text: "" }),
+      event(6, "thread.progress", { ...line, text: "", phase: "thinking", elapsedSec: 21 }),
+    ]);
+    expect(thinking[0]?.blocks).toEqual([
+      { kind: "steps", steps: [{ label: "Shell", count: 1 }] },
+      { kind: "progress", text: "", activity: true, phase: "thinking", elapsedSec: 21 },
+    ]);
+    expect(liveActivityLine(thinking)).toBeUndefined();
+  });
+
+  it("shows a quiet run as waiting, and leaves the bot's writing alone", () => {
+    const steps: MessageBlock[] = [{ kind: "steps", steps: [{ label: "Shell", count: 1 }] }];
+    const quiet = reduceLiveMessageBlocks(steps, {
+      type: "progress",
+      payload: { ...line, heartbeat: true, elapsedSec: 8 },
+    });
+    expect(liveRunActivity([{ id: "progress:r1", blocks: quiet }])).toEqual({
+      phase: "waiting",
+      text: "",
+      elapsedSec: 8,
+    });
+
+    const writing: MessageBlock[] = [{ kind: "progress", text: "Here is" }];
+    expect(
+      reduceLiveMessageBlocks(writing, {
+        type: "progress",
+        payload: { ...line, heartbeat: true, elapsedSec: 9 },
+      }),
+    ).toEqual(writing);
+    expect(liveRunActivity([{ id: "progress:r1", blocks: writing }])).toBeUndefined();
   });
 });
 

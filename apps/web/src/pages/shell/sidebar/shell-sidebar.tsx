@@ -7,7 +7,7 @@ import type {
   WorkspaceAppDescriptor,
 } from "@rakazo/contracts";
 import { MAX_SIGNED_IN_ACCOUNTS } from "@rakazo/contracts";
-import { accountDisplay } from "@rakazo/core";
+import { accountDisplay, displayName } from "@rakazo/core";
 import { formatBillingDate } from "@rakazo/i18n/billing";
 import {
   Button,
@@ -458,7 +458,14 @@ function ShellSidebarFooter({
     setMenuOpen(true);
     setLogOutError(message);
   });
-  const { label: userName, initial: initials } = accountDisplay(user ?? {}, t`You`);
+  const account = accountDisplay(user ?? {}, t`You`);
+  const explicitName = displayName(user?.name, "");
+  const userName =
+    (explicitName && !explicitName.includes("@") ? explicitName : "") ||
+    (account.label.includes("@") ? account.label.split("@")[0] : account.label) ||
+    t`You`;
+  const initials =
+    (userName.match(/[\p{L}\p{N}]/u)?.[0] ?? account.initial)?.toUpperCase() ?? account.initial;
   const day = freeUntil ? formatBillingDate(freeUntil, i18n.locale || "en") : "";
   return (
     <>

@@ -6,7 +6,7 @@ import type { BillingService } from "../billing/billing.js";
 import type { RouterDeps } from "../router.js";
 import { getAdminConfig, updateAdminConfig } from "./config.js";
 import { listAdminCredentials, upsertAdminCredential } from "./credentials.js";
-import { setAdminCustomerPlan } from "./customers.js";
+import { customerPlan, setAdminCustomerPlan } from "./customers.js";
 import { getAdminDashboardSummary } from "./dashboard.js";
 import { executeAdminRefund, previewAdminRefund } from "./refunds.js";
 
@@ -76,8 +76,21 @@ describe("getAdminDashboardSummary", () => {
             createdAt: new Date(),
             suspendedAt: null,
             billing: null,
-            modelCredits: { balanceMicros: 100_000n },
+            modelCredits: { balanceMicros: 100_000n, byokFreeUntil: null, freeByokTiers: [] },
             members: [{ user: { email: "free@example.com" } }],
+          },
+          {
+            id: "org-4",
+            name: "Comp Org",
+            createdAt: new Date(),
+            suspendedAt: null,
+            billing: { status: "canceled", byokTier: null, creditAmountCents: null },
+            modelCredits: {
+              balanceMicros: 0n,
+              byokFreeUntil: new Date(Date.now() + 86_400_000),
+              freeByokTiers: [{ tier: "pro", expiresAt: new Date(Date.now() + 86_400_000) }],
+            },
+            members: [{ user: { email: "comp@example.com" } }],
           },
         ]),
       },
@@ -100,6 +113,17 @@ describe("getAdminDashboardSummary", () => {
             customerId: "cus-1",
             userId: null,
           },
+          {
+            id: "pay-2",
+            amountMinor: 2000,
+            refundedMinor: 0,
+            currency: "usd",
+            status: "captured",
+            createdAt: new Date(),
+            organizationId: "org-1",
+            customerId: "cus-1",
+            userId: null,
+          },
         ]),
       },
       modelCreditEntry: {
@@ -115,7 +139,13 @@ describe("getAdminDashboardSummary", () => {
     expect(summary.newUsersLast7d).toBe(4);
     expect(summary.paidCustomers).toBe(1);
     expect(summary.suspendedOrganizations).toBe(1);
+    expect(summary.complimentaryCustomers).toBe(1);
     expect(summary.freeUsers).toBe(1);
+    expect(summary.recentCustomers.find((c) => c.name === "Comp Org")).toMatchObject({
+      planLabel: "PRO",
+      status: "complimentary",
+    });
+    // Only the deployment's billing currency is summed.
     expect(summary.totalRevenueMinor).toBe(39900);
     expect(summary.revenueLast30dMinor).toBe(39900);
     expect(summary.refundedLast30dMinor).toBe(10000);
@@ -231,6 +261,8 @@ describe("admin refunds", () => {
       },
     });
     expect(createAudit).toHaveBeenCalledTimes(1);
+    // The clawback entry already journals the wallet change the reconciler sums.
+    expect(createAudit.mock.calls[0]?.[0].data).not.toHaveProperty("amountMicros");
   });
 });
 
@@ -262,6 +294,40 @@ describe("admin config & credentials", () => {
     expect(result.saved).toHaveLength(1);
     expect(result.saved[0]?.keyHint).toBe("••••9876");
     expect(JSON.stringify(result)).not.toContain("super-secret-encrypted-blob");
+  });
+
+  it("reports whether the vault or the env key is the one in use", async () => {
+    const row = (enabled: boolean) => ({
+      id: "cred-e2b",
+      category: "sandbox",
+      provider: "e2b",
+      label: "E2B",
+      ciphertext: "sealed",
+      keyHint: "••••1234",
+      enabled,
+      isDefault: false,
+      allowedModels: [],
+      priority: 100,
+      lastVerifiedAt: null,
+      lastError: null,
+      updatedAt: new Date("2026-12-16T00:00:00Z"),
+    });
+    const sourceOf = async (rows: ReturnType<typeof row>[]) => {
+      const prisma = {
+        deploymentCredential: { findMany: vi.fn().mockResolvedValue(rows) },
+      } as unknown as PrismaClient;
+      const result = await listAdminCredentials({ prisma });
+      return result.providers.find((p) => p.provider === "e2b")?.activeSource;
+    };
+    vi.stubEnv("E2B_API_KEY", "e2b_from_env");
+    try {
+      expect(await sourceOf([row(true)])).toBe("vault");
+      expect(await sourceOf([row(false)])).toBe("env");
+      vi.stubEnv("E2B_API_KEY", "");
+      expect(await sourceOf([row(false)])).toBe("none");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("updates SaaS mode and optional free-tier toggle", async () => {
@@ -462,7 +528,11 @@ describe("admin config & credentials", () => {
       secretCleanup: { create: vi.fn().mockResolvedValue({}) },
     };
     const prisma = {
-      deploymentCredential: { updateMany: vi.fn(), create, findMany: vi.fn().mockResolvedValue([]) },
+      deploymentCredential: {
+        updateMany: vi.fn(),
+        create,
+        findMany: vi.fn().mockResolvedValue([]),
+      },
       deploymentSettings: { upsert: upsertSettings, findUnique: vi.fn().mockResolvedValue(null) },
       $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
     } as unknown as PrismaClient;
@@ -545,21 +615,51 @@ describe("admin config & credentials", () => {
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
-  it("ensures modelCreditAccount exists before extending complimentary tier in setAdminCustomerPlan", async () => {
+  it("grants a complimentary tier that applies to an unfunded credits wallet and returns the customer", async () => {
     const calls: string[] = [];
+    const expiresAt = new Date(Date.now() + 30 * 86_400_000);
+    const updateMode = vi.fn(async () => {
+      calls.push("updateMode");
+      return { count: 1 };
+    });
+    const createAudit = vi.fn();
     const prisma = {
       organization: {
-        findUnique: vi.fn().mockResolvedValue({ id: "org-1" }),
+        findUnique: vi
+          .fn()
+          .mockResolvedValueOnce({ id: "org-1" })
+          .mockResolvedValueOnce({
+            id: "org-1",
+            name: "Comp Org",
+            createdAt: new Date(),
+            suspendedAt: null,
+            suspendedReason: null,
+            billing: null,
+            modelCredits: {
+              balanceMicros: 0n,
+              byokFreeUntil: expiresAt,
+              freeByokTiers: [{ tier: "pro", expiresAt }],
+            },
+            members: [],
+            spaces: [],
+            paymentRecords: [],
+          }),
+      },
+      deploymentSettings: {
+        findUnique: vi.fn().mockResolvedValue({ saasMode: "byok", billingCurrency: "inr" }),
       },
       modelCreditAccount: {
         upsert: vi.fn(async () => {
           calls.push("upsert");
-          return { organizationId: "org-1", mode: null, balanceMicros: 0n };
+          return { organizationId: "org-1", mode: "credits", balanceMicros: 0n };
         }),
-        updateMany: vi.fn(async () => {
-          calls.push("updateMode");
-          return { count: 1 };
-        }),
+        updateMany: updateMode,
+      },
+      freeByokTier: { findUniqueOrThrow: vi.fn().mockResolvedValue({ expiresAt }) },
+      billingAuditEvent: { create: createAudit },
+      modelCreditEntry: {
+        aggregate: vi.fn().mockResolvedValue({ _sum: { amountMicros: null } }),
+        findMany: vi.fn().mockResolvedValue([]),
       },
       $executeRaw: vi.fn(async () => {
         calls.push("extendFreeTier");
@@ -572,14 +672,87 @@ describe("admin config & credentials", () => {
         findMany: vi.fn().mockResolvedValue([]),
       },
     } as unknown as PrismaClient;
+    Object.assign(prisma, {
+      $transaction: vi.fn(async (fn: (tx: PrismaClient) => Promise<unknown>) => fn(prisma)),
+    });
 
-    await expect(
-      setAdminCustomerPlan(
-        { prisma },
-        actor,
-        { organizationId: "org-1", tier: "pro", freeMonths: 1, bonusCreditCents: 0 },
-      ),
-    ).resolves.toEqual({ ok: true });
+    const customer = await setAdminCustomerPlan({ prisma }, actor, {
+      organizationId: "org-1",
+      tier: "pro",
+      freeMonths: 1,
+      bonusCreditCents: 0,
+    });
     expect(calls.slice(0, 3)).toEqual(["upsert", "extendFreeTier", "updateMode"]);
+    // Starter credits leave wallets in credits mode; a spent wallet still switches to own-key mode.
+    expect(updateMode).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ OR: [{ mode: null }, { mode: "credits" }] }),
+        data: { mode: "byok" },
+      }),
+    );
+    expect(createAudit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          kind: "admin_plan_grant",
+          details: expect.objectContaining({ tier: "pro", expiresAt: expiresAt.toISOString() }),
+        }),
+      }),
+    );
+    expect(customer).toMatchObject({
+      planStatus: "complimentary",
+      planTier: "pro",
+      compExpiresAt: expiresAt.toISOString(),
+    });
+  });
+
+  it("refuses a plan save that grants nothing", async () => {
+    await expect(
+      setAdminCustomerPlan({ prisma: {} as PrismaClient }, actor, {
+        organizationId: "org-1",
+        tier: "pro",
+        freeMonths: 0,
+        bonusCreditCents: 0,
+      }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
+describe("customerPlan", () => {
+  const now = new Date("2026-12-18T00:00:00Z");
+  const later = new Date("2027-01-17T00:00:00Z");
+  const comp = {
+    byokFreeUntil: later,
+    freeByokTiers: [
+      { tier: "standard", expiresAt: later },
+      { tier: "pro", expiresAt: later },
+    ],
+  };
+
+  it("shows a running grant as complimentary at its highest tier", () => {
+    expect(customerPlan({ suspendedAt: null, billing: null, modelCredits: comp }, now)).toEqual({
+      planStatus: "complimentary",
+      planTier: "pro",
+      compExpiresAt: later.toISOString(),
+    });
+  });
+
+  it("lets a subscription or suspension decide ahead of a grant", () => {
+    const billing = { status: "active", byokTier: "max", creditAmountCents: null };
+    expect(customerPlan({ suspendedAt: null, billing, modelCredits: comp }, now)).toMatchObject({
+      planStatus: "paid",
+      planTier: "max",
+    });
+    expect(
+      customerPlan({ suspendedAt: now, billing: null, modelCredits: comp }, now),
+    ).toMatchObject({ planStatus: "suspended" });
+  });
+
+  it("returns to free once the grant ends", () => {
+    expect(
+      customerPlan(
+        { suspendedAt: null, billing: null, modelCredits: { ...comp, byokFreeUntil: now } },
+        now,
+      ),
+    ).toEqual({ planStatus: "free", planTier: null, compExpiresAt: null });
   });
 });

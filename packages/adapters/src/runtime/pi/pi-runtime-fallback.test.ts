@@ -1520,7 +1520,9 @@ describe("Pi runtime ordered model fallback", () => {
     const events = await run(input);
 
     expect(input.onModelChange).toHaveBeenCalledExactlyOnceWith(backupA.provider, backupA.id);
-    expect(events.filter((event) => event.type === "progress")).toEqual([]);
+    expect(events.filter((event) => event.type === "progress")).toEqual([
+      { type: "progress", text: "", activity: true, phase: "thinking" },
+    ]);
   });
 
   it("prunes new screenshots using the active backup image limit", async () => {

@@ -1,6 +1,7 @@
 import type {
   CacheCapabilities as ConnectionCacheCapabilities,
   HistoryToolStep,
+  LiveActivityPhase,
   ModelApiProtocol,
 } from "@rakazo/contracts";
 import type { ConnectorRoute, ConnectorTool } from "./connectors.js";
@@ -416,6 +417,10 @@ export type AgentRuntimeEvent =
       text: string;
       /** Provider-generated tool status rather than assistant-authored narration. */
       activity?: true;
+      /** What an activity line is about; a model call starting sends one with no text. */
+      phase?: Exclude<LiveActivityPhase, "waiting">;
+      /** The running tool's display name. */
+      detail?: string;
     }
   | {
       type: "tool";

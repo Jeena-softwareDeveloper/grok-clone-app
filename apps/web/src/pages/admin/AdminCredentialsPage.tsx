@@ -20,6 +20,7 @@ import {
   EmptyHeader,
   EmptyTitle,
   Field,
+  FieldError,
   FieldLabel,
   FormActions,
   Input,
@@ -32,7 +33,7 @@ import {
   ToggleGroupItem,
   toast,
 } from "@rakazo/ui-web";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Check, Plus, Star, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
@@ -40,23 +41,14 @@ import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 import { AdminLayout } from "./AdminShellPage";
+import type { CredDraft } from "./credential-draft";
+import {
+  draftFromSaved,
+  emptyCredDraft,
+  missingDraftField,
+  parseCustomModels,
+} from "./credential-draft";
 import { formatShortDate } from "./format";
-
-interface CredDraft {
-  id?: string;
-  category: CredentialCategory;
-  provider: string;
-  label: string;
-  secretValue: string;
-  secondarySecret: string;
-  webhookSecret: string;
-  allowedModels: string[];
-  customModelsText: string;
-  defaultModelId: string;
-  priority: string;
-  enabled: boolean;
-  isDefault: boolean;
-}
 
 type ProviderFilter = "all" | CredentialCategory;
 
@@ -76,66 +68,12 @@ const PROVIDER_FILTERS: readonly ProviderFilter[] = [
   "all",
 ];
 
-function emptyCredDraft(provider?: AdminEnvCredentialStatus): CredDraft {
-  return {
-    category: provider?.category ?? "ai_model",
-    provider: provider?.provider ?? "",
-    label: provider ? `${provider.label} Pool` : "",
-    secretValue: "",
-    secondarySecret: "",
-    webhookSecret: "",
-    allowedModels: [],
-    customModelsText: "",
-    defaultModelId: provider?.availableModels?.[0]?.id ?? "",
-    priority: "100",
-    enabled: true,
-    isDefault: false,
-  };
-}
-
-function draftFromSaved(
-  item: AdminCredentialSummary,
-  providerInfo?: AdminEnvCredentialStatus,
-  activeDefaultModelId?: string | null,
-): CredDraft {
-  const catalogIds = new Set((providerInfo?.availableModels ?? []).map((m) => m.id));
-  const selectedCatalog = item.allowedModels.filter((id) => catalogIds.has(id));
-  const customOnly = item.allowedModels.filter((id) => !catalogIds.has(id));
-  const fallbackModel =
-    (item.isDefault && activeDefaultModelId ? activeDefaultModelId : null) ??
-    item.allowedModels[0] ??
-    providerInfo?.availableModels?.[0]?.id ??
-    "";
-  return {
-    id: item.id,
-    category: item.category,
-    provider: item.provider,
-    label: item.label,
-    secretValue: "",
-    secondarySecret: "",
-    webhookSecret: "",
-    allowedModels: selectedCatalog,
-    customModelsText: customOnly.join(", "),
-    defaultModelId: fallbackModel,
-    priority: String(item.priority),
-    enabled: item.enabled,
-    isDefault: item.isDefault,
-  };
-}
-
-function parseCustomModels(text: string): string[] {
-  return text
-    .split(",")
-    .map((m) => m.trim())
-    .filter(Boolean);
-}
-
 export function AdminCredentialsPage() {
   const { t } = useLingui();
   const queries = useSpaceQueries();
-  const queryClient = useQueryClient();
 
-  const [draft, setDraft] = useState<CredDraft | null>(null);
+  const [draft, setDraftState] = useState<CredDraft | null>(null);
+  const [draftError, setDraftError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [providerFilter, setProviderFilter] = useState<ProviderFilter>("ai_model");
   const [providerSearch, setProviderSearch] = useState("");
@@ -144,11 +82,12 @@ export function AdminCredentialsPage() {
 
   const { data, isLoading, error } = useQuery(queries.admin.credentials.list.queryOptions());
 
-  const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: queries.admin.credentials.list.queryKey() });
-    await queryClient.invalidateQueries({ queryKey: queries.admin.config.get.queryKey() });
-    await queryClient.invalidateQueries({ queryKey: queries.admin.dashboard.summary.queryKey() });
-  };
+  // The saved-keys list and the provider cards are one read, so a change refetches both together.
+  const stale = [
+    queries.admin.credentials.list.queryKey(),
+    queries.admin.config.get.queryKey(),
+    queries.admin.dashboard.summary.queryKey(),
+  ];
 
   useEffect(() => {
     if (!data) return;
@@ -192,13 +131,36 @@ export function AdminCredentialsPage() {
         priority: Math.max(0, Math.round(Number(item.priority) || 0)),
       });
     },
-    failed: t`Could not save credential.`,
-    onSaved: async () => {
-      setDraft(null);
+    stale,
+    // A failure stays in the dialog under the key field, so no toast is stacked on top of it.
+    onSaved: () => {
+      setDraftState(null);
       toast.success(t`Credential saved`);
-      await refresh();
     },
   });
+
+  // Opening, closing or editing the form makes the last error stale.
+  const setDraft = (next: CredDraft | null) => {
+    upsertSave.reset();
+    setDraftError(null);
+    setDraftState(next);
+  };
+
+  const submitDraft = (item: CredDraft) => {
+    const missing = missingDraftField(item);
+    if (missing === "provider") setDraftError(t`Choose a provider.`);
+    else if (missing === "label") setDraftError(t`Enter a label.`);
+    else if (missing === "secret") setDraftError(t`Enter the API key or secret.`);
+    else if (missing === "billing") setDraftError(t`Enter the Key ID and the webhook secret.`);
+    else {
+      setDraftError(null);
+      upsertSave.run(item);
+    }
+  };
+
+  const draftErrorText =
+    draftError ??
+    (upsertSave.error ? errorText(upsertSave.error, t`Could not save credential.`) : null);
 
   const makeDefaultSave = useSave<AdminCredentialSummary>({
     save: async (item, rpc) => {
@@ -220,10 +182,8 @@ export function AdminCredentialsPage() {
       });
     },
     failed: t`Could not set default key.`,
-    onSaved: async () => {
-      toast.success(t`Default LLM updated for customers`);
-      await refresh();
-    },
+    stale,
+    onSaved: () => toast.success(t`Default LLM updated for customers`),
   });
 
   const saveCustomerDefault = useSave<{ provider: string; modelId: string }>({
@@ -234,19 +194,17 @@ export function AdminCredentialsPage() {
       });
     },
     failed: t`Could not update customer default model.`,
-    onSaved: async () => {
-      toast.success(t`Customer default model updated`);
-      await refresh();
-    },
+    stale,
+    onSaved: () => toast.success(t`Customer default model updated`),
   });
 
   const testSave = useSave<string, { ok: boolean; message: string | null }>({
     save: async (id, rpc) => rpc.admin.credentials.test({ id }),
     failed: t`Credential test failed.`,
-    onSaved: async (res) => {
+    stale,
+    onSaved: (res) => {
       if (res.ok) toast.success(t`Connection verified`);
       else toast.error(res.message ?? t`Verification failed`);
-      await refresh();
     },
   });
 
@@ -255,10 +213,10 @@ export function AdminCredentialsPage() {
       await rpc.admin.credentials.delete({ id });
     },
     failed: t`Could not delete credential.`,
-    onSaved: async () => {
+    stale,
+    onSaved: () => {
       setDeletingId(null);
       toast.success(t`Credential removed`);
-      await refresh();
     },
   });
 
@@ -590,12 +548,16 @@ export function AdminCredentialsPage() {
                     </CardHeader>
                     <CardContent className="flex items-center justify-between gap-2">
                       <div className="flex flex-wrap gap-1.5">
-                        <Badge variant={provider.vaultConfigured ? "default" : "outline"}>
-                          {provider.vaultConfigured ? t`Vault active` : t`No vault key`}
+                        <Badge variant={provider.activeSource === "vault" ? "default" : "outline"}>
+                          {provider.activeSource === "vault"
+                            ? t`Using vault key`
+                            : provider.activeSource === "env"
+                              ? t`Using env key`
+                              : t`No key`}
                         </Badge>
-                        {provider.envConfigured ? (
+                        {provider.activeSource === "vault" && provider.envConfigured ? (
                           <Badge variant="secondary">
-                            <Trans>Env set</Trans>
+                            <Trans>Env key is the fallback</Trans>
                           </Badge>
                         ) : null}
                       </div>
@@ -616,7 +578,10 @@ export function AdminCredentialsPage() {
         </div>
       )}
 
-      <Dialog open={Boolean(draft)} onOpenChange={(o) => !o && setDraft(null)}>
+      <Dialog
+        open={Boolean(draft)}
+        onOpenChange={(o) => !o && !upsertSave.pending && setDraft(null)}
+      >
         <DialogContent
           data-theme="light"
           className="max-h-[90dvh] overflow-y-auto rounded-lg sm:max-w-lg"
@@ -629,9 +594,10 @@ export function AdminCredentialsPage() {
           {draft ? (
             <form
               className="space-y-3"
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault();
-                upsertSave.run(draft);
+                submitDraft(draft);
               }}
             >
               <div className="grid gap-3 sm:grid-cols-2">
@@ -720,8 +686,10 @@ export function AdminCredentialsPage() {
                   type="password"
                   value={draft.secretValue}
                   onChange={(e) => setDraft({ ...draft, secretValue: e.target.value })}
-                  required={!draft.id}
+                  aria-invalid={draftErrorText ? true : undefined}
+                  aria-describedby={draftErrorText ? "cred-error" : undefined}
                 />
+                {draftErrorText ? <FieldError id="cred-error">{draftErrorText}</FieldError> : null}
               </Field>
 
               {draft.category === "billing" ? (
@@ -923,6 +891,7 @@ export function AdminCredentialsPage() {
                   variant="secondary"
                   size="sm"
                   className="rounded-lg"
+                  disabled={upsertSave.pending}
                   onClick={() => setDraft(null)}
                 >
                   <Trans>Cancel</Trans>
@@ -933,6 +902,7 @@ export function AdminCredentialsPage() {
                   className="rounded-lg"
                   disabled={upsertSave.pending}
                 >
+                  {upsertSave.pending ? <Spinner aria-hidden /> : null}
                   <Trans>Save credential</Trans>
                 </Button>
               </FormActions>

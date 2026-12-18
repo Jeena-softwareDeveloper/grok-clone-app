@@ -28,8 +28,9 @@ import {
   toast,
 } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AccountAccess, LinkSsoRow } from "../../components/account/AccountAccess";
 import { PasskeySettings } from "../../components/account/PasskeySettings";
 import { ComputerProviderSettings } from "../../components/computers/ComputerProviderSettings";
@@ -49,6 +50,7 @@ import { TrustedLinkSitesSettings } from "../../components/settings/TrustedLinkS
 import { authClient } from "../../lib/auth/auth";
 import { fetchAuthCapabilities } from "../../lib/auth/auth-capabilities";
 import { usePasskeysSupported } from "../../lib/auth/passkeys";
+import { useSignOut } from "../../lib/auth/sign-out";
 import { toolActivityPreference } from "../../lib/chat/tool-activity-preference";
 import { composerEnterToSendPreference } from "../../lib/composer/composer-enter-to-send-pref";
 import { getActiveUiLocale, setUiLocale } from "../../lib/locale/i18n";
@@ -103,6 +105,10 @@ export function GeneralSettingsPanels({
 }: SettingsGeneralProps) {
   const { t } = useLingui();
   const account = accountDisplay({ name, email }, t`You`);
+  const onSignOutError = useCallback((message: string) => {
+    toast.error(message);
+  }, []);
+  const { signingOut, logOut } = useSignOut("/sign-in", onSignOutError);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
@@ -495,6 +501,26 @@ export function GeneralSettingsPanels({
             >
               Apache-2.0
             </a>
+          }
+        />
+      </SettingsGroup>
+
+      <SettingsGroup>
+        <SettingsRow
+          label={<Trans>Log out</Trans>}
+          description={email ?? undefined}
+          control={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={signingOut}
+              data-testid="general-settings-logout"
+              onClick={() => void logOut()}
+            >
+              <LogOut className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              <Trans>Log out</Trans>
+            </Button>
           }
         />
       </SettingsGroup>

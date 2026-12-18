@@ -432,3 +432,40 @@ it("ends with Quit and stop bots where the desktop app offers it", async () => {
   await act(async () => (items.at(-1) as HTMLElement).click());
   expect(onQuitAndStopBots).toHaveBeenCalledOnce();
 });
+
+it("shows only Apps and Settings buttons on the right of the expanded footer", async () => {
+  const onIntegrations = vi.fn();
+  const onSettings = vi.fn();
+  await act(async () =>
+    root.render(
+      <DesktopUpdatesProvider>
+        <SidebarFooter
+          name="Naveena"
+          initials="N"
+          email="naveena@gmail.com"
+          open={false}
+          onOpenChange={() => {}}
+          onIntegrations={onIntegrations}
+          onSkills={() => {}}
+          onArtifacts={() => {}}
+          onSettings={onSettings}
+          onLogOut={() => {}}
+          signingOut={false}
+          logOutError={null}
+        />
+      </DesktopUpdatesProvider>,
+    ),
+  );
+  const footer = host.querySelector('[data-testid="sidebar-footer"]')!;
+  const buttons = [...footer.querySelectorAll("button")];
+  expect(buttons.map((button) => button.getAttribute("aria-label") || button.textContent)).toEqual([
+    "Account menu for Naveena",
+    "Connect apps",
+    "Settings",
+  ]);
+  expect(footer.querySelector('[aria-label="Skills"]')).toBeNull();
+  await act(async () => buttons[1]!.click());
+  await act(async () => buttons[2]!.click());
+  expect(onIntegrations).toHaveBeenCalledOnce();
+  expect(onSettings).toHaveBeenCalledOnce();
+});

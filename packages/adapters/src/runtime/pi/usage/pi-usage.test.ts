@@ -209,6 +209,7 @@ describe("Pi usage accounting", () => {
         },
         { signal: AbortSignal.timeout(15000) },
       );
+      expect((await stream.next()).value).toMatchObject({ type: "progress", phase: "thinking" });
       expect((await stream.next()).value).toMatchObject({ type: "text" });
       await stream.return!();
       expect(onUsage).toHaveBeenCalledOnce();

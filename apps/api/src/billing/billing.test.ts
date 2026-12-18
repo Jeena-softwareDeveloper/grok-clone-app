@@ -239,10 +239,18 @@ describe("unconfigured dynamic billing provider", () => {
           byokFreeUntil: null,
           freeByokTiers: [],
         }),
+        findUniqueOrThrow: vi.fn().mockResolvedValue({
+          organizationId: "org-1",
+          mode: null,
+          balanceMicros: 5_000_000n,
+          byokFreeUntil: null,
+          freeByokTiers: [],
+        }),
         updateMany: vi.fn().mockResolvedValue({ count: 0 }),
       },
       modelCreditLot: {
         findMany: vi.fn().mockResolvedValue([]),
+        aggregate: vi.fn().mockResolvedValue({ _sum: { availableMicros: null } }),
       },
       modelCreditEntry: {
         aggregate: vi.fn().mockResolvedValue({ _sum: { amountMicros: 0n } }),

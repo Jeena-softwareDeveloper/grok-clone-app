@@ -120,6 +120,7 @@ import {
   redactAskUserDetailInMessage,
   releaseToolCallBudget,
   toAgentTools,
+  toolActivityDetail,
   toolCallBudgetExceededMessage,
   toolCallBudgetFor,
   toolCallBudgetWarningFor,
@@ -507,6 +508,8 @@ export class PiAgentRuntime implements AgentRuntime {
         let wrapUpIgnored = false;
         let wrapUpSent = false;
         let budgetWarned = false;
+        // One thinking line per model call: a retry or backup model keeps the line it has.
+        let thinkingLineShown = false;
         // Whether ending now would leave the user nothing: no text shown, no tools run, and the run
         // may not stay silent. Such a run answers with the empty-response text, so an empty model
         // reply is repeated first.
@@ -527,6 +530,10 @@ export class PiAgentRuntime implements AgentRuntime {
             let accepted = false;
             if (hasCurrentImages && !target.model.input.includes("image")) {
               throw new Error(MODEL_IMAGE_INPUT_ERROR);
+            }
+            if (!thinkingLineShown) {
+              thinkingLineShown = true;
+              queue.push({ type: "progress", text: "", activity: true, phase: "thinking" });
             }
             return withPiThinkingActivity(
               reliableModelStream(
@@ -924,7 +931,7 @@ export class PiAgentRuntime implements AgentRuntime {
         let currentMessageStreamed = "";
         let toolCalls = 0;
         let toolActivityShowing = false;
-        const runningToolSteps = new Map<string, string>();
+        const runningToolSteps = new Map<string, { step: string; detail: string }>();
         let silentToolContinuations = 0;
         // A reply cut off by a dropped connection continues in the same bubble: no turn break,
         // and a continuation that starts by repeating the end of the cut text loses that repeat.
@@ -970,9 +977,19 @@ export class PiAgentRuntime implements AgentRuntime {
             const shown = [...runningToolSteps.keys()].at(-1) === event.toolCallId;
             runningToolSteps.delete(event.toolCallId);
             if (shown && toolActivityShowing) {
-              const next = [...runningToolSteps.values()].at(-1) ?? "";
+              const next = [...runningToolSteps.values()].at(-1);
               toolActivityShowing = Boolean(next);
-              queue.push({ type: "progress", text: next, activity: true });
+              queue.push(
+                next
+                  ? {
+                      type: "progress",
+                      text: next.step,
+                      activity: true,
+                      phase: "tool",
+                      detail: next.detail,
+                    }
+                  : { type: "progress", text: "", activity: true },
+              );
             }
           }
           if (event.type === "message_end") {
@@ -995,12 +1012,14 @@ export class PiAgentRuntime implements AgentRuntime {
             const step = describeToolActivity(event.toolName, event.args, (name) =>
               toolsByAgentName.get(name),
             );
+            const detail = toolActivityDetail(event.toolName, event.args);
             runningToolSteps.delete(event.toolCallId);
-            runningToolSteps.set(event.toolCallId, step);
+            runningToolSteps.set(event.toolCallId, { step, detail });
             // Live activity feedback: without this the thread shows a bare
             // "working…" for the whole tool call with nothing actionable.
             toolActivityShowing = true;
-            queue.push({ type: "progress", text: step, activity: true });
+            thinkingLineShown = false;
+            queue.push({ type: "progress", text: step, activity: true, phase: "tool", detail });
           }
           if (event.type === "message_start" && event.message.role === "assistant") {
             host.modelResponses = (host.modelResponses ?? 0) + 1;

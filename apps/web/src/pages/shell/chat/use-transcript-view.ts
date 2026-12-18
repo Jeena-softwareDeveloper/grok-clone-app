@@ -111,6 +111,10 @@ export function useTranscriptView({
       dismissableAskIds,
       running: workingRuns.length > 0,
       workingBots,
+      workingSince: workingRuns
+        .map((run) => run.startedAt)
+        .filter((at): at is string => Boolean(at))
+        .sort()[0],
       workingRoutine: workingRoutineName(workingRuns),
       memberName: resolveMemberName,
       peerBot: resolveBot,

@@ -42,6 +42,24 @@ function maskSecretHint(secret: string): string {
   return `••••${trimmed.slice(-4)}`;
 }
 
+/** Categories whose runtime reads an enabled vault key first and falls back to the env key. */
+const VAULT_FIRST_CATEGORIES: ReadonlySet<string> = new Set(["ai_model", "sandbox", "billing"]);
+
+function activeKeySource(
+  category: string,
+  vaultConfigured: boolean,
+  envConfigured: boolean,
+): AdminEnvCredentialStatus["activeSource"] {
+  if (vaultConfigured && VAULT_FIRST_CATEGORIES.has(category)) return "vault";
+  return envConfigured ? "env" : "none";
+}
+
+/** A provider's own refusal keeps its kind (rejected key vs. provider down); others are bad input. */
+function verificationFailure(err: unknown, fallback: string): ClientError {
+  if (err instanceof ClientError) return err;
+  return new InvalidProviderCredentialError(err instanceof Error ? err.message : fallback);
+}
+
 function credentialDto(row: DeploymentCredential): AdminCredentialSummary {
   const allowedModels = Array.isArray(row.allowedModels)
     ? row.allowedModels.filter((item): item is string => typeof item === "string")
@@ -105,6 +123,7 @@ export async function listAdminCredentials(deps: Pick<RouterDeps, "prisma">): Pr
       label: item.label,
       envConfigured,
       vaultConfigured,
+      activeSource: activeKeySource(item.category, vaultConfigured, envConfigured),
       supportsTest: item.supportsTest,
       ...(item.availableModels ? { availableModels: [...item.availableModels] } : {}),
     };
@@ -169,8 +188,7 @@ export async function upsertAdminCredential(
           signal,
         );
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Could not verify provider API key";
-        throw new InvalidProviderCredentialError(message);
+        throw verificationFailure(err, "Could not verify provider API key");
       }
     } else if (input.category === "sandbox") {
       try {
@@ -181,8 +199,7 @@ export async function upsertAdminCredential(
           signal,
         );
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Could not verify sandbox API key";
-        throw new InvalidProviderCredentialError(message);
+        throw verificationFailure(err, "Could not verify sandbox API key");
       }
     } else if (input.category === "billing") {
       const normalizedProvider = input.provider.trim().toLowerCase();

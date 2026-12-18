@@ -96,9 +96,12 @@ export function SidebarHeader({
       data-testid="jeenora-logo-greet"
       aria-label={t`Say hi to Jeenora Desk`}
       onClick={sayHi}
-      className="app-no-drag flex size-9 shrink-0 items-center justify-center rounded-lg transition-transform hover:bg-accent/60 active:scale-95"
+      className="app-no-drag flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-start transition-transform hover:bg-accent/60 active:scale-95"
     >
-      <JeenoraEmblem size={32} greeting={greetingOpen} />
+      <JeenoraEmblem size={28} greeting={greetingOpen} className="shrink-0" />
+      <span className="truncate text-body font-semibold tracking-tight text-foreground">
+        {t`Jeenora Desk`}
+      </span>
     </button>
   );
   return (
@@ -111,7 +114,7 @@ export function SidebarHeader({
           {toggle}
         </div>
       ) : (
-        <div className="flex min-w-0 items-center gap-1">
+        <div className="flex min-w-0 flex-1 items-center gap-1">
           {hasWindowChrome ? <WindowChrome besideRail={rail} /> : null}
           {logo}
         </div>

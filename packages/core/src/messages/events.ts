@@ -17,6 +17,7 @@ import {
   parseModelFallbackFailure,
   providerRejection,
 } from "../runs/run-error.js";
+import { carriedActivityLine, progressActivityLine, withHeartbeat } from "./live-activity.js";
 import { payloadAuthor } from "./message-replies.js";
 import { isMidTurnCardMessage } from "./message-text.js";
 import type { SecretMatcher } from "./secret-matcher.js";
@@ -366,6 +367,9 @@ export function reduceLiveMessageBlocks(
         : [...base, { kind: "thinking", text: delta }];
     return keepTail ? [...updated, tail] : updated;
   }
+  if (update.type === "progress" && update.payload?.heartbeat === true) {
+    return withHeartbeat(current, update.payload.elapsedSec);
+  }
   // A reset drops the text streamed so far (it will not be in the reply) and keeps the steps,
   // including tools still waiting on that text to finish its sentence.
   let blocks = current;
@@ -400,12 +404,21 @@ export function reduceLiveMessageBlocks(
       ? update.payload?.shown === true
       : tail?.kind === "progress" && tail.shown === true;
 
+  const line = !activity
+    ? {}
+    : update.type === "progress"
+      ? progressActivityLine(update.payload)
+      : carriedActivityLine(tail);
+
   if (pendingToolNames.length > 0 && endsSentence(tailText)) {
     let next = activity ? [...segments] : appendTextSegment(segments, tailText);
     for (const name of pendingToolNames) next = appendToolCallSegment(next, name);
-    return next;
+    // A line with no text still says what the run is doing once its steps are shown.
+    return line.phase && !tailText
+      ? [...next, { kind: "progress", text: "", activity: true, ...line }]
+      : next;
   }
-  if (!tailText) return [...segments];
+  if (!tailText && !line.phase) return [...segments];
   return [
     ...segments,
     {
@@ -414,6 +427,7 @@ export function reduceLiveMessageBlocks(
       ...(activity ? { activity: true as const } : {}),
       ...(shown ? { shown: true as const } : {}),
       ...(pendingToolNames.length > 0 ? { pendingToolNames } : {}),
+      ...line,
     },
   ];
 }
@@ -437,15 +451,6 @@ export function liveMessageComposing(blocks: readonly MessageBlock[]): boolean {
     !tail.pendingToolNames?.length &&
     tail.text.trim().length > 0
   );
-}
-
-/** The tool status line the newest live message is showing ("Searching the web: …"), if any. */
-export function liveActivityLine(
-  messages: readonly { id: string; blocks: readonly MessageBlock[] }[],
-): string | undefined {
-  const live = messages.findLast((message) => message.id.startsWith("progress:"));
-  const tail = live?.blocks.at(-1);
-  return (tail?.kind === "progress" && tail.activity && tail.text.trim()) || undefined;
 }
 
 export type ToolStepOutcome = "succeeded" | "failed" | "stopped";

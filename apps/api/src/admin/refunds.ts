@@ -200,18 +200,19 @@ export async function executeAdminRefund(
       }
     }
 
+    // amountMicros is the credit wallet's journal, which the clawback entry's trigger already wrote.
     await deps.prisma.billingAuditEvent.create({
       data: {
         source: `admin_refund_audit:${refund.refundId}:${randomUUID()}`,
         kind: "admin_refund_executed",
         organizationId: record.organizationId,
         userId: actor.userId,
-        amountMicros: BigInt(-refund.amountMinor) * 10_000n,
         currency: record.currency,
         details: {
           paymentRecordId: record.id,
           providerPaymentId: record.providerPaymentId,
           refundId: refund.refundId,
+          refundedMinor: refund.amountMinor,
           reason: input.reason ?? null,
         },
       },

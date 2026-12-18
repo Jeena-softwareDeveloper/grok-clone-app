@@ -19,7 +19,7 @@ import { AdminLayout, AdminStatCard } from "./AdminShellPage";
 import { formatCreditCents, formatMinorMoney, formatShortDate } from "./format";
 
 function statusTone(status: string): "default" | "secondary" | "destructive" | "outline" {
-  if (status === "active" || status === "captured") return "default";
+  if (status === "paid" || status === "captured") return "default";
   if (status === "suspended" || status === "failed" || status === "past_due") return "destructive";
   return "secondary";
 }
@@ -79,7 +79,7 @@ export function AdminDashboardPage() {
             <AdminStatCard
               label={t`Paid organizations`}
               value={String(data.paidCustomers)}
-              sub={t`${data.trialingCustomers} trialing, ${data.freeUsers} unpaid`}
+              sub={t`${data.trialingCustomers} trialing, ${data.complimentaryCustomers} complimentary, ${data.freeUsers} unpaid`}
             />
             <AdminStatCard
               label={t`Net revenue`}

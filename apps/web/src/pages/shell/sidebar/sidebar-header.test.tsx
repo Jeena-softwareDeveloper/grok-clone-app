@@ -61,7 +61,7 @@ it.each([
   const header = renderHeader();
   const leading = header.firstElementChild!;
   expect(leading.querySelector('[data-testid="jeenora-logo-greet"]')).not.toBeNull();
-  expect(header.textContent).not.toContain("Jeenora Desk");
+  expect(header.textContent).toContain("Jeenora Desk");
   expect(header.querySelector('[data-testid="sidebar-search-trigger"]')).not.toBeNull();
   expect(header.querySelector('[data-testid="create-menu-trigger"]')).not.toBeNull();
   expect(header.querySelector('[data-testid="minimize-bots-sidebar"]')).toBeNull();

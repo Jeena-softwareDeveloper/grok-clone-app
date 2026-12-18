@@ -45,7 +45,7 @@ export const adminRpc = {
           }),
         )
         .output(z.object({ ok: z.literal(true), newBalanceCents: z.number().int() })),
-      setPlan: oc.input(AdminCustomerSetPlanInputSchema).output(z.object({ ok: z.literal(true) })),
+      setPlan: oc.input(AdminCustomerSetPlanInputSchema).output(AdminCustomerDetailSchema),
       setSuspended: oc
         .input(
           z.object({
@@ -57,7 +57,7 @@ export const adminRpc = {
         .output(z.object({ ok: z.literal(true) })),
       syncBilling: oc
         .input(z.object({ organizationId: Id }))
-        .output(z.object({ ok: z.literal(true) })),
+        .output(z.object({ ok: z.literal(true), synced: z.boolean() })),
     },
     plans: {
       list: oc.output(z.array(AdminPlanSchema)),

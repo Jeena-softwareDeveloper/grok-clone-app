@@ -38,6 +38,7 @@ import {
   STEERING_RESETS_MAX_PER_RUN,
   USER_PROGRESS_MESSAGE_MAX_LENGTH,
 } from "../lifecycle/user-progress.js";
+import { runElapsedSec, runStartedAtMs, watchRunQuiet } from "./run-activity-heartbeat.js";
 import { pauseForAnswer, pauseForTakeover } from "./run-turn-pause.js";
 import { onToolCalled } from "./run-turn-tools.js";
 import { takeoverCheckpointOf } from "./takeover-resume.js";
@@ -122,8 +123,10 @@ export async function consumeRunEvents(
   // until the next event or heartbeat.
   let watching = true;
   const watch = watchRunLease(ctx, () => watching);
+  const quiet = watchRunQuiet(ctx);
   try {
     for await (const event of withRuntimeCleanup(events, ctx.abortController)) {
+      quiet.touch();
       if (ctx.state.approval.pausePending) return true;
       if (!ctx.state.lease.valid) return true;
 
@@ -223,6 +226,7 @@ export async function consumeRunEvents(
   } finally {
     watching = false;
     await watch.stop();
+    await quiet.stop();
     // Run completion clears thinking too; never let this replace the turn's own outcome.
     await publishThinking(false).catch(() => {});
   }
@@ -431,7 +435,14 @@ async function streamProgress(ctx: RunContext, event: RuntimeEvent<"progress">) 
     runId,
     payload: {
       text: redactSecrets(event.text, ctx.secrets),
-      ...(event.activity ? { activity: true } : {}),
+      ...(event.activity
+        ? {
+            activity: true,
+            ...(event.phase ? { phase: event.phase } : {}),
+            ...(event.detail ? { detail: redactSecrets(event.detail, ctx.secrets) } : {}),
+            elapsedSec: runElapsedSec(runStartedAtMs(ctx)),
+          }
+        : {}),
     },
   });
 }

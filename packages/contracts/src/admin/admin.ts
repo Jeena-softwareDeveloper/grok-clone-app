@@ -19,6 +19,7 @@ export const AdminDashboardSummarySchema = z.object({
   newUsersLast7d: z.number().int().nonnegative(),
   paidCustomers: z.number().int().nonnegative(),
   trialingCustomers: z.number().int().nonnegative(),
+  complimentaryCustomers: z.number().int().nonnegative(),
   freeUsers: z.number().int().nonnegative(),
   pastDueCustomers: z.number().int().nonnegative(),
   suspendedOrganizations: z.number().int().nonnegative(),
@@ -58,11 +59,23 @@ export const AdminDashboardSummarySchema = z.object({
 });
 export type AdminDashboardSummary = z.infer<typeof AdminDashboardSummarySchema>;
 
+const AdminCustomerPlanStatusSchema = z.enum([
+  "paid",
+  "trialing",
+  "complimentary",
+  "past_due",
+  "canceled",
+  "free",
+  "suspended",
+]);
+export type AdminCustomerPlanStatus = z.infer<typeof AdminCustomerPlanStatusSchema>;
+
 export const AdminCustomerFilterSchema = z.enum([
   "all",
   "paid",
-  "free",
   "trialing",
+  "complimentary",
+  "free",
   "past_due",
   "suspended",
 ]);
@@ -74,8 +87,11 @@ export const AdminCustomerRowSchema = z.object({
   ownerUserId: Id.nullable(),
   ownerName: z.string().nullable(),
   ownerEmail: z.string().nullable(),
-  planStatus: z.enum(["paid", "free", "trialing", "past_due", "canceled", "suspended"]),
+  planStatus: AdminCustomerPlanStatusSchema,
+  /** The tier the plan grants, or "credits" for a monthly credit plan; null without a plan. */
   planTier: z.string().nullable(),
+  /** When the latest complimentary grant ends, while it runs. */
+  compExpiresAt: z.string().nullable(),
   billingStatus: z.string().nullable(),
   creditBalanceCents: z.number().int(),
   totalSpent30dCents: z.number().int().nonnegative(),
@@ -222,6 +238,8 @@ export const AdminEnvCredentialStatusSchema = z.object({
   label: z.string(),
   envConfigured: z.boolean(),
   vaultConfigured: z.boolean(),
+  /** Which key the app uses for this provider: the vault key when enabled, else the env key. */
+  activeSource: z.enum(["vault", "env", "none"]),
   supportsTest: z.boolean(),
   availableModels: z.array(z.object({ id: z.string(), label: z.string() })).optional(),
 });

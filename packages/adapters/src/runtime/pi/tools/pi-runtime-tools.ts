@@ -218,6 +218,13 @@ function batchStepActions(tool: ConnectorTool | undefined, args: unknown): strin
 }
 
 /** One human-readable line describing a tool call, shown live in the thread. */
+/** The running tool's name as its steps row shows it, with a found tool named for itself. */
+export function toolActivityDetail(toolName: string, args: unknown): string {
+  const record = args && typeof args === "object" ? (args as Record<string, unknown>) : {};
+  if (toolName === USE_TOOL) return toolActivityDetail(String(record.name), record.arguments);
+  return humanizeToolName(toolName);
+}
+
 export function describeToolActivity(
   toolName: string,
   args: unknown,
