@@ -131,10 +131,6 @@ describe("createConfiguredBillingProvider", () => {
       }),
     });
 
-    const provider = createConfiguredBillingProvider(prisma, secrets);
-    expect(await refreshBillingProvider(provider)).toBe(true);
-    expect(provider.describe().id).toBe("razorpay");
-
     const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
       const authHeader = new Headers(init?.headers).get("authorization");
       const decoded = Buffer.from(authHeader?.replace("Basic ", "") ?? "", "base64").toString("utf8");
@@ -146,9 +142,13 @@ describe("createConfiguredBillingProvider", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
     try {
-      await expect(provider.createCustomer({ email: "a@b.com", organizationId: "org-1" })).resolves.toBe(
-        "cust_swapped",
-      );
+      const provider = createConfiguredBillingProvider(prisma, secrets);
+      expect(await refreshBillingProvider(provider)).toBe(true);
+      expect(provider.describe().id).toBe("razorpay");
+      await expect(
+        provider.createCustomer({ email: "a@b.com", organizationId: "org-1" }),
+      ).resolves.toEqual({ customerId: "cust_swapped" });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
     } finally {
       vi.unstubAllGlobals();
     }

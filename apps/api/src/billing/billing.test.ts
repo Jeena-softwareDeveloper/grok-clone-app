@@ -216,6 +216,7 @@ describe("unconfigured dynamic billing provider", () => {
       member: {
         findUnique: vi.fn().mockResolvedValue({ role: "owner" }),
         findFirst: vi.fn().mockResolvedValue(null),
+        findMany: vi.fn().mockResolvedValue([{ userId: "owner-1", role: "owner" }]),
       },
       organization: {
         findUnique: vi.fn().mockResolvedValue({ suspendedAt: null }),
