@@ -335,11 +335,6 @@ export const Transcript = memo(function Transcript({
   );
   const shownItems = showTail ? items.slice(-FIRST_FRAME_ROWS) : items;
   const continuedSenderIds = continuedSenderMessageIds(shownItems, separatorIds, unreadDividerId);
-  const liveSteps = showToolActivity
-    ? undefined
-    : messages
-        .findLast((message) => message.id.startsWith("progress:"))
-        ?.blocks.flatMap((block) => (block.kind === "steps" ? block.steps : []));
   const [quoteDraft, setQuoteDraft] = useState<{
     message: ThreadMessage;
     text: string;
@@ -908,7 +903,6 @@ export const Transcript = memo(function Transcript({
                 messages={messages}
                 startedAt={workingSince}
                 routine={workingRoutine}
-                steps={liveSteps}
               />
             ) : null}
           </div>
