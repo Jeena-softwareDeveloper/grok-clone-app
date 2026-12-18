@@ -4,7 +4,7 @@ import type { Actor } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { handleRpcError } from "../rpc-errors.js";
-import { createBillingService } from "./billing.js";
+import { createBillingService, isBillingConfigured } from "./billing.js";
 import { trialOutcome } from "./trial-outcome.js";
 
 const actor: Actor = {
@@ -199,5 +199,79 @@ describe("trial outcome", () => {
     expect(
       trialOutcome({ status: "active", trialEndsAt: null, paidAt: null }, { status: "canceled" }),
     ).toBeNull();
+  });
+});
+
+describe("unconfigured dynamic billing provider", () => {
+  it("reports unconfigured capability and grants access from credit balance without calling getPrice", async () => {
+    const getPrice = vi.fn().mockRejectedValue(new Error("Billing provider is not configured"));
+    const provider = {
+      describe: () => ({ id: "unconfigured", capabilities: { trials: false, portal: false } }),
+      getPrice,
+    } as unknown as BillingProvider;
+    const prisma = {
+      space: {
+        findUnique: vi.fn().mockResolvedValue({ organizationId: "org-1" }),
+      },
+      member: {
+        findUnique: vi.fn().mockResolvedValue({ role: "owner" }),
+        findFirst: vi.fn().mockResolvedValue(null),
+      },
+      organization: {
+        findUnique: vi.fn().mockResolvedValue({ suspendedAt: null }),
+      },
+      deploymentSettings: {
+        findUnique: vi.fn().mockResolvedValue(null),
+      },
+      modelCreditAccount: {
+        upsert: vi.fn().mockResolvedValue({
+          organizationId: "org-1",
+          mode: null,
+          balanceMicros: 5_000_000n,
+          byokFreeUntil: null,
+          freeByokTiers: [],
+        }),
+        findUnique: vi.fn().mockResolvedValue({
+          organizationId: "org-1",
+          mode: null,
+          balanceMicros: 5_000_000n,
+          byokFreeUntil: null,
+          freeByokTiers: [],
+        }),
+        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+      },
+      modelCreditLot: {
+        findMany: vi.fn().mockResolvedValue([]),
+      },
+      modelCreditEntry: {
+        aggregate: vi.fn().mockResolvedValue({ _sum: { amountMicros: 0n } }),
+      },
+      billingAccount: {
+        findUnique: vi.fn().mockResolvedValue(null),
+      },
+      saasPlan: {
+        findMany: vi.fn().mockResolvedValue([]),
+      },
+      user: {
+        findUnique: vi.fn().mockResolvedValue({ byokTrialUsedAt: null }),
+      },
+      referral: {
+        findMany: vi.fn().mockResolvedValue([]),
+      },
+      $transaction: vi.fn(async (run: (tx: unknown) => Promise<unknown>) => run(prisma)),
+    } as unknown as PrismaClient;
+
+    const billing = createBillingService({ prisma, provider, webOrigin: "https://app.example.com" });
+    expect(billing.configured).toBe(false);
+    expect(billing.providerId).toBeUndefined();
+    expect(isBillingConfigured(billing)).toBe(false);
+    expect(isBillingConfigured({ status: vi.fn() } as unknown as ReturnType<typeof createBillingService>)).toBe(true);
+
+    const status = await billing.status(actor);
+    expect(status.access).toBe(true);
+    expect(status.funding).toBe("credits");
+    expect(status.balanceUsd).toBe(5);
+    expect(status.creditPurchasesEnabled).toBe(false);
+    expect(getPrice).not.toHaveBeenCalled();
   });
 });

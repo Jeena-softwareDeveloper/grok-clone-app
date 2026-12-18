@@ -130,10 +130,15 @@ class ConfiguredBillingProvider implements BillingProvider {
           "Razorpay credential requires Key ID, Key Secret, and Webhook Secret.",
         );
       }
+      const rawKey = secret.key.trim();
+      const rawSecondary = secret.secondary.trim();
+      // Admin UI puts Key Secret in secretValue and Key ID ("rzp_...") in secondarySecret;
+      // accept either field order without breaking tests that pass Key ID as secretValue.
+      const secondaryIsKeyId = rawSecondary.startsWith("rzp_") && !rawKey.startsWith("rzp_");
       this.active = new RazorpayBillingProvider({
-        keyId: secret.key,
-        keySecret: secret.secondary,
-        webhookSecret: secret.webhookSecret,
+        keyId: secondaryIsKeyId ? rawSecondary : rawKey,
+        keySecret: secondaryIsKeyId ? rawKey : rawSecondary,
+        webhookSecret: secret.webhookSecret.trim(),
         currency,
       });
     } else if (providerId === "stripe") {

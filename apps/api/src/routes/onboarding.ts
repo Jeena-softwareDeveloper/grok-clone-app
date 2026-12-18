@@ -15,6 +15,7 @@ import {
   startOnboarding,
 } from "../account/onboarding.js";
 import { getOnboardingChecklist } from "../account/onboarding-checklist.js";
+import { isBillingConfigured } from "../billing/billing.js";
 import { enqueueBotIntroRun } from "./bots.js";
 import type { RouterContext } from "./context.js";
 
@@ -65,7 +66,7 @@ export function onboardingRoutes(ctx: RouterContext) {
         getOnboardingChecklist(
           {
             prisma: deps.prisma,
-            billingEnabled: Boolean(deps.billing),
+            billingEnabled: isBillingConfigured(deps.billing),
             analytics: deps.analytics,
           },
           context.actor,

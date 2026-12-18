@@ -112,4 +112,45 @@ describe("createConfiguredBillingProvider", () => {
       provider.parseWebhook(body, new Headers({ "x-razorpay-signature": "wrong" })),
     ).toBeNull();
   });
+
+  it("accepts Razorpay Key Secret in secret.key with Key ID (rzp_...) in secret.secondary", async () => {
+    const prisma = {
+      deploymentSettings: {
+        findUnique: vi.fn(async () => ({ billingProvider: "razorpay", billingCurrency: "inr" })),
+      },
+      deploymentCredential: {
+        findMany: vi.fn(async () => [{ id: "cred-1", provider: "razorpay", ciphertext: "cipher-rzp-swapped" }]),
+      },
+    } as unknown as Pick<PrismaClient, "deploymentCredential" | "deploymentSettings">;
+    const secrets = makeSecrets({
+      "cipher-rzp-swapped": JSON.stringify({
+        kind: "api_key",
+        key: "razorpay_key_secret_abc",
+        secondary: "rzp_live_123",
+        webhookSecret: "whsec_live",
+      }),
+    });
+
+    const provider = createConfiguredBillingProvider(prisma, secrets);
+    expect(await refreshBillingProvider(provider)).toBe(true);
+    expect(provider.describe().id).toBe("razorpay");
+
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      const authHeader = new Headers(init?.headers).get("authorization");
+      const decoded = Buffer.from(authHeader?.replace("Basic ", "") ?? "", "base64").toString("utf8");
+      expect(decoded).toBe("rzp_live_123:razorpay_key_secret_abc");
+      return new Response(JSON.stringify({ id: "cust_swapped" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await expect(provider.createCustomer({ email: "a@b.com", organizationId: "org-1" })).resolves.toBe(
+        "cust_swapped",
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

@@ -6,6 +6,7 @@ import type { BillingService } from "../billing/billing.js";
 import type { RouterDeps } from "../router.js";
 import { getAdminConfig, updateAdminConfig } from "./config.js";
 import { listAdminCredentials, upsertAdminCredential } from "./credentials.js";
+import { setAdminCustomerPlan } from "./customers.js";
 import { getAdminDashboardSummary } from "./dashboard.js";
 import { executeAdminRefund, previewAdminRefund } from "./refunds.js";
 
@@ -515,5 +516,70 @@ describe("admin config & credentials", () => {
       create: { id: "default", modelCreditsEnabled: true },
       update: { modelCreditsEnabled: true },
     });
+  });
+
+  it("rejects saving a new Razorpay credential without Key ID and Webhook secret", async () => {
+    const prisma = {
+      deploymentCredential: { findMany: vi.fn().mockResolvedValue([]) },
+    } as unknown as PrismaClient;
+    await expect(
+      upsertAdminCredential(
+        {
+          prisma,
+          secrets: { put: vi.fn() } as unknown as RouterDeps["secrets"],
+          jobs: undefined as unknown as RouterDeps["jobs"],
+          events: undefined as unknown as RouterDeps["events"],
+        },
+        actor,
+        {
+          category: "billing",
+          provider: "razorpay",
+          label: "Razorpay Live",
+          secretValue: "sec_only",
+          enabled: true,
+          isDefault: true,
+          allowedModels: [],
+          priority: 10,
+        },
+      ),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("ensures modelCreditAccount exists before extending complimentary tier in setAdminCustomerPlan", async () => {
+    const calls: string[] = [];
+    const prisma = {
+      organization: {
+        findUnique: vi.fn().mockResolvedValue({ id: "org-1" }),
+      },
+      modelCreditAccount: {
+        upsert: vi.fn(async () => {
+          calls.push("upsert");
+          return { organizationId: "org-1", mode: null, balanceMicros: 0n };
+        }),
+        updateMany: vi.fn(async () => {
+          calls.push("updateMode");
+          return { count: 1 };
+        }),
+      },
+      $executeRaw: vi.fn(async () => {
+        calls.push("extendFreeTier");
+        return 1;
+      }),
+      user: {
+        updateMany: vi.fn(async () => ({ count: 1 })),
+      },
+      space: {
+        findMany: vi.fn().mockResolvedValue([]),
+      },
+    } as unknown as PrismaClient;
+
+    await expect(
+      setAdminCustomerPlan(
+        { prisma },
+        actor,
+        { organizationId: "org-1", tier: "pro", freeMonths: 1, bonusCreditCents: 0 },
+      ),
+    ).resolves.toEqual({ ok: true });
+    expect(calls.slice(0, 3)).toEqual(["upsert", "extendFreeTier", "updateMode"]);
   });
 });

@@ -428,19 +428,37 @@ export async function setAdminCustomerPlan(
     });
     if (!org) throw new ORPCError("NOT_FOUND", { message: "Customer not found" });
 
-    if (input.freeMonths > 0) {
-      await extendByokFreePeriod(
-        deps.prisma,
-        input.organizationId,
-        input.freeMonths * FREE_MONTH_DAYS,
-        input.tier ?? "pro",
-      );
-    }
-    if (input.bonusCreditCents > 0) {
-      await reconcileCreditPurchase(deps.prisma, input.organizationId, {
-        id: `admin_plan_bonus:${randomUUID()}`,
-        amountCents: input.bonusCreditCents,
-      });
+    if (input.freeMonths > 0 || input.bonusCreditCents > 0) {
+      // free_byok_tiers references model_credit_accounts(organizationId), so create it first.
+      const account = await creditAccount(deps.prisma, input.organizationId);
+      if (input.freeMonths > 0) {
+        await extendByokFreePeriod(
+          deps.prisma,
+          input.organizationId,
+          input.freeMonths * FREE_MONTH_DAYS,
+          input.tier ?? "pro",
+        );
+        if (
+          account.mode === null &&
+          account.balanceMicros <= 0n &&
+          input.bonusCreditCents === 0
+        ) {
+          await deps.prisma.modelCreditAccount.updateMany({
+            where: { organizationId: input.organizationId, mode: null },
+            data: { mode: "byok" },
+          });
+        }
+      }
+      if (input.bonusCreditCents > 0) {
+        await reconcileCreditPurchase(deps.prisma, input.organizationId, {
+          id: `admin_plan_bonus:${randomUUID()}`,
+          amountCents: input.bonusCreditCents,
+        });
+        await deps.prisma.modelCreditAccount.updateMany({
+          where: { organizationId: input.organizationId, mode: null },
+          data: { mode: "credits" },
+        });
+      }
     }
   });
   await recordSecurityEvent({

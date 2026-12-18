@@ -733,8 +733,10 @@ export function AdminCredentialsPage() {
                     <Input
                       id="cred-secondary"
                       size="sm"
+                      placeholder={draft.provider === "razorpay" ? "rzp_live_..." : undefined}
                       value={draft.secondarySecret}
                       onChange={(e) => setDraft({ ...draft, secondarySecret: e.target.value })}
+                      required={!draft.id && draft.provider === "razorpay"}
                     />
                   </Field>
                   <Field>
@@ -747,6 +749,7 @@ export function AdminCredentialsPage() {
                       type="password"
                       value={draft.webhookSecret}
                       onChange={(e) => setDraft({ ...draft, webhookSecret: e.target.value })}
+                      required={!draft.id}
                     />
                   </Field>
                 </div>

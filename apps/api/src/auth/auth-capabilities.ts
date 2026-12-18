@@ -5,6 +5,7 @@ import type { AuthCapabilities } from "@rakazo/contracts";
 import type { Db } from "@rakazo/db";
 import type { Hono } from "hono";
 import type { BillingService } from "../billing/billing.js";
+import { isBillingConfigured } from "../billing/billing.js";
 import type { AppEnv } from "../env.js";
 import { nativePasskeys } from "../http/app-association.js";
 import { mountFirstAccount } from "./first-account.js";
@@ -43,13 +44,13 @@ export function mountAuthCapabilities(
       // Desktop admission can vary by request. Other deployments only need to signal closure.
       registrationOpen: env.desktopStackToken || !registrationOpen ? registrationOpen : undefined,
       firstAccountSetup: env.firstAccountSetup ? await setupAvailability.read() : undefined,
-      billing: Boolean(billing),
+      billing: isBillingConfigured(billing),
       passkeyRpId: auth.passkeyRpId,
       nativePasskeys: nativePasskeys(env, auth.passkeyRpId),
       passkeySignInUrl: auth.passkeyRpId
         ? new URL(MOBILE_PASSKEY_SIGN_IN_PATH, env.webOrigin).href
         : null,
-      crispWebsiteId: billing ? (env.crispWebsiteId ?? null) : null,
+      crispWebsiteId: isBillingConfigured(billing) ? (env.crispWebsiteId ?? null) : null,
       demoAccount: env.demoAccount ?? null,
     } satisfies AuthCapabilities);
   });

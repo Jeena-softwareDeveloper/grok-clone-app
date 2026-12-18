@@ -184,6 +184,21 @@ export async function upsertAdminCredential(
         const message = err instanceof Error ? err.message : "Could not verify sandbox API key";
         throw new InvalidProviderCredentialError(message);
       }
+    } else if (input.category === "billing") {
+      const normalizedProvider = input.provider.trim().toLowerCase();
+      if (
+        normalizedProvider === "razorpay" &&
+        (!input.secondarySecret?.trim() || !input.webhookSecret?.trim())
+      ) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Razorpay requires Key ID, Key Secret, and Webhook secret",
+        });
+      }
+      if (normalizedProvider === "stripe" && !input.webhookSecret?.trim()) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Stripe requires Secret Key and Webhook secret",
+        });
+      }
     }
     const payload = JSON.stringify({
       kind: "api_key",

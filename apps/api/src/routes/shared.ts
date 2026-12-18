@@ -27,6 +27,7 @@ import {
 import { chatPreferencesSelect, organizationForMember } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import { isAdmin } from "../auth/admins.js";
+import { isBillingConfigured } from "../billing/billing.js";
 import { ensureStarterCreditsIfEnabled } from "../billing/starter-credits.js";
 import { effectiveSandboxProvider } from "../computers/computer-provider-config.js";
 import type { RouterDeps } from "../router.js";
@@ -113,19 +114,19 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
     chatPreferences: AccountChatPreferencesSchema.parse(user),
     timezone: user.timezone ?? null,
     locale: user.locale ?? null,
-    billingEnabled: Boolean(deps.billing),
+    billingEnabled: isBillingConfigured(deps.billing),
     // Pure SaaS mode skips the 3-question signup survey and routes straight into chat.
     needsSignupSurvey:
-      setup.saasMode !== "hosted_only" && Boolean(deps.billing) && !user.signupSurvey,
+      setup.saasMode !== "hosted_only" && isBillingConfigured(deps.billing) && !user.signupSurvey,
     signupSurveyBeforePayment:
       setup.saasMode !== "hosted_only" &&
-      Boolean(deps.billing) &&
+      isBillingConfigured(deps.billing) &&
       !user.signupSurvey &&
       !user.billingTrialUsedAt &&
       (user.signupSurface === "web" || user.signupSurface === "desktop") &&
       deps.experiments?.variant("signup-survey-order", actor.userId) === "survey-first",
     onboardingWalkthrough:
-      Boolean(deps.billing) &&
+      isBillingConfigured(deps.billing) &&
       deps.experiments?.variant("onboarding-walkthrough", actor.userId) === "walkthrough",
     paymentWalletProvider: deps.paymentWallet
       ? { id: deps.paymentWallet.describe().id, name: deps.paymentWallet.displayName }

@@ -112,6 +112,8 @@ export const BILLING_RETURN_PATH = "/api/v1/billing/return";
 
 /** Product-side billing: access rules, checkout, and pull-based sync from the provider. */
 export interface BillingService extends ComputerSizes {
+  /** False when backed by an unconfigured dynamic billing placeholder. */
+  readonly configured?: boolean;
   readonly modelCreditsEnabled: boolean;
   readonly referralsEnabled: boolean;
   readonly providerId?: string;
@@ -188,6 +190,13 @@ export interface BillingService extends ComputerSizes {
   redeemCreditCode(actor: Actor, code: CreditCode): Promise<void>;
 }
 
+/** False only when the service explicitly wraps an unconfigured dynamic provider placeholder. */
+export function isBillingConfigured(
+  billing: Pick<BillingService, "configured"> | undefined,
+): boolean {
+  return Boolean(billing && billing.configured !== false);
+}
+
 export function createBillingService(deps: {
   prisma: PrismaClient;
   provider: BillingProvider;
@@ -209,6 +218,7 @@ export function createBillingService(deps: {
   const nativeReturnUrl = (client: BillingClient) =>
     client ? `${returnUrl}?client=${client}` : null;
   const isModelCredits = () => provider.describe().capabilities.modelCredits === true;
+  const isUnconfigured = () => provider.describe().id === "unconfigured";
   const referrals = createReferrals(deps);
   const partnerSales = createPartnerSales({ ...deps, program: deps.partnerProgram });
   const { reportCancellation, reportPlanChange, reportCreditsConnected } = createBillingReporter({
@@ -541,6 +551,9 @@ export function createBillingService(deps: {
   });
 
   return {
+    get configured() {
+      return !isUnconfigured();
+    },
     get modelCreditsEnabled() {
       return isModelCredits();
     },
@@ -642,7 +655,7 @@ export function createBillingService(deps: {
     }),
 
     async modelFundingAccess(actor) {
-      if (!isModelCredits()) {
+      if (!isModelCredits() && !isUnconfigured()) {
         return { creditsAvailable: false, creditPurchasesEnabled: false };
       }
       const { organizationId, isOwner } = await organization(actor);
@@ -665,12 +678,12 @@ export function createBillingService(deps: {
             : null;
       return {
         creditsAvailable: funding === "credits" || credits.balanceMicros > 0n,
-        creditPurchasesEnabled: deps.managedModelsAvailable ?? true,
+        creditPurchasesEnabled: isModelCredits() && (deps.managedModelsAvailable ?? true),
       };
     },
 
     async status(actor) {
-      if (isModelCredits()) {
+      if (isModelCredits() || isUnconfigured()) {
         const { organizationId, isOwner } = await organization(actor);
         if (isOwner)
           await applyAccessGrants(prisma, { ...actor, organizationId }).catch((error) =>
@@ -740,7 +753,7 @@ export function createBillingService(deps: {
               },
             }),
           ...(isOwner && provider.setMonthlyCredits && { canChangeMonthlyCredits: true as const }),
-          creditPurchasesEnabled: deps.managedModelsAvailable ?? true,
+          creditPurchasesEnabled: isModelCredits() && (deps.managedModelsAvailable ?? true),
           byokPriceCents:
             BYOK_TIERS.standard.monthlyPriceCents &&
             (free
