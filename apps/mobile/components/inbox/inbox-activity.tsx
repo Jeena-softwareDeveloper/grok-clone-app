@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { RunActivityRow } from "@rakazo/contracts";
+import { usesBrandLogoAvatar } from "@rakazo/contracts";
 import { activitySections } from "@rakazo/core";
 import { activityBrowserRouteLabel, activityPreview, runStatusLabel } from "@rakazo/i18n/activity";
 import type { Href } from "expo-router";
@@ -178,6 +179,7 @@ export function ActivitySection({
                     identity={bot.id}
                     color={bot.color}
                     avatarSet={bot.avatarSet}
+                    brandLogo={usesBrandLogoAvatar(bot)}
                     motion="lazy"
                   />
                 }
@@ -256,6 +258,7 @@ function ActivityRow({
           identity={run.botId}
           color={bot?.color ?? FALLBACK_COLOR}
           avatarSet={bot?.avatarSet}
+          brandLogo={usesBrandLogoAvatar(bot ?? { name: run.botName })}
           status={run.status}
           motion="lazy"
         />

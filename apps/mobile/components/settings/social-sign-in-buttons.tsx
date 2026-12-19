@@ -159,8 +159,8 @@ function Choice({
       style={{
         flex: fill ? undefined : 1,
         alignSelf: fill ? "stretch" : undefined,
-        minHeight: 48,
-        borderRadius: 12,
+        minHeight: 52,
+        borderRadius: 999,
         borderWidth: 1,
         borderColor: style.borderColor,
         backgroundColor: style.backgroundColor,

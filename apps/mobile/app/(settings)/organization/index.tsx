@@ -5,6 +5,7 @@ import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { OrganizationWorkspaceModeSection } from "../../../components/settings/organization-workspace-mode";
 import {
   SettingsGroup,
   SettingsInputRow,
@@ -137,6 +138,7 @@ export default function OrganizationSettings() {
               })
             }
           />
+          {/* Hidden for SaaS launch: models are managed by the platform.
           {canManageOrganizationMembers(current) ? (
             <SettingsRow
               key="models"
@@ -150,8 +152,9 @@ export default function OrganizationSettings() {
                 })
               }
             />
-          ) : null}
+          ) : null} */}
         </SettingsGroup>
+        <OrganizationWorkspaceModeSection organization={current} canManage={current.canManage} />
         {canDelete ? (
           <SettingsGroup>
             <SettingsRow

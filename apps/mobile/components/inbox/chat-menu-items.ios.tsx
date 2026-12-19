@@ -1,4 +1,4 @@
-import { Button, Divider, Menu, Toggle } from "@expo/ui/swift-ui";
+import { Button, Menu } from "@expo/ui/swift-ui";
 import { labelStyle, tint } from "@expo/ui/swift-ui/modifiers";
 import { useLingui } from "@lingui/react/macro";
 import { SNOOZE_PRESETS, snoozePresetTime } from "@rakazo/core";
@@ -43,11 +43,11 @@ export function ChatMenuItems({
   unread,
   pinned,
   notifyOnFinish,
-  sectionId,
-  sections,
+  sectionId: _sectionId,
+  sections: _sections,
   onAction,
   onOrganize,
-  onEditSection,
+  onEditSection: _onEditSection,
   snoozed,
   onSnooze,
 }: ChatMenuProps) {
@@ -56,9 +56,10 @@ export function ChatMenuItems({
   const button = (action: InboxRowAction) => (
     <ChatActionButton action={action} leading={leading} onAction={onAction} />
   );
-  function moveTo(id: string | null) {
-    if (id !== (sectionId ?? null)) onOrganize({ sectionId: id });
-  }
+  // Hidden for now: sections and Unassigned menu disabled.
+  // function moveTo(id: string | null) {
+  //   if (id !== (sectionId ?? null)) onOrganize({ sectionId: id });
+  // }
   return (
     <>
       {button(leading)}
@@ -83,6 +84,7 @@ export function ChatMenuItems({
           ))}
         </Menu>
       )}
+      {/* Hidden for now: sections and Unassigned menu disabled.
       <Menu label={t`Move to`} systemImage="folder">
         {sections.map((section) => (
           <Toggle
@@ -93,12 +95,6 @@ export function ChatMenuItems({
           />
         ))}
         <Toggle label={t`Unassigned`} isOn={sectionId == null} onIsOnChange={() => moveTo(null)} />
-        <Divider />
-        <Button
-          label={t`New section`}
-          systemImage="folder.badge.plus"
-          onPress={() => onEditSection("create")}
-        />
         {sections.some((section) => section.id === sectionId) ? (
           <Button
             label={t`Rename section`}
@@ -106,7 +102,7 @@ export function ChatMenuItems({
             onPress={() => onEditSection("rename")}
           />
         ) : null}
-      </Menu>
+      </Menu> */}
       {button("archive")}
       {button("delete")}
     </>

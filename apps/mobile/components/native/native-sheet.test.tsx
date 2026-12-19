@@ -425,8 +425,6 @@ describe("inbox organization actions", () => {
     ["Unpin", { pinned: false }],
     ["Silence notifications", { notifyOnFinish: false }],
     ["Resume notifications", { notifyOnFinish: true }],
-    ["Second", { sectionId: "two" }],
-    ["Unassigned", { sectionId: null }],
   ])("keeps %s working inside the native sheet", async (label, update) => {
     const { props, click } = await organize({
       pinned: label === "Unpin",
@@ -453,14 +451,6 @@ describe("inbox organization actions", () => {
     expect(announce).toHaveBeenCalledExactlyOnceWith("Could not update chat");
     expect(props.onClose).not.toHaveBeenCalled();
   });
-  it("announces a failed section delete with its displayed fallback", async () => {
-    const { props, root, click } = await organize();
-    props.onDeleteSection.mockRejectedValue(undefined);
-    await click("Delete section");
-    expect(root.element.textContent).toContain("Could not delete section");
-    expect(announce).toHaveBeenCalledExactlyOnceWith("Could not delete section");
-    expect(props.onClose).not.toHaveBeenCalled();
-  });
   it("announces the same failure again on retry and stays silent when the retry succeeds", async () => {
     const { props, root, click } = await organize();
     props.onUpdate.mockRejectedValueOnce(undefined).mockRejectedValueOnce(undefined);
@@ -472,38 +462,13 @@ describe("inbox organization actions", () => {
     expect(root.element.textContent).not.toContain("Could not update chat");
     expect(announce).toHaveBeenCalledTimes(2);
   });
-  it("keeps rename inputs and saving connected", async () => {
-    const { props, click, root } = await organize();
-    await click("Rename section");
-    const input = root.element.querySelector("input");
-    expect(input?.value).toBe("First");
-    // Use React's native input setter to exercise the text change event.
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
-        input,
-        "Updated",
-      );
-      input?.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    await click("Save");
-    expect(props.onRenameSection).toHaveBeenCalledWith("one", "Updated");
-  });
-  it("keeps creation inputs reachable and deletion confirmed", async () => {
-    const { props, click, root } = await organize();
-    await click("New section");
-    expect(root.element.querySelector("input")).not.toBeNull();
-    expect(root.element.querySelector("input")?.value).toBe("");
-    await act(async () => {
-      const input = root.element.querySelector("input");
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "New");
-      input?.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    await click("Create");
-    expect(props.onCreateSection).toHaveBeenCalledWith("New");
+  it("hides section actions and Unassigned inside the organize sheet", async () => {
     const next = await organize();
-    await next.click("Delete section");
-    expect(mocks.confirmDelete).toHaveBeenCalledOnce();
-    expect(next.props.onDeleteSection).toHaveBeenCalledWith("one");
+    expect(next.root.element.textContent).not.toContain("Move to");
+    expect(next.root.element.textContent).not.toContain("Unassigned");
+    expect(next.root.element.textContent).not.toContain("New section");
+    expect(next.root.element.textContent).not.toContain("Rename section");
+    expect(next.root.element.textContent).not.toContain("Delete section");
   });
   it("presents a native iOS form sheet instead of the custom overlay", async () => {
     mocks.platform = "ios";
@@ -517,8 +482,8 @@ describe("inbox organization actions", () => {
       onRequestClose: props.onClose,
     });
     expect(modal.transparent).toBeUndefined();
-    await click("Second");
-    expect(props.onUpdate).toHaveBeenCalledWith({ sectionId: "two" });
+    await click("Pin");
+    expect(props.onUpdate).toHaveBeenCalledWith({ pinned: true });
     expect(props.onClose).toHaveBeenCalledOnce();
   });
   it("offsets the iOS form sheet by its window position measured when the keyboard shows", async () => {

@@ -83,16 +83,23 @@ export function ThreadComposerDock({
       ? insets.bottom
       : Platform.OS === "ios"
         ? Math.max(insets.bottom - 14, 8)
-        : Math.max(insets.bottom + 12, 24);
+        : Math.max(insets.bottom + 16, 32);
+  const composerActivePadding = Platform.OS === "ios" ? 12 : 16;
   // Hands the composer from the keyboard to the safe area as the keyboard moves, so it never
   // dips into the home indicator and then jumps back up.
   const composerKeyboardPadding = useAnimatedStyle(() => ({
-    paddingBottom: interpolate(keyboardProgress.value, [0, 1], [composerRestingPadding, 12]),
+    paddingBottom: interpolate(
+      keyboardProgress.value,
+      [0, 1],
+      [composerRestingPadding, composerActivePadding],
+    ),
   }));
 
   // Ends about halfway up the input, following it as the keyboard moves.
   const fadeHeight = useAnimatedStyle(() => ({
-    height: interpolate(keyboardProgress.value, [0, 1], [composerRestingPadding, 12]) + 22,
+    height:
+      interpolate(keyboardProgress.value, [0, 1], [composerRestingPadding, composerActivePadding]) +
+      22,
   }));
 
   // A read-only chat has no composer, but its messages can still be chosen and copied.

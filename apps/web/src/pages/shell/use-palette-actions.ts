@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Me } from "@rakazo/contracts";
 import {
-  FolderPlus,
+  // FolderPlus,
   Import,
   Keyboard,
   LayoutTemplate,
@@ -29,7 +29,7 @@ export function usePaletteActions({
   messagingEnabled,
   onNewBot,
   onNewGroup,
-  onNewSection,
+  onNewSection: _onNewSection,
   onNewSpace,
   onShortcuts,
   setOverlay,
@@ -73,12 +73,13 @@ export function usePaletteActions({
       icon: Users,
       onSelect: onNewGroup,
     },
-    {
-      id: "new-section",
-      label: t`New section`,
-      icon: FolderPlus,
-      onSelect: onNewSection,
-    },
+    // Hidden for now: sections option disabled.
+    // {
+    //   id: "new-section",
+    //   label: t`New section`,
+    //   icon: FolderPlus,
+    //   onSelect: onNewSection,
+    // },
     {
       id: "new-space",
       label: t`New private space`,

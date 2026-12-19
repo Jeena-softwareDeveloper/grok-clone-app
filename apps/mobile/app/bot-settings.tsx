@@ -9,6 +9,7 @@ import {
   memberLimits,
   parseWardrobe,
   resolveBotAvatarSet,
+  usesBrandLogoAvatar,
 } from "@rakazo/contracts";
 import {
   botLookState,
@@ -37,7 +38,6 @@ import { ProfileEditDialog } from "../components/bots/profile-edit-dialog";
 import { useComputerHomeVersionRows } from "../components/computers/computer-home-versions";
 import { useComputerMaintenanceRows } from "../components/computers/computer-maintenance-actions";
 import { glassHeaderOptions } from "../components/native/glass-title";
-import { NativeActionButton } from "../components/native/native-action-button";
 import { NativeSymbol } from "../components/native/native-symbol";
 import {
   SettingsGroup,
@@ -56,7 +56,7 @@ import { CallKeyboardContext } from "../lib/calls/call-keyboard-context";
 import { loadSpeechRate, speechRate } from "../lib/calls/speech-rate-preference";
 import { COMPUTER_LIFECYCLE_TIMEOUT_MS } from "../lib/computers/computer";
 import { useDateLocale } from "../lib/i18n/i18n";
-import { useSideInsets } from "../lib/layout/side-insets";
+import { useSheetPadding, useSideInsets } from "../lib/layout/side-insets";
 import { connectableCliChoices, connectableCliHref } from "../lib/models/model-connection-request";
 import { native, useMobileTokens } from "../lib/native/native";
 import { useScreenHeader } from "../lib/navigation/screen-header";
@@ -78,6 +78,7 @@ export default function BotSettingsScreen() {
 function BotSettings() {
   const rootAvoidsKeyboard = useContext(CallKeyboardContext);
   const sideInsets = useSideInsets();
+  const sheetPadding = useSheetPadding();
   const tokens = useMobileTokens();
   const { t } = useLingui();
   const dateLocale = useDateLocale();
@@ -364,6 +365,23 @@ function BotSettings() {
     }
   }
 
+  const savingAvatar = useSave({
+    save: async (input: { color?: string; avatarSet?: BotAvatarSet }, send) => {
+      if (!botId) return;
+      const reads = botReadsIn(botId);
+      const updated = await send("bots/update", { botId, ...input });
+      reads.patch({ ...input, ...updated });
+    },
+    onFailed: (failure) => setError(errorText(failure, t`Could not save bot`)),
+  });
+  function closeAvatarPicker() {
+    setAvatarOpen(false);
+    if (!bot || !botId) return;
+    const nextUpdate: { color?: string; avatarSet?: BotAvatarSet } = {};
+    if (color !== bot.color) nextUpdate.color = color;
+    if (avatarSet !== resolveBotAvatarSet(bot.avatarSet)) nextUpdate.avatarSet = avatarSet;
+    if (Object.keys(nextUpdate).length > 0) savingAvatar.run(nextUpdate);
+  }
   const restoring = useSave({
     save: async (input: { versionId: string; expectedInstructions: string }, send) => {
       const reads = botReadsIn(botId);
@@ -440,7 +458,7 @@ function BotSettings() {
     },
     closesScreen: true,
   });
-  const pending = saving.pending || restoring.pending;
+  const pending = saving.pending || restoring.pending || savingAvatar.pending;
   function save() {
     if (!botId || !bot || pending || settingsSaving) return;
     setError(null);
@@ -558,6 +576,12 @@ function BotSettings() {
               <BotAvatar
                 color={color}
                 avatarSet={avatarSet}
+                brandLogo={usesBrandLogoAvatar({
+                  name: bot.name,
+                  spawnKey: bot.spawnKey,
+                  color,
+                  avatarSet,
+                })}
                 identity={bot.id}
                 size={64}
                 status={bot.status}
@@ -935,48 +959,98 @@ function BotSettings() {
           visible={avatarOpen}
           animationType="slide"
           presentationStyle="pageSheet"
-          onRequestClose={() => setAvatarOpen(false)}
+          onRequestClose={closeAvatarPicker}
         >
-          <ScrollView
-            contentContainerStyle={{ padding: 24, gap: 16 }}
-            style={{ backgroundColor: tokens.background }}
-          >
-            <NativeActionButton label={t`Done`} onPress={() => setAvatarOpen(false)} />
-            {bot ? (
-              <View style={{ alignItems: "center" }}>
-                <BotAvatar color={color} avatarSet={avatarSet} identity={bot.id} size={92} />
-              </View>
-            ) : null}
-            {bot && botLookState(color).photo ? (
+          <View style={[{ flex: 1, backgroundColor: tokens.background }, sheetPadding]}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingHorizontal: 20,
+                paddingBottom: 12,
+                borderBottomWidth: StyleSheet.hairlineWidth,
+                borderBottomColor: tokens.border,
+              }}
+            >
+              <Text style={{ color: tokens.foreground, fontSize: 17, fontWeight: "600" }}>
+                {t`Bot appearance`}
+              </Text>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => setColor(botLookState(bot.color).color)}
-                style={{ marginTop: 12 }}
+                hitSlop={8}
+                onPress={closeAvatarPicker}
+                style={{
+                  paddingHorizontal: 18,
+                  height: 36,
+                  borderRadius: 999,
+                  backgroundColor: tokens.primary,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                <Text style={{ color: tokens.mutedForeground, fontSize: 15 }}>
-                  {t`Remove photo`}
+                <Text style={{ color: tokens.primaryForeground, fontSize: 14, fontWeight: "600" }}>
+                  {t`Done`}
                 </Text>
               </Pressable>
-            ) : null}
-            <AvatarPackPicker
-              label={t`Icon set`}
-              value={avatarSet}
-              onChange={(next) => {
-                setAvatarSet(next);
-                setColor((current) =>
-                  parseWardrobe(current) ? current : botLookState(current).color,
-                );
-              }}
-            />
-            {bot ? (
-              <BotLookPicker
-                value={color}
-                identity={bot.id}
-                avatarSet={avatarSet}
-                onChange={(next) => setColor(next)}
+            </View>
+            <ScrollView
+              contentContainerStyle={{ padding: 24, gap: 16 }}
+              style={{ flex: 1, backgroundColor: tokens.background }}
+            >
+              {bot ? (
+                <View style={{ alignItems: "center" }}>
+                  <BotAvatar
+                    color={color}
+                    avatarSet={avatarSet}
+                    brandLogo={usesBrandLogoAvatar({
+                      name: bot.name,
+                      spawnKey: bot.spawnKey,
+                      color,
+                      avatarSet,
+                    })}
+                    identity={bot.id}
+                    size={92}
+                  />
+                </View>
+              ) : null}
+              {bot && botLookState(color).photo ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setColor(botLookState(bot.color).color)}
+                  style={{ marginTop: 12 }}
+                >
+                  <Text style={{ color: tokens.mutedForeground, fontSize: 15 }}>
+                    {t`Remove photo`}
+                  </Text>
+                </Pressable>
+              ) : null}
+              <AvatarPackPicker
+                label={t`Icon set`}
+                value={avatarSet}
+                onChange={(next) => {
+                  setAvatarSet(next);
+                  setColor((current) =>
+                    parseWardrobe(current) ? current : botLookState(current).color,
+                  );
+                }}
               />
-            ) : null}
-          </ScrollView>
+              {bot ? (
+                <BotLookPicker
+                  value={color}
+                  identity={bot.id}
+                  avatarSet={avatarSet}
+                  brandLogo={usesBrandLogoAvatar({
+                    name: bot.name,
+                    spawnKey: bot.spawnKey,
+                    color: botLookState(color).color,
+                    avatarSet,
+                  })}
+                  onChange={(next) => setColor(next)}
+                />
+              ) : null}
+            </ScrollView>
+          </View>
         </Modal>
       ) : null}
     </>

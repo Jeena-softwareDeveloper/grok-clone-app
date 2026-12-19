@@ -14,13 +14,10 @@ import {
   Archive,
   Bell,
   BellDot,
-  Check,
   Clock,
   Copy,
   Download,
   Eraser,
-  Folder,
-  FolderPlus,
   Pencil,
   Pin,
   Trash2,
@@ -34,10 +31,10 @@ const PRESET_DAYS: ReadonlySet<SnoozePreset> = new Set(["tomorrow", "nextWeek"])
 export function BotContextMenu({
   bot,
   onTogglePinned,
-  sections,
-  onMoveToSection,
-  onCreateSection,
-  onRenameSection,
+  sections: _sections,
+  onMoveToSection: _onMoveToSection,
+  onCreateSection: _onCreateSection,
+  onRenameSection: _onRenameSection,
   onToggleUnread,
   snoozed,
   onSnooze,
@@ -85,6 +82,7 @@ export function BotContextMenu({
         <Pin />
         {bot.pinned ? t`Unpin` : t`Pin`}
       </ContextMenuItem>
+      {/* Hidden for now: sections and Unassigned menu disabled.
       <ContextMenuSub>
         <ContextMenuSubTrigger>
           <Folder />
@@ -103,19 +101,17 @@ export function BotContextMenu({
             {t`Unassigned`}
             {bot.sectionId === null ? <Check className="ms-auto" /> : null}
           </ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem onClick={onCreateSection}>
-            <FolderPlus />
-            {t`New section`}
-          </ContextMenuItem>
           {bot.sectionId && onRenameSection ? (
-            <ContextMenuItem onClick={() => onRenameSection(bot.sectionId!)}>
-              <Pencil />
-              {t`Rename section`}
-            </ContextMenuItem>
+            <>
+              <ContextMenuSeparator />
+              <ContextMenuItem onClick={() => onRenameSection(bot.sectionId!)}>
+                <Pencil />
+                {t`Rename section`}
+              </ContextMenuItem>
+            </>
           ) : null}
         </ContextMenuSubContent>
-      </ContextMenuSub>
+      </ContextMenuSub> */}
       <ContextMenuItem onClick={onToggleUnread}>
         {bot.unread ? <BellDot /> : <Bell />}
         {bot.unread ? t`Mark as Read` : t`Mark as Unread`}

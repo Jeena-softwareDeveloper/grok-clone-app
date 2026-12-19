@@ -9,10 +9,10 @@ import {
   Modal,
   Platform,
   Pressable,
-  ScrollView,
+  // ScrollView,
   StyleSheet,
   Text,
-  TextInput,
+  // TextInput,
   View,
 } from "react-native";
 import {
@@ -24,7 +24,7 @@ import type { MobileBot, MobileBotSection } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { SNOOZE_LABELS } from "../../lib/inbox/inbox-swipe";
-import { confirmDeleteSection } from "../../lib/inbox/sections/confirm-delete-section";
+// import { confirmDeleteSection } from "../../lib/inbox/sections/confirm-delete-section";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import { announceToScreenReader } from "../../lib/native/announce";
 import { native, useThemedStyles } from "../../lib/native/native";
@@ -40,12 +40,12 @@ export type BotOrganizationUpdate = {
 
 export function BotOrganizeModal({
   bot,
-  sections,
+  sections: _sections,
   onClose,
   onUpdate,
-  onCreateSection,
-  onRenameSection,
-  onDeleteSection,
+  onCreateSection: _onCreateSection,
+  onRenameSection: _onRenameSection,
+  onDeleteSection: _onDeleteSection,
   snoozed,
   onSnooze,
 }: {
@@ -66,9 +66,10 @@ export function BotOrganizeModal({
   const styles = useThemedStyles(createBotOrganizeStyles);
   const sideInsets = useSideInsets();
   const { t, i18n } = useLingui();
-  const currentSection = sections.find((section) => section.id === bot.sectionId) ?? null;
-  const [mode, setMode] = useState<"idle" | "create" | "rename">("idle");
-  const [name, setName] = useState("");
+  // Hidden for now: sections and Unassigned UI disabled.
+  // const currentSection = sections.find((section) => section.id === bot.sectionId) ?? null;
+  // const [mode, setMode] = useState<"idle" | "create" | "rename">("idle");
+  // const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,26 +88,27 @@ export function BotOrganizeModal({
     }
   }
 
-  function startCreate() {
-    setMode("create");
-    setName("");
-    setError(null);
-  }
+  // Hidden for now: sections option disabled.
+  // function startCreate() {
+  //   setMode("create");
+  //   setName("");
+  //   setError(null);
+  // }
 
-  function startRename() {
-    if (!currentSection) return;
-    setMode("rename");
-    setName(currentSection.name);
-    setError(null);
-  }
+  // function startRename() {
+  //   if (!currentSection) return;
+  //   setMode("rename");
+  //   setName(currentSection.name);
+  //   setError(null);
+  // }
 
-  function confirmDelete() {
-    if (!currentSection) return;
-    confirmDeleteSection(
-      currentSection,
-      () => void save(() => onDeleteSection(currentSection.id), t`Could not delete section`),
-    );
-  }
+  // function confirmDelete() {
+  //   if (!currentSection) return;
+  //   confirmDeleteSection(
+  //     currentSection,
+  //     () => void save(() => onDeleteSection(currentSection.id), t`Could not delete section`),
+  //   );
+  // }
 
   if (Sheet === undefined) return null;
 
@@ -182,6 +184,7 @@ export function BotOrganizeModal({
           ))}
         </>
       ) : null}
+      {/* Hidden for now: sections and Unassigned UI disabled.
       <Text style={styles.sectionLabel}>{t`Move to`}</Text>
       <ScrollView
         style={styles.sectionOptions}
@@ -204,73 +207,7 @@ export function BotOrganizeModal({
           onPress={() => void save(() => onUpdate({ sectionId: null }))}
         />
       </ScrollView>
-      {mode === "create" || mode === "rename" ? (
-        <View style={styles.newSectionRow}>
-          <TextInput
-            autoFocus
-            value={name}
-            onChangeText={setName}
-            maxLength={60}
-            placeholder={t`Section name`}
-            placeholderTextColor={native.secondaryLabel}
-            style={[styles.newSectionInput, Sheet ? styles.nativeSheetInput : null]}
-          />
-          <NativeActionButton
-            label={mode === "rename" ? t`Save` : t`Create`}
-            accessibilityLabel={mode === "rename" ? t`Save section name` : t`Create section`}
-            fill={false}
-            style={{ alignSelf: "center" }}
-            disabled={
-              saving || !name.trim() || (mode === "rename" && name.trim() === currentSection?.name)
-            }
-            onPress={() => {
-              const trimmed = name.trim();
-              if (mode === "rename" && currentSection) {
-                void save(() => onRenameSection(currentSection.id, trimmed));
-                return;
-              }
-              void save(() => onCreateSection(trimmed));
-            }}
-          />
-        </View>
-      ) : (
-        <>
-          <Pressable
-            disabled={saving}
-            onPress={startCreate}
-            style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-          >
-            <NativeSymbol ios="folder.badge.plus" android="folder-outline" size={18} />
-            <Text style={styles.actionLabel}>{t`New section`}</Text>
-          </Pressable>
-          {currentSection ? (
-            <Pressable
-              disabled={saving}
-              onPress={startRename}
-              style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-            >
-              <NativeSymbol ios="pencil" android="pencil-outline" size={18} />
-              <Text style={styles.actionLabel}>{t`Rename section`}</Text>
-            </Pressable>
-          ) : null}
-          {currentSection ? (
-            <Pressable
-              accessibilityRole="button"
-              disabled={saving}
-              onPress={confirmDelete}
-              style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-            >
-              <NativeSymbol
-                ios="trash"
-                android="trash-outline"
-                size={18}
-                color={mobileTokens().destructive}
-              />
-              <Text style={[styles.actionLabel, styles.destructive]}>{t`Delete section`}</Text>
-            </Pressable>
-          ) : null}
-        </>
-      )}
+      {mode === "create" || mode === "rename" ? ( ... ) : ( ... )} */}
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <NativeActionButton
         label={t`Cancel`}
@@ -355,34 +292,34 @@ function FormSheetKeyboardAvoidingView({
   );
 }
 
-function SectionOption({
-  label,
-  selected,
-  disabled,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  const styles = useThemedStyles(createBotOrganizeStyles);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected, disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.sectionOption, pressed && styles.pressed]}
-    >
-      <NativeSymbol ios="folder" android="folder-outline" size={18} />
-      <Text style={styles.actionLabel} numberOfLines={1}>
-        {label}
-      </Text>
-      {selected ? <NativeSymbol ios="checkmark" android="checkmark" size={17} /> : null}
-    </Pressable>
-  );
-}
+// function SectionOption({
+//   label,
+//   selected,
+//   disabled,
+//   onPress,
+// }: {
+//   label: string;
+//   selected: boolean;
+//   disabled: boolean;
+//   onPress: () => void;
+// }) {
+//   const styles = useThemedStyles(createBotOrganizeStyles);
+//   return (
+//     <Pressable
+//       accessibilityRole="button"
+//       accessibilityState={{ selected, disabled }}
+//       disabled={disabled}
+//       onPress={onPress}
+//       style={({ pressed }) => [styles.sectionOption, pressed && styles.pressed]}
+//     >
+//       <NativeSymbol ios="folder" android="folder-outline" size={18} />
+//       <Text style={styles.actionLabel} numberOfLines={1}>
+//         {label}
+//       </Text>
+//       {selected ? <NativeSymbol ios="checkmark" android="checkmark" size={17} /> : null}
+//     </Pressable>
+//   );
+// }
 
 function createBotOrganizeStyles() {
   const tokens = mobileTokens();

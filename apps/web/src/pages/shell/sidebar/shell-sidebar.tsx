@@ -235,6 +235,7 @@ export function ShellSidebar({
             setNewSpaceOpen={setNewSpaceOpen}
             openAgentImport={openAgentImport}
             setCreateBotOpen={setCreateBotOpen}
+            onOpenMultiWorkerSettings={() => openSettings("organization")}
           />
           {mini ||
           !(

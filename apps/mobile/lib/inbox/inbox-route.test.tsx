@@ -67,12 +67,19 @@ vi.mock("../../components/thread/header/chat-route-header", () => ({
 
 const runCreateAction = vi.fn();
 
-function Inbox({ embedded = false }: { embedded?: boolean }) {
+function Inbox({
+  embedded = false,
+  multiWorkerEnabled = false,
+}: {
+  embedded?: boolean;
+  multiWorkerEnabled?: boolean;
+}) {
   useInboxHeader({
     nativeHeader: !embedded,
     ready: true,
     hasSession: true,
     runCreateAction,
+    multiWorkerEnabled,
   });
   return <p>{embedded ? "Embedded inbox" : "Compact inbox"}</p>;
 }
@@ -137,12 +144,19 @@ it("leaves the navigation bar alone from the embedded inbox", () => {
 });
 
 it("wires the compact header items to their actions", () => {
+  runCreateAction.mockReset();
   act(() => root.render(<Inbox />));
   const [search, create] = home.options.unstable_headerRightItems?.() ?? [];
   search?.onPress();
   for (const item of create?.menu?.items ?? []) item.onPress();
   expect(home.push.mock.calls).toEqual([["/search"]]);
-  expect(runCreateAction.mock.calls).toEqual([["bot"], ["group"], ["section"], ["space"]]);
+  expect(runCreateAction.mock.calls).toEqual([["multi_worker"]]);
+
+  runCreateAction.mockReset();
+  act(() => root.render(<Inbox multiWorkerEnabled />));
+  const [, multiCreate] = home.options.unstable_headerRightItems?.() ?? [];
+  for (const item of multiCreate?.menu?.items ?? []) item.onPress();
+  expect(runCreateAction.mock.calls).toEqual([["bot"], ["group"], ["space"]]);
 });
 
 it("shows a translated, safe-area-centred placeholder only in the split pane", () => {

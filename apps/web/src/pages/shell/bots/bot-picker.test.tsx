@@ -83,6 +83,7 @@ it("matches the French New bot label without losing English aliases or bot searc
       root.render(
         <BotCreatePicker
           bots={bots}
+          multiWorkerEnabled
           onCreateBot={onCreateBot}
           onImportAgent={onImportAgent}
           onOpenBot={onOpenBot}
@@ -113,8 +114,8 @@ it("matches the French New bot label without losing English aliases or bot searc
     await act(async () => row("create-new-bot")!.click());
     expect(onCreateBot).toHaveBeenCalledOnce();
 
-    await act(async () => row("create-new-section")!.click());
-    expect(onCreateSection).toHaveBeenCalledOnce();
+    expect(row("create-new-section")).toBeNull();
+    expect(onCreateSection).not.toHaveBeenCalled();
 
     await search("import");
     expect(row("create-new-bot")).toBeNull();
@@ -138,6 +139,52 @@ it("matches the French New bot label without losing English aliases or bot searc
     await act(async () => root.unmount());
     container.remove();
     i18n.loadAndActivate({ locale: "en", messages: {} });
+    vi.unstubAllGlobals();
+  }
+});
+
+it("hides multi-bot and org actions in Single Personal mode and links to Multi-Worker settings", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  i18n.loadAndActivate({ locale: "en", messages: {} });
+  const bots = [{ id: "chief", name: "Chief", color: "coral" }] as Bot[];
+  const onOpenMultiWorkerSettings = vi.fn();
+  const onCreateSection = vi.fn();
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+
+  try {
+    await act(async () =>
+      root.render(
+        <BotCreatePicker
+          bots={bots}
+          onCreateBot={vi.fn()}
+          onImportAgent={vi.fn()}
+          onOpenBot={vi.fn()}
+          onCreateGroup={vi.fn()}
+          onCreateSection={onCreateSection}
+          onCreateSpace={vi.fn()}
+          onOpenMultiWorkerSettings={onOpenMultiWorkerSettings}
+        />,
+      ),
+    );
+
+    const row = (testId: string) =>
+      container.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+
+    expect(row("create-new-bot")).toBeNull();
+    expect(row("create-import-agent")).toBeNull();
+    expect(row("create-new-group")).toBeNull();
+    expect(row("create-new-space")).toBeNull();
+    expect(row("create-new-section")).toBeNull();
+    expect(row("picker-bot-chief")?.textContent).toBe("Chief");
+    expect(onCreateSection).not.toHaveBeenCalled();
+
+    await act(async () => row("open-multi-worker-settings")!.click());
+    expect(onOpenMultiWorkerSettings).toHaveBeenCalledOnce();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
     vi.unstubAllGlobals();
   }
 });

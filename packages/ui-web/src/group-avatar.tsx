@@ -1,4 +1,5 @@
 import type { BotAvatarSet } from "@rakazo/contracts";
+import { usesBrandLogoAvatar } from "@rakazo/contracts";
 import type { GroupAvatarSlot } from "@rakazo/core";
 import { groupAvatarLayout } from "@rakazo/core";
 import type { CSSProperties } from "react";
@@ -9,6 +10,8 @@ import { cn } from "./lib/utils.js";
 export interface GroupAvatarMember {
   botId?: string;
   name?: string;
+  spawnKey?: string | null;
+  brandLogo?: boolean;
   color: string;
   avatarSet?: BotAvatarSet;
   status?: string;
@@ -59,6 +62,7 @@ export const GroupAvatar = memo(function GroupAvatar({
       <BotAvatar
         color={firstMember.color}
         avatarSet={firstMember.avatarSet}
+        brandLogo={firstMember.brandLogo ?? usesBrandLogoAvatar(firstMember)}
         identity={firstMember.botId ?? firstMember.name}
         size={size}
         status={firstMember.status}
@@ -94,6 +98,7 @@ export const GroupAvatar = memo(function GroupAvatar({
           <BotAvatar
             color={member.color}
             avatarSet={member.avatarSet}
+            brandLogo={member.brandLogo ?? usesBrandLogoAvatar(member)}
             identity={member.botId ?? member.name}
             size={miniSize}
             status={member.status}

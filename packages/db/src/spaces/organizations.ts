@@ -93,6 +93,8 @@ export async function listMemberOrganizations(
       select: {
         id: true,
         name: true,
+        workspaceMode: true,
+        maxWorkers: true,
         spaces: { where: { isDefault: true }, select: { id: true }, take: 1 },
         members: { where: { userId: actor.userId }, select: { role: true }, take: 1 },
       },
@@ -140,6 +142,8 @@ export async function listMemberOrganizations(
         role,
         memberCount: memberCount.get(organization.id) ?? 0,
         hasUnread: unread.has(organization.id),
+        workspaceMode: organization.workspaceMode === "multi_worker" ? "multi_worker" : "single",
+        maxWorkers: organization.maxWorkers,
         // Spaces shared with them as a guest show beside the active organization's, as in the
         // sidebar.
         spaceIds: memberships

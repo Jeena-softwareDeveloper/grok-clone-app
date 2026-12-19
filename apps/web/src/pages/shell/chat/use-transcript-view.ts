@@ -1,4 +1,5 @@
 import type { Bot, Group, ThreadSnapshot } from "@rakazo/contracts";
+import { usesBrandLogoAvatar } from "@rakazo/contracts";
 import {
   activeThreadRuns,
   answerableAskMessageIds,
@@ -75,11 +76,14 @@ export function useTranscriptView({
     () =>
       workingRuns.map((run) => {
         const bot = resolveBot(run.botId);
+        const spawnKey = bot && "spawnKey" in bot ? bot.spawnKey : undefined;
         return {
           botId: run.botId,
           color: bot?.color ?? FALLBACK_BOT_COLOR,
           avatarSet: bot?.avatarSet,
           name: bot?.name,
+          spawnKey,
+          brandLogo: usesBrandLogoAvatar(bot ? { ...bot, spawnKey } : null),
           status: run.status,
         };
       }),

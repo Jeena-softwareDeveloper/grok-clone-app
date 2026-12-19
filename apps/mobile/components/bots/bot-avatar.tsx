@@ -35,7 +35,6 @@ import Animated, {
   useReducedMotion,
 } from "react-native-reanimated";
 import Svg, { G, Path, Rect, SvgXml } from "react-native-svg";
-import appMark from "../../assets/app-mark.png";
 import type { AvatarLife } from "../../lib/bots/avatar-life";
 import { useAvatarOnScreen, useLife, usePoke, useSettling } from "../../lib/bots/avatar-life";
 import { mobileBotAvatarPresentation } from "../../lib/bots/bot-avatar";
@@ -43,6 +42,7 @@ import { mobileLogoAvatarActivity } from "../../lib/bots/logo-avatar-activity";
 import { useMobileTokens } from "../../lib/native/native";
 import { NativeSymbol } from "../native/native-symbol";
 import { ActivityDots } from "./activity-dots";
+import { JeenoraEmblem } from "./jeenora-emblem";
 import { LogoAvatar } from "./logo-avatar";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -161,10 +161,7 @@ export const BotAvatar = memo(function BotAvatar(props: BotAvatarProps) {
       if (writing && props.motion === "running") return <ActivityDots typing size={size} />;
       return (
         <View style={{ width: size, height: size }}>
-          <Image
-            source={appMark}
-            style={{ width: size, height: size, borderRadius: Math.round(size * 0.225) }}
-          />
+          <JeenoraEmblem size={size} />
           {isRunWorking(status) && !writing ? <WorkingDot size={size} muted={muted} /> : null}
           {muted ? <MutedBadge size={size} /> : null}
         </View>

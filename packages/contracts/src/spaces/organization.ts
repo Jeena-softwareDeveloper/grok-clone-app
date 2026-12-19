@@ -41,6 +41,117 @@ export const OrganizationInvitationPreviewSchema = z.object({
 });
 export type OrganizationInvitationPreview = z.infer<typeof OrganizationInvitationPreviewSchema>;
 
+/** Workspace execution mode: single personal agent + shared computer, or multi-worker. */
+export const WorkspaceModeSchema = z.enum(["single", "multi_worker"]);
+export type WorkspaceMode = z.infer<typeof WorkspaceModeSchema>;
+
+export const MIN_MULTI_WORKER_CREDITS_CENTS = 500;
+export const ADMIN_MAX_WORKERS = 20;
+
+export function planMaxWorkersForTier(planTier: string | null | undefined, seats = 1): number {
+  const normalized = planTier?.trim().toLowerCase() ?? "";
+  if (normalized === "agency" || normalized === "max") return 10;
+  if (normalized === "org" || normalized === "pro" || normalized === "credits") return 5;
+  if (seats > 1) return 5;
+  return 1;
+}
+
+export function isMultiWorkerEntitledTier(input: {
+  planTier?: string | null;
+  planStatus?: string | null;
+  seats?: number | null;
+  isAdmin?: boolean;
+}): boolean {
+  if (input.isAdmin) return true;
+  const active =
+    input.planStatus === "paid" ||
+    input.planStatus === "trialing" ||
+    input.planStatus === "complimentary";
+  if (!active) return false;
+  return planMaxWorkersForTier(input.planTier, input.seats ?? 1) >= 2;
+}
+
+export const UpdateWorkspaceModeInputSchema = z.object({
+  organizationId: Id.optional(),
+  workspaceMode: WorkspaceModeSchema,
+  maxWorkers: z.number().int().optional(),
+  confirmed: z.boolean().optional(),
+});
+export type UpdateWorkspaceModeInput = z.infer<typeof UpdateWorkspaceModeInputSchema>;
+
+export const WorkspaceModeErrorCodeSchema = z.enum([
+  "CONFIRMATION_REQUIRED",
+  "PLAN_ENTITLEMENT_REQUIRED",
+  "INSUFFICIENT_CREDITS",
+  "INVALID_MAX_WORKERS",
+  "FORBIDDEN",
+]);
+export type WorkspaceModeErrorCode = z.infer<typeof WorkspaceModeErrorCodeSchema>;
+
+export type WorkspaceModeValidationResult =
+  | { ok: true; maxWorkers: number }
+  | {
+      ok: false;
+      status: 400 | 402 | 403;
+      code: WorkspaceModeErrorCode;
+      field: "plan" | "walletBalance" | "maxWorkers" | "confirmed";
+      error: string;
+    };
+
+/** Shared validation for enabling Multi-Worker on both settings UI and PUT /api/workspace/mode. */
+export function validateMultiWorkerActivation(input: {
+  multiWorkerEligible: boolean;
+  planMaxWorkers: number;
+  walletBalanceCents: number;
+  minRequiredCreditsCents: number;
+  maxWorkers: number;
+  skipCreditCheck?: boolean;
+}): WorkspaceModeValidationResult {
+  if (!input.multiWorkerEligible) {
+    return {
+      ok: false,
+      status: 403,
+      code: "PLAN_ENTITLEMENT_REQUIRED",
+      field: "plan",
+      error: "Active Pro, Org, or Agency plan required to enable Multi-Worker mode.",
+    };
+  }
+  if (!input.skipCreditCheck && input.walletBalanceCents < input.minRequiredCreditsCents) {
+    return {
+      ok: false,
+      status: 402,
+      code: "INSUFFICIENT_CREDITS",
+      field: "walletBalance",
+      error: "Insufficient wallet balance to enable Multi-Worker mode.",
+    };
+  }
+  if (
+    !Number.isInteger(input.maxWorkers) ||
+    input.maxWorkers < 2 ||
+    input.maxWorkers > input.planMaxWorkers
+  ) {
+    return {
+      ok: false,
+      status: 400,
+      code: "INVALID_MAX_WORKERS",
+      field: "maxWorkers",
+      error: `Worker limit must be between 2 and ${input.planMaxWorkers}.`,
+    };
+  }
+  return { ok: true, maxWorkers: input.maxWorkers };
+}
+
+export const WorkspaceModeStateSchema = z.object({
+  organizationId: Id,
+  workspaceMode: WorkspaceModeSchema,
+  maxWorkers: z.number().int().min(1),
+  multiWorkerEligible: z.boolean(),
+  planMaxWorkers: z.number().int().min(1),
+  walletBalanceCents: z.number().int().nonnegative(),
+  minRequiredCreditsCents: z.number().int().nonnegative(),
+});
+export type WorkspaceModeState = z.infer<typeof WorkspaceModeStateSchema>;
+
 /** Every organization the signed-in user belongs to, and which one the current Space belongs to. */
 export const OrganizationListSchema = z.object({
   activeOrganizationId: Id,
@@ -58,6 +169,12 @@ export const OrganizationListSchema = z.object({
       memberCount: z.number().int().positive(),
       /** A chat in it is unread for the user and not snoozed. Missing from an older server. */
       hasUnread: z.boolean().optional(),
+      workspaceMode: WorkspaceModeSchema.optional(),
+      maxWorkers: z.number().int().min(1).optional(),
+      multiWorkerEligible: z.boolean().optional(),
+      planMaxWorkers: z.number().int().min(1).optional(),
+      walletBalanceCents: z.number().int().nonnegative().optional(),
+      minRequiredCreditsCents: z.number().int().nonnegative().optional(),
     }),
   ),
 });

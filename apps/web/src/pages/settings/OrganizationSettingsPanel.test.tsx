@@ -15,7 +15,7 @@ const { organizations, wrote, toast, copy } = vi.hoisted(() => ({
     members: { list: vi.fn(), setRole: vi.fn(), remove: vi.fn() },
     invitations: { create: vi.fn(), cancel: vi.fn() },
   },
-  toast: Object.assign(vi.fn(), { error: vi.fn() }),
+  toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }),
   copy: vi.fn(async () => true),
   /** The space each rename named. */
   wrote: [] as (string | null)[],
@@ -88,6 +88,29 @@ vi.mock("@rakazo/ui-web", () => {
     DropdownMenuItem: (props: ComponentProps<"button">) => <button type="button" {...props} />,
     DropdownMenuSeparator: () => null,
     DropdownMenuTrigger: () => null,
+    Switch: ({
+      checked,
+      onCheckedChange,
+      disabled,
+      id,
+      "data-testid": testId,
+    }: {
+      checked?: boolean;
+      onCheckedChange?: (checked: boolean) => void;
+      disabled?: boolean;
+      id?: string;
+      "data-testid"?: string;
+    }) => (
+      <button
+        type="button"
+        role="switch"
+        id={id}
+        data-testid={testId}
+        aria-checked={Boolean(checked)}
+        disabled={disabled}
+        onClick={() => onCheckedChange?.(!checked)}
+      />
+    ),
     toast,
     writeClipboard: copy,
   };
@@ -488,4 +511,251 @@ it("reads and revokes shared logins through the displayed organization's Space",
     loginId: "login-1",
   });
   client.clear();
+});
+
+describe("Organization Multi-Worker toggle", () => {
+  beforeEach(() => {
+    queryClient.clear();
+    queryClient.setDefaultOptions({ queries: { retry: false } });
+    toast.error.mockReset();
+    toast.success.mockReset();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("blocks enabling Multi-Worker on low or zero wallet and keeps the toggle OFF", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    organizations.list.mockReset().mockResolvedValue({
+      activeOrganizationId: "org-work",
+      organizations: [
+        {
+          id: "org-work",
+          name: "Work",
+          defaultSpaceId: "space-work",
+          spaceIds: ["space-work"],
+          canManage: true,
+          role: "owner",
+          memberCount: 2,
+          workspaceMode: "single",
+          maxWorkers: 1,
+          multiWorkerEligible: true,
+          planMaxWorkers: 5,
+          walletBalanceCents: 0,
+          minRequiredCreditsCents: 500,
+        },
+      ],
+    });
+
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <QueryUserProvider value="user-low">
+            <SpaceRpcProvider spaceId="space-work">
+              <OrganizationSettingsPanel page="main" onPageChange={() => {}} />
+            </SpaceRpcProvider>
+          </QueryUserProvider>
+        </QueryClientProvider>,
+      ),
+    );
+    await act(flush);
+
+    const toggle = container.querySelector<HTMLButtonElement>(
+      '[data-testid="multi-worker-toggle"]',
+    )!;
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+
+    await act(async () => toggle.click());
+    await act(flush);
+
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("$5.00");
+  });
+
+  it("shows credit-burn confirmation and persists Multi-Worker when confirmed with valid balance", async () => {
+    let serverMode: "single" | "multi_worker" = "single";
+    let serverMaxWorkers = 1;
+    organizations.list.mockReset().mockImplementation(async () => ({
+      activeOrganizationId: "org-work",
+      organizations: [
+        {
+          id: "org-work",
+          name: "Work",
+          defaultSpaceId: "space-work",
+          spaceIds: ["space-work"],
+          canManage: true,
+          role: "owner",
+          memberCount: 2,
+          workspaceMode: serverMode,
+          maxWorkers: serverMaxWorkers,
+          multiWorkerEligible: true,
+          planMaxWorkers: 5,
+          walletBalanceCents: 1500,
+          minRequiredCreditsCents: 500,
+        },
+      ],
+    }));
+
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? "{}")) as {
+        workspaceMode: "single" | "multi_worker";
+        maxWorkers?: number;
+        confirmed?: boolean;
+      };
+      serverMode = body.workspaceMode;
+      serverMaxWorkers = body.maxWorkers ?? 2;
+      return new Response(
+        JSON.stringify({
+          organizationId: "org-work",
+          workspaceMode: serverMode,
+          maxWorkers: serverMaxWorkers,
+          multiWorkerEligible: true,
+          planMaxWorkers: 5,
+          walletBalanceCents: 1500,
+          minRequiredCreditsCents: 500,
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <QueryUserProvider value="user-pro">
+            <SpaceRpcProvider spaceId="space-work">
+              <OrganizationSettingsPanel page="main" onPageChange={() => {}} />
+            </SpaceRpcProvider>
+          </QueryUserProvider>
+        </QueryClientProvider>,
+      ),
+    );
+    await act(flush);
+
+    const workersInput = container.querySelector<HTMLInputElement>(
+      '[data-testid="max-workers-input"]',
+    )!;
+    await type(workersInput, "3");
+
+    const toggle = container.querySelector<HTMLButtonElement>(
+      '[data-testid="multi-worker-toggle"]',
+    )!;
+    await act(async () => toggle.click());
+    await act(flush);
+
+    // Warning modal is open and toggle remains OFF until confirmed.
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(container.textContent).toContain("Enable Multi-Worker mode?");
+    expect(container.textContent).toContain("credit burn");
+
+    const confirmBtn = [...container.querySelectorAll("button")].find(
+      (entry) => entry.textContent?.trim() === "Enable Multi-Worker",
+    )!;
+    await act(async () => confirmBtn.click());
+    await act(flush);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/workspace/mode",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({
+          organizationId: "org-work",
+          workspaceMode: "multi_worker",
+          maxWorkers: 3,
+          confirmed: true,
+        }),
+      }),
+    );
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+
+    // Simulate reload with a fresh Root + QueryClient reading persisted backend state.
+    queryClient.clear();
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <QueryUserProvider value="user-pro">
+            <SpaceRpcProvider spaceId="space-work">
+              <OrganizationSettingsPanel page="main" onPageChange={() => {}} />
+            </SpaceRpcProvider>
+          </QueryUserProvider>
+        </QueryClientProvider>,
+      ),
+    );
+    await act(flush);
+    expect(
+      container
+        .querySelector<HTMLButtonElement>('[data-testid="multi-worker-toggle"]')
+        ?.getAttribute("aria-checked"),
+    ).toBe("true");
+  });
+
+  it("snaps toggle back OFF when server rejects PUT /api/workspace/mode", async () => {
+    organizations.list.mockReset().mockResolvedValue({
+      activeOrganizationId: "org-work",
+      organizations: [
+        {
+          id: "org-work",
+          name: "Work",
+          defaultSpaceId: "space-work",
+          spaceIds: ["space-work"],
+          canManage: true,
+          role: "owner",
+          memberCount: 2,
+          workspaceMode: "single",
+          maxWorkers: 1,
+          multiWorkerEligible: true,
+          planMaxWorkers: 5,
+          walletBalanceCents: 1000,
+          minRequiredCreditsCents: 500,
+        },
+      ],
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              error: "Insufficient wallet balance to enable Multi-Worker mode.",
+              code: "INSUFFICIENT_CREDITS",
+              field: "walletBalance",
+            }),
+            { status: 402, headers: { "content-type": "application/json" } },
+          ),
+      ),
+    );
+
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <QueryUserProvider value="user-err">
+            <SpaceRpcProvider spaceId="space-work">
+              <OrganizationSettingsPanel page="main" onPageChange={() => {}} />
+            </SpaceRpcProvider>
+          </QueryUserProvider>
+        </QueryClientProvider>,
+      ),
+    );
+    await act(flush);
+
+    const toggle = container.querySelector<HTMLButtonElement>(
+      '[data-testid="multi-worker-toggle"]',
+    )!;
+    await act(async () => toggle.click());
+    await act(flush);
+    const confirmBtn = [...container.querySelectorAll("button")].find(
+      (entry) => entry.textContent?.trim() === "Enable Multi-Worker",
+    )!;
+    await act(async () => confirmBtn.click());
+    await act(flush);
+
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("Insufficient wallet");
+    expect(toast.error).toHaveBeenCalled();
+  });
 });

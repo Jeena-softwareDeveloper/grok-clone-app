@@ -6,7 +6,7 @@ import { useLayoutEffect } from "react";
 import { useUiLocale } from "../i18n/i18n";
 import { WORKSPACE_APP_META } from "../navigation/workspace-apps";
 import type { CreateAction } from "./create-chooser";
-import { createMenuItems } from "./create-chooser";
+import { visibleCreateMenuItems } from "./create-chooser";
 
 /**
  * Liquid Glass home header: activity and search together on the right, and create on its own
@@ -18,12 +18,14 @@ export function useInboxHeader({
   hasSession,
   runCreateAction,
   workspaceApps = [],
+  multiWorkerEnabled = false,
 }: {
   nativeHeader: boolean;
   ready: boolean;
   hasSession: boolean;
   runCreateAction: (action: CreateAction) => void;
   workspaceApps?: readonly WorkspaceAppDescriptor[];
+  multiWorkerEnabled?: boolean;
 }) {
   const navigation = useNavigation();
   const router = useRouter();
@@ -77,7 +79,7 @@ export function useInboxHeader({
           // Creating is a different kind of action from the ways of looking at chats beside it.
           sharesBackground: false,
           menu: {
-            items: createMenuItems.map(({ id, label, sfSymbol }) => ({
+            items: visibleCreateMenuItems(multiWorkerEnabled).map(({ id, label, sfSymbol }) => ({
               type: "action" as const,
               label: i18n._(label),
               icon: { type: "sfSymbol" as const, name: sfSymbol },
@@ -94,6 +96,7 @@ export function useInboxHeader({
     hasSession,
     runCreateAction,
     workspaceApps,
+    multiWorkerEnabled,
     router,
     t,
     locale,

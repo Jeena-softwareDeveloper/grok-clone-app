@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { IconTooltip } from "../../../components/IconTooltip";
 import { WindowChrome } from "../../../components/WindowChrome";
 import { desktopBridge, windowChromeKind } from "../../../lib/platform/desktop";
+import { useOrganizations } from "../../../lib/spaces/organizations";
 import { useMemberLimits } from "../../../lib/spaces/space-policy";
 import { useAppRail } from "../app-rail";
 import { BotCreatePicker } from "../bots/bot-picker";
@@ -34,6 +35,7 @@ export function SidebarHeader({
   setNewSpaceOpen,
   openAgentImport,
   setCreateBotOpen,
+  onOpenMultiWorkerSettings,
 }: {
   mini?: boolean;
   createMenuOpen: boolean;
@@ -49,6 +51,7 @@ export function SidebarHeader({
   setNewSpaceOpen: (open: boolean) => void;
   openAgentImport: () => void;
   setCreateBotOpen: (open: boolean) => void;
+  onOpenMultiWorkerSettings?: () => void;
 }) {
   const { t } = useLingui();
   const [greetingOpen, setGreetingOpen] = useState(false);
@@ -189,6 +192,15 @@ export function SidebarHeader({
                     setMobileSidebarOpen(false);
                     setNewSpaceOpen(true);
                   }}
+                  onOpenMultiWorkerSettings={
+                    onOpenMultiWorkerSettings
+                      ? () => {
+                          setCreateMenuOpen(false);
+                          setMobileSidebarOpen(false);
+                          onOpenMultiWorkerSettings();
+                        }
+                      : undefined
+                  }
                 />
               </PopoverContent>
             ) : null}
@@ -278,6 +290,15 @@ export function SidebarHeader({
                     setMobileSidebarOpen(false);
                     setNewSpaceOpen(true);
                   }}
+                  onOpenMultiWorkerSettings={
+                    onOpenMultiWorkerSettings
+                      ? () => {
+                          setCreateMenuOpen(false);
+                          setMobileSidebarOpen(false);
+                          onOpenMultiWorkerSettings();
+                        }
+                      : undefined
+                  }
                 />
               </PopoverContent>
             ) : null}
@@ -288,9 +309,18 @@ export function SidebarHeader({
   );
 }
 
-/** Mounted with the menu, so the Space's policy is read only once it opens. */
+/** Mounted with the menu, so Space policy and workspace mode are read only once it opens. */
 function PolicyBotCreatePicker(
-  props: Omit<ComponentProps<typeof BotCreatePicker>, "createLocked">,
+  props: Omit<ComponentProps<typeof BotCreatePicker>, "createLocked" | "multiWorkerEnabled">,
 ) {
-  return <BotCreatePicker {...props} createLocked={useMemberLimits().botsLocked} />;
+  const { organizations, activeOrganizationId } = useOrganizations();
+  const activeOrganization = organizations.find((org) => org.id === activeOrganizationId);
+  const multiWorkerEnabled = activeOrganization?.workspaceMode === "multi_worker";
+  return (
+    <BotCreatePicker
+      {...props}
+      createLocked={useMemberLimits().botsLocked}
+      multiWorkerEnabled={multiWorkerEnabled}
+    />
+  );
 }

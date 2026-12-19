@@ -179,27 +179,30 @@ it("retries failed capabilities without exposing a password form", async () => {
   expect(fetchAuthCapabilities).toHaveBeenCalledTimes(2);
   expect(host.textContent).toContain("Continue with Example");
 });
-it.each(["in", "up"] as const)("offers providers before the email form on %s", async (mode) => {
-  vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...capabilities, passwordAuth: true });
-  await render(mode);
-  const provider = button("Continue with Example");
-  const emailChoice = button("Continue with email");
-  expect(host.querySelector('input[name="email"]')).toBeNull();
-  expect(provider.dataset.variant).toBe("outline");
-  expect(emailChoice.dataset.variant).toBe("outline");
-  expect(host.querySelector("[data-rakazo-logo]")).not.toBeNull();
-  expect(
-    provider.compareDocumentPosition(emailChoice) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-  await act(async () => emailChoice.click());
-  expect(host.querySelector('input[name="email"]')).not.toBeNull();
-  expect(button("Back")).toBeDefined();
-  await act(async () => button("Back").click());
-  expect(host.querySelector('input[name="email"]')).toBeNull();
-  expect(button("Continue with Example")).toBeDefined();
-});
+it.each(["in", "up"] as const)(
+  "offers the landing hub before the email form on %s",
+  async (mode) => {
+    vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...capabilities, passwordAuth: true });
+    await render(mode);
+    const provider = button("Continue with Example");
+    const emailChoice = button("Continue with email");
+    expect(host.querySelector('input[name="email"]')).toBeNull();
+    expect(host.textContent).toContain("Your AI Desk, Always On");
+    expect(provider.dataset.variant).toBe("outline");
+    expect(emailChoice.dataset.variant).toBe("outline");
+    expect(
+      provider.compareDocumentPosition(emailChoice) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await act(async () => emailChoice.click());
+    expect(host.querySelector('input[name="email"]')).not.toBeNull();
+    expect(button("Back")).toBeDefined();
+    await act(async () => button("Back").click());
+    expect(host.querySelector('input[name="email"]')).toBeNull();
+    expect(button("Continue with Example")).toBeDefined();
+  },
+);
 
-it("shows a configured provider beside the password form and hides the rest", async () => {
+it("shows the landing hub and email button even without SSO providers", async () => {
   const mark = { viewBox: "0 0 24 24", paths: [{ d: "M1 1h2v2H1z" }] };
   vi.mocked(fetchAuthCapabilities).mockResolvedValue({
     ...capabilities,
@@ -221,8 +224,7 @@ it("shows a configured provider beside the password form and hides the rest", as
   expect(google.querySelector("svg")).not.toBeNull();
   expect(apple.querySelector("svg")).not.toBeNull();
   expect(emailChoice.dataset.variant).toBe("outline");
-  expect(host.textContent).toContain("Welcome back");
-  expect(host.querySelector("[data-rakazo-logo]")).not.toBeNull();
+  expect(host.textContent).toContain("JEENORA DESK");
   await act(async () => google.click());
   expect(authClient.signIn.social).toHaveBeenCalledWith(
     expect.objectContaining({ provider: "google" }),
@@ -235,8 +237,11 @@ it("shows a configured provider beside the password form and hides the rest", as
     sso: null,
     providers: [],
   });
-  await render("up");
-  expect(host.textContent).not.toContain("Continue with");
+  await render("up", "/sign-up");
+  expect(host.textContent).toContain("Continue with email");
+  expect(host.textContent).not.toContain("Continue with Google");
+  expect(host.querySelector('input[name="email"]')).toBeNull();
+  await act(async () => button("Continue with email").click());
   expect(host.querySelector('input[name="email"]')).not.toBeNull();
 });
 
@@ -253,11 +258,12 @@ it("offers a supported passkey in the sign-in chooser only", async () => {
   expect(authClient.signIn.passkey).toHaveBeenCalledWith({ autoFill: false });
   expect(clearSpaceSelection).toHaveBeenCalled();
 
-  await render();
+  await render("in", "/sign-in");
+  expect(button("Continue with passkey")).toBeDefined();
   await act(async () => button("Continue with email").click());
   expect(button("Sign in with passkey")).toBeUndefined();
 
-  await render("up");
+  await render("up", "/sign-up");
   expect(button("Continue with passkey")).toBeUndefined();
 });
 
@@ -381,15 +387,17 @@ it("signs in with an emailed code when the password is blank", async () => {
     error: null,
   } as never);
   vi.mocked(authClient.signIn.emailOtp).mockResolvedValue({ data: {}, error: null } as never);
-  await render();
+  await render("in", "/sign-in/email");
   await enter(host.querySelector('input[name="email"]'), " person@example.com ");
-  expect(host.querySelector('button[type="submit"]')!.textContent).toBe("Continue");
+  expect(host.querySelector('button[type="submit"]')!.textContent).toBe("Send Verification Code");
   await submit();
   expect(authClient.emailOtp.sendVerificationOtp).toHaveBeenCalledWith({
     email: "person@example.com",
     type: "sign-in",
   });
-  expect(host.querySelector("h1")!.textContent).toBe("Check your email");
+  expect(host.querySelector("h1")!.textContent).toBe("Enter 6-Digit Code");
+  expect(host.textContent).toContain("Resend in 00:30");
+  expect(host.textContent).toContain("Check spam or promotions if not in inbox");
   const code = host.querySelector('input[aria-label="Code"]')!;
   expect(code.getAttribute("autocomplete")).toBe("one-time-code");
   await enter(code, "123456");
@@ -405,13 +413,13 @@ it("signs in with an emailed code when the password is blank", async () => {
 
 it("keeps an invite as the destination when switching to sign-in", async () => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue(codeCapabilities);
-  await render("up", `/?next=${encodeURIComponent("/invite/token-1")}`);
+  await render("up", `/sign-up/email?next=${encodeURIComponent("/invite/token-1")}`);
   expect(host.querySelector('a[href^="/sign-in"]')?.getAttribute("href")).toBe(
-    "/sign-in?next=%2Finvite%2Ftoken-1",
+    "/sign-in/email?next=%2Finvite%2Ftoken-1",
   );
 });
 
-it("names a new account and keeps the email when going back from the code", async () => {
+it("derives the account name and keeps the email when going back from the code", async () => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue(codeCapabilities);
   vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue({
     data: { success: true },
@@ -423,8 +431,9 @@ it("names a new account and keeps the email when going back from the code", asyn
       error: { code: "INVALID_OTP", message: "Invalid OTP", status: 400, statusText: "" },
     } as never)
     .mockResolvedValueOnce({ data: {}, error: null } as never);
-  await render("up");
-  await enter(host.querySelector('input[name="name"]'), "Ada");
+  await render("up", "/sign-up/email");
+  expect(host.querySelector('input[name="name"]')).toBeNull();
+  expect(host.querySelector('input[type="password"]')).toBeNull();
   await enter(host.querySelector('input[name="email"]'), "ada@example.com");
   await submit();
   await enter(host.querySelector('input[aria-label="Code"]'), "111111");
@@ -439,7 +448,7 @@ it("names a new account and keeps the email when going back from the code", asyn
   expect(authClient.signIn.emailOtp).toHaveBeenLastCalledWith({
     email: "ada@example.com",
     otp: "222222",
-    name: "Ada",
+    name: "ada",
   });
   // The session refetch moves a signed-in user on; until then the form stays busy.
   expect(clearSpaceSelection).toHaveBeenCalled();
@@ -452,7 +461,7 @@ it("sends the code on the first Continue but never submits an unfinished code", 
     data: { success: true },
     error: null,
   } as never);
-  await render();
+  await render("in", "/sign-in/email");
   await enter(host.querySelector('input[name="email"]'), "person@example.com");
   expect(host.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
   await submit();
@@ -467,28 +476,20 @@ it("sends the code on the first Continue but never submits an unfinished code", 
   expect(authClient.emailOtp.sendVerificationOtp).toHaveBeenCalledTimes(1);
 });
 
-it("signs in with a typed password and emails a code when it is blank", async () => {
+it("hides password and forgot password fields when email OTP is enabled", async () => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue(codeCapabilities);
-  vi.mocked(authClient.signIn.email).mockResolvedValue({ data: {}, error: null } as never);
-  await render();
-  const password = host.querySelector<HTMLInputElement>('input[type="password"]')!;
-  expect(password.required).toBe(false);
-  expect(host.querySelector('button[type="submit"]')!.textContent).toBe("Continue");
-  expect(host.textContent).not.toContain("Use password");
-  await enter(host.querySelector('input[name="email"]'), "person@example.com");
-  await enter(password, "example-password");
-  expect(host.querySelector('button[type="submit"]')!.textContent).toBe("Sign in");
-  await submit();
-  expect(authClient.signIn.email).toHaveBeenCalledWith({
-    email: "person@example.com",
-    password: "example-password",
-  });
-  expect(authClient.emailOtp.sendVerificationOtp).not.toHaveBeenCalled();
+  await render("in", "/sign-in/email");
+  expect(host.querySelector('input[type="password"]')).toBeNull();
+  expect(host.querySelector('input[name="name"]')).toBeNull();
+  expect(host.textContent).not.toContain("Forgot password?");
+  expect(host.textContent).toContain("Step 1 of 2");
+  expect(host.textContent).toContain("Instant OTP");
+  expect(host.querySelector('button[type="submit"]')!.textContent).toBe("Send Verification Code");
 });
 
 it("leaves the password form unchanged without email codes", async () => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...codeCapabilities, emailCode: false });
-  await render();
+  await render("in", "/sign-in/email");
   expect(host.querySelector('input[type="password"]')).not.toBeNull();
   expect(host.querySelector<HTMLInputElement>('input[type="password"]')!.required).toBe(true);
   expect(host.querySelector('button[type="submit"]')!.textContent).toBe("Sign in");
@@ -502,7 +503,7 @@ it.each(["in", "up"] as const)(
     vi.mocked(authClient.signIn.email).mockResolvedValue({ data: {}, error: null } as never);
     await act(async () =>
       root.render(
-        <MemoryRouter initialEntries={["/sign-up"]}>
+        <MemoryRouter initialEntries={[mode === "up" ? "/sign-up/email" : "/sign-in/email"]}>
           <AuthPage mode={mode} />
           <LocationProbe />
         </MemoryRouter>,
@@ -511,7 +512,7 @@ it.each(["in", "up"] as const)(
     await act(async () => button("Sign in with demo account").click());
     expect(authClient.signIn.email).toHaveBeenCalledWith(demoAccount);
     expect(host.querySelector("[data-testid=location]")!.textContent).toBe(
-      mode === "up" ? "/sign-in" : "/sign-up",
+      mode === "up" ? "/sign-in" : "/sign-in/email",
     );
   },
 );
@@ -529,7 +530,7 @@ it("shows Forgot password? even when email reset is disabled and explains why on
     passwordReset: false,
     resetUrl: null,
   });
-  await render("in", "/sign-in");
+  await render("in", "/sign-in/email");
   const link = [...host.querySelectorAll("a")].find(
     (node) => node.textContent?.trim() === "Forgot password?",
   );

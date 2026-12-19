@@ -11,23 +11,27 @@ import {
   CommandSeparator,
   ListSearchInput,
 } from "@rakazo/ui-web";
-import { FolderPlus, Import, Info, Lock, Plus, Users } from "lucide-react";
+import { Building2, Import, Info, Lock, Plus, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { IconTooltip } from "../../../components/IconTooltip";
 
 export function BotCreatePicker({
   bots,
   createLocked = false,
+  multiWorkerEnabled = false,
   onCreateBot,
   onImportAgent,
   onOpenBot,
   onCreateGroup,
-  onCreateSection,
+  onCreateSection: _onCreateSection,
   onCreateSpace,
+  onOpenMultiWorkerSettings,
 }: {
   bots: Bot[];
   /** The Space keeps creating bots to its owners. */
   createLocked?: boolean;
+  /** Shows multi-bot and organization creation rows once Multi-Worker mode is enabled. */
+  multiWorkerEnabled?: boolean;
   onCreateBot: () => void;
   /** The other way to get a bot: bring one over from another assistant. */
   onImportAgent: () => void;
@@ -35,6 +39,7 @@ export function BotCreatePicker({
   onCreateGroup: () => void;
   onCreateSection: () => void;
   onCreateSpace: () => void;
+  onOpenMultiWorkerSettings?: () => void;
 }) {
   const { t } = useLingui();
   const [query, setQuery] = useState("");
@@ -45,17 +50,27 @@ export function BotCreatePicker({
   }, [bots, needle]);
   const createLabel = t`New bot`;
   const importLabel = t`Import an agent`;
+  const multiWorkerLabel = t`Enable Multi-Worker`;
   const terms = needle.split(/\s+/);
   const showCreate =
-    !needle ||
-    [createLabel.toLowerCase(), "new bot"].some((label) =>
-      terms.every((part) => label.includes(part)),
-    );
+    multiWorkerEnabled &&
+    (!needle ||
+      [createLabel.toLowerCase(), "new bot"].some((label) =>
+        terms.every((part) => label.includes(part)),
+      ));
   const showImport =
-    !needle ||
-    [importLabel.toLowerCase(), "import an agent"].some((label) =>
-      terms.every((part) => label.includes(part)),
-    );
+    multiWorkerEnabled &&
+    (!needle ||
+      [importLabel.toLowerCase(), "import an agent"].some((label) =>
+        terms.every((part) => label.includes(part)),
+      ));
+  const showMultiWorker =
+    !multiWorkerEnabled &&
+    Boolean(onOpenMultiWorkerSettings) &&
+    (!needle ||
+      [multiWorkerLabel.toLowerCase(), "multi worker", "organization"].some((label) =>
+        terms.every((part) => label.includes(part)),
+      ));
 
   return (
     <div data-testid="bot-create-picker" className="w-[min(320px,calc(100vw-2rem))]">
@@ -103,17 +118,20 @@ export function BotCreatePicker({
                 {importLabel}
               </CommandItem>
             ) : null}
-            <CommandItem
-              value="create-group"
-              data-testid="create-new-group"
-              onSelect={() => onCreateGroup()}
-              className="gap-2"
-            >
-              <span className="flex size-[22px] shrink-0 items-center justify-center">
-                <Users size={16} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <Trans>New group chat</Trans>
-            </CommandItem>
+            {multiWorkerEnabled ? (
+              <CommandItem
+                value="create-group"
+                data-testid="create-new-group"
+                onSelect={() => onCreateGroup()}
+                className="gap-2"
+              >
+                <span className="flex size-[22px] shrink-0 items-center justify-center">
+                  <Users size={16} strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <Trans>New group chat</Trans>
+              </CommandItem>
+            ) : null}
+            {/* Hidden for now: sections option disabled.
             <CommandItem
               value="create-section"
               data-testid="create-new-section"
@@ -124,24 +142,43 @@ export function BotCreatePicker({
                 <FolderPlus size={16} strokeWidth={1.8} aria-hidden="true" />
               </span>
               <Trans>New section</Trans>
-            </CommandItem>
-            <CommandItem
-              value="create-space"
-              data-testid="create-new-space"
-              onSelect={() => onCreateSpace()}
-              className="gap-2"
-            >
-              <span className="flex size-[22px] shrink-0 items-center justify-center">
-                <Lock size={16} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1 truncate">
-                <Trans>New private space</Trans>
-              </span>
-              <PickerInfo
-                testId="picker-info-space"
-                label={t`Private workspace with its own bots and groups.`}
-              />
-            </CommandItem>
+            </CommandItem> */}
+            {multiWorkerEnabled ? (
+              <CommandItem
+                value="create-space"
+                data-testid="create-new-space"
+                onSelect={() => onCreateSpace()}
+                className="gap-2"
+              >
+                <span className="flex size-[22px] shrink-0 items-center justify-center">
+                  <Lock size={16} strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1 truncate">
+                  <Trans>New private space</Trans>
+                </span>
+                <PickerInfo
+                  testId="picker-info-space"
+                  label={t`Private workspace with its own bots and groups.`}
+                />
+              </CommandItem>
+            ) : null}
+            {showMultiWorker ? (
+              <CommandItem
+                value="enable-multi-worker"
+                data-testid="open-multi-worker-settings"
+                onSelect={() => onOpenMultiWorkerSettings?.()}
+                className="gap-2"
+              >
+                <span className="flex size-[22px] shrink-0 items-center justify-center">
+                  <Building2 size={16} strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1 truncate">{multiWorkerLabel}</span>
+                <PickerInfo
+                  testId="picker-info-multi-worker"
+                  label={t`Open Organization settings to enable multiple bots, group chats, and spaces.`}
+                />
+              </CommandItem>
+            ) : null}
           </CommandGroup>
           <CommandSeparator className="shrink-0" />
           <CommandGroup className="min-h-0 max-h-60 overflow-y-auto">

@@ -747,6 +747,9 @@ model Organization {
   secrets      Secret[]
   suspendedAt  DateTime?
   suspendedReason String?
+  /// "single" (1 personal agent + 1 shared workspace computer) or "multi_worker".
+  workspaceMode String             @default("single")
+  maxWorkers    Int                @default(1)
   paymentRecords BillingPaymentRecord[]
 
   @@unique([slug])

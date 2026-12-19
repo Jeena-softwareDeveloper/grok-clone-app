@@ -10,6 +10,7 @@ import { cn } from "../../lib/utils.js";
 export function BotShapePreview({
   shapeIndex,
   identity,
+  brandLogo = false,
   label,
   color,
   selected,
@@ -18,6 +19,7 @@ export function BotShapePreview({
   /** An Avatar Studio shape; omit it to draw the organic body `identity` gets. */
   shapeIndex?: number;
   identity?: string;
+  brandLogo?: boolean;
   label?: string;
   color: string;
   selected?: boolean;
@@ -43,7 +45,7 @@ export function BotShapePreview({
       )}
     >
       {shapeIndex === undefined ? (
-        <BotAvatar color={color} identity={identity} size={32} />
+        <BotAvatar color={color} identity={identity} brandLogo={brandLogo} size={32} />
       ) : (
         <svg viewBox={VIEWBOX} className="size-8 overflow-visible" aria-hidden="true">
           <path d={shippedBotAvatarShapePath(shapeIndex)} fill={colorDef.hex} />

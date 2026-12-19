@@ -36,12 +36,14 @@ export function InboxHeader({
   columnInsets,
   embedded = false,
   workspaceApps = [],
+  multiWorkerEnabled = false,
 }: {
   initials: string;
   runCreateAction: (action: CreateAction) => void;
   columnInsets: { left: number; right: number };
   embedded?: boolean;
   workspaceApps?: readonly WorkspaceAppDescriptor[];
+  multiWorkerEnabled?: boolean;
 }) {
   const appearance = resolveMobileAppearance();
   const styles = useThemedStyles(createInboxStyles);
@@ -126,7 +128,7 @@ export function InboxHeader({
         </GlassSurface>
         <GlassSurface shape="circle" style={styles.headerCircle} fallbackStyle={styles.headerFill}>
           <MenuView
-            actions={createMenuActions(Platform.OS)}
+            actions={createMenuActions(Platform.OS, { multiWorkerEnabled })}
             {...(Platform.OS === "android" ? { style: { marginBottom: -CREATE_MENU_GAP } } : {})}
             colorScheme={appearance}
             onPressAction={({ nativeEvent }) => {

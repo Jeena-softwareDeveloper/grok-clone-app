@@ -53,7 +53,10 @@ const offered = [
   { identifier: "voice-b", name: "Beth", language: "en-GB" },
 ];
 
-vi.mock("../layout/side-insets", () => ({ useSideInsets: () => ({}) }));
+vi.mock("../layout/side-insets", () => ({
+  useSideInsets: () => ({}),
+  useSheetPadding: () => ({}),
+}));
 vi.mock("./bot-voices", () => ({
   voiceLabel: (voice: { language: string; name: string }) => `${voice.name} (${voice.language})`,
   deviceVoices: mocks.deviceVoices,
@@ -469,11 +472,16 @@ describe("bot settings device voice menu", () => {
       ).not.toBeNull();
       await expand();
       expect(trigger.getAttribute("aria-expanded")).toBe("true");
-      const model = container.querySelector('[data-menu="Model"]')!;
+      const model =
+        container.querySelector('[data-menu="Model"]') ??
+        container.querySelector('[aria-label="Model"]')!;
       expect([...model.querySelectorAll("span")].some((node) => node.textContent === "Model")).toBe(
         false,
       );
-      expect(model.querySelector('[aria-label="Model"]')).not.toBeNull();
+      expect(
+        model.getAttribute("aria-label") === "Model" ||
+          model.querySelector('[aria-label="Model"]') !== null,
+      ).toBe(true);
       await expand();
       expect(trigger.getAttribute("aria-expanded")).toBe("false");
     },
@@ -641,25 +649,24 @@ describe("bot settings device voice menu", () => {
     expect(container.textContent).not.toContain("Shape");
   });
 
-  it("keeps a legacy set until explicitly switched, saves the choice, and reloads it", async () => {
+  it("shows only Original in Icon set and lets a legacy set switch back to Original", async () => {
     await render();
     await act(async () =>
       container.querySelector<HTMLButtonElement>('[aria-label="Edit avatar"]')!.click(),
     );
     const setMenu = () => container.querySelector('[data-menu="Icon set"]')!;
+    const labels = () =>
+      [...setMenu().querySelectorAll<HTMLButtonElement>("button")].map(
+        (button) => button.textContent,
+      );
     const option = (label: string) =>
       [...setMenu().querySelectorAll<HTMLButtonElement>("button")].find(
         (button) => button.textContent === label,
       )!;
+    expect(labels()).toEqual(["Original"]);
     expect(option("Original").dataset.state).toBe("on");
     expect(mocks.rpc).not.toHaveBeenCalled();
-    await act(async () => option("Minimal").click());
-    mocks.rpc.mockResolvedValueOnce({ avatarSet: "rakazo" });
-    await act(async () => headerButton("Save")!.click());
-    expect(mocks.rpc).toHaveBeenCalledWith("bots/update", {
-      botId: "bot-fixture",
-      avatarSet: "rakazo",
-    });
+
     act(() => root.unmount());
     root = createRoot(container);
     mocks.avatarSet = "rakazo";
@@ -667,7 +674,7 @@ describe("bot settings device voice menu", () => {
     await act(async () =>
       container.querySelector<HTMLButtonElement>('[aria-label="Edit avatar"]')!.click(),
     );
-    expect(option("Minimal").dataset.state).toBe("on");
+    expect(labels()).toEqual(["Original"]);
     await act(async () => option("Original").click());
     mocks.rpc.mockResolvedValueOnce({ avatarSet: "organic" });
     await act(async () => headerButton("Save")!.click());

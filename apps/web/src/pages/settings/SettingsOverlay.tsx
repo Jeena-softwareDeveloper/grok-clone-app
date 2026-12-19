@@ -35,7 +35,8 @@ import type { RpcClient } from "../../lib/query/rpc";
 import { selectedSpaceId } from "../../lib/query/rpc";
 import { SpaceRpcProvider } from "../../lib/query/space-rpc";
 import { useEventListener } from "../../lib/use-event-listener";
-import { ModelSettingsOverlay } from "../model-settings/ModelSettingsOverlay";
+// Hidden for SaaS launch: models are managed by the platform.
+// import { ModelSettingsOverlay } from "../model-settings/ModelSettingsOverlay";
 import type { SettingsSpace } from "../shell/create-delete-dialogs";
 import type { SettingsSection } from "../shell/shell-overlay-url";
 import { ComputerSettingsPanel, GeneralSettingsPanels } from "./AccountSettingsOverlay";
@@ -62,8 +63,8 @@ export function SettingsOverlay({
   email,
   name,
   section: requestedSection,
-  initialModelProvider,
-  onClearInitialModelProvider,
+  initialModelProvider: _initialModelProvider,
+  onClearInitialModelProvider: _onClearInitialModelProvider,
   onSectionChange,
   onNameSaved,
   timezone,
@@ -172,6 +173,7 @@ export function SettingsOverlay({
   const computerTab = navItems.find((item) => item.id === "computer");
   // A section that isn't available yet (billing before its flag loads) shows General until it is.
   const section =
+    requestedSection === "models" ||
     (requestedSection === "computer" && !computerTab) ||
     (requestedSection === "billing" && !billingEnabled) ||
     (requestedSection === "messaging" && !messagingEnabled) ||
@@ -257,13 +259,11 @@ export function SettingsOverlay({
     section === "space" ? undefined : navItems.find((item) => item.id === section)?.description;
 
   const closeLabel =
-    section === "models"
-      ? t`Close model settings`
-      : section === "memory"
-        ? t`Close memory settings`
-        : section === "voice"
-          ? t`Close voice settings`
-          : t`Close user settings`;
+    section === "memory"
+      ? t`Close memory settings`
+      : section === "voice"
+        ? t`Close voice settings`
+        : t`Close user settings`;
 
   async function refreshVoiceStatus() {
     await onVoiceStatusMaybeChanged?.();
@@ -509,6 +509,7 @@ export function SettingsOverlay({
                     <BillingSettingsPanel client={shellRpc} />
                   ) : null}
                   {section === "updates" && showUpdates ? <DesktopUpdateSection /> : null}
+                  {/* Hidden for SaaS launch: models are managed by the platform.
                   {section === "models" ? (
                     <ModelSettingsOverlay
                       embedded
@@ -517,7 +518,7 @@ export function SettingsOverlay({
                       onClearInitialProvider={onClearInitialModelProvider}
                       onClose={requestClose}
                     />
-                  ) : null}
+                  ) : null} */}
                   {section === "memory" ? (
                     <MemorySettingsOverlay onBusyChange={setMemoryBusy} />
                   ) : null}

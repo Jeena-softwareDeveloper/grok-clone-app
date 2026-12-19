@@ -23,7 +23,7 @@ export function useSidebarView({
   spaces,
   bots,
   groups,
-  botSections,
+  botSections: _botSections,
   searchQuery,
   now,
   openSpaceChat,
@@ -53,11 +53,14 @@ export function useSidebarView({
   }
   const mini = collapsed && !isMobile;
 
+  // Sections hidden for now: pass empty botSections so custom section and Unassigned headings never render.
   const sidebarSpaces = useMemo(
     () =>
       spaces.length > 0
         ? spaces.map((space) =>
-            space.id === bootstrapMe?.spaceId ? { ...space, bots, groups, botSections } : space,
+            space.id === bootstrapMe?.spaceId
+              ? { ...space, bots, groups, botSections: [] }
+              : { ...space, botSections: [] },
           )
         : bootstrapMe
           ? [
@@ -68,24 +71,28 @@ export function useSidebarView({
                 hasContent: true,
                 canRename: false,
                 canDelete: false,
+                hasGuests: false,
                 bots,
                 groups,
-                botSections,
+                botSections: [],
               },
             ]
           : [],
-    [bootstrapMe, botSections, bots, groups, spaces],
+    [bootstrapMe, bots, groups, spaces],
   );
-  const sidebarGroups = useMemo(
-    () =>
-      sidebarGroupsForSpaces(
-        sidebarSpaces,
-        mini ? "" : searchQuery,
-        { pinned: t`Pinned`, unassigned: t`Unassigned` },
-        now,
-      ),
-    [sidebarSpaces, searchQuery, mini, t, now],
-  );
+  const sidebarGroups = useMemo(() => {
+    const grouped = sidebarGroupsForSpaces(
+      sidebarSpaces,
+      mini ? "" : searchQuery,
+      { pinned: t`Pinned`, unassigned: t`Unassigned` },
+      now,
+    );
+    // Keep a lone Space flat with no section heading (e.g. "Personal") above chats.
+    if (sidebarSpaces.length === 1 && !sidebarSpaces[0]?.hasGuests) {
+      return grouped.map((group) => ({ ...group, title: null, subtitle: undefined }));
+    }
+    return grouped;
+  }, [sidebarSpaces, searchQuery, mini, t, now]);
   // The Dock badge ignores the roster search box: a filter must not hide unread chats.
   const unreadChatCount = useMemo(
     () => countUnreadChats(sidebarGroupsForSpaces(sidebarSpaces, "", undefined, now)),

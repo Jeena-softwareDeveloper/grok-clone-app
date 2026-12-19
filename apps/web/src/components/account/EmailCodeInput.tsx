@@ -31,12 +31,12 @@ export function EmailCodeInput({
         onChange={onChange}
         onComplete={onComplete}
       >
-        <InputOTPGroup>
+        <InputOTPGroup className="gap-2 sm:gap-2.5">
           {SLOTS.map((index) => (
             <InputOTPSlot
               key={index}
               index={index}
-              className="size-12 text-heading3 first:rounded-l-xl last:rounded-r-xl"
+              className="size-12 rounded-xl border border-border bg-popover text-heading3 font-semibold text-foreground shadow-none data-[active=true]:border-2 data-[active=true]:border-unread data-[active=true]:ring-2 data-[active=true]:ring-unread/20 empty:before:text-muted-foreground empty:before:content-['•']"
             />
           ))}
         </InputOTPGroup>

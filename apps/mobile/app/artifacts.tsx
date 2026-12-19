@@ -1,5 +1,6 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import { usesBrandLogoAvatar } from "@rakazo/contracts";
 import { artifactTypeLabel, matchesArtifactQuery } from "@rakazo/core";
 import {
   useFocusEffect,
@@ -352,6 +353,7 @@ export default function ArtifactsScreen() {
                     <BotAvatar
                       color={bot.color}
                       avatarSet={bot.avatarSet}
+                      brandLogo={usesBrandLogoAvatar(bot)}
                       identity={bot.id}
                       size={16}
                     />
@@ -517,7 +519,13 @@ function ArtifactRow({
         <View style={styles.rowFooter}>
           {bot ? (
             <>
-              <BotAvatar color={bot.color} avatarSet={bot.avatarSet} identity={bot.id} size={14} />
+              <BotAvatar
+                color={bot.color}
+                avatarSet={bot.avatarSet}
+                brandLogo={usesBrandLogoAvatar(bot)}
+                identity={bot.id}
+                size={14}
+              />
               <Text style={styles.rowBotName} numberOfLines={1}>
                 {bot.name}
               </Text>

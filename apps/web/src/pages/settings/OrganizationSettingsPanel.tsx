@@ -28,6 +28,7 @@ import type { Organization } from "../../lib/spaces/organizations";
 import { organizationsQuery, useOrganizations } from "../../lib/spaces/organizations";
 import { OrganizationModelsSettings } from "./OrganizationModelsSettings";
 import { OrganizationVaultSettings } from "./OrganizationVaultSettings";
+import { OrganizationWorkspaceModeSection } from "./OrganizationWorkspaceMode";
 
 export type OrganizationPage = "main" | "members" | "log" | "vault" | "models";
 
@@ -121,7 +122,8 @@ function OrganizationSettings({
     onSaved: (_renamed, name) => setDraft(name),
     failed: t`Something went wrong. Try again.`,
   });
-  const pending = rename.pending;
+  const [modeBusy, setModeBusy] = useState(false);
+  const pending = rename.pending || modeBusy;
   useEffect(() => {
     onBusyChange?.(pending);
   }, [pending, onBusyChange]);
@@ -228,6 +230,11 @@ function OrganizationSettings({
           />
         )}
       </SettingsGroup>
+      <OrganizationWorkspaceModeSection
+        organization={organization}
+        canManage={canManageOrganizationMembers(organization)}
+        onBusyChange={setModeBusy}
+      />
     </div>
   );
 }

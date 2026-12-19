@@ -443,6 +443,61 @@ async function availableHomeKey(
   return `team-${digest}`;
 }
 
+export class MultiWorkerRequiredError extends ClientError {
+  constructor() {
+    super(
+      "FORBIDDEN",
+      "Enable Organization Multi-Worker mode in Settings before provisioning additional worker sandboxes.",
+    );
+    this.name = "MultiWorkerRequiredError";
+  }
+}
+
+export class WorkerLimitExceededError extends ClientError {
+  constructor(readonly maxWorkers: number) {
+    super(
+      "BAD_REQUEST",
+      `Worker limit (${maxWorkers}) reached. Increase Max workers or share the workspace computer.`,
+    );
+    this.name = "WorkerLimitExceededError";
+  }
+}
+
+async function assertWorkspaceComputerPolicy(
+  tx: ComputerDb & Partial<Pick<Prisma.TransactionClient, "space">>,
+  input: { mode: ComputerScope; spaceId: string; botId?: string },
+  existingComputerId: string | undefined,
+) {
+  if (!tx.space) return;
+  const space = await tx.space.findUnique({
+    where: { id: input.spaceId },
+    select: {
+      organizationId: true,
+      organization: { select: { workspaceMode: true, maxWorkers: true } },
+    },
+  });
+  if (!space?.organization) return;
+  const { workspaceMode, maxWorkers } = space.organization;
+  if (workspaceMode !== "multi_worker") {
+    // Single mode keeps 1 shared workspace sandbox per Space; additional worker slots stay blocked.
+    if (input.mode !== "team") throw new MultiWorkerRequiredError();
+    return;
+  }
+  if (existingComputerId) return;
+  const activeWorkers = await tx.computer.count({
+    where: {
+      space: { organizationId: space.organizationId },
+      bots: {
+        some: {
+          archivedAt: null,
+          ...(input.botId ? { id: { not: input.botId } } : {}),
+        },
+      },
+    },
+  });
+  if (activeWorkers + 1 > maxWorkers) throw new WorkerLimitExceededError(maxWorkers);
+}
+
 async function ensureComputerRecordWithQuota(
   tx: ComputerTx,
   input: {
@@ -485,6 +540,7 @@ async function ensureComputerRecordWithQuota(
     // leave its member over the limit; it waits until they free one.
     throw new ComputerLimitError(limit);
   }
+  await assertWorkspaceComputerPolicy(tx, input, existing?.id);
   return upsertComputerRecord(tx, input, scopeKey);
 }
 
@@ -504,7 +560,14 @@ export async function ensureComputerRecord(
 ) {
   const limit = resolveMaxComputersPerUser();
   const scopeKey = computerScopeKey(input);
-  if (limit <= 0) return upsertComputerRecord(prisma, input, scopeKey);
+  if (limit <= 0) {
+    const existing = await prisma.computer.findUnique({
+      where: { scopeKey },
+      select: { id: true },
+    });
+    await assertWorkspaceComputerPolicy(prisma, input, existing?.id);
+    return upsertComputerRecord(prisma, input, scopeKey);
+  }
 
   // Cap is set: hold a per-user advisory lock across find + count + create so
   // concurrent creates for different spaces cannot both pass the check.

@@ -57,12 +57,12 @@ import {
   PostgresRealtimeFanout,
   piSessionsRoot,
   RazorpayBillingProvider,
-  refreshBillingProvider,
   RemoteDiskAgentHomeStore,
   RUN_DRAIN_MS,
   RunJobPublisher,
   RunStarter,
   razorpayBillingConfigFromEnv,
+  refreshBillingProvider,
   ScriptedAgentRuntime,
   SpaceMemoryProviderResolver,
   StripeBillingProvider,
@@ -167,6 +167,7 @@ import { recordSignInEnded } from "./models/model-connect-analytics.js";
 import { apiPhoneCalls } from "./phone-calls/app-phone-calls.js";
 import type { RouterDeps } from "./router.js";
 import { createRouter, routerEnv } from "./router.js";
+import { mountWorkspaceModeRoutes } from "./routes/workspace-mode.js";
 import { handleHttpError } from "./rpc-errors.js";
 import { organizationLoginBrowser } from "./spaces/organization-login-browser.js";
 import type { SpaceDeletionDeps } from "./spaces/space-deletion.js";
@@ -391,7 +392,10 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       envFallback: preferredBilling,
       preferredEnvProvider: env.billingProvider,
     });
-    await bestEffort("load deployment billing credentials", refreshBillingProvider(configuredBilling));
+    await bestEffort(
+      "load deployment billing credentials",
+      refreshBillingProvider(configuredBilling),
+    );
     billingProvider = configuredBilling;
   }
   // One instance: chat runs submit videos and, in single-process mode, background polls finish them.
@@ -873,6 +877,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   await mountBotAccess(app, { ...routerDeps, router, encryptionKey: env.encryptionKey }, mcpAuth);
   mountExportRoutes(app, { prisma, auth, artifacts, home, sessionActor, env });
   mountArtifactHttpRoutes(app, routerDeps, sessionActor, env);
+  mountWorkspaceModeRoutes(app, { prisma, events, sessionActor, env });
   mountVoiceHttpRoutes(app, { prisma, secrets, env }, (c) => sessionActor(c.req.raw), env);
   mountAccountImportRoute(
     app,

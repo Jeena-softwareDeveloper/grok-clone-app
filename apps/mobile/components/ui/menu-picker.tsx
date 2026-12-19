@@ -1,8 +1,10 @@
+import type { MenuAction } from "@expo/ui/community/menu";
 import { MenuView } from "@expo/ui/community/menu";
 import type { ReactElement } from "react";
 import { cloneElement, useState } from "react";
 import type { ViewProps } from "react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { androidRipple } from "../../lib/appearance/ripple";
 import {
   native,
   useMobileTokens,
@@ -10,6 +12,7 @@ import {
   useThemedStyles,
 } from "../../lib/native/native";
 import { NativeSymbol } from "../native/native-symbol";
+import { AndroidActionSheet } from "./android-action-sheet";
 import { Chevron } from "./row-accessories";
 
 export type MenuPickerChoice = {
@@ -40,6 +43,49 @@ export function MenuPickerMenu({
   const colorScheme = useResolvedAppearance();
   // Native menu hosts size to their contents, so measure outside the host.
   const [width, setWidth] = useState<number>();
+  const [open, setOpen] = useState(false);
+  const actions: MenuAction[] = [
+    ...choices
+      .filter((choice) => !choice.destructive)
+      .map((choice) => ({
+        // MenuView reports an empty id as the title, so prefix keys to keep "" distinct.
+        id: `choice:${choice.key}`,
+        title: choice.label,
+        state: choice.key === value ? ("on" as const) : ("off" as const),
+        attributes: { disabled: disabled || choice.disabled },
+      })),
+    // Destructive choices are actions, not values: their own section, without a checkmark.
+    ...destructive(choices, disabled),
+  ];
+
+  const handleAction = (id: string) => {
+    if (!disabled && id.startsWith("choice:")) onChange(id.slice("choice:".length));
+  };
+
+  if (Platform.OS === "android") {
+    return (
+      <>
+        <Pressable
+          android_ripple={disabled ? undefined : androidRipple()}
+          disabled={disabled}
+          onPress={() => {
+            if (!disabled) setOpen(true);
+          }}
+          style={menuStyles.fullWidth}
+        >
+          {cloneElement(children, { style: [children.props.style, menuStyles.fullWidth] })}
+        </Pressable>
+        <AndroidActionSheet
+          visible={open}
+          title={label}
+          actions={actions}
+          onClose={() => setOpen(false)}
+          onSelect={handleAction}
+        />
+      </>
+    );
+  }
+
   return (
     <View
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
@@ -49,24 +95,9 @@ export function MenuPickerMenu({
     >
       <MenuView
         style={menuStyles.fullWidth}
-        actions={[
-          ...choices
-            .filter((choice) => !choice.destructive)
-            .map((choice) => ({
-              // MenuView reports an empty id as the title, so prefix keys to keep "" distinct.
-              id: `choice:${choice.key}`,
-              title: choice.label,
-              state: choice.key === value ? ("on" as const) : ("off" as const),
-              attributes: { disabled: disabled || choice.disabled },
-            })),
-          // Destructive choices are actions, not values: their own section, without a checkmark.
-          ...destructive(choices, disabled),
-        ]}
+        actions={actions}
         colorScheme={colorScheme}
-        onPressAction={(event) => {
-          const id = event.nativeEvent.event;
-          if (!disabled && id.startsWith("choice:")) onChange(id.slice("choice:".length));
-        }}
+        onPressAction={(event) => handleAction(event.nativeEvent.event)}
         title={label}
       >
         {cloneElement(children, { style: [children.props.style, menuStyles.fullWidth, { width }] })}

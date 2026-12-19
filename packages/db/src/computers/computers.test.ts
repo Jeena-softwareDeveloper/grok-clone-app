@@ -6,9 +6,11 @@ import {
   computerHomeKey,
   computerScopeKey,
   ensureComputerRecord,
+  MultiWorkerRequiredError,
   newComputerKind,
   resolveMaxComputersPerUser,
   restoreBotUnderComputerQuota,
+  WorkerLimitExceededError,
 } from "./computers.js";
 
 function fakePrisma(count = 0, existing = false) {
@@ -503,5 +505,80 @@ describe("newComputerKind", () => {
     expect(newComputerKind("local-vm", "this-mac")).toBe("desktop");
     expect(newComputerKind("local-vm", "docker")).toBe("local-vm");
     expect(newComputerKind("local-vm", null)).toBe("local-vm");
+  });
+});
+
+describe("workspace single-sandbox policy", () => {
+  function policyPrisma(opts: {
+    workspaceMode: "single" | "multi_worker";
+    maxWorkers: number;
+    activeWorkers: number;
+    existingId?: string;
+  }) {
+    return {
+      computer: {
+        findUnique: vi.fn(async () => (opts.existingId ? { id: opts.existingId } : null)),
+        count: vi.fn(async () => opts.activeWorkers),
+        upsert: vi.fn(async (args: { create: object }) => ({ id: "comp-1", ...args.create })),
+      },
+      space: {
+        findUnique: vi.fn(async () => ({
+          organizationId: "org-1",
+          organization: { workspaceMode: opts.workspaceMode, maxWorkers: opts.maxWorkers },
+        })),
+      },
+    } as unknown as PrismaClient;
+  }
+
+  it("keeps 1 shared sandbox in single mode and blocks dedicated worker slots", async () => {
+    delete process.env.SANDBOX_MAX_COMPUTERS_PER_USER;
+    const prisma = policyPrisma({ workspaceMode: "single", maxWorkers: 1, activeWorkers: 1 });
+    await expect(
+      ensureComputerRecord(prisma, {
+        mode: "team",
+        spaceId: "space-1",
+        userId: "user-1",
+        kind: "e2b",
+      }),
+    ).resolves.toBeTruthy();
+
+    await expect(
+      ensureComputerRecord(prisma, {
+        mode: "dedicated",
+        spaceId: "space-1",
+        userId: "user-1",
+        botId: "bot-2",
+        kind: "e2b",
+      }),
+    ).rejects.toThrow(MultiWorkerRequiredError);
+  });
+
+  it("allows additional worker slots in multi_worker mode up to maxWorkers", async () => {
+    delete process.env.SANDBOX_MAX_COMPUTERS_PER_USER;
+    const underCap = policyPrisma({
+      workspaceMode: "multi_worker",
+      maxWorkers: 3,
+      activeWorkers: 2,
+    });
+    await expect(
+      ensureComputerRecord(underCap, {
+        mode: "dedicated",
+        spaceId: "space-1",
+        userId: "user-1",
+        botId: "bot-3",
+        kind: "e2b",
+      }),
+    ).resolves.toBeTruthy();
+
+    const atCap = policyPrisma({ workspaceMode: "multi_worker", maxWorkers: 3, activeWorkers: 3 });
+    await expect(
+      ensureComputerRecord(atCap, {
+        mode: "dedicated",
+        spaceId: "space-1",
+        userId: "user-1",
+        botId: "bot-4",
+        kind: "e2b",
+      }),
+    ).rejects.toThrow(WorkerLimitExceededError);
   });
 });

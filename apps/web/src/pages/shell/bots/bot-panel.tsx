@@ -8,8 +8,13 @@ import type {
   ReplyMode,
   ThinkingLevel,
 } from "@rakazo/contracts";
-import { BOT_NAME_MAX_LENGTH, isBuiltinToolName, resolveBotAvatarSet } from "@rakazo/contracts";
-import { botModelKey, botModelState, composerDraftKey } from "@rakazo/core";
+import {
+  BOT_NAME_MAX_LENGTH,
+  isBuiltinToolName,
+  resolveBotAvatarSet,
+  usesBrandLogoAvatar,
+} from "@rakazo/contracts";
+import { botLookState, botModelKey, botModelState, composerDraftKey } from "@rakazo/core";
 import { localizeModelEntry } from "@rakazo/i18n/model-provider";
 import {
   Button,
@@ -640,6 +645,13 @@ export function BotSettings({
               size={76}
               onGenerate={canGenerateAvatar ? askForPictures : undefined}
               avatarSet={avatarSet}
+              brandLogo={usesBrandLogoAvatar({ name, spawnKey: bot.spawnKey, color, avatarSet })}
+              defaultBrandLogo={usesBrandLogoAvatar({
+                name,
+                spawnKey: bot.spawnKey,
+                color: botLookState(color).color,
+                avatarSet,
+              })}
               disabled={!canEdit}
               onChange={(newColor, nextAvatarSet) => {
                 setColor(newColor);

@@ -3,7 +3,7 @@ import {
   Brain,
   Building2,
   CloudDownload,
-  Cpu,
+  // Cpu,
   CreditCard,
   FlaskConical,
   Gauge,
@@ -44,7 +44,8 @@ export function useSettingsNavItems(available: {
     // The essentials, then what bots can use, then how work is organized, then optional
     // features, then the account's usage and billing, then experiments.
     { id: "general", label: t`General`, icon: Settings },
-    { id: "models", label: t`Models`, icon: Cpu, description: t`Which LLMs your bots use.` },
+    // Hidden for SaaS launch: models are managed by the platform.
+    // { id: "models", label: t`Models`, icon: Cpu, description: t`Which LLMs your bots use.` },
     {
       id: "confirmations",
       label: t`Approvals`,

@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
 import { signInProviders } from "@rakazo/contracts";
 import type { AuthMode } from "@rakazo/core";
 import {
@@ -12,8 +13,8 @@ import {
   suggestEmailCorrection,
 } from "@rakazo/core";
 import type { MascotEmotion } from "@rakazo/ui-web";
-import { Button, Field, FieldGroup, FieldLabel, Input, Label } from "@rakazo/ui-web";
-import { ChevronLeft } from "lucide-react";
+import { Button, Field, FieldGroup, FieldLabel, Input, JeenoraEmblem, Label } from "@rakazo/ui-web";
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, Mail, ShieldCheck, Zap } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthAccountSwitch, EmailTypoHint } from "../../components/account/AuthAccountSwitch";
@@ -25,6 +26,7 @@ import {
   resolveResetMascot,
   TalkingMascot,
 } from "../../components/account/TalkingMascot";
+import { WelcomeHubHero } from "../../components/account/WelcomeHubHero";
 import { WindowChrome } from "../../components/WindowChrome";
 import { cancelAddingAccount } from "../../lib/auth/account-switching";
 import { authClient } from "../../lib/auth/auth";
@@ -73,7 +75,6 @@ export function AuthPage({
   const nextQuery = kept.toString() ? `?${kept}` : "";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
   const [focusedField, setFocusedField] = useState<"name" | "email" | "password" | "code" | null>(
     null,
   );
@@ -144,19 +145,32 @@ export function AuthPage({
     mode === "forgot" && Boolean(reset && (!reset.passwordReset || !reset.resetUrl));
   const capabilityError = flow.capabilities.status === "failed";
   const [code, setCode] = useState("");
+  const [resendSeconds, setResendSeconds] = useState(0);
   const useCode =
     Boolean(reset?.passwordAuth && reset.emailCode) && mode !== "forgot" && !firstAccountSetup;
   // A blank password asks for an emailed code, so code-only accounts need no toggle.
   const codeMode = useCode && !password;
   const codeStep = useCode && flow.step === "code";
+  useTimeout(
+    () => setResendSeconds((seconds) => Math.max(0, seconds - 1)),
+    codeStep && resendSeconds > 0 ? 1000 : null,
+    resendSeconds,
+  );
   const providers = reset ? signInProviders(reset) : [];
   const chooser = Boolean(
-    reset?.passwordAuth && providers.length > 0 && !emailStep && mode !== "forgot" && !codeStep,
+    reset?.passwordAuth &&
+    !firstAccountSetup &&
+    !emailStep &&
+    mode !== "forgot" &&
+    !codeStep &&
+    !sent,
   );
-  // The chooser and the email step share a card. A server with no providers keeps today's form.
+  // The chooser and the email step share a card; first-account setup keeps its own form.
   const presented = Boolean(
-    reset?.passwordAuth && providers.length > 0 && mode !== "forgot" && !sent && !codeStep,
+    reset?.passwordAuth && !firstAccountSetup && mode !== "forgot" && !sent && !codeStep,
   );
+  const otpScreen = useCode && !chooser && !sent;
+  const googleProvider = providers.find((item) => item.id === "google");
   const passwordFieldId = mode === "in" ? "current-password" : "new-password";
   const title =
     sent || codeStep ? (
@@ -195,12 +209,12 @@ export function AuthPage({
   // as its sign-in opens a window.
   const onlyProvider =
     (mode === "in" || (mode === "up" && reset?.registrationOpen !== false)) &&
-    reset &&
-    !reset.passwordAuth &&
-    providers.length === 1 &&
-    (!reset.sso || reset.sso.availability === "available") &&
-    !searchParams.has("error") &&
-    !desktopBridge()
+      reset &&
+      !reset.passwordAuth &&
+      providers.length === 1 &&
+      (!reset.sso || reset.sso.availability === "available") &&
+      !searchParams.has("error") &&
+      !desktopBridge()
       ? providers[0]?.id
       : undefined;
   useEffect(() => {
@@ -319,16 +333,17 @@ export function AuthPage({
           return;
         }
         setCode("");
+        setResendSeconds(30);
         dispatch({ type: "codeSent" });
         return;
       }
       const result =
         mode === "up"
           ? await authClient.signUp.email({
-              email: trimmedEmail,
-              password,
-              name: name || trimmedEmail.split("@")[0] || "User",
-            })
+            email: trimmedEmail,
+            password,
+            name: trimmedEmail.split("@")[0] || "User",
+          })
           : await authClient.signIn.email({ email: trimmedEmail, password });
       if (result.error) {
         setError(authErrorText(result.error, t`Could not continue`));
@@ -361,7 +376,7 @@ export function AuthPage({
         email: trimmedEmail,
         otp,
         // Only used when this creates the account.
-        name: mode === "up" ? name || trimmedEmail.split("@")[0] || "User" : undefined,
+        name: mode === "up" ? trimmedEmail.split("@")[0] || "User" : undefined,
       });
       if (result.error) {
         setError(authErrorText(result.error, t`Could not continue`));
@@ -408,7 +423,30 @@ export function AuthPage({
   function leaveCodeStep() {
     dispatch({ type: "back" });
     setCode("");
+    setResendSeconds(0);
     setError(null);
+  }
+
+  async function resendCode() {
+    if (pending || !codeStep || resendSeconds > 0) return;
+    setPending(true);
+    setError(null);
+    try {
+      const request = await authClient.emailOtp.sendVerificationOtp({
+        email: email.trim(),
+        type: "sign-in",
+      });
+      if (request.error) {
+        setError(authErrorText(request.error, t`Could not continue`));
+        return;
+      }
+      setCode("");
+      setResendSeconds(30);
+    } catch {
+      setError(t`Could not reach the server`);
+    } finally {
+      setPending(false);
+    }
   }
 
   async function signInWithProvider(provider: string) {
@@ -452,8 +490,8 @@ export function AuthPage({
     firstAccountCreated,
     error: mascotErrorAck ? null : error,
     focusedField,
-    firstName: name.trim().split(/\s+/)[0] ?? "",
-    hasDetails: Boolean(email.trim() || password || name.trim()),
+    firstName: "",
+    hasDetails: Boolean(email.trim() || password),
     t,
   });
   if (firstAccountSetup) {
@@ -532,6 +570,299 @@ export function AuthPage({
 
   if (!sent && mode === "up" && reset?.registrationOpen === false) {
     return <Navigate to={`/sign-in${nextQuery}`} replace />;
+  }
+
+  if (chooser) {
+    return (
+      <AuthSplitShell hideShowcaseOnMobile={false}>
+        <div className="mx-auto flex w-full max-w-[430px] flex-col justify-between rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-9 md:min-h-[530px]">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-popover px-3 py-1 text-caption font-semibold text-foreground shadow-xs">
+              <JeenoraEmblem size={18} />
+              <span>Jeenora Desk</span>
+            </div>
+            <h1 className="mt-5 text-balance text-display font-bold tracking-tight text-foreground">
+              {mode === "up" ? <Trans>Create your account</Trans> : <Trans>Welcome back</Trans>}
+            </h1>
+            <p className="mt-2 text-body text-muted-foreground">
+              {mode === "up" ? (
+                <Trans>Start your workspace with Google or an instant email code.</Trans>
+              ) : (
+                <Trans>Sign in to continue to your workspace.</Trans>
+              )}
+            </p>
+          </div>
+
+          <div className="my-auto py-7">
+            <SocialSignInButtons
+              providers={providers}
+              disabled={pending || passkey.pending}
+              onPress={(providerId) => void signInWithProvider(providerId)}
+              onEmail={() => {
+                setError(null);
+                navigate(`${chooserPath}/email${nextQuery}`, {
+                  state: { ...location.state, authChooser: true },
+                });
+              }}
+              onPasskey={mode === "in" && passkey.supported ? () => passkey.start() : undefined}
+            />
+            {error ? (
+              <p role="alert" className="mt-4 text-center text-body-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col items-center gap-2 border-t border-border/70 pt-5">
+            <p className="inline-flex items-center gap-1.5 text-center text-caption text-muted-foreground">
+              <ShieldCheck className="size-3.5 text-success" aria-hidden="true" />
+              <Trans>Secured by Jeenora Desk</Trans>
+            </p>
+            {addingAccount ? (
+              <Button
+                type="button"
+                variant="text"
+                size="sm"
+                className="text-muted-foreground hover:text-foreground"
+                onClick={cancelAddingAccount}
+              >
+                <Trans>Cancel</Trans>
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      </AuthSplitShell>
+    );
+  }
+
+  if (otpScreen) {
+    return (
+      <AuthSplitShell hideShowcaseOnMobile>
+        <form
+          onSubmit={submit}
+          className="mx-auto flex w-full max-w-[430px] flex-col justify-between rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-9 md:min-h-[530px]"
+        >
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              aria-label={t`Back`}
+              disabled={pending}
+              onClick={() => {
+                setError(null);
+                if (codeStep) {
+                  leaveCodeStep();
+                } else if (location.state?.authChooser) {
+                  navigate(-1);
+                } else {
+                  navigate(`${chooserPath}${nextQuery}`, { replace: true });
+                }
+              }}
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-popover text-foreground shadow-xs transition-colors hover:bg-muted"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              <span className="sr-only">
+                <Trans>Back</Trans>
+              </span>
+            </button>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-popover px-3 py-1 text-label font-semibold ${
+                codeStep ? "text-success" : "text-link"
+              }`}
+            >
+              <span
+                className={`size-1.5 rounded-full ${codeStep ? "bg-success" : "bg-unread"}`}
+              />
+              {codeStep ? <Trans>Step 2 of 2</Trans> : <Trans>Step 1 of 2</Trans>}
+            </span>
+          </div>
+
+          <div className="my-auto py-7">
+            <div className="mb-6 flex flex-col items-center text-center">
+              {codeStep ? (
+                <div className="flex size-18 items-center justify-center rounded-full bg-success/10">
+                  <div className="flex size-13 items-center justify-center rounded-2xl border border-border bg-popover shadow-sm">
+                    <ShieldCheck className="size-6 text-success" aria-hidden="true" />
+                  </div>
+                </div>
+              ) : (
+                <div className="relative flex size-14 items-center justify-center rounded-2xl border border-border bg-popover shadow-sm">
+                  <Mail className="size-6 text-link" aria-hidden="true" />
+                  <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-card bg-success" />
+                </div>
+              )}
+              <h1
+                aria-live="polite"
+                className="mt-4 text-balance text-heading1 font-bold tracking-tight text-foreground"
+              >
+                {codeStep ? <Trans>Enter 6-Digit Code</Trans> : <Trans>Sign in with Email</Trans>}
+              </h1>
+              {codeStep ? (
+                <p className="mt-2 flex flex-wrap items-center justify-center gap-1 text-body text-muted-foreground">
+                  <span>
+                    <Trans>Sent to</Trans>
+                  </span>
+                  <span className="font-semibold text-foreground">{email.trim()}</span>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={leaveCodeStep}
+                    className="font-semibold text-link hover:underline"
+                  >
+                    <Trans>Change</Trans>
+                  </button>
+                </p>
+              ) : (
+                <p className="mt-2 max-w-[300px] text-body text-muted-foreground">
+                  <Trans>We will send a 6-digit verification code to your inbox.</Trans>
+                </p>
+              )}
+            </div>
+
+            {codeStep ? (
+              <div>
+                <EmailCodeInput
+                  value={code}
+                  onChange={setCode}
+                  onComplete={(value) => void verifyCode(value)}
+                />
+                <div className="mt-4 flex items-center justify-between text-body-sm">
+                  <span className="text-muted-foreground">
+                    <Trans>Didn’t get the code?</Trans>
+                  </span>
+                  {resendSeconds > 0 ? (
+                    <span className="font-semibold text-foreground tabular-nums">
+                      {t`Resend in 00:${String(resendSeconds).padStart(2, "0")}`}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => void resendCode()}
+                      className="font-semibold text-link hover:underline"
+                    >
+                      <Trans>Resend code</Trans>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="w-full">
+                <Label htmlFor="email" className="text-body-sm font-semibold text-foreground">
+                  <Trans>Email</Trans>
+                </Label>
+                <div className="mt-2 flex h-12 items-center gap-2.5 rounded-full border border-border bg-popover px-4 focus-within:ring-2 focus-within:ring-ring">
+                  <Mail className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <input
+                    id="email"
+                    name="email"
+                    autoComplete={mode === "in" ? "username webauthn" : "username"}
+                    value={email}
+                    onChange={(event) => updateEmail(event.target.value)}
+                    {...focusProps("email", () => setEmailBlurred(true))}
+                    placeholder={t`you@company.com`}
+                    type="email"
+                    required
+                    className="w-full min-w-0 bg-transparent text-body text-foreground placeholder:text-muted-foreground focus:outline-none"
+                  />
+                </div>
+                {emailTypoHint}
+                <p className="mt-3 flex items-center gap-1.5 px-1 text-body-sm text-muted-foreground">
+                  <Zap className="size-3.5 shrink-0 text-success" aria-hidden="true" />
+                  <Trans>Instant OTP · No password needed</Trans>
+                </p>
+              </div>
+            )}
+
+            {error ? (
+              <p role="alert" className="mt-3 w-full text-center text-body-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
+
+            <Button
+              type="submit"
+              size="xl"
+              disabled={pending || (codeStep && code.length < EMAIL_CODE_LENGTH)}
+              className="mt-5 h-12 w-full rounded-full bg-primary text-body-lg font-semibold text-primary-foreground shadow-none hover:bg-primary/90"
+            >
+              {pending ? (
+                <Trans>Working…</Trans>
+              ) : codeStep ? (
+                <>
+                  <Trans>Verify & Continue</Trans>
+                  <CheckCircle2 className="size-4" aria-hidden="true" />
+                </>
+              ) : (
+                <>
+                  <Trans>Send Verification Code</Trans>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </>
+              )}
+            </Button>
+
+            {reset?.demoAccount && !codeStep ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="xl"
+                disabled={pending}
+                className="mt-3 h-12 w-full rounded-full shadow-none"
+                onClick={() => reset.demoAccount && void signInAsDemo(reset.demoAccount)}
+              >
+                <Trans>Sign in with demo account</Trans>
+              </Button>
+            ) : null}
+
+            {!codeStep && showAccountSwitch ? (
+              <AuthAccountSwitch
+                mode={mode}
+                presented={presented}
+                nextQuery={nextQuery}
+                state={location.state}
+              />
+            ) : null}
+          </div>
+
+          <div className="flex flex-col items-center gap-2 border-t border-border/70 pt-4">
+            {codeStep ? (
+              <p className="text-center text-body-sm text-muted-foreground">
+                <Trans>Check spam or promotions if not in inbox</Trans>
+              </p>
+            ) : (
+              <>
+                {googleProvider ? (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => void signInWithProvider(googleProvider.id)}
+                    className="text-body-sm font-semibold text-link hover:underline"
+                  >
+                    <Trans>Use Google instead</Trans>
+                  </button>
+                ) : providers.length > 0 ? (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => {
+                      setError(null);
+                      if (location.state?.authChooser) navigate(-1);
+                      else navigate(`${chooserPath}${nextQuery}`, { replace: true });
+                    }}
+                    className="text-body-sm font-semibold text-link hover:underline"
+                  >
+                    <Trans>Use another sign-in method</Trans>
+                  </button>
+                ) : null}
+                <p className="inline-flex items-center gap-1.5 text-center text-caption text-muted-foreground">
+                  <ShieldCheck className="size-3.5 text-success" aria-hidden="true" />
+                  <Trans>Secured by Jeenora Desk</Trans>
+                </p>
+              </>
+            )}
+          </div>
+        </form>
+      </AuthSplitShell>
+    );
   }
 
   return (
@@ -658,24 +989,6 @@ export function AuthPage({
                 <PasswordResetUnavailable />
               ) : (
                 <>
-                  {mode === "up" && !codeStep ? (
-                    <div className="mb-4 w-full">
-                      <Label htmlFor="name" className="text-muted-foreground">
-                        <Trans>Name</Trans>
-                      </Label>
-                      <Input
-                        id="name"
-                        name="name"
-                        autoComplete="name"
-                        value={name}
-                        onChange={(e) => updateField(setName)(e.target.value)}
-                        {...focusProps("name")}
-                        placeholder={t`Your name`}
-                        size="xl"
-                        className={fieldClass}
-                      />
-                    </div>
-                  ) : null}
                   {codeStep ? (
                     <EmailCodeInput
                       value={code}
@@ -703,7 +1016,7 @@ export function AuthPage({
                       {emailTypoHint}
                     </div>
                   )}
-                  {mode !== "forgot" && !codeStep ? (
+                  {mode !== "forgot" && !codeStep && !useCode ? (
                     <div className="mt-4 w-full">
                       <Label htmlFor={passwordFieldId} className="text-muted-foreground">
                         <Trans>Password</Trans>
@@ -806,6 +1119,49 @@ export function AuthPage({
         </>
       )}
     </AuthFrame>
+  );
+}
+
+function AuthSplitShell({
+  hideShowcaseOnMobile,
+  children,
+}: {
+  hideShowcaseOnMobile: boolean;
+  children: React.ReactNode;
+}) {
+  const desktop = desktopBridge();
+  const server = desktop?.server;
+  const hasWindowChrome = windowChromeKind(desktop) !== "none";
+  return (
+    <div
+      className="flex min-h-full flex-col bg-background text-foreground"
+      data-rakazo-surface="auth"
+    >
+      {hasWindowChrome ? (
+        <div className="app-drag flex items-center gap-2 px-5 py-[18px]">
+          <WindowChrome />
+        </div>
+      ) : null}
+      <div className="flex flex-1 items-center justify-center px-5 py-6 sm:px-8 md:px-10 md:py-10">
+        <div className="mx-auto grid w-full max-w-[1040px] grid-cols-1 items-stretch gap-7 md:grid-cols-[1.08fr_0.92fr] md:items-center md:gap-10 lg:gap-14">
+          <div
+            className={`${
+              hideShowcaseOnMobile ? "hidden md:flex" : "flex"
+            } jeenora-auth-stage flex-col items-center justify-center rounded-3xl border border-border/75 bg-card/55 px-5 py-7 shadow-sm md:min-h-[530px] md:px-8 md:py-10`}
+          >
+            <WelcomeHubHero />
+          </div>
+          <div className="flex w-full items-center justify-center">{children}</div>
+        </div>
+      </div>
+      {server ? (
+        <div className="flex justify-center pb-5">
+          <Button type="button" variant="text" size="sm" onClick={() => void server.change()}>
+            <Trans>Change server</Trans>
+          </Button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

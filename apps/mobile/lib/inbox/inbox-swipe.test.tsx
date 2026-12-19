@@ -521,7 +521,6 @@ describe("iOS swipe row", () => {
       ["Pin", "pin", null],
       ["Silence notifications", "bell.slash", null],
       ["Snooze", "moon.zzz", null],
-      ["Move to", "folder", null],
       ["Archive", "eye.slash", null],
       ["Delete", "trash", "destructive"],
     ]);
@@ -529,23 +528,16 @@ describe("iOS swipe row", () => {
     for (const button of items.querySelectorAll<HTMLElement>("button")) {
       expect(button.dataset.modifiers ?? "[]").toBe("[]");
     }
-    expect(entries(find('[data-ui="Menu"][data-label="Move to"]')!)).toEqual([
-      ["Work", "true", null],
-      ["Home", "false", null],
-      ["Unassigned", "false", null],
-      ["New section", "folder.badge.plus", null],
-      ["Rename section", "pencil", null],
-    ]);
+    expect(find('[data-ui="Menu"][data-label="Move to"]')).toBeNull();
     act(() => root.unmount());
   });
 
-  it("offers a group's actions without notifications or renaming outside a section", () => {
+  it("offers a group's actions without notifications or Move to while sections are hidden", () => {
     const { items, find, root } = render({ key: "group:1", unread: false, pinned: true });
     expect(entries(items).map(([label]) => label)).toEqual([
       "Mark as Unread",
       "Unpin",
       "Snooze",
-      "Move to",
       "Archive",
       "Delete",
     ]);
@@ -553,12 +545,7 @@ describe("iOS swipe row", () => {
     expect(items.querySelector('[data-label="Delete"]')?.getAttribute("data-role")).toBe(
       "destructive",
     );
-    expect(entries(find('[data-ui="Menu"][data-label="Move to"]')!)).toEqual([
-      ["Work", "false", null],
-      ["Home", "false", null],
-      ["Unassigned", "true", null],
-      ["New section", "folder.badge.plus", null],
-    ]);
+    expect(find('[data-ui="Menu"][data-label="Move to"]')).toBeNull();
     act(() => root.unmount());
   });
 
@@ -591,21 +578,11 @@ describe("iOS swipe row", () => {
     press("Mark as Unread");
     press("Pin");
     press("Resume notifications");
-    press("Work");
-    press("Home");
-    press("Unassigned");
-    press("New section");
-    press("Rename section");
     press("Archive");
     press("Delete");
     expect(onAction.mock.calls).toEqual([["unread"], ["pin"], ["archive"], ["delete"]]);
-    // Choosing the current section again changes nothing.
-    expect(onOrganize.mock.calls).toEqual([
-      [{ notifyOnFinish: true }],
-      [{ sectionId: "s2" }],
-      [{ sectionId: null }],
-    ]);
-    expect(onEditSection.mock.calls).toEqual([["create"], ["rename"]]);
+    expect(onOrganize.mock.calls).toEqual([[{ notifyOnFinish: true }]]);
+    expect(onEditSection.mock.calls).toEqual([]);
     act(() => root.unmount());
   });
 

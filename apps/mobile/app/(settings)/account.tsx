@@ -87,7 +87,7 @@ import { confirmUnsentSendLoss } from "../../lib/thread/send/unsent-send-warning
 const ACCOUNT_SETTINGS_ACTION = "account-settings";
 
 type Icon = Pick<ComponentProps<typeof NativeSymbol>, "ios" | "android">;
-type SettingsLink = { title: string; href: Href; icon: Icon };
+type SettingsLink = { title: string; href: Href; icon: Icon; color?: string };
 
 /** The settings hub: the account, then settings in web nav order, shortcuts, usage/billing and support. */
 export default function Account() {
@@ -133,16 +133,16 @@ export default function Account() {
   const spending = useSpendingStatus();
   const organizations = useOrganizations().data;
 
-  const icon = ({ ios, android }: Icon) => (
-    <NativeSymbol ios={ios} android={android} color={tokens.mutedForeground} />
+  const icon = ({ ios, android }: Icon, color: string = tokens.link) => (
+    <NativeSymbol ios={ios} android={android} color={color} />
   );
-  const settingsLink = ({ title, href, icon: glyph }: SettingsLink) => (
+  const settingsLink = ({ title, href, icon: glyph, color }: SettingsLink) => (
     <SettingsRow
       key={typeof href === "string" ? href : href.pathname}
       accessibilityRole="button"
       chevron="right"
       disabled={signingOut}
-      leading={icon(glyph)}
+      leading={icon(glyph, color)}
       onPress={() => {
         if (isSettingsReturnPath(href)) {
           openFromSettings(router, { pathname: href }, "/account");
@@ -351,26 +351,31 @@ export default function Account() {
       title: t`Integrations`,
       href: "/integrations",
       icon: { ios: "puzzlepiece.extension", android: "extension-puzzle-outline" },
+      color: tokens.link,
     },
     {
       title: t`Skills`,
       href: "/skills",
       icon: { ios: "scroll", android: "document-text-outline" },
+      color: tokens.unread,
     },
     {
       title: t`Bot templates`,
       href: "/bot-templates",
       icon: BOT_TEMPLATES_SYMBOL,
+      color: tokens.primary,
     },
     {
       title: t`Artifacts`,
       href: "/artifacts",
       icon: { ios: "folder", android: "folder-outline" },
+      color: tokens.warning,
     },
     {
       title: t`Pages shared with you`,
       href: "/shared-pages",
       icon: { ios: "doc.on.doc", android: "documents-outline" },
+      color: tokens.link,
     },
     ...enabledWorkspaceApps(me?.labs).map((app: WorkspaceAppDescriptor) => {
       const meta = WORKSPACE_APP_META[app.id as WorkspaceAppId];
@@ -378,6 +383,7 @@ export default function Account() {
         title: meta.label(),
         href: app.mobilePath as Href,
         icon: { ios: meta.ios, android: meta.android },
+        color: tokens.unread,
       };
     }),
   ];
@@ -442,25 +448,30 @@ export default function Account() {
               title: t`General`,
               href: "/general",
               icon: { ios: "gearshape", android: "settings-outline" },
+              color: tokens.primary,
             } as const,
-            {
-              title: t`Models`,
-              href: "/models",
-              icon: { ios: "cpu", android: "hardware-chip-outline" },
-            } as const,
+            // Hidden for SaaS launch: models are managed by the platform.
+            // {
+            //   title: t`Models`,
+            //   href: "/models",
+            //   icon: { ios: "cpu", android: "hardware-chip-outline" },
+            // } as const,
           ].map(settingsLink)}
           <ApprovalModeRow
             key="approvals"
             approvals={approvals}
             disabled={signingOut}
-            leading={icon({ ios: "checkmark.shield", android: "shield-checkmark-outline" })}
+            leading={icon(
+              { ios: "checkmark.shield", android: "shield-checkmark-outline" },
+              tokens.success,
+            )}
           />
           {approvals.ruleCount ? (
             <ApprovalRulesRow
               key="approval-rules"
               count={approvals.ruleCount}
               disabled={signingOut}
-              leading={icon({ ios: "list.bullet", android: "list-outline" })}
+              leading={icon({ ios: "list.bullet", android: "list-outline" }, tokens.warning)}
               onPress={() => router.push("/approvals")}
             />
           ) : null}
@@ -468,12 +479,14 @@ export default function Account() {
             title: t`Vault`,
             href: "/vault",
             icon: { ios: "key", android: "key-outline" },
+            color: tokens.warning,
           })}
           {me?.paymentWalletProvider
             ? settingsLink({
                 title: t`Wallet`,
                 href: "/wallet",
                 icon: { ios: "wallet.pass", android: "wallet-outline" },
+                color: tokens.success,
               })
             : null}
           {spending?.shown ? (
@@ -481,19 +494,21 @@ export default function Account() {
               key="spending-limit"
               status={spending}
               disabled={signingOut}
-              leading={icon({ ios: "dollarsign.circle", android: "cash-outline" })}
+              leading={icon({ ios: "dollarsign.circle", android: "cash-outline" }, tokens.warning)}
             />
           ) : null}
           {settingsLink({
             title: t`Computers`,
             href: "/computers",
             icon: { ios: "desktopcomputer", android: "desktop-outline" },
+            color: tokens.link,
           })}
           {appUsageSupported
             ? settingsLink({
                 title: t`This phone`,
                 href: "/this-phone",
                 icon: { ios: "iphone", android: "phone-portrait-outline" },
+                color: tokens.link,
               })
             : null}
         </SettingsGroup>
@@ -512,7 +527,7 @@ export default function Account() {
                 accessibilityLabel={t`Organization`}
                 accessibilityValue={{ text: activeOrganization(organizations)?.name }}
                 chevron="down"
-                leading={icon({ ios: "building.2", android: "business-outline" })}
+                leading={icon({ ios: "building.2", android: "business-outline" }, tokens.primary)}
                 title={t`Organization`}
                 value={activeOrganization(organizations)?.name}
               />
@@ -522,6 +537,7 @@ export default function Account() {
             title: t`Spaces`,
             href: "/spaces",
             icon: { ios: "square.stack", android: "layers-outline" },
+            color: tokens.unread,
           })}
           {showsServerRow(current, servers) ? (
             <ServerRowMenu
@@ -543,7 +559,7 @@ export default function Account() {
                 chevron="down"
                 dimmed={accountSwitching.switching}
                 disabled={signingOut}
-                leading={icon({ ios: "server.rack", android: "server-outline" })}
+                leading={icon({ ios: "server.rack", android: "server-outline" }, tokens.link)}
                 title={t`Server`}
                 value={displaySavedServer(current)}
               />
@@ -557,11 +573,13 @@ export default function Account() {
               title: t`Memory`,
               href: "/memory",
               icon: { ios: "brain", android: { material: "brain" } },
+              color: tokens.unread,
             } as const,
             {
               title: t`Voice`,
               href: "/voice",
               icon: { ios: "speaker.wave.2", android: "volume-high-outline" },
+              color: tokens.success,
             } as const,
             ...(messagingEnabled
               ? [
@@ -569,6 +587,7 @@ export default function Account() {
                     title: t`Messaging`,
                     href: "/messaging",
                     icon: { ios: "message", android: "chatbubble-outline" },
+                    color: tokens.link,
                   } as const,
                 ]
               : []),
@@ -594,6 +613,7 @@ export default function Account() {
                   title: t`Billing`,
                   href: "/billing",
                   icon: { ios: "creditcard", android: "card-outline" },
+                  color: tokens.success,
                 })
               : null}
             {parseLabs(me?.labsAvailable).length
@@ -601,6 +621,7 @@ export default function Account() {
                   title: t`Labs`,
                   href: "/labs",
                   icon: { ios: "flask", android: "flask-outline" },
+                  color: tokens.warning,
                 })
               : null}
           </SettingsGroup>
@@ -609,7 +630,7 @@ export default function Account() {
         <SettingsGroup>
           <SettingsRow
             accessibilityRole="button"
-            leading={icon({ ios: "clock.arrow.circlepath", android: "time-outline" })}
+            leading={icon({ ios: "clock.arrow.circlepath", android: "time-outline" }, tokens.link)}
             title={t`Changelog`}
             onPress={() => void openExternalUrl(CHANGELOG_URL)}
           />
@@ -617,7 +638,10 @@ export default function Account() {
             <SettingsRow
               accessibilityRole="button"
               chevron={me.billingEnabled ? "right" : undefined}
-              leading={icon({ ios: "bubble.left", android: "chatbubble-ellipses-outline" })}
+              leading={icon(
+                { ios: "bubble.left", android: "chatbubble-ellipses-outline" },
+                tokens.primary,
+              )}
               title={t`Send feedback`}
               onPress={() => {
                 if (me.billingEnabled) {
@@ -645,7 +669,7 @@ export default function Account() {
           {selfHosted() ? (
             <SettingsRow
               accessibilityRole="button"
-              leading={icon({ ios: "heart", android: "heart-outline" })}
+              leading={icon({ ios: "heart", android: "heart-outline" }, tokens.destructive)}
               title={t`Support Jeenora Desk`}
               onPress={showSelfHostedSupport}
             />
@@ -653,7 +677,7 @@ export default function Account() {
           {writeReviewUrl() ? (
             <SettingsRow
               accessibilityRole="button"
-              leading={icon({ ios: "star", android: "star-outline" })}
+              leading={icon({ ios: "star", android: "star-outline" }, tokens.warning)}
               title={t`Rate Jeenora Desk`}
               onPress={openWriteReview}
             />

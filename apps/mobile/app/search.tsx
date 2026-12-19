@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useTimeout } from "@rakazo/chat-ui/hooks";
+import { usesBrandLogoAvatar } from "@rakazo/contracts";
 import { botColors, typeScale } from "@rakazo/ui-tokens";
 import type { NativeStackNavigationProp } from "expo-router";
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
@@ -281,6 +282,7 @@ export default function SearchSheet() {
                 identity={item.bot.id}
                 color={item.bot.color || botColors[3]}
                 avatarSet={item.bot.avatarSet}
+                brandLogo={usesBrandLogoAvatar(item.bot)}
                 status={item.bot.status}
               />
             ) : (

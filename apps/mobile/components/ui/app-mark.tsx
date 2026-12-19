@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { useTimeout } from "@rakazo/chat-ui/hooks";
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -11,8 +11,8 @@ import Animated, {
   withSequence,
   withSpring,
 } from "react-native-reanimated";
-import appMark from "../../assets/app-mark.png";
 import { native, useThemedStyles } from "../../lib/native/native";
+import { JeenoraEmblem } from "../bots/jeenora-emblem";
 
 const DEFAULT_MARK = 64;
 
@@ -59,20 +59,13 @@ export function AppMark({ size = DEFAULT_MARK }: { size?: number }) {
         onPress={sayHi}
       >
         <Animated.View style={animatedStyle}>
-          <Image
+          <View
             accessible={false}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            source={appMark}
-            style={[
-              styles.icon,
-              {
-                width: size,
-                height: size,
-                borderRadius: size * 0.225,
-              },
-            ]}
-          />
+          >
+            <JeenoraEmblem size={size} />
+          </View>
         </Animated.View>
       </Pressable>
     </View>
@@ -98,14 +91,6 @@ function createAppMarkStyles() {
       color: native.label,
       fontSize: 13,
       fontWeight: "600",
-    },
-    icon: {
-      borderCurve: "continuous",
-      // Keeps the icon's dark edge from melting into a dark page.
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: native.separator,
-      overflow: "hidden",
-      alignSelf: "center",
     },
   });
 }

@@ -1,5 +1,6 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import { usesBrandLogoAvatar } from "@rakazo/contracts";
 import { displayName } from "@rakazo/core";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -78,6 +79,7 @@ function BotProfileScreen() {
           <BotAvatar
             color={bot.color}
             avatarSet={bot.avatarSet}
+            brandLogo={usesBrandLogoAvatar(bot)}
             identity={bot.id}
             size={96}
             status={bot.status}

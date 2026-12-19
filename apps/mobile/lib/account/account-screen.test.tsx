@@ -1075,7 +1075,6 @@ it.each([false, true])(
       );
       const links = [
         "General",
-        "Models",
         "Approvals",
         "Vault",
         "Computers",
@@ -1117,7 +1116,6 @@ it.each([false, true])(
       expect(events).toEqual(["/profile"]);
       for (const [title, href] of [
         ["General", "/general"],
-        ["Models", "/models"],
         ["Vault", "/vault"],
         ["Computers", "/computers"],
         ["Memory", "/memory"],

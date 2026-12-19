@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import type { BotAvatarSet } from "@rakazo/contracts";
-import { DEFAULT_BOT_AVATAR_COLOR } from "@rakazo/ui-web";
 import { act, useState } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
@@ -68,16 +67,17 @@ async function render(value: string, avatarSet?: BotAvatarSet, key = "initial") 
 }
 
 describe("selectable bot icon sets", () => {
-  it("keeps a legacy appearance on open, saves a Minimal switch, and restores the saved set on reload", async () => {
+  it("shows only Original in Icon set and lets a legacy set switch back to Original", async () => {
     await render("#10B981");
     await click("Customize bot avatar");
     expect(button("Icon set Original").textContent).toContain("Original");
     expect(document.querySelector(".rakazo-organic-avatar")).not.toBeNull();
     expect(changed).not.toHaveBeenCalled();
     await click("Icon set Original");
-    await click("Minimal");
-    expect(changed).toHaveBeenLastCalledWith("#10B981", "rakazo");
-    expect(document.querySelector(".rakazo-logo-avatar")).not.toBeNull();
+    const packLabels = [...document.querySelectorAll('[data-testid="avatar-packs"] button')].map(
+      (node) => node.getAttribute("aria-label"),
+    );
+    expect(packLabels).toEqual(["Original"]);
     await render("#10B981", "rakazo", "reload");
     await click("Customize bot avatar");
     expect(button("Icon set Minimal").textContent).toContain("Minimal");
@@ -86,6 +86,22 @@ describe("selectable bot icon sets", () => {
     expect(changed).toHaveBeenLastCalledWith("#10B981", "organic");
     expect(document.querySelector(".rakazo-organic-avatar")).not.toBeNull();
     expect(button("wedge")).toBeDefined();
+  });
+
+  it("renders the brand mascot in the Own shape tile when defaultBrandLogo is true", async () => {
+    await act(async () =>
+      root.render(
+        <AvatarStudioPopover
+          value="#F97316::shape_2"
+          identity="chief-id"
+          avatarSet="organic"
+          defaultBrandLogo
+          onChange={changed}
+        />,
+      ),
+    );
+    await click("Customize bot avatar");
+    expect(button("Own shape").querySelector('[data-brand-logo="true"]')).not.toBeNull();
   });
 
   it.each(["Bot", "Upload"])("opens generation from %s without saving a preset", async (tab) => {
@@ -112,7 +128,7 @@ describe("selectable bot icon sets", () => {
     expect(changed).not.toHaveBeenCalled();
   });
 
-  it("leaves a photo intact until the user explicitly selects another set", async () => {
+  it("leaves a photo intact on open and when reselecting Original", async () => {
     const photo = "data:image/png;base64,abc";
     await render(photo);
     expect(document.querySelector(`img[src="${photo}"]`)).not.toBeNull();
@@ -120,9 +136,9 @@ describe("selectable bot icon sets", () => {
     expect(changed).not.toHaveBeenCalled();
     expect(document.querySelector(`img[src="${photo}"]`)).not.toBeNull();
     await click("Icon set Original");
-    await click("Minimal");
-    expect(changed).toHaveBeenLastCalledWith(DEFAULT_BOT_AVATAR_COLOR, "rakazo");
-    expect(document.querySelector(`img[src="${photo}"]`)).toBeNull();
+    await click("Original");
+    expect(changed).not.toHaveBeenCalled();
+    expect(document.querySelector(`img[src="${photo}"]`)).not.toBeNull();
   });
 
   it("leaves automatic accessories unpinned when clicked again", async () => {
@@ -156,7 +172,10 @@ describe("selectable bot icon sets", () => {
     expect(changed).toHaveBeenLastCalledWith("#00C972::shape_2", undefined);
     expect(button("Icon set Original").textContent).toContain("Original");
     await click("Icon set Original");
-    await click("Minimal");
-    expect(changed).toHaveBeenLastCalledWith("#00C972", "rakazo");
+    expect(
+      [...document.querySelectorAll('[data-testid="avatar-packs"] button')].map((node) =>
+        node.getAttribute("aria-label"),
+      ),
+    ).toEqual(["Original"]);
   });
 });

@@ -468,6 +468,7 @@ export const MessageView = memo(function MessageView({
                 peerName={peer}
                 color={peerBot(peerBotId)?.color ?? FALLBACK_BOT_COLOR}
                 avatarSet={peerBot(peerBotId)?.avatarSet}
+                brandLogo={usesBrandLogoAvatar(peerBot(peerBotId))}
                 identity={peerBotId}
                 label={label}
                 onClick={() => onOpenPeerMessages({ peerBotId, peerBotName: peer })}

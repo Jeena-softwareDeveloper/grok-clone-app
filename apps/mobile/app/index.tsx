@@ -97,7 +97,12 @@ import { forgetAppBadge, syncInboxAppBadge, unreadChatCount } from "../lib/notif
 import { registerPushToken } from "../lib/notifications/push";
 import { loadActivityMode } from "../lib/preferences/activity-mode";
 import { usePublishSearchInbox } from "../lib/search/use-publish-search-inbox";
-import { organizationSwitchEpoch, subscribeOrganizationSwitch } from "../lib/spaces/organizations";
+import {
+  activeOrganization,
+  organizationSwitchEpoch,
+  subscribeOrganizationSwitch,
+  useOrganizations,
+} from "../lib/spaces/organizations";
 import { confirmUnsentSendLoss } from "../lib/thread/send/unsent-send-warning";
 
 /** A row counts as on screen as soon as any of it shows. */
@@ -200,7 +205,7 @@ function Home({
   const [returningUser, setReturningUser] = useState(false);
   const [organizeTarget, setOrganizeTarget] = useState<OrganizeTarget | null>(null);
   const organizeRequestId = useRef(0);
-  const [activityMode, setActivityMode] = useState(true);
+  const [activityMode, setActivityMode] = useState(false);
   const [activityModeLoaded, setActivityModeLoaded] = useState(false);
   const [spaceBusy, setSpaceBusy] = useState(false);
   const [spaceRecoveryId, setSpaceRecoveryId] = useState<string | null>(null);
@@ -354,11 +359,12 @@ function Home({
   if (spaceSections !== keptSections) setKeptSections(spaceSections);
   const listData = useMemo((): InboxItem[] => {
     // Only bot threads support importing shares; use the same rows for every target.
+    // Sections hidden for now: pass empty botSections so custom section and Unassigned headings never render.
     if (onShareSelect)
       return spaceInboxItems(
         inboxSpaces
           .filter((space) => space.bots.length > 0)
-          .map((space) => ({ ...space, groups: [] })),
+          .map((space) => ({ ...space, groups: [], botSections: [] })),
         collapsed,
         undefined,
         snoozeNow,
@@ -374,8 +380,10 @@ function Home({
         .map((group) => ({ kind: "group" as const, group })),
     ];
     // A snoozed pin waits under Snoozed rather than in the tiles.
+    // Sections hidden for now: pass empty botSections so custom section and Unassigned headings never render.
     const sidebarSpaces = inboxSpaces.map((space) => ({
       ...space,
+      botSections: [],
       bots: space.bots.filter((bot) => !bot.pinned || chatSnoozed(bot, snoozeNow)),
       groups: space.groups.filter((group) => !group.pinned || chatSnoozed(group, snoozeNow)),
     }));
@@ -636,15 +644,22 @@ function Home({
 
   const runCreateAction = useCallback(
     (action: CreateAction) => {
+      if (action === "multi_worker") {
+        router.push("/organization");
+        return;
+      }
       if (action === "bot") newBot();
       else if (action === "section") {
         if (Platform.OS === "ios" && spaces.length === 1) promptCreateSection();
         else openCreate("/new-section");
       } else openCreate(action === "group" ? "/new-group" : "/new-space");
     },
-    [newBot, openCreate, promptCreateSection, spaces.length],
+    [newBot, openCreate, promptCreateSection, router, spaces.length],
   );
 
+  const organizationsQuery = useOrganizations(hasSession);
+  const multiWorkerEnabled =
+    activeOrganization(organizationsQuery.data)?.workspaceMode === "multi_worker";
   const workspaceApps = useMemo(() => enabledWorkspaceApps(me?.labs), [me?.labs]);
   useInboxHeader({
     nativeHeader,
@@ -652,6 +667,7 @@ function Home({
     hasSession,
     runCreateAction,
     workspaceApps,
+    multiWorkerEnabled,
   });
 
   const openBot = useCallback(
@@ -905,6 +921,7 @@ function Home({
           runCreateAction={runCreateAction}
           columnInsets={columnInsets}
           workspaceApps={workspaceApps}
+          multiWorkerEnabled={multiWorkerEnabled}
         />
       )}
       {/* Keep Settings available even if the account details haven't loaded. */}

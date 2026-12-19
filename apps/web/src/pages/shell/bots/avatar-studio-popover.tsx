@@ -42,6 +42,7 @@ export function BotLookPicker({
   identity,
   organicIdentities,
   avatarSet = "organic",
+  brandLogo = false,
   onAvatarSetChange,
   onGenerate,
   onChange,
@@ -50,6 +51,7 @@ export function BotLookPicker({
   identity?: string;
   organicIdentities?: readonly string[];
   avatarSet?: BotAvatarSet;
+  brandLogo?: boolean;
   onGenerate?: () => void;
   onAvatarSetChange?: (set: BotAvatarSet, value: string) => void;
   onChange: (value: string, identity?: string) => void;
@@ -106,6 +108,7 @@ export function BotLookPicker({
             ) : (
               <BotShapePreview
                 identity={identity}
+                brandLogo={brandLogo}
                 label={t`Own shape`}
                 color={currentColor}
                 selected={isDefaultLook}
@@ -190,6 +193,8 @@ export interface AvatarStudioPopoverProps {
   identity?: string;
   status?: string;
   avatarSet?: BotAvatarSet;
+  brandLogo?: boolean;
+  defaultBrandLogo?: boolean;
   size?: number;
   onChange: (value: string, avatarSet?: BotAvatarSet) => void;
   disabled?: boolean;
@@ -202,6 +207,8 @@ export function AvatarStudioPopover({
   identity,
   status,
   avatarSet = "organic",
+  brandLogo = false,
+  defaultBrandLogo,
   size = 72,
   onChange,
   disabled = false,
@@ -291,6 +298,7 @@ export function AvatarStudioPopover({
           size={size}
           status={status}
           avatarSet={avatarSet}
+          brandLogo={brandLogo}
         />
         <div className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border-2 border-background bg-secondary text-foreground shadow-md opacity-0 transition group-hover:scale-110 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
           <Pencil size={12} strokeWidth={2.2} />
@@ -329,6 +337,7 @@ export function AvatarStudioPopover({
               size={92}
               status={status}
               avatarSet={avatarSet}
+              brandLogo={brandLogo}
             />
           </div>
 
@@ -363,6 +372,7 @@ export function AvatarStudioPopover({
                 value={value}
                 identity={identity}
                 avatarSet={avatarSet}
+                brandLogo={defaultBrandLogo ?? brandLogo}
                 onChange={(next) => onChange(next)}
                 onGenerate={onGenerate && generatePortrait}
                 onAvatarSetChange={(set, next) => onChange(next, set)}

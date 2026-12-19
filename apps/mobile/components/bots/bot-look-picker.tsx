@@ -27,6 +27,7 @@ export function BotLookPicker({
   identity,
   organicIdentities,
   avatarSet,
+  brandLogo = false,
   disabled = false,
   onChange,
 }: {
@@ -34,6 +35,7 @@ export function BotLookPicker({
   identity?: string;
   organicIdentities?: readonly string[];
   avatarSet: BotAvatarSet;
+  brandLogo?: boolean;
   /** While the look is being saved, so what is shown stays what is saved. */
   disabled?: boolean;
   onChange: (value: string, identity?: string) => void;
@@ -70,7 +72,7 @@ export function BotLookPicker({
                   if (!defaultLook) onChange(color);
                 }}
               >
-                <BotAvatar color={color} identity={identity} size={40} />
+                <BotAvatar color={color} identity={identity} brandLogo={brandLogo} size={40} />
               </Choice>
             )}
             {SHIPPED_BOT_AVATAR_SHAPE_KEYS.map((key, index) => (

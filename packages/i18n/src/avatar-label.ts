@@ -8,7 +8,10 @@ export function avatarPackOptions(
   value: BotAvatarSet | undefined,
   onChange: (set: BotAvatarSet) => void,
 ) {
-  const choices = BotAvatarSetSchema.options.map((key) => ({ key, label: avatarLabel(key) }));
+  // Keep only Original (organic) selectable in the UI across web and mobile.
+  const choices = BotAvatarSetSchema.options
+    .filter((key) => key === "organic")
+    .map((key) => ({ key, label: avatarLabel(key) }));
   return {
     choices,
     value: value ?? "",
