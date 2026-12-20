@@ -18,29 +18,29 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
-import { useMobileTokens } from "../../lib/native/native";
+import { useMobileTokens, useResolvedAppearance } from "../../lib/native/native";
 import { JeenoraEmblem } from "../bots/jeenora-emblem";
 import { JEENORA_MASCOT_PALETTE as MASCOT } from "./mascot-palette";
 
-const HERO_WIDTH = 336;
-const HERO_HEIGHT = 220;
+const HERO_WIDTH = 344;
+const HERO_HEIGHT = 248;
 const HUB_CENTER_X = HERO_WIDTH / 2;
 const HUB_CENTER_Y = HERO_HEIGHT / 2;
-const OUTER_RING_RADIUS = 86;
-const MASCOT_SIZE = 86;
+const OUTER_RING_RADIUS = 68;
+const MASCOT_SIZE = 78;
 
 const BADGE_POSITIONS = [
-  { key: "chat" as const, x: 8, y: 6, hasDot: true },
-  { key: "computer" as const, x: 244, y: 6, hasDot: false },
-  { key: "apps" as const, x: 8, y: 138, hasDot: false },
-  { key: "voice" as const, x: 244, y: 138, hasDot: false },
+  { key: "chat" as const, x: 4, y: 12, hasDot: true },
+  { key: "computer" as const, x: 252, y: 12, hasDot: false },
+  { key: "apps" as const, x: 4, y: 158, hasDot: false },
+  { key: "voice" as const, x: 252, y: 158, hasDot: false },
 ] as const;
 
 const FLOW_LINES = [
-  { key: "chat" as const, x1: 86, y1: 54, x2: 138, y2: 94, delay: 0 },
-  { key: "computer" as const, x1: 250, y1: 54, x2: 198, y2: 94, delay: 480 },
-  { key: "apps" as const, x1: 86, y1: 164, x2: 138, y2: 124, delay: 960 },
-  { key: "voice" as const, x1: 250, y1: 164, x2: 198, y2: 124, delay: 1440 },
+  { key: "chat" as const, x1: 92, y1: 52, x2: 132, y2: 90, delay: 0 },
+  { key: "computer" as const, x1: 252, y1: 52, x2: 212, y2: 90, delay: 480 },
+  { key: "apps" as const, x1: 92, y1: 180, x2: 126, y2: 130, delay: 960 },
+  { key: "voice" as const, x1: 252, y1: 180, x2: 218, y2: 130, delay: 1440 },
 ] as const;
 
 const FILL_ABS: ViewStyle = {
@@ -58,9 +58,12 @@ const FILL_ABS: ViewStyle = {
 export function WelcomeHubHero() {
   const { t } = useLingui();
   const tokens = useMobileTokens();
+  const scheme = useResolvedAppearance();
+  const dark = scheme === "dark";
+  const tileBorder = dark ? tokens.glassStroke : tokens.border;
   const { width } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
-  const slideWidth = width >= 640 ? 440 : Math.max(260, width - 32);
+  const slideWidth = width >= 640 ? 440 : Math.max(260, width - 40);
   const [activeSlide, setActiveSlide] = useState(0);
   const carouselRef = useRef<ScrollViewInstance>(null);
 
@@ -159,17 +162,17 @@ export function WelcomeHubHero() {
                 position: "absolute",
                 left: badge.x,
                 top: badge.y,
-                width: 84,
+                width: 88,
                 alignItems: "center",
               }}
             >
               <View
                 style={{
-                  width: 48,
-                  height: 48,
+                  width: 46,
+                  height: 46,
                   borderRadius: 14,
                   borderWidth: 1,
-                  borderColor: tokens.border,
+                  borderColor: tileBorder,
                   backgroundColor: tokens.popover,
                   alignItems: "center",
                   justifyContent: "center",
@@ -199,7 +202,7 @@ export function WelcomeHubHero() {
                   paddingVertical: 3,
                   borderRadius: 999,
                   borderWidth: 1,
-                  borderColor: tokens.border,
+                  borderColor: tileBorder,
                   backgroundColor: tokens.popover,
                 }}
               >
@@ -211,11 +214,11 @@ export function WelcomeHubHero() {
           );
         })}
 
-        <View style={{ alignItems: "center", justifyContent: "center", marginTop: 10 }}>
+        <View style={{ alignItems: "center", justifyContent: "center", marginTop: 0 }}>
           <LiveHubMascot size={MASCOT_SIZE} reducedMotion={Boolean(reducedMotion)} />
           <Text
             style={{
-              marginTop: 2,
+              marginTop: 4,
               fontSize: 11,
               fontWeight: "800",
               letterSpacing: 0.4,
@@ -276,7 +279,8 @@ export function WelcomeHubHero() {
                 fontSize: 14.5,
                 lineHeight: 21,
                 textAlign: "center",
-                marginTop: 8,
+                marginTop: 6,
+                maxWidth: 310,
                 color: tokens.mutedForeground,
               }}
             >
@@ -293,7 +297,7 @@ export function WelcomeHubHero() {
           alignItems: "center",
           justifyContent: "center",
           gap: 6,
-          marginTop: 18,
+          marginTop: 14,
         }}
       >
         {slides.map((slide, index) => {

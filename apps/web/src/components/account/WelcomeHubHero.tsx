@@ -11,7 +11,7 @@ const BADGES = [
     iconClassName: "text-success",
     lineClassName: "stroke-success",
     dotClassName: "fill-success",
-    path: "M 86 58 L 142 104",
+    path: "M 92 54 L 132 94",
     begin: "0s",
     hasDot: true,
   },
@@ -22,7 +22,7 @@ const BADGES = [
     iconClassName: "text-link",
     lineClassName: "stroke-link",
     dotClassName: "fill-link",
-    path: "M 262 58 L 206 104",
+    path: "M 256 54 L 216 94",
     begin: "0.48s",
     hasDot: false,
   },
@@ -33,7 +33,7 @@ const BADGES = [
     iconClassName: "text-warning",
     lineClassName: "stroke-warning",
     dotClassName: "fill-warning",
-    path: "M 86 196 L 142 150",
+    path: "M 92 184 L 128 134",
     begin: "0.96s",
     hasDot: false,
   },
@@ -44,7 +44,7 @@ const BADGES = [
     iconClassName: "text-info",
     lineClassName: "stroke-info",
     dotClassName: "fill-info",
-    path: "M 262 196 L 206 150",
+    path: "M 256 184 L 220 134",
     begin: "1.44s",
     hasDot: false,
   },
@@ -122,7 +122,7 @@ export function WelcomeHubHero() {
           <circle
             cx="174"
             cy="128"
-            r="88"
+            r="72"
             fill="none"
             className="stroke-border"
             strokeWidth="1.25"
@@ -156,8 +156,8 @@ export function WelcomeHubHero() {
             </g>
           ))}
           <g className="jeenora-hub-orbit">
-            <circle cx="174" cy="40" r="4" className="fill-success" />
-            <circle cx="174" cy="216" r="4" className="fill-link" />
+            <circle cx="174" cy="56" r="4" className="fill-success" />
+            <circle cx="174" cy="200" r="4" className="fill-link" />
           </g>
         </svg>
 
@@ -199,7 +199,9 @@ export function WelcomeHubHero() {
         <h2 className="text-balance text-heading1 font-bold tracking-tight text-foreground">
           {slide.title}
         </h2>
-        <p className="mt-2 text-body leading-relaxed text-muted-foreground">{slide.subtitle}</p>
+        <p className="mx-auto mt-2 max-w-[320px] text-body leading-relaxed text-muted-foreground">
+          {slide.subtitle}
+        </p>
       </div>
 
       <div className="mt-5 flex items-center justify-center gap-1.5" role="tablist">

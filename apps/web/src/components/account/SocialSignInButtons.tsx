@@ -49,7 +49,7 @@ export function SocialSignInButtons({
           variant="outline"
           size="xl"
           disabled={disabled}
-          className="relative h-12 w-full min-w-0 rounded-full border-border bg-popover font-medium shadow-none transition-colors hover:border-ring/45 hover:bg-accent"
+          className="relative h-12 w-full min-w-0 rounded-full border-border bg-popover font-medium shadow-xs transition-colors hover:border-ring/45 hover:bg-accent"
           onClick={() => onPress(provider.id)}
         >
           {provider.presentation?.mark ? (
@@ -72,7 +72,7 @@ export function SocialSignInButtons({
           variant="outline"
           size="xl"
           disabled={disabled}
-          className="relative h-12 w-full min-w-0 rounded-full border-border bg-popover font-medium shadow-none transition-colors hover:border-ring/45 hover:bg-accent"
+          className="relative h-12 w-full min-w-0 rounded-full border-border bg-popover font-medium shadow-xs transition-colors hover:border-ring/45 hover:bg-accent"
           onClick={onEmail}
         >
           <Mail />

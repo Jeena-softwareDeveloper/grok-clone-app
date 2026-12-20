@@ -332,13 +332,12 @@ export default function SignIn() {
             <ScrollView
               contentContainerStyle={{
                 flexGrow: 1,
-                justifyContent: showWelcomeHero ? "flex-start" : "center",
+                justifyContent: "center",
                 width: "100%",
                 maxWidth: wideLayout ? FORM_COLUMN_WIDTH : undefined,
                 alignSelf: "center",
                 paddingHorizontal: wideLayout ? 24 : 20,
-                paddingTop: showWelcomeHero ? 4 : otpScreen ? 12 : 16,
-                paddingBottom: showWelcomeHero ? 4 : otpScreen ? 12 : 16,
+                paddingVertical: otpScreen ? 12 : showWelcomeHero ? 12 : 16,
               }}
               keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
               keyboardShouldPersistTaps="handled"
@@ -881,7 +880,9 @@ export default function SignIn() {
                           paddingHorizontal: 20,
                           paddingVertical: 24,
                         }
-                      : undefined
+                      : showWelcomeHero
+                        ? { flex: 1 }
+                        : undefined
                   }
                 >
                   {presented && emailStep ? (
@@ -918,8 +919,10 @@ export default function SignIn() {
                     </Pressable>
                   ) : null}
                   {showWelcomeHero ? (
-                    <View style={{ alignItems: "center" }}>
+                    <View style={{ flex: 1, alignItems: "center" }}>
+                      <View style={{ flex: 0.6, minHeight: 8 }} />
                       <WelcomeHubHero />
+                      <View style={{ flex: 1, minHeight: 8 }} />
                     </View>
                   ) : (
                     <>
@@ -1285,13 +1288,14 @@ export default function SignIn() {
                   maxWidth: wideLayout ? FORM_COLUMN_WIDTH : undefined,
                   alignSelf: "center",
                   paddingHorizontal: wideLayout ? 24 : 20,
-                  paddingTop: 0,
-                  paddingBottom: 4,
+                  paddingTop: 4,
+                  paddingBottom: 8,
                 }}
               >
                 <SocialSignInButtons
                   providers={providers}
                   disabled={pending}
+                  compact
                   onEmail={() => {
                     setError(null);
                     dispatch({ type: "chooseEmail" });
@@ -1325,18 +1329,35 @@ export default function SignIn() {
               </Pressable>
             ) : null}
             {showWelcomeHero || (otpScreen && !codeStep) ? (
-              <Text
+              <View
                 style={{
-                  color: tokens.mutedForeground,
-                  fontSize: 12,
-                  textAlign: "center",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 5,
                   paddingHorizontal: 24,
-                  paddingTop: 2,
-                  paddingBottom: 2,
+                  paddingTop: 4,
+                  paddingBottom: 4,
                 }}
               >
-                {t`Secured by Jeenora Desk`}
-              </Text>
+                <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+                  <Path
+                    d="M12 3 5 6v6c0 4.5 3 8.2 7 9 4-.8 7-4.5 7-9V6l-7-3Zm-2.5 9 1.7 1.7 3.6-3.6"
+                    stroke={tokens.success}
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+                <Text
+                  style={{
+                    color: tokens.mutedForeground,
+                    fontSize: 12,
+                  }}
+                >
+                  {t`Secured by Jeenora Desk`}
+                </Text>
+              </View>
             ) : null}
           </View>
         </TouchableWithoutFeedback>

@@ -14,12 +14,14 @@ export function SocialSignInButtons({
   onPress,
   onEmail,
   onPasskey,
+  compact,
 }: {
   providers: SignInProvider[];
   disabled?: boolean;
   onPress: (providerId: string) => void;
   onEmail?: () => void;
   onPasskey?: () => void;
+  compact?: boolean;
 }) {
   const { t } = useLingui();
   const tokens = useMobileTokens();
@@ -29,9 +31,9 @@ export function SocialSignInButtons({
   const { primary, secondary } = signInProviderGroups(providers);
   const row = primary.length > 1 && width >= 720;
   const dark = scheme === "dark";
-  const outline = providerStyle("outline", tokens);
+  const outline = providerStyle("outline", tokens, dark);
   return (
-    <View style={{ marginTop: 24 }}>
+    <View style={{ marginTop: compact ? 0 : 24 }}>
       <View style={{ gap: 12 }}>
         {primary.length > 0 ? (
           <View style={{ flexDirection: row ? "row" : "column", gap: 12 }}>
@@ -49,7 +51,7 @@ export function SocialSignInButtons({
                   disabled={disabled}
                   onPress={() => onPress(provider.id)}
                   fill={!row}
-                  style={providerStyle(provider.presentation?.variant, tokens)}
+                  style={providerStyle(provider.presentation?.variant, tokens, dark)}
                   mark={
                     provider.presentation?.mark ? (
                       <Svg width={20} height={20} viewBox={provider.presentation.mark.viewBox}>
@@ -126,9 +128,17 @@ export function SocialSignInButtons({
   );
 }
 
-function providerStyle(variant: string | undefined, tokens: ReturnType<typeof useMobileTokens>) {
+function providerStyle(
+  variant: string | undefined,
+  tokens: ReturnType<typeof useMobileTokens>,
+  dark: boolean,
+) {
   return variant === "outline"
-    ? { backgroundColor: tokens.background, borderColor: tokens.border, color: tokens.foreground }
+    ? {
+        backgroundColor: tokens.popover,
+        borderColor: dark ? tokens.glassStroke : tokens.input,
+        color: tokens.foreground,
+      }
     : {
         backgroundColor: tokens.primary,
         borderColor: tokens.primary,
