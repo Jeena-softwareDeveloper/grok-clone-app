@@ -11,7 +11,7 @@ const { native } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("expo-modules-core", () => ({ requireNativeModule: () => native }));
+vi.mock("expo-modules-core", () => ({ requireOptionalNativeModule: () => native }));
 vi.mock("expo-notifications", () => ({
   setNotificationHandler: vi.fn(),
   dismissAllNotificationsAsync: vi.fn(),

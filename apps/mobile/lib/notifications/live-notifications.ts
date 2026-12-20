@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { requireNativeModule } from "expo-modules-core";
+import { requireOptionalNativeModule } from "expo-modules-core";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { apiBaseWarning, normalizeApiBase } from "../api/endpoint";
@@ -57,7 +57,7 @@ type NativeNotifications = {
 
 const nativeNotifications =
   Platform.OS === "android"
-    ? requireNativeModule<NativeNotifications>("RakazoNotifications")
+    ? requireOptionalNativeModule<NativeNotifications>("RakazoNotifications")
     : null;
 
 export type NotificationThreadTarget = { botId?: string; threadId?: string; groupId?: string };
