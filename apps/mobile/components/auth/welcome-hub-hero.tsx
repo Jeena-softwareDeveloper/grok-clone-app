@@ -118,14 +118,6 @@ export function WelcomeHubHero() {
             strokeWidth={1.25}
             strokeDasharray="4 6"
           />
-          <Circle
-            cx={HUB_CENTER_X}
-            cy={HUB_CENTER_Y}
-            r={62}
-            fill="none"
-            stroke={tokens.border}
-            strokeWidth={1}
-          />
           {FLOW_LINES.map((line) => (
             <Path
               key={line.key}
@@ -178,14 +170,9 @@ export function WelcomeHubHero() {
                   borderRadius: 14,
                   borderWidth: 1,
                   borderColor: tokens.border,
-                  backgroundColor: tokens.card,
+                  backgroundColor: tokens.popover,
                   alignItems: "center",
                   justifyContent: "center",
-                  shadowColor: tokens.foreground,
-                  shadowOpacity: 0.06,
-                  shadowRadius: 8,
-                  shadowOffset: { width: 0, height: 3 },
-                  elevation: 2,
                 }}
               >
                 <FeatureIcon kind={badge.key} color={meta.accent} />
@@ -213,12 +200,7 @@ export function WelcomeHubHero() {
                   borderRadius: 999,
                   borderWidth: 1,
                   borderColor: tokens.border,
-                  backgroundColor: tokens.card,
-                  shadowColor: tokens.foreground,
-                  shadowOpacity: 0.05,
-                  shadowRadius: 4,
-                  shadowOffset: { width: 0, height: 2 },
-                  elevation: 1,
+                  backgroundColor: tokens.popover,
                 }}
               >
                 <Text style={{ fontSize: 10.5, fontWeight: "600", color: tokens.foreground }}>

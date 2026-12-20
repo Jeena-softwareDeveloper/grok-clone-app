@@ -128,7 +128,6 @@ export function WelcomeHubHero() {
             strokeWidth="1.25"
             strokeDasharray="4 6"
           />
-          <circle cx="174" cy="128" r="64" fill="none" className="stroke-border" strokeWidth="1" />
           {BADGES.map((badge) => (
             <g key={badge.key}>
               <path
