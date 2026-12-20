@@ -237,7 +237,7 @@ describe("signInCodeEmail", () => {
     const message = await signInCodeEmail("ada@example.test", "042517");
     expect(message).toMatchObject({
       to: "ada@example.test",
-      subject: "Your Jeenora Desk sign-in code",
+      subject: "042517 is your Jeenora Desk login code",
     });
     expect(message.text).toContain("042517");
     expect(message.html).toContain("042517");

@@ -287,11 +287,116 @@ export function verificationEmail(
   );
 }
 
+async function cleanSignInCodeEmail(
+  to: string,
+  code: string,
+  locale: string,
+): Promise<TransactionalEmail> {
+  const html = await render(
+    <Html lang={locale} dir={textDirectionForLocale(locale)}>
+      <Head />
+      <Body style={{ margin: 0, padding: 0, backgroundColor: "#f4f7fb" }}>
+        <Container
+          className="email-card"
+          style={{
+            maxWidth: "480px",
+            margin: "32px auto",
+            backgroundColor: "#ffffff",
+            borderRadius: "16px",
+            padding: "32px 28px",
+          }}
+        >
+          <Section>
+            <Text
+              style={{
+                margin: 0,
+                fontFamily: "Arial, Helvetica, sans-serif",
+                fontSize: "18px",
+                fontWeight: 700,
+                color: "#0f172a",
+              }}
+            >
+              Jeenora Desk
+            </Text>
+            <Text
+              style={{
+                margin: "12px 0 0",
+                fontFamily: "Arial, Helvetica, sans-serif",
+                fontSize: "15px",
+                lineHeight: "22px",
+                color: "#334155",
+              }}
+            >
+              Copy this code to sign in. It expires in 10 minutes.
+            </Text>
+            <Section style={{ padding: "28px 0 6px", textAlign: "center" }}>
+              <Text
+                style={{
+                  display: "inline-block",
+                  margin: 0,
+                  backgroundColor: "#f8fafc",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "12px",
+                  padding: "16px 28px",
+                  fontFamily: "Consolas, Menlo, monospace",
+                  fontSize: "32px",
+                  fontWeight: 700,
+                  letterSpacing: "8px",
+                  color: "#0f172a",
+                }}
+              >
+                {code}
+              </Text>
+            </Section>
+            <Text
+              style={{
+                margin: 0,
+                textAlign: "center",
+                fontFamily: "Arial, Helvetica, sans-serif",
+                fontSize: "13px",
+                color: "#64748b",
+              }}
+            >
+              Select the code to copy it
+            </Text>
+            <Text
+              style={{
+                margin: "24px 0 0",
+                fontFamily: "Arial, Helvetica, sans-serif",
+                fontSize: "13px",
+                lineHeight: "20px",
+                color: "#94a3b8",
+              }}
+            >
+              If you did not request this code, you can ignore this email.
+            </Text>
+          </Section>
+        </Container>
+      </Body>
+    </Html>,
+  );
+  const text = [
+    "Your Jeenora Desk login code",
+    "",
+    code,
+    "",
+    "This code expires in 10 minutes.",
+    "If you did not request it, you can ignore this email.",
+  ].join("\n");
+  return {
+    to,
+    subject: `${code} is your Jeenora Desk login code`,
+    text,
+    html,
+  };
+}
+
 export function signInCodeEmail(
   email: string,
   code: string,
   locale = "en",
 ): Promise<TransactionalEmail> {
+  if (locale === "en") return cleanSignInCodeEmail(email, code, locale);
   const say = emailText(locale);
   return message(
     email,

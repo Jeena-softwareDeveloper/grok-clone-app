@@ -935,8 +935,8 @@ describe("email code sign-in", () => {
     expect(f.messages).toHaveLength(1);
     expect(f.messages[0]).toMatchObject({
       to: "approved@example.test",
-      subject: "Your Jeenora Desk sign-in code",
     });
+    expect(f.messages[0]?.subject).toMatch(/^\d{6} is your Jeenora Desk login code$/);
     const code = f.lastCode();
     expect(JSON.stringify(f.data.verification)).not.toContain(code);
     const wrong = await f.codeSignIn(code === "000000" ? "111111" : "000000");
