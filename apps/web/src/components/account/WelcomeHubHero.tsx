@@ -113,85 +113,87 @@ export function WelcomeHubHero() {
         }
       `}</style>
 
-      <div className="relative mb-5 flex h-[256px] w-[348px] max-w-full items-center justify-center">
-        <svg
-          viewBox="0 0 348 256"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 size-full"
-        >
-          <circle
-            cx="174"
-            cy="128"
-            r="72"
-            fill="none"
-            className="stroke-border"
-            strokeWidth="1.25"
-            strokeDasharray="4 6"
-          />
-          {BADGES.map((badge) => (
-            <g key={badge.key}>
-              <path
-                d={badge.path}
-                className={`${badge.lineClassName} opacity-55`}
-                strokeWidth="2"
-                strokeDasharray="5 5"
-                strokeLinecap="round"
-              />
-              <circle r="4.5" className={badge.dotClassName}>
-                <animateMotion
-                  dur="1.9s"
-                  begin={badge.begin}
-                  repeatCount="indefinite"
-                  path={badge.path}
+      <div className="mb-3 flex h-[226px] w-[306px] items-center justify-center sm:mb-5 sm:h-[256px] sm:w-[348px]">
+        <div className="relative flex h-[256px] w-[348px] shrink-0 origin-center scale-[0.88] items-center justify-center sm:scale-100">
+          <svg
+            viewBox="0 0 348 256"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 size-full"
+          >
+            <circle
+              cx="174"
+              cy="128"
+              r="72"
+              fill="none"
+              className="stroke-border"
+              strokeWidth="1.25"
+              strokeDasharray="4 6"
+            />
+            {BADGES.map((badge) => (
+              <g key={badge.key}>
+                <path
+                  d={badge.path}
+                  className={`${badge.lineClassName} opacity-55`}
+                  strokeWidth="2"
+                  strokeDasharray="5 5"
+                  strokeLinecap="round"
                 />
-                <animate
-                  attributeName="opacity"
-                  values="0;1;1;0"
-                  keyTimes="0;0.15;0.85;1"
-                  dur="1.9s"
-                  begin={badge.begin}
-                  repeatCount="indefinite"
-                />
-              </circle>
+                <circle r="4.5" className={badge.dotClassName}>
+                  <animateMotion
+                    dur="1.9s"
+                    begin={badge.begin}
+                    repeatCount="indefinite"
+                    path={badge.path}
+                  />
+                  <animate
+                    attributeName="opacity"
+                    values="0;1;1;0"
+                    keyTimes="0;0.15;0.85;1"
+                    dur="1.9s"
+                    begin={badge.begin}
+                    repeatCount="indefinite"
+                  />
+                </circle>
+              </g>
+            ))}
+            <g className="jeenora-hub-orbit">
+              <circle cx="174" cy="56" r="4" className="fill-success" />
+              <circle cx="174" cy="200" r="4" className="fill-link" />
             </g>
-          ))}
-          <g className="jeenora-hub-orbit">
-            <circle cx="174" cy="56" r="4" className="fill-success" />
-            <circle cx="174" cy="200" r="4" className="fill-link" />
-          </g>
-        </svg>
+          </svg>
 
-        {BADGES.map((badge) => {
-          const Icon = badge.icon;
-          return (
-            <div
-              key={badge.key}
-              className={`absolute flex w-[92px] flex-col items-center ${badge.className}`}
-            >
-              <div className="relative flex size-12 items-center justify-center rounded-2xl border border-border bg-popover shadow-sm">
-                <Icon size={20} strokeWidth={1.9} className={badge.iconClassName} />
-                {badge.hasDot ? (
-                  <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-card bg-success" />
-                ) : null}
+          {BADGES.map((badge) => {
+            const Icon = badge.icon;
+            return (
+              <div
+                key={badge.key}
+                className={`absolute flex w-[92px] flex-col items-center ${badge.className}`}
+              >
+                <div className="relative flex size-12 items-center justify-center rounded-2xl border border-border bg-popover shadow-sm">
+                  <Icon size={20} strokeWidth={1.9} className={badge.iconClassName} />
+                  {badge.hasDot ? (
+                    <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-card bg-success" />
+                  ) : null}
+                </div>
+                <span className="mt-1.5 rounded-full border border-border bg-popover px-2.5 py-0.5 text-[10.5px] font-semibold whitespace-nowrap text-foreground shadow-xs">
+                  {badgeLabels[badge.key]}
+                </span>
               </div>
-              <span className="mt-1.5 rounded-full border border-border bg-popover px-2.5 py-0.5 text-[10.5px] font-semibold whitespace-nowrap text-foreground shadow-xs">
-                {badgeLabels[badge.key]}
-              </span>
-            </div>
-          );
-        })}
+            );
+          })}
 
-        <div className="relative z-10 flex flex-col items-center justify-center">
-          <div className="jeenora-hub-mascot">
-            <JeenoraEmblem size={76} />
+          <div className="relative z-10 flex flex-col items-center justify-center">
+            <div className="jeenora-hub-mascot">
+              <JeenoraEmblem size={76} />
+            </div>
+            <span className="mt-1 text-[11px] font-extrabold tracking-wide text-foreground">
+              <span className="text-link">JEENORA</span> DESK
+            </span>
+            <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-success">
+              <span className="size-1.5 rounded-full bg-success" />
+              24/7
+            </span>
           </div>
-          <span className="mt-1 text-[11px] font-extrabold tracking-wide text-foreground">
-            <span className="text-link">JEENORA</span> DESK
-          </span>
-          <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-success">
-            <span className="size-1.5 rounded-full bg-success" />
-            24/7
-          </span>
         </div>
       </div>
 

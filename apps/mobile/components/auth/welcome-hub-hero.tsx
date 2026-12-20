@@ -61,9 +61,18 @@ export function WelcomeHubHero() {
   const scheme = useResolvedAppearance();
   const dark = scheme === "dark";
   const tileBorder = dark ? tokens.glassStroke : tokens.border;
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
-  const slideWidth = width >= 640 ? 440 : Math.max(260, width - 40);
+  const compact = height < 720;
+  const contentWidth = Math.max(260, (width >= 640 ? 440 : width) - (width >= 640 ? 48 : 40));
+  const heroScale = Math.min(
+    1,
+    contentWidth / HERO_WIDTH,
+    compact ? 0.84 : height < 780 ? 0.92 : 1,
+  );
+  const scaledHeroWidth = Math.round(HERO_WIDTH * heroScale);
+  const scaledHeroHeight = Math.round(HERO_HEIGHT * heroScale);
+  const slideWidth = contentWidth;
   const [activeSlide, setActiveSlide] = useState(0);
   const carouselRef = useRef<ScrollViewInstance>(null);
 
@@ -99,152 +108,162 @@ export function WelcomeHubHero() {
     <View style={{ alignItems: "center", width: "100%" }}>
       <View
         style={{
-          width: HERO_WIDTH,
-          height: HERO_HEIGHT,
+          width: scaledHeroWidth,
+          height: scaledHeroHeight,
           alignItems: "center",
           justifyContent: "center",
-          marginBottom: 14,
+          marginBottom: compact ? 8 : 14,
         }}
       >
-        <Svg
-          width={HERO_WIDTH}
-          height={HERO_HEIGHT}
-          viewBox={`0 0 ${HERO_WIDTH} ${HERO_HEIGHT}`}
-          style={FILL_ABS}
+        <View
+          style={{
+            width: HERO_WIDTH,
+            height: HERO_HEIGHT,
+            alignItems: "center",
+            justifyContent: "center",
+            transform: [{ scale: heroScale }],
+          }}
         >
-          <Circle
-            cx={HUB_CENTER_X}
-            cy={HUB_CENTER_Y}
-            r={OUTER_RING_RADIUS}
-            fill="none"
-            stroke={tokens.border}
-            strokeWidth={1.25}
-            strokeDasharray="4 6"
-          />
-          {FLOW_LINES.map((line) => (
-            <Path
-              key={line.key}
-              d={`M ${line.x1} ${line.y1} L ${line.x2} ${line.y2}`}
-              stroke={badgeMeta[line.key].accent}
-              strokeWidth={2}
-              strokeDasharray="5 5"
-              strokeLinecap="round"
-              strokeOpacity={0.55}
+          <Svg
+            width={HERO_WIDTH}
+            height={HERO_HEIGHT}
+            viewBox={`0 0 ${HERO_WIDTH} ${HERO_HEIGHT}`}
+            style={FILL_ABS}
+          >
+            <Circle
+              cx={HUB_CENTER_X}
+              cy={HUB_CENTER_Y}
+              r={OUTER_RING_RADIUS}
+              fill="none"
+              stroke={tokens.border}
+              strokeWidth={1.25}
+              strokeDasharray="4 6"
             />
-          ))}
-        </Svg>
+            {FLOW_LINES.map((line) => (
+              <Path
+                key={line.key}
+                d={`M ${line.x1} ${line.y1} L ${line.x2} ${line.y2}`}
+                stroke={badgeMeta[line.key].accent}
+                strokeWidth={2}
+                strokeDasharray="5 5"
+                strokeLinecap="round"
+                strokeOpacity={0.55}
+              />
+            ))}
+          </Svg>
 
-        <OrbitingRingDots
-          topColor={tokens.success}
-          bottomColor={tokens.link}
-          reducedMotion={Boolean(reducedMotion)}
-        />
-
-        {FLOW_LINES.map((line) => (
-          <FlowPulse
-            key={line.key}
-            x1={line.x1}
-            y1={line.y1}
-            x2={line.x2}
-            y2={line.y2}
-            color={badgeMeta[line.key].accent}
-            delay={line.delay}
+          <OrbitingRingDots
+            topColor={tokens.success}
+            bottomColor={tokens.link}
             reducedMotion={Boolean(reducedMotion)}
           />
-        ))}
 
-        {BADGE_POSITIONS.map((badge) => {
-          const meta = badgeMeta[badge.key];
-          return (
-            <View
-              key={badge.key}
+          {FLOW_LINES.map((line) => (
+            <FlowPulse
+              key={line.key}
+              x1={line.x1}
+              y1={line.y1}
+              x2={line.x2}
+              y2={line.y2}
+              color={badgeMeta[line.key].accent}
+              delay={line.delay}
+              reducedMotion={Boolean(reducedMotion)}
+            />
+          ))}
+
+          {BADGE_POSITIONS.map((badge) => {
+            const meta = badgeMeta[badge.key];
+            return (
+              <View
+                key={badge.key}
+                style={{
+                  position: "absolute",
+                  left: badge.x,
+                  top: badge.y,
+                  width: 88,
+                  alignItems: "center",
+                }}
+              >
+                <View
+                  style={{
+                    width: 46,
+                    height: 46,
+                    borderRadius: 14,
+                    borderWidth: 1,
+                    borderColor: tileBorder,
+                    backgroundColor: tokens.popover,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <FeatureIcon kind={badge.key} color={meta.accent} />
+                  {badge.hasDot ? (
+                    <View
+                      style={{
+                        position: "absolute",
+                        top: -3,
+                        right: -3,
+                        width: 9,
+                        height: 9,
+                        borderRadius: 5,
+                        backgroundColor: tokens.success,
+                        borderWidth: 1.5,
+                        borderColor: tokens.background,
+                      }}
+                    />
+                  ) : null}
+                </View>
+                <View
+                  style={{
+                    marginTop: 6,
+                    paddingHorizontal: 8,
+                    paddingVertical: 3,
+                    borderRadius: 999,
+                    borderWidth: 1,
+                    borderColor: tileBorder,
+                    backgroundColor: tokens.popover,
+                  }}
+                >
+                  <Text style={{ fontSize: 10.5, fontWeight: "600", color: tokens.foreground }}>
+                    {meta.label}
+                  </Text>
+                </View>
+              </View>
+            );
+          })}
+
+          <View style={{ alignItems: "center", justifyContent: "center", marginTop: 0 }}>
+            <LiveHubMascot size={MASCOT_SIZE} reducedMotion={Boolean(reducedMotion)} />
+            <Text
               style={{
-                position: "absolute",
-                left: badge.x,
-                top: badge.y,
-                width: 88,
+                marginTop: 4,
+                fontSize: 11,
+                fontWeight: "800",
+                letterSpacing: 0.4,
+                color: tokens.foreground,
+              }}
+            >
+              <Text style={{ color: tokens.link }}>JEENORA</Text>
+              {" DESK"}
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
                 alignItems: "center",
+                gap: 4,
+                marginTop: 2,
               }}
             >
               <View
                 style={{
-                  width: 46,
-                  height: 46,
-                  borderRadius: 14,
-                  borderWidth: 1,
-                  borderColor: tileBorder,
-                  backgroundColor: tokens.popover,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  width: 5,
+                  height: 5,
+                  borderRadius: 3,
+                  backgroundColor: tokens.success,
                 }}
-              >
-                <FeatureIcon kind={badge.key} color={meta.accent} />
-                {badge.hasDot ? (
-                  <View
-                    style={{
-                      position: "absolute",
-                      top: -3,
-                      right: -3,
-                      width: 9,
-                      height: 9,
-                      borderRadius: 5,
-                      backgroundColor: tokens.success,
-                      borderWidth: 1.5,
-                      borderColor: tokens.background,
-                    }}
-                  />
-                ) : null}
-              </View>
-              <View
-                style={{
-                  marginTop: 6,
-                  paddingHorizontal: 8,
-                  paddingVertical: 3,
-                  borderRadius: 999,
-                  borderWidth: 1,
-                  borderColor: tileBorder,
-                  backgroundColor: tokens.popover,
-                }}
-              >
-                <Text style={{ fontSize: 10.5, fontWeight: "600", color: tokens.foreground }}>
-                  {meta.label}
-                </Text>
-              </View>
+              />
+              <Text style={{ fontSize: 10, fontWeight: "700", color: tokens.success }}>24/7</Text>
             </View>
-          );
-        })}
-
-        <View style={{ alignItems: "center", justifyContent: "center", marginTop: 0 }}>
-          <LiveHubMascot size={MASCOT_SIZE} reducedMotion={Boolean(reducedMotion)} />
-          <Text
-            style={{
-              marginTop: 4,
-              fontSize: 11,
-              fontWeight: "800",
-              letterSpacing: 0.4,
-              color: tokens.foreground,
-            }}
-          >
-            <Text style={{ color: tokens.link }}>JEENORA</Text>
-            {" DESK"}
-          </Text>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 4,
-              marginTop: 2,
-            }}
-          >
-            <View
-              style={{
-                width: 5,
-                height: 5,
-                borderRadius: 3,
-                backgroundColor: tokens.success,
-              }}
-            />
-            <Text style={{ fontSize: 10, fontWeight: "700", color: tokens.success }}>24/7</Text>
           </View>
         </View>
       </View>
@@ -265,7 +284,7 @@ export function WelcomeHubHero() {
             <Text
               accessibilityRole={index === activeSlide ? "header" : undefined}
               style={{
-                fontSize: 24,
+                fontSize: compact ? 21 : 24,
                 fontWeight: "700",
                 textAlign: "center",
                 letterSpacing: -0.3,
@@ -276,11 +295,11 @@ export function WelcomeHubHero() {
             </Text>
             <Text
               style={{
-                fontSize: 14.5,
-                lineHeight: 21,
+                fontSize: compact ? 13.5 : 14.5,
+                lineHeight: compact ? 19 : 21,
                 textAlign: "center",
-                marginTop: 6,
-                maxWidth: 310,
+                marginTop: compact ? 4 : 6,
+                maxWidth: Math.min(310, slideWidth - 16),
                 color: tokens.mutedForeground,
               }}
             >
@@ -297,7 +316,7 @@ export function WelcomeHubHero() {
           alignItems: "center",
           justifyContent: "center",
           gap: 6,
-          marginTop: 14,
+          marginTop: compact ? 10 : 14,
         }}
       >
         {slides.map((slide, index) => {

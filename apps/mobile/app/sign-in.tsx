@@ -74,8 +74,10 @@ export default function SignIn() {
   const { t } = useLingui();
   const tokens = useMobileTokens();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const wideLayout = width >= 640;
+  const compact = height < 720;
+  const narrow = width < 380;
   const { mode: requestedMode } = useLocalSearchParams<{ mode?: string | string[] }>();
   const [flow, dispatch] = useReducer(
     authFlow<PasswordResetCapabilities>,
@@ -178,11 +180,12 @@ export default function SignIn() {
   if (hasSession) return <Redirect href={hasIncomingShare() ? "/share" : "/"} />;
 
   const usingCode = codeFlow && (codeStep || !password);
+  const capabilitiesLoading = !reset && !capabilityError;
   const chooser = Boolean(reset?.passwordAuth && !emailStep && mode !== "forgot" && !codeStep);
   const presented = Boolean(reset?.passwordAuth && mode !== "forgot" && !codeStep && !resetSent);
   const showWelcomeHero =
     chooser ||
-    (!reset && !emailStep && !codeStep && mode !== "forgot" && !resetSent) ||
+    (capabilitiesLoading && !emailStep && !codeStep && mode !== "forgot" && !resetSent) ||
     (capabilityError && !emailStep && !codeStep && mode !== "forgot" && !resetSent);
   const otpScreen = Boolean(codeFlow && !chooser && !resetSent && mode !== "forgot");
   const googleProvider = providers.find((item) => item.id === "google");
@@ -422,14 +425,20 @@ export default function SignIn() {
                     </View>
                   </View>
 
-                  <View style={{ paddingVertical: 24 }}>
-                    <View style={{ alignItems: "center", marginBottom: 24 }}>
+                  <View
+                    style={{
+                      flex: 1,
+                      justifyContent: "center",
+                      paddingVertical: compact ? 14 : 20,
+                    }}
+                  >
+                    <View style={{ alignItems: "center", marginBottom: compact ? 16 : 22 }}>
                       {codeStep ? (
                         <View
                           style={{
-                            width: 72,
-                            height: 72,
-                            borderRadius: 36,
+                            width: compact ? 60 : 72,
+                            height: compact ? 60 : 72,
+                            borderRadius: compact ? 30 : 36,
                             backgroundColor: tokens.muted,
                             alignItems: "center",
                             justifyContent: "center",
@@ -437,9 +446,9 @@ export default function SignIn() {
                         >
                           <View
                             style={{
-                              width: 52,
-                              height: 52,
-                              borderRadius: 16,
+                              width: compact ? 44 : 52,
+                              height: compact ? 44 : 52,
+                              borderRadius: compact ? 14 : 16,
                               borderWidth: 1,
                               borderColor: tokens.border,
                               backgroundColor: tokens.popover,
@@ -508,8 +517,8 @@ export default function SignIn() {
                       <Text
                         accessibilityRole="header"
                         style={{
-                          marginTop: 18,
-                          fontSize: 28,
+                          marginTop: compact ? 12 : 18,
+                          fontSize: compact ? 24 : 28,
                           fontWeight: "700",
                           letterSpacing: -0.4,
                           textAlign: "center",
@@ -575,8 +584,8 @@ export default function SignIn() {
                             position: "relative",
                             flexDirection: "row",
                             justifyContent: "space-between",
-                            gap: 8,
-                            height: 54,
+                            gap: narrow ? 6 : 8,
+                            height: compact ? 48 : 54,
                           }}
                         >
                           {[0, 1, 2, 3, 4, 5].map((slot) => {
@@ -587,7 +596,7 @@ export default function SignIn() {
                                 key={slot}
                                 style={{
                                   flex: 1,
-                                  height: 54,
+                                  height: compact ? 48 : 54,
                                   borderRadius: 14,
                                   borderWidth: active ? 2 : 1,
                                   borderColor: active ? tokens.unread : tokens.border,
@@ -921,10 +930,15 @@ export default function SignIn() {
                     </Pressable>
                   ) : null}
                   {showWelcomeHero ? (
-                    <View style={{ flex: 1, alignItems: "center" }}>
-                      <View style={{ flex: 0.6, minHeight: 8 }} />
+                    <View
+                      style={{
+                        flex: 1,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        paddingVertical: compact ? 4 : 8,
+                      }}
+                    >
                       <WelcomeHubHero />
-                      <View style={{ flex: 1, minHeight: 8 }} />
                     </View>
                   ) : (
                     <>
@@ -982,14 +996,14 @@ export default function SignIn() {
                             onPress={() => dispatch({ type: "retry" })}
                           />
                         </View>
-                      ) : !reset ? (
+                      ) : !reset && !showWelcomeHero ? (
                         <ActivityIndicator
                           color={tokens.mutedForeground}
                           accessibilityLabel={t`Loading…`}
                           style={{ marginTop: 16 }}
                         />
                       ) : null}
-                      {!reset?.passwordAuth && mode !== "forgot" ? (
+                      {reset && !reset.passwordAuth && mode !== "forgot" ? (
                         <SocialSignInButtons
                           providers={providers}
                           disabled={pending}
@@ -1283,7 +1297,7 @@ export default function SignIn() {
                 </View>
               )}
             </ScrollView>
-            {chooser ? (
+            {chooser || (capabilitiesLoading && showWelcomeHero) ? (
               <View
                 style={{
                   width: "100%",
@@ -1292,29 +1306,40 @@ export default function SignIn() {
                   paddingHorizontal: wideLayout ? 24 : 20,
                   paddingTop: 4,
                   paddingBottom: 8,
+                  minHeight: 116,
+                  justifyContent: "center",
                 }}
               >
-                <SocialSignInButtons
-                  providers={providers}
-                  disabled={pending}
-                  compact
-                  onEmail={() => {
-                    setError(null);
-                    dispatch({ type: "chooseEmail" });
-                  }}
-                  onPress={(providerId) => {
-                    const provider = providers.find((item) => item.id === providerId);
-                    if (provider) void startProvider(provider);
-                  }}
-                />
-                {error ? (
-                  <Text
-                    accessibilityRole="alert"
-                    style={{ color: tokens.destructive, marginTop: 12, textAlign: "center" }}
-                  >
-                    {error}
-                  </Text>
-                ) : null}
+                {chooser ? (
+                  <>
+                    <SocialSignInButtons
+                      providers={providers}
+                      disabled={pending}
+                      compact
+                      onEmail={() => {
+                        setError(null);
+                        dispatch({ type: "chooseEmail" });
+                      }}
+                      onPress={(providerId) => {
+                        const provider = providers.find((item) => item.id === providerId);
+                        if (provider) void startProvider(provider);
+                      }}
+                    />
+                    {error ? (
+                      <Text
+                        accessibilityRole="alert"
+                        style={{ color: tokens.destructive, marginTop: 12, textAlign: "center" }}
+                      >
+                        {error}
+                      </Text>
+                    ) : null}
+                  </>
+                ) : (
+                  <ActivityIndicator
+                    color={tokens.mutedForeground}
+                    accessibilityLabel={t`Loading…`}
+                  />
+                )}
               </View>
             ) : null}
             {returnTo ? (
