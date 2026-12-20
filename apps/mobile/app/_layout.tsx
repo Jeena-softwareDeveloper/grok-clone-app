@@ -11,6 +11,7 @@ import {
 import { analyticsScreen } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { NavigationBar } from "expo-navigation-bar";
 import {
   DarkTheme,
   Stack,
@@ -22,6 +23,7 @@ import {
 } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { I18nManager, LogBox, Platform, ScrollView, StyleSheet, View } from "react-native";
@@ -437,6 +439,15 @@ function LayoutContent() {
   }, [resolved]);
 
   useEffect(() => {
+    if (Platform.OS === "web") return;
+    const barStyle = resolved === "light" ? "dark" : "light";
+    void SystemUI.setBackgroundColorAsync(navigationTheme.colors.background).catch(() => undefined);
+    if (Platform.OS === "android") {
+      NavigationBar.setStyle(barStyle);
+    }
+  }, [resolved, navigationTheme.colors.background]);
+
+  useEffect(() => {
     if (appearanceReady && ready)
       void SplashScreen.hideAsync()
         .then(completeMobileStartup)
@@ -506,16 +517,19 @@ function LayoutContent() {
       .finally(() => setReady(true));
   }, []);
 
+  const barStyle = resolved === "light" ? "dark" : "light";
+
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: navigationTheme.colors.background }}>
-      <KeyboardProvider>
+      <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
+        <StatusBar style={barStyle} />
+        {Platform.OS === "android" ? <NavigationBar style={barStyle} /> : null}
         {ready ? (
           <ChatContentProviders
             loadRemoteImages={loadRemoteImages}
             threadDockHeight={threadDockHeight}
           >
             <ThemeProvider value={navigationTheme}>
-              <StatusBar style={resolved === "light" ? "dark" : "light"} />
               <SplitFrame>
                 <CallKeyboardContext.Provider value={call}>
                   <CallKeyboardFrame call={call}>
@@ -542,6 +556,7 @@ function LayoutContent() {
                         headerTintColor: navigationTheme.colors.text,
                         headerShadowVisible: false,
                         headerBackButtonDisplayMode: "minimal",
+                        statusBarStyle: barStyle,
                         contentStyle: { backgroundColor: String(native.page) },
                       }}
                     >
