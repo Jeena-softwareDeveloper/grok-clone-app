@@ -438,19 +438,31 @@ function LayoutContent() {
     };
   }, [resolved]);
 
+  const barStyle: "dark" | "light" = resolved === "light" ? "dark" : "light";
+  const barStyleRef = useRef<"dark" | "light">(barStyle);
+  barStyleRef.current = barStyle;
+
   useEffect(() => {
     if (Platform.OS === "web") return;
-    const barStyle = resolved === "light" ? "dark" : "light";
     void SystemUI.setBackgroundColorAsync(navigationTheme.colors.background).catch(() => undefined);
+    StatusBar.setStyle(barStyle);
     if (Platform.OS === "android") {
       NavigationBar.setStyle(barStyle);
     }
-  }, [resolved, navigationTheme.colors.background]);
+  }, [barStyle, navigationTheme.colors.background]);
 
   useEffect(() => {
     if (appearanceReady && ready)
       void SplashScreen.hideAsync()
-        .then(completeMobileStartup)
+        .then(() => {
+          if (Platform.OS !== "web") {
+            StatusBar.setStyle(barStyleRef.current);
+            if (Platform.OS === "android") {
+              NavigationBar.setStyle(barStyleRef.current);
+            }
+          }
+          return completeMobileStartup();
+        })
         .catch(() => undefined);
   }, [appearanceReady, ready]);
 
@@ -516,8 +528,6 @@ function LayoutContent() {
       })
       .finally(() => setReady(true));
   }, []);
-
-  const barStyle = resolved === "light" ? "dark" : "light";
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: navigationTheme.colors.background }}>

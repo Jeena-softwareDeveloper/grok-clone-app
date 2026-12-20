@@ -75,10 +75,11 @@ export async function continueWithSso(
       callbackURL,
     );
     if (result.type !== "success") return false;
+    const expected = new URL(callbackURL);
     const callback = new URL(result.url);
     if (
-      callback.protocol !== "rakazo:" ||
-      callback.host !== new URL(callbackURL).host ||
+      callback.protocol !== expected.protocol ||
+      callback.host !== expected.host ||
       (callback.pathname && callback.pathname !== "/")
     )
       throw new Error(t`Could not continue`);

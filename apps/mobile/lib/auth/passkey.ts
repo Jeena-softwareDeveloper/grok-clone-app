@@ -193,10 +193,11 @@ async function signInWithBrowserPasskey(
     preferEphemeralSession: true,
   });
   if (result.type !== "success") return false;
+  const expected = new URL(MOBILE_SIGN_IN_CALLBACK);
   const callback = new URL(result.url);
   if (
-    callback.protocol !== "rakazo:" ||
-    callback.host !== "sign-in" ||
+    callback.protocol !== expected.protocol ||
+    callback.host !== expected.host ||
     (callback.pathname && callback.pathname !== "/")
   ) {
     throw new Error(t`Could not continue`);
