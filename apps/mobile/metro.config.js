@@ -1,7 +1,9 @@
+const path = require("node:path");
 const { getSentryExpoConfig } = require("@sentry/react-native/metro");
 const { resolveTypeScriptSource } = require("./metro-resolver");
 
 const projectRoot = __dirname;
+const communityMenuShim = path.resolve(projectRoot, "components/native/community-menu.tsx");
 const config = getSentryExpoConfig(projectRoot);
 // Translation catalogs are `.po` files that Lingui compiles as they load; every other file goes
 // through Sentry's transformer as before.
@@ -22,6 +24,12 @@ function resolveFromApp(moduleName) {
 }
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (
+    moduleName === "@expo/ui/community/menu" &&
+    (!context.originModulePath || path.resolve(context.originModulePath) !== communityMenuShim)
+  ) {
+    return { type: "sourceFile", filePath: communityMenuShim };
+  }
   if (pinned.has(moduleName) || moduleName.startsWith("react-native/")) {
     try {
       return { type: "sourceFile", filePath: resolveFromApp(moduleName) };
