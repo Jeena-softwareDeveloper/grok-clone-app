@@ -399,7 +399,7 @@ it("signs in with an emailed code when the password is blank", async () => {
     type: "sign-in",
   });
   expect(host.querySelector("h1")!.textContent).toBe("Enter 6-Digit Code");
-  expect(host.textContent).toContain("Resend in 00:30");
+  expect(host.textContent).toContain("Resend in 02:00");
   expect(host.textContent).toContain("Check spam or promotions if not in inbox");
   const code = host.querySelector('input[aria-label="Code"]')!;
   expect(code.getAttribute("autocomplete")).toBe("one-time-code");

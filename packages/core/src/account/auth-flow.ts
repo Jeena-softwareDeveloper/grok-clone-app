@@ -84,3 +84,14 @@ export function authFlow<C>(state: AuthFlowState<C>, event: AuthFlowEvent<C>): A
 export function authCapabilities<C>(state: AuthFlowState<C>): C | null {
   return state.capabilities.status === "ready" ? state.capabilities.value : null;
 }
+
+/** Cooldown in seconds before requesting another email sign-in code. */
+export const EMAIL_CODE_RESEND_SECONDS = 120;
+
+/** Formats remaining OTP resend seconds as `MM:SS`. */
+export function formatEmailCodeCountdown(totalSeconds: number): string {
+  const clamped = Math.max(0, Math.floor(totalSeconds));
+  const minutes = Math.floor(clamped / 60);
+  const seconds = clamped % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}

@@ -6,6 +6,8 @@ import {
   authCapabilities,
   authFlow,
   credentialIssue,
+  EMAIL_CODE_RESEND_SECONDS,
+  formatEmailCodeCountdown,
   initialAuthFlow,
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
@@ -349,7 +351,7 @@ export function AuthPage({
           return;
         }
         setCode("");
-        setResendSeconds(30);
+        setResendSeconds(EMAIL_CODE_RESEND_SECONDS);
         dispatch({ type: "codeSent" });
         return;
       }
@@ -459,7 +461,7 @@ export function AuthPage({
         return;
       }
       setCode("");
-      setResendSeconds(30);
+      setResendSeconds(EMAIL_CODE_RESEND_SECONDS);
     } catch {
       setError(t`Could not reach the server`);
     } finally {
@@ -770,7 +772,7 @@ export function AuthPage({
                   </span>
                   {resendSeconds > 0 ? (
                     <span className="font-semibold text-foreground tabular-nums">
-                      {t`Resend in 00:${String(resendSeconds).padStart(2, "0")}`}
+                      {t`Resend in ${formatEmailCodeCountdown(resendSeconds)}`}
                     </span>
                   ) : (
                     <button

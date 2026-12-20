@@ -6,6 +6,8 @@ import {
   authCapabilities,
   authFlow,
   credentialIssue,
+  EMAIL_CODE_RESEND_SECONDS,
+  formatEmailCodeCountdown,
   initialAuthFlow,
   MAX_PASSWORD_LENGTH,
   PASSWORD_RULES,
@@ -221,7 +223,7 @@ export default function SignIn() {
         await sendSignInCode(email.trim());
         if (currentApiBase() !== sentFrom) return;
         setCode("");
-        setResendSeconds(30);
+        setResendSeconds(EMAIL_CODE_RESEND_SECONDS);
         dispatch({ type: "codeSent" });
         return;
       }
@@ -263,7 +265,7 @@ export default function SignIn() {
       await sendSignInCode(email.trim());
       if (currentApiBase() !== sentFrom) return;
       setCode("");
-      setResendSeconds(30);
+      setResendSeconds(EMAIL_CODE_RESEND_SECONDS);
     } catch (err) {
       setError(errorText(err, t`Could not continue`));
     } finally {
@@ -654,7 +656,7 @@ export default function SignIn() {
                                 fontVariant: ["tabular-nums"],
                               }}
                             >
-                              {t`Resend in 00:${String(resendSeconds).padStart(2, "0")}`}
+                              {t`Resend in ${formatEmailCodeCountdown(resendSeconds)}`}
                             </Text>
                           ) : (
                             <Pressable

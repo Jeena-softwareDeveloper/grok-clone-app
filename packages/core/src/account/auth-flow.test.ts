@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { AuthFlowEvent, AuthFlowState } from "./auth-flow.js";
-import { authCapabilities, authFlow, initialAuthFlow } from "./auth-flow.js";
+import {
+  authCapabilities,
+  authFlow,
+  EMAIL_CODE_RESEND_SECONDS,
+  formatEmailCodeCountdown,
+  initialAuthFlow,
+} from "./auth-flow.js";
 
 type Capabilities = { passwordAuth: boolean };
 
@@ -71,5 +77,13 @@ describe("authFlow", () => {
     ]);
     expect(reset.step).toBe("email");
     expect(run([{ type: "switchMode", mode: "in" }], reset).mode).toBe("in");
+  });
+
+  it("formats the two-minute OTP resend countdown as MM:SS", () => {
+    expect(EMAIL_CODE_RESEND_SECONDS).toBe(120);
+    expect(formatEmailCodeCountdown(120)).toBe("02:00");
+    expect(formatEmailCodeCountdown(65)).toBe("01:05");
+    expect(formatEmailCodeCountdown(9)).toBe("00:09");
+    expect(formatEmailCodeCountdown(-4)).toBe("00:00");
   });
 });

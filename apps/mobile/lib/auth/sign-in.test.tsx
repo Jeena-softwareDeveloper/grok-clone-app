@@ -409,7 +409,7 @@ it.each(["in", "up"])("signs in with an emailed code by default in %s mode", asy
   expect(sendSignInCode).toHaveBeenCalledWith("ada@example.test");
   expect(host.textContent).toContain("Enter 6-Digit Code");
   expect(host.textContent).toContain("Step 2 of 2");
-  expect(host.textContent).toContain("Resend in 00:30");
+  expect(host.textContent).toContain("Resend in 02:00");
   expect(host.textContent).toContain("Check spam or promotions if not in inbox");
 
   const code = input("Code")!;
