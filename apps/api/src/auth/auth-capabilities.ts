@@ -54,5 +54,15 @@ export function mountAuthCapabilities(
       demoAccount: env.demoAccount ?? null,
     } satisfies AuthCapabilities);
   });
+  app.post("/api/auth/sign-in-method", async (c) => {
+    const body = await c.req.json().catch(() => null);
+    const rawEmail = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const admins = env.adminEmails ?? [];
+    const isAdminEmail = rawEmail.length > 0 && admins.includes(rawEmail);
+    if (env.passwordAuth !== false && (!auth.emailCodeSignIn || isAdminEmail)) {
+      return c.json({ method: "password" as const });
+    }
+    return c.json({ method: "otp" as const });
+  });
   mountFirstAccount(app, { env, auth, prisma, onSetupClosed: setupAvailability.close });
 }

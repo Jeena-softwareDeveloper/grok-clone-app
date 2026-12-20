@@ -64,3 +64,24 @@ async function loadAuthCapabilities(): Promise<AuthCapabilities> {
     clearTimeout(timer);
   }
 }
+
+/** Picks `"password"` for operator-configured admin emails and `"otp"` for all other accounts. */
+export async function fetchEmailSignInMethod(email: string): Promise<"otp" | "password"> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5_000);
+  try {
+    const response = await fetch("/api/auth/sign-in-method", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      signal: controller.signal,
+    });
+    if (!response.ok) return "otp";
+    const body = (await response.json()) as { method?: unknown };
+    return body?.method === "password" ? "password" : "otp";
+  } catch {
+    return "otp";
+  } finally {
+    clearTimeout(timer);
+  }
+}

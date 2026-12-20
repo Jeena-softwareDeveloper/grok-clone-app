@@ -31,7 +31,7 @@ import { WindowChrome } from "../../components/WindowChrome";
 import { cancelAddingAccount } from "../../lib/auth/account-switching";
 import { authClient } from "../../lib/auth/auth";
 import type { AuthCapabilities } from "../../lib/auth/auth-capabilities";
-import { fetchAuthCapabilities } from "../../lib/auth/auth-capabilities";
+import { fetchAuthCapabilities, fetchEmailSignInMethod } from "../../lib/auth/auth-capabilities";
 import {
   readFirstAccountSetupToken,
   storeFirstAccountSetupToken,
@@ -146,11 +146,12 @@ export function AuthPage({
   const capabilityError = flow.capabilities.status === "failed";
   const [code, setCode] = useState("");
   const [resendSeconds, setResendSeconds] = useState(0);
+  const [passwordStep, setPasswordStep] = useState(false);
   const useCode =
     Boolean(reset?.passwordAuth && reset.emailCode) && mode !== "forgot" && !firstAccountSetup;
   // A blank password asks for an emailed code, so code-only accounts need no toggle.
-  const codeMode = useCode && !password;
-  const codeStep = useCode && flow.step === "code";
+  const codeMode = useCode && !passwordStep && !password;
+  const codeStep = useCode && !passwordStep && flow.step === "code";
   useTimeout(
     () => setResendSeconds((seconds) => Math.max(0, seconds - 1)),
     codeStep && resendSeconds > 0 ? 1000 : null,
@@ -226,6 +227,7 @@ export function AuthPage({
 
   function updateEmail(value: string) {
     setEmail(value);
+    setPasswordStep(false);
     setEmailBlurred(false);
     setMascotErrorAck(true);
   }
@@ -324,6 +326,12 @@ export function AuthPage({
       }
       const trimmedEmail = email.trim();
       if (codeMode) {
+        const method = await fetchEmailSignInMethod(trimmedEmail);
+        if (method === "password") {
+          setPassword("");
+          setPasswordStep(true);
+          return;
+        }
         const request = await authClient.emailOtp.sendVerificationOtp({
           email: trimmedEmail,
           type: "sign-in",
@@ -338,7 +346,7 @@ export function AuthPage({
         return;
       }
       const result =
-        mode === "up"
+        mode === "up" && !passwordStep
           ? await authClient.signUp.email({
             email: trimmedEmail,
             password,
@@ -422,6 +430,8 @@ export function AuthPage({
 
   function leaveCodeStep() {
     dispatch({ type: "back" });
+    setPasswordStep(false);
+    setPassword("");
     setCode("");
     setResendSeconds(0);
     setError(null);
@@ -649,7 +659,7 @@ export function AuthPage({
               disabled={pending}
               onClick={() => {
                 setError(null);
-                if (codeStep) {
+                if (codeStep || passwordStep) {
                   leaveCodeStep();
                 } else if (location.state?.authChooser) {
                   navigate(-1);
@@ -666,19 +676,19 @@ export function AuthPage({
             </button>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-popover px-3 py-1 text-label font-semibold ${
-                codeStep ? "text-success" : "text-link"
+                codeStep || passwordStep ? "text-success" : "text-link"
               }`}
             >
               <span
-                className={`size-1.5 rounded-full ${codeStep ? "bg-success" : "bg-unread"}`}
+                className={`size-1.5 rounded-full ${codeStep || passwordStep ? "bg-success" : "bg-unread"}`}
               />
-              {codeStep ? <Trans>Step 2 of 2</Trans> : <Trans>Step 1 of 2</Trans>}
+              {codeStep || passwordStep ? <Trans>Step 2 of 2</Trans> : <Trans>Step 1 of 2</Trans>}
             </span>
           </div>
 
           <div className="my-auto py-7">
             <div className="mb-6 flex flex-col items-center text-center">
-              {codeStep ? (
+              {codeStep || passwordStep ? (
                 <div className="flex size-18 items-center justify-center rounded-full bg-success/10">
                   <div className="flex size-13 items-center justify-center rounded-2xl border border-border bg-popover shadow-sm">
                     <ShieldCheck className="size-6 text-success" aria-hidden="true" />
@@ -694,12 +704,33 @@ export function AuthPage({
                 aria-live="polite"
                 className="mt-4 text-balance text-heading1 font-bold tracking-tight text-foreground"
               >
-                {codeStep ? <Trans>Enter 6-Digit Code</Trans> : <Trans>Sign in with Email</Trans>}
+                {codeStep ? (
+                  <Trans>Enter 6-Digit Code</Trans>
+                ) : passwordStep ? (
+                  <Trans>Enter Password</Trans>
+                ) : (
+                  <Trans>Sign in with Email</Trans>
+                )}
               </h1>
               {codeStep ? (
                 <p className="mt-2 flex flex-wrap items-center justify-center gap-1 text-body text-muted-foreground">
                   <span>
                     <Trans>Sent to</Trans>
+                  </span>
+                  <span className="font-semibold text-foreground">{email.trim()}</span>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={leaveCodeStep}
+                    className="font-semibold text-link hover:underline"
+                  >
+                    <Trans>Change</Trans>
+                  </button>
+                </p>
+              ) : passwordStep ? (
+                <p className="mt-2 flex flex-wrap items-center justify-center gap-1 text-body text-muted-foreground">
+                  <span>
+                    <Trans>Signing in as</Trans>
                   </span>
                   <span className="font-semibold text-foreground">{email.trim()}</span>
                   <button
@@ -744,6 +775,37 @@ export function AuthPage({
                     </button>
                   )}
                 </div>
+              </div>
+            ) : passwordStep ? (
+              <div className="w-full">
+                <Label htmlFor={passwordFieldId} className="text-body-sm font-semibold text-foreground">
+                  <Trans>Password</Trans>
+                </Label>
+                <Input
+                  id={passwordFieldId}
+                  name="password"
+                  autoComplete="current-password"
+                  autoFocus
+                  value={password}
+                  onChange={(e) => updateField(setPassword)(e.target.value)}
+                  {...focusProps("password")}
+                  placeholder={t`Password`}
+                  type="password"
+                  required
+                  maxLength={MAX_PASSWORD_LENGTH}
+                  size="xl"
+                  className={fieldClass}
+                />
+                {reset?.passwordReset ? (
+                  <div className="mt-2 text-right text-body-sm">
+                    <Link
+                      to={`/forgot-password${next ? `?next=${encodeURIComponent(next)}` : ""}`}
+                      className="font-medium text-link hover:underline"
+                    >
+                      <Trans>Forgot password?</Trans>
+                    </Link>
+                  </div>
+                ) : null}
               </div>
             ) : (
               <div className="w-full">
@@ -792,6 +854,11 @@ export function AuthPage({
                   <Trans>Verify & Continue</Trans>
                   <CheckCircle2 className="size-4" aria-hidden="true" />
                 </>
+              ) : passwordStep ? (
+                <>
+                  <Trans>Sign in</Trans>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </>
               ) : (
                 <>
                   <Trans>Send Verification Code</Trans>
@@ -800,7 +867,7 @@ export function AuthPage({
               )}
             </Button>
 
-            {reset?.demoAccount && !codeStep ? (
+            {reset?.demoAccount && !codeStep && !passwordStep ? (
               <Button
                 type="button"
                 variant="outline"
@@ -813,7 +880,7 @@ export function AuthPage({
               </Button>
             ) : null}
 
-            {!codeStep && showAccountSwitch ? (
+            {!codeStep && !passwordStep && showAccountSwitch ? (
               <AuthAccountSwitch
                 mode={mode}
                 presented={presented}
@@ -827,6 +894,11 @@ export function AuthPage({
             {codeStep ? (
               <p className="text-center text-body-sm text-muted-foreground">
                 <Trans>Check spam or promotions if not in inbox</Trans>
+              </p>
+            ) : passwordStep ? (
+              <p className="inline-flex items-center gap-1.5 text-center text-caption text-muted-foreground">
+                <ShieldCheck className="size-3.5 text-success" aria-hidden="true" />
+                <Trans>Secured by Jeenora Desk</Trans>
               </p>
             ) : (
               <>

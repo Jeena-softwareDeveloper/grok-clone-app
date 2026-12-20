@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { authClient } from "../../lib/auth/auth";
 import type { AuthCapabilities } from "../../lib/auth/auth-capabilities";
-import { fetchAuthCapabilities } from "../../lib/auth/auth-capabilities";
+import { fetchAuthCapabilities, fetchEmailSignInMethod } from "../../lib/auth/auth-capabilities";
 import type * as Passkeys from "../../lib/auth/passkeys";
 import { usePasskeysSupported } from "../../lib/auth/passkeys";
 import { clearSpaceSelection } from "../../lib/query/rpc";
@@ -56,7 +56,10 @@ vi.mock("@rakazo/ui-web", () => ({
     </label>
   ),
 }));
-vi.mock("../../lib/auth/auth-capabilities", () => ({ fetchAuthCapabilities: vi.fn() }));
+vi.mock("../../lib/auth/auth-capabilities", () => ({
+  fetchAuthCapabilities: vi.fn(),
+  fetchEmailSignInMethod: vi.fn(async () => "otp"),
+}));
 vi.mock("../../lib/auth/auth", () => ({
   authClient: {
     signIn: {
@@ -545,4 +548,31 @@ it("shows Forgot password? even when email reset is disabled and explains why on
   expect(
     [...host.querySelectorAll("a")].find((node) => node.textContent?.trim() === "Back to sign in"),
   ).toBeDefined();
+});
+
+it("routes admin emails to the password step instead of sending an OTP", async () => {
+  vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...codeCapabilities, passwordReset: true });
+  vi.mocked(fetchEmailSignInMethod).mockResolvedValueOnce("password");
+  vi.mocked(authClient.signIn.email).mockResolvedValue({ data: {}, error: null } as never);
+  await render("in", "/sign-in/email");
+  await enter(host.querySelector('input[name="email"]'), "admin@example.com");
+  await submit();
+
+  expect(fetchEmailSignInMethod).toHaveBeenCalledWith("admin@example.com");
+  expect(authClient.emailOtp.sendVerificationOtp).not.toHaveBeenCalled();
+  expect(host.querySelector("h1")!.textContent).toBe("Enter Password");
+  expect(host.textContent).toContain("Signing in as");
+  expect(host.textContent).toContain("admin@example.com");
+  const passwordInput = host.querySelector<HTMLInputElement>('input[type="password"]');
+  expect(passwordInput).not.toBeNull();
+  expect(host.querySelector('button[type="submit"]')!.textContent).toBe("Sign in");
+
+  await enter(passwordInput, "super-secret-password");
+  await submit();
+  expect(authClient.signIn.email).toHaveBeenCalledWith({
+    email: "admin@example.com",
+    password: "super-secret-password",
+  });
+  expect(clearSpaceSelection).toHaveBeenCalled();
+  expect(button("Working…").disabled).toBe(true);
 });

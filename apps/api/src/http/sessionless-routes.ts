@@ -27,6 +27,8 @@ export const INBOUND_DELIVERY_ROUTES = {
 export const SESSIONLESS_ROUTES: Readonly<Record<string, string>> = {
   ...INBOUND_DELIVERY_ROUTES,
   "GET /api/auth/capabilities": "public: sign-in options and whether first-account setup is open",
+  "POST /api/auth/sign-in-method":
+    "public: selects password sign-in for operator-configured admin emails and email OTP otherwise",
   "POST /api/auth/first-account":
     "the private operator-issued link, consumed when the first account is created",
   "GET /api/auth/*": "the auth library: its own credential and session checks, on account tables",
