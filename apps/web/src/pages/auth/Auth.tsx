@@ -593,7 +593,7 @@ export function AuthPage({
   if (chooser) {
     return (
       <AuthSplitShell hideShowcaseOnMobile={false}>
-        <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col justify-between rounded-none border-0 bg-background p-6 sm:min-h-[530px] sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-sm">
+        <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col justify-between rounded-none border-0 bg-background px-5 py-4 sm:min-h-[530px] sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-sm">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-popover px-3 py-1 text-caption font-semibold text-foreground shadow-xs">
               <JeenoraEmblem size={18} />
@@ -611,7 +611,7 @@ export function AuthPage({
             </p>
           </div>
 
-          <div className="my-auto py-7">
+          <div className="my-auto py-4 sm:py-7">
             <SocialSignInButtons
               providers={providers}
               disabled={pending || passkey.pending}
@@ -631,7 +631,7 @@ export function AuthPage({
             ) : null}
           </div>
 
-          <div className="flex flex-col items-center gap-2 border-t border-border/70 pt-5">
+          <div className="flex flex-col items-center gap-2 border-t border-border/70 pt-3 sm:pt-5">
             <p className="inline-flex items-center gap-1.5 text-center text-caption text-muted-foreground">
               <ShieldCheck className="size-3.5 text-success" aria-hidden="true" />
               <Trans>Secured by Jeenora Desk</Trans>
@@ -1229,7 +1229,7 @@ function AuthSplitShell({
         <div
           className={`${
             hideShowcaseOnMobile ? "hidden md:flex" : "flex"
-          } flex-col items-center justify-center bg-background px-6 py-8 md:border-r md:border-border/70 md:px-10 lg:px-16`}
+          } flex-col items-center justify-center bg-background px-4 py-4 md:border-r md:border-border/70 md:px-10 md:py-8 lg:px-16`}
         >
           <WelcomeHubHero />
         </div>

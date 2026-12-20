@@ -332,12 +332,13 @@ export default function SignIn() {
             <ScrollView
               contentContainerStyle={{
                 flexGrow: 1,
-                justifyContent: showWelcomeHero ? "space-between" : "center",
+                justifyContent: showWelcomeHero ? "flex-start" : "center",
                 width: "100%",
                 maxWidth: wideLayout ? FORM_COLUMN_WIDTH : undefined,
                 alignSelf: "center",
                 paddingHorizontal: wideLayout ? 24 : 20,
-                paddingVertical: otpScreen ? 12 : 16,
+                paddingTop: showWelcomeHero ? 4 : otpScreen ? 12 : 16,
+                paddingBottom: showWelcomeHero ? 4 : otpScreen ? 12 : 16,
               }}
               keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
               keyboardShouldPersistTaps="handled"
@@ -1284,8 +1285,8 @@ export default function SignIn() {
                   maxWidth: wideLayout ? FORM_COLUMN_WIDTH : undefined,
                   alignSelf: "center",
                   paddingHorizontal: wideLayout ? 24 : 20,
-                  paddingTop: 12,
-                  paddingBottom: 10,
+                  paddingTop: 0,
+                  paddingBottom: 4,
                 }}
               >
                 <SocialSignInButtons
@@ -1330,8 +1331,8 @@ export default function SignIn() {
                   fontSize: 12,
                   textAlign: "center",
                   paddingHorizontal: 24,
-                  paddingTop: 4,
-                  paddingBottom: 12,
+                  paddingTop: 2,
+                  paddingBottom: 2,
                 }}
               >
                 {t`Secured by Jeenora Desk`}

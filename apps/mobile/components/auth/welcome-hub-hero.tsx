@@ -23,24 +23,24 @@ import { JeenoraEmblem } from "../bots/jeenora-emblem";
 import { JEENORA_MASCOT_PALETTE as MASCOT } from "./mascot-palette";
 
 const HERO_WIDTH = 336;
-const HERO_HEIGHT = 248;
+const HERO_HEIGHT = 220;
 const HUB_CENTER_X = HERO_WIDTH / 2;
 const HUB_CENTER_Y = HERO_HEIGHT / 2;
 const OUTER_RING_RADIUS = 86;
 const MASCOT_SIZE = 86;
 
 const BADGE_POSITIONS = [
-  { key: "chat" as const, x: 8, y: 20, hasDot: true },
-  { key: "computer" as const, x: 244, y: 20, hasDot: false },
-  { key: "apps" as const, x: 8, y: 152, hasDot: false },
-  { key: "voice" as const, x: 244, y: 152, hasDot: false },
+  { key: "chat" as const, x: 8, y: 6, hasDot: true },
+  { key: "computer" as const, x: 244, y: 6, hasDot: false },
+  { key: "apps" as const, x: 8, y: 138, hasDot: false },
+  { key: "voice" as const, x: 244, y: 138, hasDot: false },
 ] as const;
 
 const FLOW_LINES = [
-  { key: "chat" as const, x1: 86, y1: 68, x2: 138, y2: 108, delay: 0 },
-  { key: "computer" as const, x1: 250, y1: 68, x2: 198, y2: 108, delay: 480 },
-  { key: "apps" as const, x1: 86, y1: 178, x2: 138, y2: 138, delay: 960 },
-  { key: "voice" as const, x1: 250, y1: 178, x2: 198, y2: 138, delay: 1440 },
+  { key: "chat" as const, x1: 86, y1: 54, x2: 138, y2: 94, delay: 0 },
+  { key: "computer" as const, x1: 250, y1: 54, x2: 198, y2: 94, delay: 480 },
+  { key: "apps" as const, x1: 86, y1: 164, x2: 138, y2: 124, delay: 960 },
+  { key: "voice" as const, x1: 250, y1: 164, x2: 198, y2: 124, delay: 1440 },
 ] as const;
 
 const FILL_ABS: ViewStyle = {
