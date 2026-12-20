@@ -19,7 +19,6 @@ import {
   signInWithCode,
   signUp,
 } from "./api-auth";
-import { passkeySignInAvailable, signInWithPasskey } from "./passkey";
 import { continueWithSso } from "./sso";
 
 const route = vi.hoisted(() => ({ mode: "in", waiting: false, redirect: vi.fn() }));
@@ -208,7 +207,6 @@ vi.mock("../api/server-sessions", () => ({
 }));
 vi.mock("../composer/incoming-share", () => ({ hasIncomingShare: () => route.waiting }));
 vi.mock("./sso", () => ({ continueWithSso: vi.fn() }));
-vi.mock("./passkey", () => ({ passkeySignInAvailable: vi.fn(), signInWithPasskey: vi.fn() }));
 vi.mock("../thread/send/unsent-send-warning", () => ({ confirmUnsentSendLoss: vi.fn() }));
 vi.mock("../api/user-error", () => ({ credentialIssueText: vi.fn(), errorText: vi.fn() }));
 
@@ -229,8 +227,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.mocked(passwordResetCapabilities).mockResolvedValue(capabilities);
-  vi.mocked(passkeySignInAvailable).mockReset().mockResolvedValue(false);
-  vi.mocked(signInWithPasskey).mockReset();
   // No waiting messages: every ordinary sign-in goes through without a prompt.
   vi.mocked(confirmUnsentSendLoss).mockResolvedValue(true);
   host = document.createElement("div");
@@ -272,9 +268,6 @@ async function type(field: HTMLInputElement, value: string) {
 }
 async function press(label: string) {
   await act(async () => button(label)!.click());
-}
-function expectBefore(first: Element, second: Element) {
-  expect(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 }
 
 it.each(["in", "up"])("offers a provider before the email form in %s mode", async (mode) => {
@@ -571,62 +564,19 @@ function buttonNamed(label: string) {
   return [...host.querySelectorAll("button")].find((button) => button.textContent === label);
 }
 
-it("offers passkey sign-in in the landing chooser only in sign-in mode on a supported server", async () => {
+it("does not offer passkey sign-in or a custom server link on mobile sign-in", async () => {
   vi.mocked(passwordResetCapabilities).mockResolvedValue({
     ...capabilities,
     passkeyRpId: "example.invalid",
   });
-  vi.mocked(passkeySignInAvailable).mockResolvedValue(true);
-  vi.mocked(signInWithPasskey).mockResolvedValue(false);
   await render();
-  const passkey = button("Continue with passkey")!;
-  expect(passkeySignInAvailable).toHaveBeenLastCalledWith(
-    expect.objectContaining({ passkeyRpId: "example.invalid" }),
-  );
-  expectBefore(button("Continue with email")!, passkey);
-  await act(async () => passkey.click());
-  expect(signInWithPasskey).toHaveBeenCalledOnce();
+  expect(button("Continue with passkey")).toBeUndefined();
+  expect(buttonNamed("Sign in with passkey")).toBeUndefined();
+  expect(host.textContent).not.toContain("Use a custom server");
 
   await press("Continue with email");
   expect(buttonNamed("Sign in with passkey")).toBeUndefined();
-});
-
-it.each(["in", "up"])("offers passkey sign-in in the provider chooser in %s mode", async (mode) => {
-  route.mode = mode;
-  vi.mocked(passwordResetCapabilities).mockResolvedValue({
-    ...capabilities,
-    sso: exampleSso,
-    passkeyRpId: "example.invalid",
-  });
-  vi.mocked(passkeySignInAvailable).mockResolvedValue(true);
-  vi.mocked(signInWithPasskey).mockResolvedValue(false);
-  await render();
-  expectBefore(button("Continue with email")!, button("Continue with passkey")!);
-  await press("Continue with passkey");
-  expect(signInWithPasskey).toHaveBeenCalledOnce();
-
-  await press("Continue with email");
-  expect(button("Sign in with passkey")).toBeUndefined();
-  await press("Back");
-  expect(button("Continue with passkey")).toBeDefined();
-});
-
-it("asks the signup survey after an external sign-in creates the account", async () => {
-  vi.mocked(passwordResetCapabilities).mockResolvedValue({
-    ...capabilities,
-    passkeyRpId: "example.invalid",
-  });
-  vi.mocked(passkeySignInAvailable).mockResolvedValue(true);
-  vi.mocked(signInWithPasskey).mockResolvedValue(true);
-  vi.mocked(rpc).mockResolvedValue({ needsSignupSurvey: true } as never);
-  await render();
-  await press("Continue with passkey");
-  expect(router.replace).toHaveBeenCalledWith("/signup-survey");
-});
-
-it("hides passkey sign-in where the device or server cannot use it", async () => {
-  await render();
-  expect(buttonNamed("Sign in with passkey")).toBeUndefined();
+  expect(host.textContent).not.toContain("Use a custom server");
 });
 
 it.each(["in", "up"])(

@@ -14,7 +14,15 @@ import {
 } from "@rakazo/core";
 import type { MascotEmotion } from "@rakazo/ui-web";
 import { Button, Field, FieldGroup, FieldLabel, Input, JeenoraEmblem, Label } from "@rakazo/ui-web";
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, Mail, ShieldCheck, Zap } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ChevronLeft,
+  Mail,
+  ShieldCheck,
+  Zap,
+} from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthAccountSwitch, EmailTypoHint } from "../../components/account/AuthAccountSwitch";
@@ -160,11 +168,11 @@ export function AuthPage({
   const providers = reset ? signInProviders(reset) : [];
   const chooser = Boolean(
     reset?.passwordAuth &&
-    !firstAccountSetup &&
-    !emailStep &&
-    mode !== "forgot" &&
-    !codeStep &&
-    !sent,
+      !firstAccountSetup &&
+      !emailStep &&
+      mode !== "forgot" &&
+      !codeStep &&
+      !sent,
   );
   // The chooser and the email step share a card; first-account setup keeps its own form.
   const presented = Boolean(
@@ -210,12 +218,12 @@ export function AuthPage({
   // as its sign-in opens a window.
   const onlyProvider =
     (mode === "in" || (mode === "up" && reset?.registrationOpen !== false)) &&
-      reset &&
-      !reset.passwordAuth &&
-      providers.length === 1 &&
-      (!reset.sso || reset.sso.availability === "available") &&
-      !searchParams.has("error") &&
-      !desktopBridge()
+    reset &&
+    !reset.passwordAuth &&
+    providers.length === 1 &&
+    (!reset.sso || reset.sso.availability === "available") &&
+    !searchParams.has("error") &&
+    !desktopBridge()
       ? providers[0]?.id
       : undefined;
   useEffect(() => {
@@ -348,10 +356,10 @@ export function AuthPage({
       const result =
         mode === "up" && !passwordStep
           ? await authClient.signUp.email({
-            email: trimmedEmail,
-            password,
-            name: trimmedEmail.split("@")[0] || "User",
-          })
+              email: trimmedEmail,
+              password,
+              name: trimmedEmail.split("@")[0] || "User",
+            })
           : await authClient.signIn.email({ email: trimmedEmail, password });
       if (result.error) {
         setError(authErrorText(result.error, t`Could not continue`));
@@ -585,7 +593,7 @@ export function AuthPage({
   if (chooser) {
     return (
       <AuthSplitShell hideShowcaseOnMobile={false}>
-        <div className="mx-auto flex w-full max-w-[430px] flex-col justify-between rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-9 md:min-h-[530px]">
+        <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col justify-between rounded-none border-0 bg-background p-6 sm:min-h-[530px] sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-sm">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-popover px-3 py-1 text-caption font-semibold text-foreground shadow-xs">
               <JeenoraEmblem size={18} />
@@ -650,7 +658,7 @@ export function AuthPage({
       <AuthSplitShell hideShowcaseOnMobile>
         <form
           onSubmit={submit}
-          className="mx-auto flex w-full max-w-[430px] flex-col justify-between rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-9 md:min-h-[530px]"
+          className="mx-auto flex min-h-full w-full max-w-[440px] flex-col justify-between rounded-none border-0 bg-background p-6 sm:min-h-[530px] sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-sm"
         >
           <div className="flex items-center justify-between">
             <button
@@ -778,7 +786,10 @@ export function AuthPage({
               </div>
             ) : passwordStep ? (
               <div className="w-full">
-                <Label htmlFor={passwordFieldId} className="text-body-sm font-semibold text-foreground">
+                <Label
+                  htmlFor={passwordFieldId}
+                  className="text-body-sm font-semibold text-foreground"
+                >
                   <Trans>Password</Trans>
                 </Label>
                 <Input
@@ -1206,7 +1217,7 @@ function AuthSplitShell({
   const hasWindowChrome = windowChromeKind(desktop) !== "none";
   return (
     <div
-      className="flex min-h-full flex-col bg-background text-foreground"
+      className="flex min-h-dvh w-full flex-col bg-background text-foreground"
       data-rakazo-surface="auth"
     >
       {hasWindowChrome ? (
@@ -1214,16 +1225,16 @@ function AuthSplitShell({
           <WindowChrome />
         </div>
       ) : null}
-      <div className="flex flex-1 items-center justify-center px-5 py-6 sm:px-8 md:px-10 md:py-10">
-        <div className="mx-auto grid w-full max-w-[1040px] grid-cols-1 items-stretch gap-7 md:grid-cols-[1.08fr_0.92fr] md:items-center md:gap-10 lg:gap-14">
-          <div
-            className={`${
-              hideShowcaseOnMobile ? "hidden md:flex" : "flex"
-            } jeenora-auth-stage flex-col items-center justify-center rounded-3xl border border-border/75 bg-card/55 px-5 py-7 shadow-sm md:min-h-[530px] md:px-8 md:py-10`}
-          >
-            <WelcomeHubHero />
-          </div>
-          <div className="flex w-full items-center justify-center">{children}</div>
+      <div className="grid w-full flex-1 grid-cols-1 md:grid-cols-2">
+        <div
+          className={`${
+            hideShowcaseOnMobile ? "hidden md:flex" : "flex"
+          } flex-col items-center justify-center bg-background px-6 py-8 md:border-r md:border-border/70 md:px-10 lg:px-16`}
+        >
+          <WelcomeHubHero />
+        </div>
+        <div className="flex w-full flex-1 flex-col items-center justify-center p-0 sm:p-6 md:p-10 lg:p-14">
+          {children}
         </div>
       </div>
       {server ? (
@@ -1265,7 +1276,7 @@ export function AuthFrame({
   const hasWindowChrome = windowChromeKind(desktop) !== "none";
   return (
     <div
-      className="flex min-h-full flex-col bg-background text-foreground"
+      className="flex min-h-dvh w-full flex-col bg-background text-foreground"
       data-rakazo-surface="auth"
     >
       {hasWindowChrome ? (
@@ -1275,7 +1286,7 @@ export function AuthFrame({
       ) : null}
       <div className="flex flex-1 items-center justify-center px-6 py-8 md:px-10 md:pb-16">
         <div className="mx-auto grid w-full max-w-[960px] grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12">
-          <div className="jeenora-auth-stage order-1 flex min-h-[240px] items-center justify-center rounded-3xl px-4 pt-20 pb-6 md:order-2 md:min-h-[380px] md:px-8 md:pt-14">
+          <div className="order-1 flex min-h-[240px] items-center justify-center px-4 pt-20 pb-6 md:order-2 md:min-h-[380px] md:px-8 md:pt-14">
             <TalkingMascot
               size={mascotSize}
               emotion={emotion}

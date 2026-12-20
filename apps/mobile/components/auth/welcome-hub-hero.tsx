@@ -60,7 +60,7 @@ export function WelcomeHubHero() {
   const tokens = useMobileTokens();
   const { width } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
-  const slideWidth = Math.max(240, Math.min(width - 48, 360));
+  const slideWidth = width >= 640 ? 440 : Math.max(260, width - 32);
   const [activeSlide, setActiveSlide] = useState(0);
   const carouselRef = useRef<ScrollViewInstance>(null);
 
@@ -122,8 +122,7 @@ export function WelcomeHubHero() {
             cx={HUB_CENTER_X}
             cy={HUB_CENTER_Y}
             r={62}
-            fill={tokens.muted}
-            fillOpacity={0.45}
+            fill="none"
             stroke={tokens.border}
             strokeWidth={1}
           />
@@ -345,79 +344,40 @@ export function WelcomeHubHero() {
 function LiveHubMascot({ size, reducedMotion }: { size: number; reducedMotion: boolean }) {
   const floatY = useSharedValue(0);
   const eyeScaleY = useSharedValue(1);
-  const eyeX = useSharedValue(0);
-  const eyeY = useSharedValue(0);
 
   useEffect(() => {
     if (reducedMotion) return;
     floatY.value = withRepeat(
       withSequence(
-        withTiming(-4.5, { duration: 1450, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0, { duration: 1450, easing: Easing.inOut(Easing.ease) }),
+        withTiming(-3, { duration: 1600, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0, { duration: 1600, easing: Easing.inOut(Easing.ease) }),
       ),
       -1,
       false,
     );
     eyeScaleY.value = withRepeat(
       withSequence(
-        withTiming(1, { duration: 2400 }),
-        withTiming(0.08, { duration: 90, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 110, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 2100 }),
-        withTiming(0.08, { duration: 85, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 100, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 180 }),
-        withTiming(0.08, { duration: 85, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration: 4200 }),
+        withTiming(0.1, { duration: 90, easing: Easing.inOut(Easing.ease) }),
         withTiming(1, { duration: 110, easing: Easing.inOut(Easing.ease) }),
       ),
       -1,
       false,
     );
-    eyeX.value = withRepeat(
-      withSequence(
-        withTiming(0, { duration: 900 }),
-        withTiming(-2.6, { duration: 480, easing: Easing.inOut(Easing.ease) }),
-        withTiming(-2.6, { duration: 750 }),
-        withTiming(2.6, { duration: 640, easing: Easing.inOut(Easing.ease) }),
-        withTiming(2.6, { duration: 750 }),
-        withTiming(0, { duration: 480, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0, { duration: 1000 }),
-      ),
-      -1,
-      false,
-    );
-    eyeY.value = withRepeat(
-      withSequence(
-        withTiming(0, { duration: 900 }),
-        withTiming(-1.4, { duration: 480, easing: Easing.inOut(Easing.ease) }),
-        withTiming(-1.4, { duration: 750 }),
-        withTiming(-1.2, { duration: 640, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1.2, { duration: 750, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0, { duration: 480, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0, { duration: 1000 }),
-      ),
-      -1,
-      false,
-    );
-  }, [eyeScaleY, eyeX, eyeY, floatY, reducedMotion]);
+  }, [eyeScaleY, floatY, reducedMotion]);
 
   const floatStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: floatY.value }],
   }));
   const eyeStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: eyeX.value },
-      { translateY: eyeY.value },
-      { scaleY: eyeScaleY.value },
-    ],
+    transform: [{ scaleY: eyeScaleY.value }],
   }));
 
-  const eyeW = Math.round(size * 0.095);
-  const eyeH = Math.round(size * 0.11);
-  const eyeTop = Math.round(size * 0.512 - eyeH / 2);
-  const leftEyeLeft = Math.round(size * 0.402 - eyeW / 2);
-  const rightEyeLeft = Math.round(size * 0.598 - eyeW / 2);
-  const glint = Math.max(2, Math.round(eyeW * 0.34));
+  const eyeSize = Math.round(size * 0.088);
+  const eyeTop = Math.round(size * 0.512 - eyeSize / 2);
+  const leftEyeLeft = Math.round(size * 0.402 - eyeSize / 2);
+  const rightEyeLeft = Math.round(size * 0.598 - eyeSize / 2);
+  const glint = Math.max(2, Math.round(eyeSize * 0.34));
 
   return (
     <Animated.View style={[{ width: size, height: size }, floatStyle]}>
@@ -429,9 +389,9 @@ function LiveHubMascot({ size, reducedMotion }: { size: number; reducedMotion: b
             position: "absolute",
             left: leftEyeLeft,
             top: eyeTop,
-            width: eyeW,
-            height: eyeH,
-            borderRadius: eyeW,
+            width: eyeSize,
+            height: eyeSize,
+            borderRadius: eyeSize / 2,
             backgroundColor: MASCOT.ink,
           },
           eyeStyle,
@@ -440,8 +400,8 @@ function LiveHubMascot({ size, reducedMotion }: { size: number; reducedMotion: b
         <View
           style={{
             position: "absolute",
-            top: Math.round(eyeH * 0.16),
-            left: Math.round(eyeW * 0.16),
+            top: Math.round(eyeSize * 0.16),
+            left: Math.round(eyeSize * 0.16),
             width: glint,
             height: glint,
             borderRadius: glint,
@@ -456,9 +416,9 @@ function LiveHubMascot({ size, reducedMotion }: { size: number; reducedMotion: b
             position: "absolute",
             left: rightEyeLeft,
             top: eyeTop,
-            width: eyeW,
-            height: eyeH,
-            borderRadius: eyeW,
+            width: eyeSize,
+            height: eyeSize,
+            borderRadius: eyeSize / 2,
             backgroundColor: MASCOT.ink,
           },
           eyeStyle,
@@ -467,8 +427,8 @@ function LiveHubMascot({ size, reducedMotion }: { size: number; reducedMotion: b
         <View
           style={{
             position: "absolute",
-            top: Math.round(eyeH * 0.16),
-            left: Math.round(eyeW * 0.16),
+            top: Math.round(eyeSize * 0.16),
+            left: Math.round(eyeSize * 0.16),
             width: glint,
             height: glint,
             borderRadius: glint,

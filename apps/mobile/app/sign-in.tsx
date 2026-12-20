@@ -32,6 +32,7 @@ import {
   Text,
   TextInput,
   TouchableWithoutFeedback,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -42,7 +43,6 @@ import { SocialSignInButtons } from "../components/settings/social-sign-in-butto
 import { AppMark } from "../components/ui/app-mark";
 import { currentApiBase } from "../lib/api/api";
 import { switchAccount } from "../lib/api/api-server";
-import { displayApiHost, usesCustomApiBase } from "../lib/api/endpoint";
 import { serverHeaders } from "../lib/api/server-headers";
 import { parkedAccounts, subscribeParkedAccounts } from "../lib/api/server-sessions";
 import { settledSessionToken } from "../lib/api/session";
@@ -57,7 +57,6 @@ import {
   signUp,
 } from "../lib/auth/api-auth";
 import { initialAuthMode } from "../lib/auth/auth-routing";
-import { passkeySignInAvailable, signInWithPasskey } from "../lib/auth/passkey";
 import { continueWithSso } from "../lib/auth/sso";
 import { CallKeyboardContext } from "../lib/calls/call-keyboard-context";
 import { hasIncomingShare } from "../lib/composer/incoming-share";
@@ -73,6 +72,8 @@ export default function SignIn() {
   const { t } = useLingui();
   const tokens = useMobileTokens();
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const wideLayout = width >= 640;
   const { mode: requestedMode } = useLocalSearchParams<{ mode?: string | string[] }>();
   const [flow, dispatch] = useReducer(
     authFlow<PasswordResetCapabilities>,
@@ -97,7 +98,6 @@ export default function SignIn() {
   const [apiBase, setApiBase] = useState(() => currentApiBase());
   const [code, setCode] = useState("");
   const [resendSeconds, setResendSeconds] = useState(0);
-  const [passkeys, setPasskeys] = useState(false);
   // Adding an account parks the one in use; until another signs in, it is one tap away.
   const parked = useSyncExternalStore(subscribeParkedAccounts, parkedAccounts);
   const returnTo = parked.find((account) => account.apiBase === apiBase);
@@ -142,17 +142,6 @@ export default function SignIn() {
       active = false;
     };
   }, [apiBase, flow.attempt]);
-
-  useEffect(() => {
-    let active = true;
-    setPasskeys(false);
-    void passkeySignInAvailable(reset).then((available) => {
-      if (active) setPasskeys(available);
-    });
-    return () => {
-      active = false;
-    };
-  }, [reset]);
 
   useEffect(() => {
     if (flow.step === "sent" || flow.step === "code") {
@@ -328,12 +317,11 @@ export default function SignIn() {
     }
   }
 
-  const custom = usesCustomApiBase(apiBase);
   // Inside the card, fields take the page color: the muted fill matches the card.
   const fieldBackground = presented ? tokens.background : tokens.muted;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: tokens.background }}>
+    <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: tokens.background }}>
       <KeyboardAvoidingView
         enabled={!call}
         style={{ flex: 1 }}
@@ -344,18 +332,18 @@ export default function SignIn() {
             <ScrollView
               contentContainerStyle={{
                 flexGrow: 1,
-                justifyContent: "center",
+                justifyContent: showWelcomeHero ? "space-between" : "center",
                 width: "100%",
-                maxWidth: FORM_COLUMN_WIDTH,
+                maxWidth: wideLayout ? FORM_COLUMN_WIDTH : undefined,
                 alignSelf: "center",
-                paddingHorizontal: 24,
-                paddingVertical: otpScreen ? 16 : 24,
+                paddingHorizontal: wideLayout ? 24 : 20,
+                paddingVertical: otpScreen ? 12 : 16,
               }}
               keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
               keyboardShouldPersistTaps="handled"
             >
               {otpScreen ? (
-                <View style={{ flex: 1, justifyContent: "space-between", minHeight: 520 }}>
+                <View style={{ flex: 1, justifyContent: "space-between" }}>
                   <View
                     style={{
                       flexDirection: "row",
@@ -1222,17 +1210,6 @@ export default function SignIn() {
                             onPress={() => void submit()}
                             style={{ marginTop: 16 }}
                           />
-                          {passkeys && mode === "in" && !presented ? (
-                            <NativeActionButton
-                              label={t`Sign in with passkey`}
-                              icon={{ ios: "key.fill", android: "key-outline" }}
-                              prominence="secondary"
-                              fill
-                              disabled={pending}
-                              onPress={() => void externalSignIn(() => signInWithPasskey(reset))}
-                              style={{ marginTop: 12 }}
-                            />
-                          ) : null}
                           {mode === "in" && !codeFlow ? (
                             <Pressable
                               accessibilityRole="button"
@@ -1304,11 +1281,11 @@ export default function SignIn() {
               <View
                 style={{
                   width: "100%",
-                  maxWidth: FORM_COLUMN_WIDTH,
+                  maxWidth: wideLayout ? FORM_COLUMN_WIDTH : undefined,
                   alignSelf: "center",
-                  paddingHorizontal: 24,
+                  paddingHorizontal: wideLayout ? 24 : 20,
                   paddingTop: 12,
-                  paddingBottom: 6,
+                  paddingBottom: 10,
                 }}
               >
                 <SocialSignInButtons
@@ -1318,9 +1295,6 @@ export default function SignIn() {
                     setError(null);
                     dispatch({ type: "chooseEmail" });
                   }}
-                  onPasskey={
-                    passkeys ? () => void externalSignIn(() => signInWithPasskey(reset)) : undefined
-                  }
                   onPress={(providerId) => {
                     const provider = providers.find((item) => item.id === providerId);
                     if (provider) void startProvider(provider);
@@ -1356,43 +1330,13 @@ export default function SignIn() {
                   fontSize: 12,
                   textAlign: "center",
                   paddingHorizontal: 24,
-                  paddingTop: 6,
+                  paddingTop: 4,
+                  paddingBottom: 12,
                 }}
               >
                 {t`Secured by Jeenora Desk`}
               </Text>
             ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                custom
-                  ? t`Custom server ${ph({ host: displayApiHost(apiBase) })}`
-                  : t`Use a custom server`
-              }
-              hitSlop={{ bottom: 12 }}
-              onPress={() => router.push("/server")}
-              style={{
-                alignItems: "center",
-                paddingHorizontal: 24,
-                paddingBottom: 12,
-                paddingTop: 8,
-              }}
-            >
-              {custom ? (
-                <>
-                  <Text style={{ color: tokens.mutedForeground, fontSize: 12 }}>
-                    {t`Custom server`}
-                  </Text>
-                  <Text style={{ color: tokens.mutedForeground, fontSize: 13, marginTop: 2 }}>
-                    {displayApiHost(apiBase)}
-                  </Text>
-                </>
-              ) : (
-                <Text style={{ color: tokens.mutedForeground, fontSize: 13 }}>
-                  {t`Use a custom server`}
-                </Text>
-              )}
-            </Pressable>
           </View>
         </TouchableWithoutFeedback>
       </KeyboardAvoidingView>

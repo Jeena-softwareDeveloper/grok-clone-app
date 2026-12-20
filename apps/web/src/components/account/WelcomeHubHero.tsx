@@ -87,18 +87,11 @@ export function WelcomeHubHero() {
       <style>{`
         @keyframes jeenora-hub-float {
           0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-4.5px); }
+          50% { transform: translateY(-3px); }
         }
         @keyframes jeenora-hub-blink-glance {
-          0%, 12% { transform: translate(0px, 0px) scaleY(1); }
-          18%, 28% { transform: translate(-2.4px, -1.2px) scaleY(1); }
-          31% { transform: translate(-2.4px, -1.2px) scaleY(0.08); }
-          34%, 44% { transform: translate(2.4px, -1.2px) scaleY(1); }
-          52%, 62% { transform: translate(2.2px, 1px) scaleY(1); }
-          66% { transform: translate(0px, 0px) scaleY(0.08); }
-          69%, 73% { transform: translate(0px, 0px) scaleY(1); }
-          76% { transform: translate(0px, 0px) scaleY(0.08); }
-          79%, 100% { transform: translate(0px, 0px) scaleY(1); }
+          0%, 42%, 48%, 100% { transform: scaleY(1); }
+          45% { transform: scaleY(0.1); }
         }
         @keyframes jeenora-hub-orbit {
           from { transform: rotate(0deg); }
@@ -106,12 +99,12 @@ export function WelcomeHubHero() {
         }
         @media (prefers-reduced-motion: no-preference) {
           .jeenora-hub-mascot {
-            animation: jeenora-hub-float 2.9s ease-in-out infinite;
+            animation: jeenora-hub-float 3.2s ease-in-out infinite;
           }
           .jeenora-hub-mascot .jeenora-emblem-eyes {
             transform-box: fill-box;
             transform-origin: center;
-            animation: jeenora-hub-blink-glance 6.2s ease-in-out infinite;
+            animation: jeenora-hub-blink-glance 4.6s ease-in-out infinite;
           }
           .jeenora-hub-orbit {
             transform-origin: 174px 128px;
@@ -135,13 +128,7 @@ export function WelcomeHubHero() {
             strokeWidth="1.25"
             strokeDasharray="4 6"
           />
-          <circle
-            cx="174"
-            cy="128"
-            r="64"
-            className="fill-popover/75 stroke-border"
-            strokeWidth="1"
-          />
+          <circle cx="174" cy="128" r="64" fill="none" className="stroke-border" strokeWidth="1" />
           {BADGES.map((badge) => (
             <g key={badge.key}>
               <path
