@@ -270,11 +270,19 @@ describe("unconfigured dynamic billing provider", () => {
       $transaction: vi.fn(async (run: (tx: unknown) => Promise<unknown>) => run(prisma)),
     } as unknown as PrismaClient;
 
-    const billing = createBillingService({ prisma, provider, webOrigin: "https://app.example.com" });
+    const billing = createBillingService({
+      prisma,
+      provider,
+      webOrigin: "https://app.example.com",
+    });
     expect(billing.configured).toBe(false);
     expect(billing.providerId).toBeUndefined();
     expect(isBillingConfigured(billing)).toBe(false);
-    expect(isBillingConfigured({ status: vi.fn() } as unknown as ReturnType<typeof createBillingService>)).toBe(true);
+    expect(
+      isBillingConfigured({ status: vi.fn() } as unknown as ReturnType<
+        typeof createBillingService
+      >),
+    ).toBe(true);
 
     const status = await billing.status(actor);
     expect(status.access).toBe(true);

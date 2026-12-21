@@ -392,22 +392,8 @@ export default function Models() {
           </Text>
         ) : null}
         {me?.saasMode === "hosted_only" ? (
-          <SettingsGroup
-            label={t`Active AI model`}
-            footer={t`AI models run automatically on the platform default. No setup or model switching needed.`}
-          >
-            <SettingsRow
-              accessible
-              title={
-                me.hostedModels?.find(
-                  (entry) =>
-                    entry.provider === me.defaultProvider && entry.modelId === me.defaultModel,
-                )?.label ??
-                me.defaultModel ??
-                t`Hosted AI model`
-              }
-              value={t`Managed by admin`}
-            />
+          <SettingsGroup>
+            <SettingsRow accessible title={t`AI is included`} value={t`Ready`} />
           </SettingsGroup>
         ) : me ? (
           <>

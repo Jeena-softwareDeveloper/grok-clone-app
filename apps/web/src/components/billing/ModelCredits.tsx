@@ -40,6 +40,7 @@ import { ComputerUsage } from "./ComputerUsage";
 import type { CreditAmount } from "./PlanControls";
 import { ByokIntervalToggle, ByokTierSelect, CreditAmountSelect } from "./PlanControls";
 import { IncludedUsageMeter } from "./PlanUsage";
+import { PlatformTokensCard } from "./PlatformTokens";
 
 type TierOffer = NonNullable<BillingStatus["byokTiers"]>[number];
 
@@ -250,88 +251,92 @@ export function ModelCreditsSettings({
           ) : null}
         </SettingsCard>
       ) : null}
-      <SettingsCard>
-        <div className="flex items-center justify-between">
-          <SectionHeading variant="label">
-            {status.planUsage ? <Trans>AI usage</Trans> : <Trans>Available credits</Trans>}
-          </SectionHeading>
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label={t`Refresh credits`}
-            disabled={pending}
-            onClick={() => action(refresh)}
-          >
-            <RefreshCw />
-          </Button>
-        </div>
-        {status.planUsage ? (
-          <div className="mt-3">
-            <IncludedUsageMeter usage={status.planUsage} ending={status.cancelAtPeriodEnd} />
-          </div>
-        ) : (
-          <p className="mt-2 text-display font-medium tabular-nums">{balance}</p>
-        )}
-        {status.planUsage ? null : (
-          <p className="mt-2 text-body text-muted-foreground">
-            {status.funding === "byok" && !hostedOnly && freeUntil ? (
-              <Trans>Using your API key. Free plan ends {freeUntil}.</Trans>
-            ) : status.funding === "byok" && !hostedOnly ? (
-              <Trans>Using your API key</Trans>
-            ) : (
-              <Trans>Monthly credits expire at renewal. Top-ups do not expire.</Trans>
-            )}
-          </p>
-        )}
-        {status.canManage ? (
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            {freeUntil && tiers.length > 1 ? (
-              <ByokTierSelect
-                tiers={tiers}
-                interval={interval}
-                value={checkoutTier}
-                disabled={pending}
-                onChange={(offer) => setCheckoutTier(offer.tier)}
-              />
-            ) : null}
-            {freeUntil && checkoutMonthlyCents && checkoutAnnualCents ? (
-              <ByokIntervalToggle
-                monthlyCents={checkoutMonthlyCents}
-                annualCents={checkoutAnnualCents}
-                value={interval}
-                onChange={setByokInterval}
-              />
-            ) : null}
-            {freeUntil && checkoutPrice ? (
-              <Button
-                disabled={pending}
-                onClick={() =>
-                  action(async (client) => {
-                    const { url } = await client.billing.checkout({
-                      interval: checkoutAnnualPrice ? interval : "month",
-                      ...(checkoutOffer ? { tier: checkoutTier } : {}),
-                    });
-                    window.location.assign(url);
-                  })
-                }
-              >
-                <SubscribeLabel
-                  price={checkoutPrice}
-                  annualPrice={interval === "year" ? checkoutAnnualPrice : null}
-                />
-              </Button>
-            ) : null}
+      {status.platformTokens ? (
+        <PlatformTokensCard tokens={status.platformTokens} />
+      ) : (
+        <SettingsCard>
+          <div className="flex items-center justify-between">
+            <SectionHeading variant="label">
+              {status.planUsage ? <Trans>AI usage</Trans> : <Trans>Available credits</Trans>}
+            </SectionHeading>
             <Button
-              variant={freeUntil ? "secondary" : "default"}
-              disabled={!status.creditPurchasesEnabled}
-              onClick={() => setPurchaseOpen(true)}
+              size="icon"
+              variant="ghost"
+              aria-label={t`Refresh credits`}
+              disabled={pending}
+              onClick={() => action(refresh)}
             >
-              {status.planUsage ? <Trans>Add extra usage</Trans> : <Trans>Add credits</Trans>}
+              <RefreshCw />
             </Button>
           </div>
-        ) : null}
-      </SettingsCard>
-      {status.computerHoursLeft != null ? (
+          {status.planUsage ? (
+            <div className="mt-3">
+              <IncludedUsageMeter usage={status.planUsage} ending={status.cancelAtPeriodEnd} />
+            </div>
+          ) : (
+            <p className="mt-2 text-display font-medium tabular-nums">{balance}</p>
+          )}
+          {status.planUsage ? null : (
+            <p className="mt-2 text-body text-muted-foreground">
+              {status.funding === "byok" && !hostedOnly && freeUntil ? (
+                <Trans>Using your API key. Free plan ends {freeUntil}.</Trans>
+              ) : status.funding === "byok" && !hostedOnly ? (
+                <Trans>Using your API key</Trans>
+              ) : (
+                <Trans>Monthly credits expire at renewal. Top-ups do not expire.</Trans>
+              )}
+            </p>
+          )}
+          {status.canManage ? (
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {freeUntil && tiers.length > 1 ? (
+                <ByokTierSelect
+                  tiers={tiers}
+                  interval={interval}
+                  value={checkoutTier}
+                  disabled={pending}
+                  onChange={(offer) => setCheckoutTier(offer.tier)}
+                />
+              ) : null}
+              {freeUntil && checkoutMonthlyCents && checkoutAnnualCents ? (
+                <ByokIntervalToggle
+                  monthlyCents={checkoutMonthlyCents}
+                  annualCents={checkoutAnnualCents}
+                  value={interval}
+                  onChange={setByokInterval}
+                />
+              ) : null}
+              {freeUntil && checkoutPrice ? (
+                <Button
+                  disabled={pending}
+                  onClick={() =>
+                    action(async (client) => {
+                      const { url } = await client.billing.checkout({
+                        interval: checkoutAnnualPrice ? interval : "month",
+                        ...(checkoutOffer ? { tier: checkoutTier } : {}),
+                      });
+                      window.location.assign(url);
+                    })
+                  }
+                >
+                  <SubscribeLabel
+                    price={checkoutPrice}
+                    annualPrice={interval === "year" ? checkoutAnnualPrice : null}
+                  />
+                </Button>
+              ) : null}
+              <Button
+                variant={freeUntil ? "secondary" : "default"}
+                disabled={!status.creditPurchasesEnabled}
+                onClick={() => setPurchaseOpen(true)}
+              >
+                {status.planUsage ? <Trans>Add extra usage</Trans> : <Trans>Add credits</Trans>}
+              </Button>
+            </div>
+          ) : null}
+        </SettingsCard>
+      )}
+      {status.computerHoursLeft != null && !status.platformTokens ? (
         <SettingsCard>
           <SectionHeading variant="label">
             <Trans>Computer hours left</Trans>

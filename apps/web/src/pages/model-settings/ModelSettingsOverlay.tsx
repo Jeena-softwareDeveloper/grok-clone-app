@@ -412,35 +412,8 @@ export function ModelSettingsOverlay({
       {me?.saasMode === "hosted_only" ? (
         <SettingsCard data-testid="hosted-models-card">
           <SectionHeading>
-            <Trans>Active AI model</Trans>
+            <Trans>AI is included</Trans>
           </SectionHeading>
-          <p className="mt-1.5 text-body-sm text-muted-foreground">
-            <Trans>
-              AI models run automatically on the platform default. No setup or model switching
-              needed.
-            </Trans>
-          </p>
-          {(() => {
-            const matched = me.hostedModels?.find(
-              (entry) => entry.provider === me.defaultProvider && entry.modelId === me.defaultModel,
-            );
-            const activeLabel = matched?.label ?? me.defaultModel;
-            return activeLabel ? (
-              <div className="mt-4 flex items-center justify-between rounded-lg border border-border px-3 py-2.5 text-body-sm">
-                <div className="min-w-0">
-                  <span className="font-medium">{activeLabel}</span>
-                  {me.defaultProvider ? (
-                    <span className="ml-2 text-body-xs text-muted-foreground">
-                      ({me.defaultProvider})
-                    </span>
-                  ) : null}
-                </div>
-                <span className="text-body-xs text-muted-foreground">
-                  <Trans>Managed by admin</Trans>
-                </span>
-              </div>
-            ) : null;
-          })()}
         </SettingsCard>
       ) : me && !loading ? (
         <>

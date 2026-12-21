@@ -1,7 +1,8 @@
 import { ORPCError } from "@orpc/server";
 import type { AdminPlan, AdminPlanUpsert } from "@rakazo/contracts";
+import { platformTokensToMicros } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
-import { recordSecurityEvent, runAsSystem } from "@rakazo/db";
+import { currentPlatformTokenRates, recordSecurityEvent, runAsSystem } from "@rakazo/db";
 import { listActiveSaasPlans, saasPlanDto } from "../billing/saas-plans.js";
 
 export async function listAdminPlans(prisma: PrismaClient): Promise<AdminPlan[]> {
@@ -23,6 +24,7 @@ export async function upsertAdminPlan(
   actor: { userId: string; spaceId: string },
   input: AdminPlanUpsert,
 ): Promise<AdminPlan> {
+  const rate = await currentPlatformTokenRates(prisma);
   const saved = await runAsSystem("upsert admin SaaS plan", async () =>
     prisma.$transaction(async (tx) => {
       if (input.isDefaultStarter) {
@@ -41,8 +43,16 @@ export async function upsertAdminPlan(
           currency: input.currency.toLowerCase(),
           monthlyPriceMinor: input.monthlyPriceMinor ?? null,
           annualPriceMinor: input.annualPriceMinor ?? null,
-          includedCreditMicros: BigInt(input.includedCreditCents) * 10_000n,
-          computerAllowanceCents: input.computerAllowanceCents,
+          includedCreditMicros:
+            input.includedPlatformTokens !== undefined
+              ? platformTokensToMicros(input.includedPlatformTokens, rate.microsPerToken)
+              : BigInt(input.includedCreditCents) * 10_000n,
+          includedPlatformTokens:
+            input.includedPlatformTokens !== undefined
+              ? BigInt(input.includedPlatformTokens)
+              : null,
+          computerAllowanceCents:
+            input.includedPlatformTokens !== undefined ? 0 : input.computerAllowanceCents,
           computerSize: input.computerSize,
           providerPlanMonthlyId: input.providerPlanMonthlyId || null,
           providerPlanAnnualId: input.providerPlanAnnualId || null,
@@ -58,8 +68,16 @@ export async function upsertAdminPlan(
           currency: input.currency.toLowerCase(),
           monthlyPriceMinor: input.monthlyPriceMinor ?? null,
           annualPriceMinor: input.annualPriceMinor ?? null,
-          includedCreditMicros: BigInt(input.includedCreditCents) * 10_000n,
-          computerAllowanceCents: input.computerAllowanceCents,
+          includedCreditMicros:
+            input.includedPlatformTokens !== undefined
+              ? platformTokensToMicros(input.includedPlatformTokens, rate.microsPerToken)
+              : BigInt(input.includedCreditCents) * 10_000n,
+          includedPlatformTokens:
+            input.includedPlatformTokens !== undefined
+              ? BigInt(input.includedPlatformTokens)
+              : null,
+          computerAllowanceCents:
+            input.includedPlatformTokens !== undefined ? 0 : input.computerAllowanceCents,
           computerSize: input.computerSize,
           providerPlanMonthlyId: input.providerPlanMonthlyId || null,
           providerPlanAnnualId: input.providerPlanAnnualId || null,

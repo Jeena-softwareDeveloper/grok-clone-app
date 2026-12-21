@@ -10,6 +10,7 @@ import {
   FieldLabel,
   Input,
 } from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { MoreHorizontal } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { AuditLog } from "../../components/audit/AuditLog";
@@ -20,7 +21,7 @@ import {
   SettingsRow,
 } from "../../components/settings/SettingsRows";
 import { OrganizationMembersSettings } from "../../components/spaces/OrganizationMembersSettings";
-import { useQueryUserId, useSave } from "../../lib/query/query";
+import { useQueryUserId, useSave, useSpaceQueries } from "../../lib/query/query";
 import { clearSpaceSelection, rpc, selectSpace } from "../../lib/query/rpc";
 import { SpaceRpcProvider } from "../../lib/query/space-rpc";
 import { errorText } from "../../lib/query/user-error";
@@ -113,6 +114,9 @@ function OrganizationSettings({
 }) {
   const { t } = useLingui();
   const userId = useQueryUserId();
+  const queries = useSpaceQueries();
+  const me = useQuery(queries.me.queryOptions()).data;
+  const hostedOnly = me?.saasMode !== "byok";
   const nameId = useId();
   const [draft, setDraft] = useState(organization.name);
   const rename = useSave({
@@ -163,7 +167,7 @@ function OrganizationSettings({
       </SpaceRpcProvider>
     );
 
-  if (page === "models" && canManageOrganizationMembers(organization))
+  if (page === "models" && canManageOrganizationMembers(organization) && !hostedOnly)
     return (
       <SpaceRpcProvider spaceId={organization.defaultSpaceId}>
         <OrganizationModelsSettings onBack={() => onPageChange("main")} />
@@ -215,7 +219,7 @@ function OrganizationSettings({
             {inviteFirst ? <Trans>Invite people</Trans> : organization.memberCount}
           </span>
         </SettingsListRow>
-        {canManageOrganizationMembers(organization) && (
+        {canManageOrganizationMembers(organization) && !hostedOnly && (
           <SettingsListRow
             label={<Trans>Models</Trans>}
             onClick={() => onPageChange("models")}

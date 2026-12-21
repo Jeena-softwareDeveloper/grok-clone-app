@@ -23,6 +23,7 @@ import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 import { AdminLayout } from "./AdminShellPage";
+import { AdminTokenRates } from "./AdminTokenRates";
 
 export function AdminConfigPage() {
   const { t } = useLingui();
@@ -254,6 +255,8 @@ export function AdminConfigPage() {
               </div>
             </CardContent>
           </Card>
+
+          <AdminTokenRates />
 
           <FormActions>
             <Button

@@ -34,6 +34,7 @@ import {
   ApprovalModeRow,
   ApprovalRulesRow,
 } from "../../components/settings/approval-settings-rows";
+import { PlatformTokenRows } from "../../components/settings/platform-token-rows";
 import {
   SettingsGroup,
   SettingsRow,
@@ -119,6 +120,7 @@ export default function Account() {
   const [plans, setPlans] = useState<PlanLimits[]>([]);
   const [creditsUsd, setCreditsUsd] = useState<number | null>(null);
   const [planUsage, setPlanUsage] = useState<BillingStatus["planUsage"]>();
+  const [platformTokens, setPlatformTokens] = useState<BillingStatus["platformTokens"]>();
   const [planEnding, setPlanEnding] = useState(false);
   const [media, setMedia] = useState<BillingStatus["media"]>();
   // Messaging appears only on servers that have a chat app connected, as on web.
@@ -180,6 +182,7 @@ export default function Account() {
       .catch(() => undefined);
     void rpc("billing/status")
       .then((status) => {
+        setPlatformTokens(status.platformTokens);
         setPlanUsage(status.planUsage);
         setPlanEnding(status.cancelAtPeriodEnd);
         setCreditsUsd(status.planUsage ? null : modelCreditsUsd(status));
@@ -396,15 +399,22 @@ export default function Account() {
         contentInsetAdjustmentBehavior="automatic"
       >
         {focus === "usage" ? (
-          <>
-            <SettingsGroup>
-              {usageBlock}
-              {creditsRow}
-              {mediaRow}
-            </SettingsGroup>
-            {planGroups}
-            {usageModels}
-          </>
+          platformTokens ? (
+            <PlatformTokenRows tokens={platformTokens} />
+          ) : (
+            <>
+              <SettingsGroup>
+                {usageBlock}
+                {creditsRow}
+                {mediaRow}
+              </SettingsGroup>
+              {planGroups}
+              {usageModels}
+            </>
+          )
+        ) : null}
+        {focus !== "usage" && platformTokens ? (
+          <PlatformTokenRows tokens={platformTokens} compact />
         ) : null}
         <SettingsGroup>
           <RowMenu

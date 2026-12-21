@@ -1,7 +1,12 @@
 import type { MediaGenerationProvider } from "@rakazo/adapter-kit";
 import { MEDIA_ALLOWANCE_CENTS } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
-import { mediaAllowancePlan, mediaChargedMicros } from "@rakazo/db";
+import {
+  isHostedSaas,
+  mediaAllowancePlan,
+  mediaChargedMicros,
+  platformTokenUsage,
+} from "@rakazo/db";
 import type { HeldImage } from "./media-queued.js";
 import { queuedMediaMicros } from "./media-queued.js";
 import type { MediaSourceDeps, ResolvedMediaSource } from "./media-sources.js";
@@ -31,6 +36,18 @@ export async function mediaBalance(
     mediaChargedMicros(prisma, organizationId, plan.since),
     queuedMediaMicros(prisma, organizationId, heldBy),
   ]);
+  if (await isHostedSaas(prisma as unknown as Parameters<typeof isHostedSaas>[0])) {
+    const usage = await platformTokenUsage(
+      prisma as unknown as Parameters<typeof platformTokenUsage>[0],
+      organizationId,
+    );
+    const used = charged + queued;
+    return {
+      limitMicros: Math.max(0, Math.floor(usage.remainingMicros)) + used - queued,
+      usedMicros: used,
+      trial: false,
+    };
+  }
   return { limitMicros: plan.limitMicros, usedMicros: charged + queued, trial: plan.trial };
 }
 

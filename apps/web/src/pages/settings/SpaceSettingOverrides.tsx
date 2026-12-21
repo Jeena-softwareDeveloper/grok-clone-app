@@ -141,42 +141,44 @@ export function SpaceSettingOverrides({
   return (
     <div className="space-y-3">
       <SettingsGroup title={t`Settings for this Space`} data-testid="space-setting-overrides">
-        {settings.map(({ id, label, panel, resetConfirmation, busy }) => {
-          const custom = customized.includes(id);
-          return (
-            <div key={id} data-testid={`space-setting-${id}`}>
-              <SettingsRow
-                label={
-                  <>
-                    <p>{label}</p>
-                    {custom ? null : (
-                      <p className="text-body-sm text-muted-foreground">{t`Same as your account`}</p>
-                    )}
-                  </>
-                }
-                control={
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    aria-label={
-                      custom ? t`Use account settings for ${label}` : t`Customize ${label}`
-                    }
-                    disabled={override.pending || busy}
-                    onClick={() =>
-                      custom && resetConfirmation
-                        ? setConfirmingReset(id)
-                        : override.run({ setting: id, enabled: !custom })
-                    }
-                  >
-                    {custom ? t`Use account settings` : t`Customize`}
-                  </Button>
-                }
-              >
-                {custom ? <div className="pt-3">{panel()}</div> : null}
-              </SettingsRow>
-            </div>
-          );
-        })}
+        {settings
+          .filter(({ id }) => id !== "models")
+          .map(({ id, label, panel, resetConfirmation, busy }) => {
+            const custom = customized.includes(id);
+            return (
+              <div key={id} data-testid={`space-setting-${id}`}>
+                <SettingsRow
+                  label={
+                    <>
+                      <p>{label}</p>
+                      {custom ? null : (
+                        <p className="text-body-sm text-muted-foreground">{t`Same as your account`}</p>
+                      )}
+                    </>
+                  }
+                  control={
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label={
+                        custom ? t`Use account settings for ${label}` : t`Customize ${label}`
+                      }
+                      disabled={override.pending || busy}
+                      onClick={() =>
+                        custom && resetConfirmation
+                          ? setConfirmingReset(id)
+                          : override.run({ setting: id, enabled: !custom })
+                      }
+                    >
+                      {custom ? t`Use account settings` : t`Customize`}
+                    </Button>
+                  }
+                >
+                  {custom ? <div className="pt-3">{panel()}</div> : null}
+                </SettingsRow>
+              </div>
+            );
+          })}
         {ownsSpace && memory.data !== undefined ? (
           <MemoryProviderOverride customized={memory.data !== null} onBusyChange={setMemoryBusy} />
         ) : ownsSpace && memory.isError ? (

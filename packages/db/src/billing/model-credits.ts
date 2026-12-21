@@ -271,8 +271,15 @@ export async function reserveModelCredits(
     if (organization?.suspendedAt) throw new Error(MODEL_ACCESS_REQUIRED_RUN_ERROR);
     const withheldMicros = await prepareCreditLots(tx, organizationId, now);
     await expireCreditLots(tx, organizationId, now);
+    const { externalPlatformUsageMicros } = await import("./platform-tokens.js");
+    const externalMicros = BigInt(
+      await externalPlatformUsageMicros(tx as unknown as PrismaClient, organizationId, now),
+    );
     const reserved = await tx.modelCreditAccount.updateMany({
-      where: { organizationId, balanceMicros: { gte: amountMicros + withheldMicros } },
+      where: {
+        organizationId,
+        balanceMicros: { gte: amountMicros + withheldMicros + externalMicros },
+      },
       data: { balanceMicros: { decrement: amountMicros } },
     });
     if (reserved.count !== 1) throw new Error(MODEL_CREDITS_EXHAUSTED_ERROR);

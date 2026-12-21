@@ -11,8 +11,10 @@ import {
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, XIcon } from "lucide-react";
+import type { RefObject } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PlanUsage } from "../../components/billing/PlanUsage";
+import { PlatformTokensSummary, usePlatformTokens } from "../../components/billing/PlatformTokens";
 import {
   CloudComputerSizes,
   useCloudComputers,
@@ -52,6 +54,17 @@ import { SpacesSettingsPanel } from "./SpacesSettingsPanel";
 import { useSettingsNavItems } from "./settings-nav";
 import { UsageSettingsPanel } from "./UsageSettingsPanel";
 import { VoiceSettingsOverlay } from "./VoiceSettingsOverlay";
+
+function HostedUsage({ panelRef }: { panelRef?: RefObject<HTMLDivElement | null> }) {
+  const tokens = usePlatformTokens();
+  if (tokens) return null;
+  return (
+    <>
+      <PlanUsage />
+      <UsageSettingsPanel panelRef={panelRef} />
+    </>
+  );
+}
 
 export function SettingsOverlay({
   space,
@@ -418,6 +431,7 @@ export function SettingsOverlay({
                       : SETTINGS_CONTENT_WIDTH
                   }
                 >
+                  {section === "general" ? <PlatformTokensSummary /> : null}
                   {section === "general" ? (
                     <GeneralSettingsPanels
                       email={email}
@@ -474,8 +488,8 @@ export function SettingsOverlay({
                   ) : null}
                   {section === "usage" ? (
                     <>
-                      <PlanUsage />
-                      <UsageSettingsPanel panelRef={usageRef} />
+                      <PlatformTokensSummary />
+                      <HostedUsage />
                     </>
                   ) : null}
                   {section === "computer" ? (

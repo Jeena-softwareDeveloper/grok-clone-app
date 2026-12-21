@@ -35,7 +35,8 @@ import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 import { AdminLayout } from "./AdminShellPage";
-import { formatCreditCents, formatMinorMoney } from "./format";
+import { PlanMarginPreview } from "./AdminTokenRates";
+import { formatMinorMoney } from "./format";
 
 interface PlanDraft {
   id: string;
@@ -46,6 +47,7 @@ interface PlanDraft {
   monthlyPriceMajor: string;
   annualPriceMajor: string;
   includedCreditDollars: string;
+  includedPlatformTokens: string;
   computerAllowanceDollars: string;
   computerSize: ComputerSize;
   providerPlanMonthlyId: string;
@@ -66,6 +68,7 @@ function emptyDraft(): PlanDraft {
     monthlyPriceMajor: "499",
     annualPriceMajor: "4990",
     includedCreditDollars: "15",
+    includedPlatformTokens: "20000",
     computerAllowanceDollars: "5",
     computerSize: "standard",
     providerPlanMonthlyId: "",
@@ -87,6 +90,12 @@ function draftFromPlan(plan: AdminPlan): PlanDraft {
     monthlyPriceMajor: plan.monthlyPriceMinor !== null ? String(plan.monthlyPriceMinor / 100) : "",
     annualPriceMajor: plan.annualPriceMinor !== null ? String(plan.annualPriceMinor / 100) : "",
     includedCreditDollars: String(plan.includedCreditCents / 100),
+    includedPlatformTokens: String(
+      Math.round(
+        plan.includedPlatformTokens ??
+          plan.includedCreditCents * 10 + plan.computerAllowanceCents * 10,
+      ),
+    ),
     computerAllowanceDollars: String(plan.computerAllowanceCents / 100),
     computerSize: plan.computerSize,
     providerPlanMonthlyId: plan.providerPlanMonthlyId ?? "",
@@ -127,10 +136,8 @@ export function AdminPlansPage() {
           ? Math.round(Number(draft.annualPriceMajor) * 100)
           : null,
         includedCreditCents: Math.max(0, Math.round(Number(draft.includedCreditDollars) * 100)),
-        computerAllowanceCents: Math.max(
-          0,
-          Math.round(Number(draft.computerAllowanceDollars) * 100),
-        ),
+        includedPlatformTokens: Math.max(0, Math.round(Number(draft.includedPlatformTokens) || 0)),
+        computerAllowanceCents: 0,
         computerSize: draft.computerSize,
         providerPlanMonthlyId: draft.providerPlanMonthlyId.trim() || null,
         providerPlanAnnualId: draft.providerPlanAnnualId.trim() || null,
@@ -216,7 +223,7 @@ export function AdminPlansPage() {
                   <Trans>Annual</Trans>
                 </TableHead>
                 <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                  <Trans>AI Credits</Trans>
+                  <Trans>Included tokens</Trans>
                 </TableHead>
                 <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>Computer</Trans>
@@ -269,7 +276,11 @@ export function AdminPlansPage() {
                       : "—"}
                   </TableCell>
                   <TableCell className="font-medium text-slate-900 tabular-nums">
-                    {formatCreditCents(plan.includedCreditCents)}
+                    {Math.round(
+                      plan.includedPlatformTokens ??
+                        plan.includedCreditCents * 10 + plan.computerAllowanceCents * 10,
+                    ).toLocaleString()}{" "}
+                    <Trans>tokens</Trans>
                   </TableCell>
                   <TableCell className="text-slate-700">{plan.computerSize}</TableCell>
                   <TableCell>
@@ -453,38 +464,27 @@ export function AdminPlansPage() {
                 </Field>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor="plan-ai-credits">
-                    <Trans>Included AI credits ($ USD)</Trans>
-                  </FieldLabel>
-                  <Input
-                    id="plan-ai-credits"
-                    size="sm"
-                    type="number"
-                    step="0.50"
-                    value={editing.includedCreditDollars}
-                    onChange={(e) =>
-                      setEditing({ ...editing, includedCreditDollars: e.target.value })
-                    }
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="plan-comp-allowance">
-                    <Trans>Computer allowance ($ USD)</Trans>
-                  </FieldLabel>
-                  <Input
-                    id="plan-comp-allowance"
-                    size="sm"
-                    type="number"
-                    step="0.50"
-                    value={editing.computerAllowanceDollars}
-                    onChange={(e) =>
-                      setEditing({ ...editing, computerAllowanceDollars: e.target.value })
-                    }
-                  />
-                </Field>
-              </div>
+              <Field>
+                <FieldLabel htmlFor="plan-tokens">
+                  <Trans>Included platform tokens</Trans>
+                </FieldLabel>
+                <Input
+                  id="plan-tokens"
+                  size="sm"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={editing.includedPlatformTokens}
+                  onChange={(e) =>
+                    setEditing({ ...editing, includedPlatformTokens: e.target.value })
+                  }
+                />
+              </Field>
+              <PlanMarginPreview
+                priceMinor={Math.round(Number(editing.monthlyPriceMajor || 0) * 100)}
+                currency={editing.currency}
+                tokens={Number(editing.includedPlatformTokens) || 0}
+              />
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field>

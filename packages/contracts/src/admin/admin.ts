@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { ByokTierSchema, SaasPlanKindSchema, SaasPlanSummarySchema } from "../billing/billing.js";
+import { AdminCustomerTokenUsageSchema } from "../billing/platform-tokens.js";
 import { ComputerSizeSchema } from "../computers/computer.js";
 import { Id } from "../ids.js";
 
@@ -123,6 +124,7 @@ export const AdminCustomerDetailSchema = AdminCustomerRowSchema.extend({
       createdAt: z.string(),
     }),
   ),
+  tokenUsage: AdminCustomerTokenUsageSchema.optional(),
   recentCreditEntries: z.array(
     z.object({
       id: z.string(),
@@ -150,6 +152,7 @@ export const AdminPlanUpsertSchema = z.object({
   monthlyPriceMinor: z.number().int().nonnegative().nullable().optional(),
   annualPriceMinor: z.number().int().nonnegative().nullable().optional(),
   includedCreditCents: z.number().int().nonnegative().max(10_000_000).default(0),
+  includedPlatformTokens: z.number().int().nonnegative().max(10_000_000_000).optional(),
   computerAllowanceCents: z.number().int().nonnegative().max(10_000_000).default(0),
   computerSize: ComputerSizeSchema.default("standard"),
   providerPlanMonthlyId: z.string().trim().max(120).nullable().optional(),

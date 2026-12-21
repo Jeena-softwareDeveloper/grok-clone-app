@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { SettingsGroup } from "../settings/SettingsRows";
+import { formatPlatformTokens } from "./PlatformTokens";
 import { useBilling } from "./SubscriptionGate";
 
 const PLAN_LIMITS_INPUT = { includeUnavailable: true } as const;
@@ -40,9 +41,12 @@ function useFormatUsd() {
 
 /** What the account menu shows beside Usage, or null when there is nothing to watch. */
 export function useUsageHint(): string | null {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
+  const { status } = useBilling();
   const { plans, planUsage, creditsUsd } = usePlanUsage();
   const usd = useFormatUsd();
+  if (status?.platformTokens)
+    return t`${formatPlatformTokens(status.platformTokens.remainingTokens, i18n.locale)} tokens left`;
   if (planUsage) return t`${Math.round(planUsage.usedPercent)}% used`;
   const used = planUsagePercent(plans);
   if (used !== null) return t`${Math.round(Math.max(0, 100 - used))}% left`;
@@ -223,6 +227,8 @@ export function PlanUsageRows() {
 /** Settings > Usage; renders nothing for a member with no subscription or credits. */
 export function PlanUsage() {
   const { plans, planUsage, creditsUsd, media } = usePlanUsage();
+  const { status } = useBilling();
+  if (status?.platformTokens) return null;
   if (!plans.length && !planUsage && creditsUsd === null && !media) return null;
   return (
     <SettingsGroup className="mb-3">

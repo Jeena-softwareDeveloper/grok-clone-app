@@ -1183,7 +1183,7 @@ model DeploymentSettings {
   computerProvider                String?
   computerProviderCipher          String?
   /// "byok" | "hosted_only" (pure SaaS without user API keys)
-  saasMode                        String   @default("byok")
+  saasMode                        String   @default("hosted_only")
   /// Optional starter credit grant toggled by admin.
   freeTierEnabled                 Boolean  @default(false)
   starterCreditCents              Int      @default(200)
@@ -4208,6 +4208,8 @@ model SaasPlan {
   monthlyPriceMinor      Int?
   annualPriceMinor       Int?
   includedCreditMicros   BigInt   @default(0)
+  /// Platform tokens included by this plan. Null derives them from the included credit and computer allowance.
+  includedPlatformTokens BigInt?
   computerAllowanceCents Int      @default(0)
   computerSize           String   @default("standard")
   providerPlanMonthlyId  String?
@@ -4221,6 +4223,31 @@ model SaasPlan {
 
   @@index([active, sortOrder])
   @@map("saas_plans")
+}
+
+/// Versioned platform-token conversion and service rates. A new row applies only to usage after effectiveFrom.
+model PlatformTokenRate {
+  id                         String   @id @default(cuid())
+  effectiveFrom              DateTime
+  /// Cost in micro-dollars represented by one platform token.
+  microsPerToken             Int      @default(1000)
+  computerSmallHourMicros    Int      @default(25000)
+  computerStandardHourMicros Int      @default(50000)
+  computerLargeHourMicros    Int      @default(100000)
+  computerXlargeHourMicros   Int      @default(200000)
+  /// Null keeps the cost recorded for each model call.
+  llmInputMicrosPerMillion   Int?
+  llmOutputMicrosPerMillion  Int?
+  voiceMultiplier            Float    @default(1)
+  mediaMultiplier            Float    @default(1)
+  searchMultiplier           Float    @default(1)
+  razorpayFeePercent         Float    @default(2)
+  /// Rupees per US dollar, used to compare INR revenue with service costs recorded in USD.
+  usdToInr                   Float    @default(85)
+  createdAt                  DateTime @default(now())
+
+  @@index([effectiveFrom])
+  @@map("platform_token_rates")
 }
 
 /// Persisted payment and refund records across billing providers for fast admin queries and refunds.

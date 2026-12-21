@@ -16,6 +16,11 @@ import {
 import { getAdminDashboardSummary } from "../admin/dashboard.js";
 import { archiveAdminPlan, listAdminPlans, upsertAdminPlan } from "../admin/plans.js";
 import { executeAdminRefund, listAdminPayments, previewAdminRefund } from "../admin/refunds.js";
+import {
+  getAdminRevenueSplit,
+  getAdminTokenRates,
+  updateAdminTokenRates,
+} from "../admin/token-rates.js";
 import { requireAdmin } from "../auth/admins.js";
 import type { RouterContext } from "./context.js";
 
@@ -111,6 +116,22 @@ export function adminRoutes(ctx: RouterContext) {
         test: authed.admin.credentials.test.handler(async ({ context, input }) => {
           await requireAdmin(deps, context.actor.userId);
           return testAdminCredential(deps, input.id, context.signal);
+        }),
+      },
+      tokenRates: {
+        get: authed.admin.tokenRates.get.handler(async ({ context }) => {
+          await requireAdmin(deps, context.actor.userId);
+          return getAdminTokenRates(deps.prisma);
+        }),
+        update: authed.admin.tokenRates.update.handler(async ({ context, input }) => {
+          await requireAdmin(deps, context.actor.userId);
+          return updateAdminTokenRates(deps.prisma, context.actor, input);
+        }),
+      },
+      revenue: {
+        split: authed.admin.revenue.split.handler(async ({ context, input }) => {
+          await requireAdmin(deps, context.actor.userId);
+          return getAdminRevenueSplit(deps.prisma, input?.days ?? 30);
         }),
       },
       config: {

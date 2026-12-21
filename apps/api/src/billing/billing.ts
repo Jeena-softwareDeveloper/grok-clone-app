@@ -48,6 +48,7 @@ import {
   extendByokTrialCheckout,
   hasBillingAccess,
   hasModelAccess,
+  isHostedSaas,
   MICROS_PER_DOLLAR,
   monthlyCreditUsage,
   needsBillingPortal,
@@ -57,6 +58,7 @@ import {
   organizationSeatCount,
   ownedBillingAccounts,
   personalOrganizationIds,
+  platformTokenUsage,
   publishOrganizationChange,
   releaseByokTrialCheckout,
   releaseByokTrialCheckouts,
@@ -740,6 +742,16 @@ export function createBillingService(deps: {
                 ? "credits"
                 : null,
           balanceUsd: Number(credits.balanceMicros) / MICROS_PER_DOLLAR,
+          ...((await isHostedSaas(prisma))
+            ? {
+                platformTokens: await platformTokenUsage(prisma, organizationId).then((usage) => ({
+                  remainingTokens: usage.remainingTokens,
+                  usedTokens: usage.usedTokens,
+                  grantedTokens: usage.grantedTokens,
+                  usedByService: usage.usedByService,
+                })),
+              }
+            : {}),
           monthlyAmountCents: account?.creditAmountCents ?? null,
           ...(credits.mode === "credits" &&
             account?.creditAmountCents &&

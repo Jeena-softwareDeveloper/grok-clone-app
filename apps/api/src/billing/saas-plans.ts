@@ -1,9 +1,15 @@
 import { ORPCError } from "@orpc/server";
 import type { BillingProvider } from "@rakazo/adapter-kit";
 import type { ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
-import { ComputerSizeSchema, SaasPlanKindSchema } from "@rakazo/contracts";
+import { ComputerSizeSchema, platformTokensToMicros, SaasPlanKindSchema } from "@rakazo/contracts";
 import type { PrismaClient, SaasPlan } from "@rakazo/db";
-import { runAsSystem } from "@rakazo/db";
+import {
+  isHostedSaas,
+  loadPlatformTokenRates,
+  rateAt,
+  reconcileCreditPurchase,
+  runAsSystem,
+} from "@rakazo/db";
 
 const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
   {
@@ -82,6 +88,10 @@ export function saasPlanDto(row: SaasPlan): SaasPlanSummary {
     monthlyPriceMinor: row.monthlyPriceMinor,
     annualPriceMinor: row.annualPriceMinor,
     includedCreditCents: Number(row.includedCreditMicros / 10_000n),
+    includedPlatformTokens:
+      row.includedPlatformTokens !== null
+        ? Number(row.includedPlatformTokens)
+        : Number(row.includedCreditMicros + BigInt(row.computerAllowanceCents) * 10_000n) / 1000,
     computerAllowanceCents: row.computerAllowanceCents,
     computerSize: computerSize.success ? computerSize.data : "standard",
     providerPlanMonthlyId: row.providerPlanMonthlyId,
@@ -106,6 +116,7 @@ export async function listActiveSaasPlans(
   if (rows.length > 0) return rows.map(saasPlanDto);
   return DEFAULT_HOSTED_PLANS.map((plan) => ({
     ...plan,
+    includedPlatformTokens: plan.includedCreditCents * 10 + plan.computerAllowanceCents * 10,
     currency: fallbackCurrency.toLowerCase(),
   }));
 }
@@ -185,10 +196,75 @@ export async function syncCustomerPaymentRecords(
           refundedMinor: payment.refundedMinor,
           status: payment.status,
           ...(payment.refundId ? { refundId: payment.refundId } : {}),
+          ...(payment.planId ? { planId: payment.planId } : {}),
         },
       });
     }
   });
+  await grantSaasPlanTokens(prisma, organizationId);
+}
+
+/**
+ * Credits the plan's included platform tokens once for each captured SaaS payment, and lowers
+ * that grant when the payment is refunded. Credit packs already credited by purchase sync are skipped.
+ */
+async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string) {
+  if (!(await isHostedSaas(prisma))) return;
+  const payments = await runAsSystem("read SaaS payments for token grants", () =>
+    prisma.billingPaymentRecord.findMany({
+      where: {
+        organizationId,
+        status: { in: ["captured", "partially_refunded", "refunded"] },
+      },
+    }),
+  );
+  if (payments.length === 0) return;
+  const versions = await loadPlatformTokenRates(prisma);
+  for (const payment of payments) {
+    const purchase = await runAsSystem("check existing credit purchase", () =>
+      prisma.modelCreditEntry.findUnique({
+        where: { source: `purchase:${payment.providerPaymentId}` },
+        select: { id: true },
+      }),
+    );
+    if (purchase) continue;
+    let tokens = 0;
+    let plan = payment.planId
+      ? await findPlanForCheckout(prisma, payment.planId).catch(() => null)
+      : null;
+    if (!plan && payment.kind === "subscription") {
+      const plans = await listActiveSaasPlans(prisma);
+      plan =
+        plans.find(
+          (candidate) =>
+            candidate.kind === "subscription" &&
+            (candidate.monthlyPriceMinor === payment.amountMinor ||
+              candidate.annualPriceMinor === payment.amountMinor),
+        ) ?? null;
+    }
+    if (plan) {
+      tokens = plan.includedPlatformTokens ?? 0;
+      if (
+        plan.kind === "subscription" &&
+        plan.annualPriceMinor !== null &&
+        payment.amountMinor === plan.annualPriceMinor &&
+        plan.monthlyPriceMinor !== plan.annualPriceMinor
+      )
+        tokens *= 12;
+    }
+    if (tokens <= 0) continue;
+    const keptFraction =
+      payment.amountMinor > 0
+        ? Math.max(0, payment.amountMinor - payment.refundedMinor) / payment.amountMinor
+        : 0;
+    // Use the conversion in effect when the payment was made, so later rate changes keep the grant.
+    const paymentRate = rateAt(versions, payment.createdAt);
+    const amountMicros = platformTokensToMicros(tokens * keptFraction, paymentRate.microsPerToken);
+    await reconcileCreditPurchase(prisma, organizationId, {
+      id: `saas-payment:${payment.providerPaymentId}`,
+      amountCents: Math.round(Number(amountMicros) / 10_000),
+    });
+  }
 }
 
 export async function findPlanForCheckout(

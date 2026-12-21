@@ -26,6 +26,7 @@ import { computerUsageDetails, tierComputerDescription } from "@rakazo/i18n/comp
 import { useIsFocused, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, Share, StyleSheet } from "react-native";
+import { PlatformTokenRows } from "../../components/settings/platform-token-rows";
 import {
   SettingsGroup,
   SettingsRow,
@@ -284,7 +285,8 @@ export default function BillingScreen() {
           />
         ) : null}
       </SettingsGroup>
-      {status.computerHoursLeft != null ? (
+      {status.platformTokens ? <PlatformTokenRows tokens={status.platformTokens} /> : null}
+      {status.computerHoursLeft != null && !status.platformTokens ? (
         <SettingsGroup
           footer={
             endTrial
@@ -378,7 +380,7 @@ export default function BillingScreen() {
           />
         </SettingsGroup>
       ) : null}
-      {credits ? (
+      {credits && !status.platformTokens ? (
         <SettingsGroup
           label={status.planUsage ? t`AI usage` : t`Credits`}
           footer={

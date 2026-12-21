@@ -6,7 +6,13 @@ import {
   SANDBOX_SIZE_HOURLY_COST_MICROS,
 } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
-import { MICROS_PER_DOLLAR, sandboxAllowancePlan, sandboxRunHours } from "@rakazo/db";
+import {
+  isHostedSaas,
+  MICROS_PER_DOLLAR,
+  platformTokensExhausted,
+  sandboxAllowancePlan,
+  sandboxRunHours,
+} from "@rakazo/db";
 import { sandboxKindCapabilities } from "./sandbox-kind-capabilities.js";
 
 type AllowanceDeps = { prisma: PrismaClient; sandbox: SandboxProvider };
@@ -69,6 +75,9 @@ export async function sandboxAllowanceUsedUp(
     select: { organizationId: true },
   });
   if (!space) return false;
+  if (await isHostedSaas(deps.prisma)) {
+    return platformTokensExhausted(deps.prisma, space.organizationId);
+  }
   const allowance = await sandboxAllowance(deps, space.organizationId);
   return allowance !== null && allowance.usedMicros >= allowance.limitMicros;
 }

@@ -1,5 +1,10 @@
 import { oc } from "@orpc/contract";
 import * as z from "zod";
+import {
+  AdminRevenueSplitSchema,
+  AdminTokenRatesViewSchema,
+  PlatformTokenRatesSchema,
+} from "../billing/platform-tokens.js";
 import { Id } from "../ids.js";
 import {
   AdminConfigSchema,
@@ -121,6 +126,15 @@ export const adminRpc = {
     config: {
       get: oc.output(AdminConfigSchema),
       update: oc.input(AdminConfigUpdateSchema).output(AdminConfigSchema),
+    },
+    tokenRates: {
+      get: oc.output(AdminTokenRatesViewSchema),
+      update: oc.input(PlatformTokenRatesSchema).output(AdminTokenRatesViewSchema),
+    },
+    revenue: {
+      split: oc
+        .input(z.object({ days: z.number().int().min(1).max(366).optional() }).optional())
+        .output(AdminRevenueSplitSchema),
     },
   },
 };

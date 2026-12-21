@@ -32,6 +32,7 @@ import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 import { AdminLayout } from "./AdminShellPage";
+import { AdminRevenueSplit } from "./AdminTokenRates";
 import { formatCreditCents, formatMinorMoney, formatShortDate } from "./format";
 
 export function AdminRefundsPage() {
@@ -131,6 +132,8 @@ export function AdminRefundsPage() {
             />
           </div>
         </div>
+
+        <AdminRevenueSplit />
 
         {isLoading ? (
           <div className="flex justify-center py-12">

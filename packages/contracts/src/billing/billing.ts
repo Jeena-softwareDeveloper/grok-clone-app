@@ -1,6 +1,7 @@
 import * as z from "zod";
 import type { ComputerSize, DevSandboxSize } from "../computers/computer.js";
 import { ComputerSizeSchema } from "../computers/computer.js";
+import { PlatformTokenBalanceSchema } from "./platform-tokens.js";
 
 export const MODEL_CREDIT_AMOUNTS = [2000, 5000, 10000, 20000] as const;
 /** Amounts no longer offered that existing purchases and subscriptions may still carry. */
@@ -245,6 +246,8 @@ export const BillingStatusSchema = z.object({
   hasCustomer: z.boolean(),
   /** Computer hours left in the current allowance period; absent when computers have no limit. */
   computerHoursLeft: z.number().nonnegative().nullable().optional(),
+  /** Shared platform-token balance in hosted SaaS, covering LLM, computers, voice and media. */
+  platformTokens: PlatformTokenBalanceSchema.optional(),
   /** Hours are counted at the Standard size's rate; larger sizes use them faster. */
   standardComputerHours: z.literal(true).optional(),
   /** Next allowance renewal, distinct from a yearly subscription payment. */
@@ -377,6 +380,7 @@ export const SaasPlanSummarySchema = z.object({
   monthlyPriceMinor: z.number().int().nonnegative().nullable(),
   annualPriceMinor: z.number().int().nonnegative().nullable(),
   includedCreditCents: z.number().int().nonnegative(),
+  includedPlatformTokens: z.number().nonnegative().optional(),
   computerAllowanceCents: z.number().int().nonnegative(),
   computerSize: ComputerSizeSchema,
   providerPlanMonthlyId: z.string().nullable(),
