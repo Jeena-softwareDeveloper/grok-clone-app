@@ -688,7 +688,7 @@ export class KubernetesSandboxProvider extends ImageComputerSandbox {
               }
               // Frames can arrive before `exec` resolves. Catch up if they already filled the queue.
               if (channel.stdoutPaused) connected.pause();
-              connected.onclose = (event) => {
+              connected.onclose = (event?: { code?: number; reason?: string }) => {
                 if (channel.done || terminalCode !== undefined) return;
                 if (stderr && !stderr.destroyed && !stderr.writableEnded) {
                   const code = event?.code === undefined ? "" : ` (close code ${event.code})`;
@@ -699,7 +699,7 @@ export class KubernetesSandboxProvider extends ImageComputerSandbox {
                 }
                 finishWhenFlushed(1, false);
               };
-              connected.onerror = (event) => fail(execSocketError(event));
+              connected.onerror = (event: unknown) => fail(execSocketError(event));
               if (stdin && stdinSink) {
                 releaseStdin = pumpExecStdin(stdin, stdinSink, connected, () => channel.done, fail);
               }

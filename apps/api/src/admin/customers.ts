@@ -369,6 +369,15 @@ export async function getAdminCustomerDetail(
         remainingTokens: usage.remainingTokens,
         paidMinor: netPaidMinor(org.paymentRecords, currency),
         serviceCostUsd: usage.costUsd,
+        currency: usage.currency,
+        serviceCostMinor: {
+          llm: Math.round(usage.costInCurrency.llm * 100),
+          computer: Math.round(usage.costInCurrency.computer * 100),
+          voice: Math.round(usage.costInCurrency.voice * 100),
+          media: Math.round(usage.costInCurrency.media * 100),
+          integrations: Math.round(usage.costInCurrency.integrations * 100),
+        },
+        platformFeeMinor: Math.round(usage.platformFeeInCurrency * 100),
       })),
       recentCreditEntries: creditEntries.map((entry) => ({
         id: entry.id,

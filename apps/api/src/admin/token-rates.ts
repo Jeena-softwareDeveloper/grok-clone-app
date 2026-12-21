@@ -1,17 +1,165 @@
-import type { AdminRevenueSplit, AdminTokenRatesView, PlatformTokenRates } from "@rakazo/contracts";
-import { microsToPlatformTokens } from "@rakazo/contracts";
+import type {
+  AdminRevenueSplit,
+  AdminTokenRatesView,
+  PlatformTokenRates,
+  ProviderServiceView,
+} from "@rakazo/contracts";
+import {
+  microsToCurrency,
+  microsToPlatformTokens,
+  usdToCurrencyRate,
+  withPlatformFee,
+} from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import {
+  billingCurrency,
   currentPlatformTokenRates,
   platformServiceCosts,
   recordSecurityEvent,
   runAsSystem,
 } from "@rakazo/db";
+import { readConnectedProviderPrices } from "./provider-prices.js";
 
-function view(rate: PlatformTokenRates & { effectiveFrom: Date }): AdminTokenRatesView {
+type RateVersion = PlatformTokenRates & { effectiveFrom: Date };
+
+function comparablePrices(prices: PlatformTokenRates["providerPrices"]) {
+  return JSON.stringify(prices ?? {}, (key, value) => (key === "checkedAt" ? undefined : value));
+}
+
+/** Saves a new rate version when connected provider prices changed, so earlier usage keeps its price. */
+async function refreshProviderPrices(prisma: PrismaClient, current: RateVersion) {
+  let prices: PlatformTokenRates["providerPrices"];
+  try {
+    prices = await readConnectedProviderPrices(prisma);
+  } catch {
+    return current;
+  }
+  if (comparablePrices(prices) === comparablePrices(current.providerPrices)) return current;
+  const effectiveFrom = new Date();
+  const { effectiveFrom: _previous, ...stored } = current;
+  const next = { ...stored, providerPrices: prices };
+  try {
+    await runAsSystem("save provider prices for platform tokens", () =>
+      prisma.platformTokenRate.create({
+        data: {
+          ...next,
+          usdExchangeRates: next.usdExchangeRates ?? {},
+          providerPrices: prices ?? {},
+          manualPrices: next.manualPrices ?? {},
+          platformFeePercent: next.platformFeePercent ?? 0,
+          effectiveFrom,
+        },
+      }),
+    );
+  } catch {
+    return current;
+  }
+  return { ...next, effectiveFrom };
+}
+
+function serviceViews(rate: PlatformTokenRates, currency: string): ProviderServiceView[] {
+  const exchange = usdToCurrencyRate(currency, rate);
+  const prices = rate.providerPrices ?? {};
+  const manual = rate.manualPrices ?? {};
+  const fee = rate.platformFeePercent ?? 0;
+  const views: ProviderServiceView[] = [];
+  const view = (
+    item: Omit<ProviderServiceView, "price" | "tokens" | "manual">,
+    micros: number | null,
+    manualKey: string,
+  ) => {
+    const manualPrice = manual[manualKey];
+    const used = micros ?? manualPrice ?? null;
+    views.push({
+      ...item,
+      price: used === null ? null : microsToCurrency(used, exchange),
+      tokens:
+        used === null
+          ? null
+          : microsToPlatformTokens(withPlatformFee(used, fee), rate.microsPerToken),
+      manual: micros === null && manualPrice !== undefined,
+    });
+  };
+
+  const model = prices.model;
+  if (model) {
+    view(
+      {
+        key: "model:input",
+        category: "model",
+        name: model.label,
+        unit: "1M input tokens",
+        source: model.source,
+        checkedAt: model.checkedAt,
+      },
+      model.inputMicrosPerMillion,
+      "model:input",
+    );
+    view(
+      {
+        key: "model:output",
+        category: "model",
+        name: model.label,
+        unit: "1M output tokens",
+        source: model.source,
+        checkedAt: model.checkedAt,
+      },
+      model.outputMicrosPerMillion,
+      "model:output",
+    );
+  }
+  const computer = prices.computer;
+  if (computer) {
+    view(
+      {
+        key: "computer",
+        category: "computer",
+        name: computer.label,
+        unit: "1 hour",
+        source: computer.source,
+        checkedAt: computer.checkedAt,
+      },
+      computer.hourMicros,
+      "computer",
+    );
+  }
+  for (const integration of prices.integrations ?? []) {
+    view(
+      {
+        key: `integration:${integration.provider}`,
+        category: "integration",
+        name: integration.label,
+        unit: "1 tool call",
+        source: integration.source,
+        checkedAt: integration.checkedAt,
+      },
+      integration.microsPerCall,
+      `integration:${integration.provider}`,
+    );
+  }
+  for (const other of prices.other ?? []) {
+    view(
+      {
+        key: other.key,
+        category: other.category,
+        name: other.label,
+        unit: "recorded usage",
+        source: "Recorded usage cost",
+        checkedAt: null,
+      },
+      null,
+      other.key,
+    );
+  }
+  return views;
+}
+
+function view(rate: RateVersion, currency: string): AdminTokenRatesView {
   return {
     ...rate,
     effectiveFrom: rate.effectiveFrom.toISOString(),
+    billingCurrency: currency,
+    exchangeRate: usdToCurrencyRate(currency, rate),
     preview: {
       computerStandardHourTokens: microsToPlatformTokens(
         rate.computerStandardHourMicros,
@@ -30,12 +178,17 @@ function view(rate: PlatformTokenRates & { effectiveFrom: Date }): AdminTokenRat
           ? null
           : microsToPlatformTokens(rate.llmOutputMicrosPerMillion, rate.microsPerToken),
     },
+    services: serviceViews(rate, currency),
   };
 }
 
 export async function getAdminTokenRates(prisma: PrismaClient): Promise<AdminTokenRatesView> {
-  const { effectiveFrom, ...rates } = await currentPlatformTokenRates(prisma);
-  return view({ ...rates, effectiveFrom });
+  const [loaded, currency] = await Promise.all([
+    currentPlatformTokenRates(prisma),
+    billingCurrency(prisma),
+  ]);
+  const current = await refreshProviderPrices(prisma, loaded);
+  return view(current, currency);
 }
 
 export async function updateAdminTokenRates(
@@ -44,8 +197,28 @@ export async function updateAdminTokenRates(
   input: PlatformTokenRates,
 ): Promise<AdminTokenRatesView> {
   const effectiveFrom = new Date();
+  const [previous, currency] = await Promise.all([
+    currentPlatformTokenRates(prisma),
+    billingCurrency(prisma),
+  ]);
+  const saved: PlatformTokenRates = {
+    ...input,
+    usdExchangeRates: input.usdExchangeRates ?? previous.usdExchangeRates ?? {},
+    platformFeePercent: input.platformFeePercent ?? previous.platformFeePercent ?? 0,
+    providerPrices: input.providerPrices ?? previous.providerPrices ?? {},
+    manualPrices: input.manualPrices ?? previous.manualPrices ?? {},
+  };
   await runAsSystem("save platform token rates", () =>
-    prisma.platformTokenRate.create({ data: { ...input, effectiveFrom } }),
+    prisma.platformTokenRate.create({
+      data: {
+        ...saved,
+        usdExchangeRates: saved.usdExchangeRates ?? {},
+        providerPrices: saved.providerPrices ?? {},
+        manualPrices: saved.manualPrices ?? {},
+        platformFeePercent: saved.platformFeePercent ?? 0,
+        effectiveFrom,
+      },
+    }),
   );
   await recordSecurityEvent({
     type: "deployment.settings.changed",
@@ -53,7 +226,7 @@ export async function updateAdminTokenRates(
     spaceId: actor.spaceId,
     metadata: { action: "admin.tokenRates.update" },
   });
-  return view({ ...input, effectiveFrom });
+  return view({ ...saved, effectiveFrom }, currency);
 }
 
 export async function getAdminRevenueSplit(
@@ -62,13 +235,8 @@ export async function getAdminRevenueSplit(
 ): Promise<AdminRevenueSplit> {
   const now = new Date();
   const since = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-  const [settings, payments, costs, rate] = await Promise.all([
-    runAsSystem("read billing currency for revenue split", () =>
-      prisma.deploymentSettings.findUnique({
-        where: { id: "default" },
-        select: { billingCurrency: true },
-      }),
-    ),
+  const [currency, payments, costs, rate] = await Promise.all([
+    billingCurrency(prisma),
     runAsSystem("read payments for revenue split", () =>
       prisma.billingPaymentRecord.findMany({
         where: {
@@ -81,27 +249,25 @@ export async function getAdminRevenueSplit(
     platformServiceCosts(prisma, since, now),
     currentPlatformTokenRates(prisma, now),
   ]);
-  const currency = (settings?.billingCurrency ?? "inr").toLowerCase();
   const matching = payments.filter((payment) => payment.currency.toLowerCase() === currency);
   const collectedMinor = matching.reduce((sum, payment) => sum + payment.amountMinor, 0);
   const refundedMinor = matching.reduce((sum, payment) => sum + payment.refundedMinor, 0);
   const netRevenueMinor = collectedMinor - refundedMinor;
   const paymentFeesMinor = Math.round((netRevenueMinor * rate.razorpayFeePercent) / 100);
-  const toMinor = (usd: number) => {
-    const major = currency === "usd" ? usd : currency === "inr" ? usd * rate.usdToInr : usd;
-    return Math.round(major * 100);
-  };
+  const toMinor = (amount: number) => Math.round(amount * 100);
   const serviceCostsMinor = {
-    llm: toMinor(costs.llm),
-    computer: toMinor(costs.computer),
-    voice: toMinor(costs.voice),
-    media: toMinor(costs.media),
+    llm: toMinor(costs.inCurrency.llm),
+    computer: toMinor(costs.inCurrency.computer),
+    voice: toMinor(costs.inCurrency.voice),
+    media: toMinor(costs.inCurrency.media),
+    integrations: toMinor(costs.inCurrency.integrations),
   };
   const serviceCostMinor =
     serviceCostsMinor.llm +
     serviceCostsMinor.computer +
     serviceCostsMinor.voice +
-    serviceCostsMinor.media;
+    serviceCostsMinor.media +
+    serviceCostsMinor.integrations;
   return {
     currency,
     collectedMinor,
@@ -110,8 +276,11 @@ export async function getAdminRevenueSplit(
     paymentFeesMinor,
     serviceCostsMinor,
     serviceCostMinor,
+    platformFeeMinor: toMinor(costs.platformFeeInCurrency),
+    platformFeePercent: rate.platformFeePercent ?? 0,
     marginMinor: netRevenueMinor - paymentFeesMinor - serviceCostMinor,
     usdToInr: rate.usdToInr,
+    exchangeRate: usdToCurrencyRate(currency, rate),
     feePercent: rate.razorpayFeePercent,
   };
 }

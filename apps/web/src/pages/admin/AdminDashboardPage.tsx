@@ -16,7 +16,8 @@ import { Notice } from "../../components/Notice";
 import { useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 import { AdminLayout, AdminStatCard } from "./AdminShellPage";
-import { formatCreditCents, formatMinorMoney, formatShortDate } from "./format";
+import { useAdminBillingCurrency } from "./billing-currency";
+import { formatMinorMoney, formatShortDate } from "./format";
 
 function statusTone(status: string): "default" | "secondary" | "destructive" | "outline" {
   if (status === "paid" || status === "captured") return "default";
@@ -26,6 +27,7 @@ function statusTone(status: string): "default" | "secondary" | "destructive" | "
 
 export function AdminDashboardPage() {
   const { t } = useLingui();
+  const formatCreditCents = useAdminBillingCurrency().creditMoney;
   const queries = useSpaceQueries();
   const { data, isLoading, error } = useQuery(queries.admin.dashboard.summary.queryOptions());
 

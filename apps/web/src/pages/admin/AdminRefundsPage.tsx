@@ -33,10 +33,12 @@ import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 import { AdminLayout } from "./AdminShellPage";
 import { AdminRevenueSplit } from "./AdminTokenRates";
-import { formatCreditCents, formatMinorMoney, formatShortDate } from "./format";
+import { useAdminBillingCurrency } from "./billing-currency";
+import { formatMinorMoney, formatShortDate } from "./format";
 
 export function AdminRefundsPage() {
   const { t } = useLingui();
+  const formatCreditCents = useAdminBillingCurrency().creditMoney;
   const queries = useSpaceQueries();
   const queryClient = useQueryClient();
 

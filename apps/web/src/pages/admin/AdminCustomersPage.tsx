@@ -40,7 +40,8 @@ import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 import { AdminLayout, AdminStatCard } from "./AdminShellPage";
-import { formatCreditCents, formatMinorMoney, formatShortDate } from "./format";
+import { useAdminBillingCurrency } from "./billing-currency";
+import { formatMinorMoney, formatShortDate } from "./format";
 
 const FILTERS: readonly AdminCustomerFilter[] = [
   "all",
@@ -96,7 +97,7 @@ export function AdminCustomersPage() {
   const [search, setSearch] = useState("");
   const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
 
-  const [creditDeltaDollars, setCreditDeltaDollars] = useState("5.00");
+  const [creditDelta, setCreditDelta] = useState<string | null>(null);
   const [creditReason, setCreditReason] = useState("");
   const [grantTier, setGrantTier] = useState<ByokTier>("standard");
   const [grantMonths, setGrantMonths] = useState("1");
@@ -105,6 +106,11 @@ export function AdminCustomersPage() {
 
   const summaryQuery = useQuery(queries.admin.dashboard.summary.queryOptions());
   const summary = summaryQuery.data;
+  const billing = useAdminBillingCurrency();
+  const formatCreditCents = billing.creditMoney;
+  const creditDeltaValue =
+    creditDelta ?? (billing.loaded ? String(Number(billing.fromUsdCents(500).toFixed(2))) : "");
+  const currencyCode = billing.currency.toUpperCase();
 
   const {
     data: customers,
@@ -141,7 +147,7 @@ export function AdminCustomersPage() {
     stale,
     save: async (_input, rpc) => {
       if (!selectedOrgId) return;
-      const cents = Math.round(Number(creditDeltaDollars) * 100);
+      const cents = billing.toUsdCents(Number(creditDeltaValue));
       if (!Number.isFinite(cents) || cents === 0) {
         throw new Error(t`Enter a non-zero credit adjustment amount.`);
       }
@@ -485,15 +491,15 @@ export function AdminCustomersPage() {
                     </div>
                     <Field>
                       <FieldLabel htmlFor="admin-credit-delta">
-                        <Trans>Amount (USD, use negative to deduct)</Trans>
+                        <Trans>Amount ({currencyCode}, use negative to deduct)</Trans>
                       </FieldLabel>
                       <Input
                         id="admin-credit-delta"
                         size="sm"
                         type="number"
                         step="0.50"
-                        value={creditDeltaDollars}
-                        onChange={(e) => setCreditDeltaDollars(e.target.value)}
+                        value={creditDeltaValue}
+                        onChange={(e) => setCreditDelta(e.target.value)}
                       />
                     </Field>
                     <Field>
@@ -618,22 +624,36 @@ export function AdminCustomersPage() {
                         t`Remaining tokens`,
                         Math.round(detailQuery.data.tokenUsage.remainingTokens).toLocaleString(),
                       ],
-                      [
-                        t`LLM cost`,
-                        `$${detailQuery.data.tokenUsage.serviceCostUsd.llm.toFixed(2)}`,
-                      ],
-                      [
-                        t`Cloud computer cost`,
-                        `$${detailQuery.data.tokenUsage.serviceCostUsd.computer.toFixed(2)}`,
-                      ],
-                      [
-                        t`Voice cost`,
-                        `$${detailQuery.data.tokenUsage.serviceCostUsd.voice.toFixed(2)}`,
-                      ],
-                      [
-                        t`Image and video cost`,
-                        `$${detailQuery.data.tokenUsage.serviceCostUsd.media.toFixed(2)}`,
-                      ],
+                      ...(["llm", "computer", "voice", "media", "integrations"] as const).map(
+                        (service) => {
+                          const usage = detailQuery.data!.tokenUsage!;
+                          const labels = {
+                            llm: t`LLM cost`,
+                            computer: t`Cloud computer cost`,
+                            voice: t`Voice cost`,
+                            media: t`Image and video cost`,
+                            integrations: t`Integration cost`,
+                          };
+                          const currency = usage.currency ?? billing.currency;
+                          const minor =
+                            usage.serviceCostMinor?.[service] ??
+                            Math.round(
+                              (usage.serviceCostUsd[service] ?? 0) * 100 * billing.exchangeRate,
+                            );
+                          return [labels[service], formatMinorMoney(minor, currency)];
+                        },
+                      ),
+                      ...(detailQuery.data.tokenUsage.platformFeeMinor
+                        ? [
+                            [
+                              t`Platform fee`,
+                              formatMinorMoney(
+                                detailQuery.data.tokenUsage.platformFeeMinor,
+                                detailQuery.data.tokenUsage.currency ?? billing.currency,
+                              ),
+                            ],
+                          ]
+                        : []),
                     ].map(([label, value]) => (
                       <div key={label} className="rounded-lg border px-3 py-2">
                         <dt className="text-body-xs text-muted-foreground">{label}</dt>

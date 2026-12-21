@@ -24,6 +24,7 @@ import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 import { AdminLayout } from "./AdminShellPage";
 import { AdminTokenRates } from "./AdminTokenRates";
+import { useAdminBillingCurrency } from "./billing-currency";
 
 export function AdminConfigPage() {
   const { t } = useLingui();
@@ -34,7 +35,13 @@ export function AdminConfigPage() {
 
   const [saasMode, setSaasMode] = useState<"byok" | "hosted_only">("hosted_only");
   const [freeTierEnabled, setFreeTierEnabled] = useState(false);
-  const [starterCreditDollars, setStarterCreditDollars] = useState("2.00");
+  const [starterCreditAmount, setStarterCreditAmount] = useState<string | null>(null);
+  const billing = useAdminBillingCurrency();
+  const starterCreditValue =
+    starterCreditAmount ??
+    (data && billing.loaded
+      ? String(Number(billing.fromUsdCents(data.starterCreditCents).toFixed(2)))
+      : "");
   const [starterRefreshMonthly, setStarterRefreshMonthly] = useState(false);
   const [billingProvider, setBillingProvider] = useState<string>("none");
   const [billingCurrency, setBillingCurrency] = useState("inr");
@@ -45,7 +52,7 @@ export function AdminConfigPage() {
     if (!data) return;
     setSaasMode(data.saasMode);
     setFreeTierEnabled(data.freeTierEnabled);
-    setStarterCreditDollars((data.starterCreditCents / 100).toFixed(2));
+    setStarterCreditAmount(null);
     setStarterRefreshMonthly(data.starterRefreshMonthly);
     setBillingProvider(data.billingProvider ?? "none");
     setBillingCurrency(data.billingCurrency);
@@ -62,6 +69,7 @@ export function AdminConfigPage() {
         queryClient.invalidateQueries({ queryKey: queries.admin.config.get.queryKey() }),
         queryClient.invalidateQueries({ queryKey: queries.admin.dashboard.summary.queryKey() }),
         queryClient.invalidateQueries({ queryKey: queries.me.queryKey() }),
+        queryClient.invalidateQueries({ queryKey: ["admin"] }),
       ]);
     },
   });
@@ -71,7 +79,12 @@ export function AdminConfigPage() {
     saveConfig.run({
       saasMode,
       freeTierEnabled,
-      starterCreditCents: Math.max(0, Math.round(Number(starterCreditDollars) * 100)),
+      starterCreditCents: Math.max(
+        0,
+        starterCreditAmount === null && data
+          ? data.starterCreditCents
+          : billing.toUsdCents(Number(starterCreditValue) || 0),
+      ),
       starterRefreshMonthly,
       billingProvider: billingProvider === "none" ? null : billingProvider,
       billingCurrency,
@@ -154,15 +167,15 @@ export function AdminConfigPage() {
                 <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
                   <Field>
                     <FieldLabel htmlFor="starter-credits">
-                      <Trans>Starter credit wallet ($ USD)</Trans>
+                      <Trans>Starter credit wallet ({billing.currency.toUpperCase()})</Trans>
                     </FieldLabel>
                     <Input
                       id="starter-credits"
                       size="sm"
                       type="number"
                       step="0.50"
-                      value={starterCreditDollars}
-                      onChange={(e) => setStarterCreditDollars(e.target.value)}
+                      value={starterCreditValue}
+                      onChange={(e) => setStarterCreditAmount(e.target.value)}
                     />
                   </Field>
                   <Field

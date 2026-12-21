@@ -36,6 +36,7 @@ import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 import { AdminLayout } from "./AdminShellPage";
 import { PlanMarginPreview } from "./AdminTokenRates";
+import { useAdminBillingCurrency } from "./billing-currency";
 import { formatMinorMoney } from "./format";
 
 interface PlanDraft {
@@ -58,13 +59,13 @@ interface PlanDraft {
   isDefaultStarter: boolean;
 }
 
-function emptyDraft(): PlanDraft {
+function emptyDraft(currency: string): PlanDraft {
   return {
     id: "",
     name: "",
     description: "",
     kind: "subscription",
-    currency: "inr",
+    currency,
     monthlyPriceMajor: "499",
     annualPriceMajor: "4990",
     includedCreditDollars: "15",
@@ -114,6 +115,10 @@ export function AdminPlansPage() {
 
   const [editing, setEditing] = useState<PlanDraft | null>(null);
   const [archivingId, setArchivingId] = useState<string | null>(null);
+  const billing = useAdminBillingCurrency();
+  const currencyOptions = [
+    ...new Set(["inr", "usd", "eur", billing.currency, editing?.currency ?? billing.currency]),
+  ].map((value) => ({ value, label: value.toUpperCase() }));
 
   const { data: plans, isLoading, error } = useQuery(queries.admin.plans.list.queryOptions());
 
@@ -178,7 +183,7 @@ export function AdminPlansPage() {
         <Button
           size="sm"
           className="rounded-lg bg-orange-600 text-white hover:bg-orange-700"
-          onClick={() => setEditing(emptyDraft())}
+          onClick={() => setEditing(emptyDraft(billing.currency))}
         >
           <Plus className="size-4" aria-hidden />
           <Trans>New plan</Trans>
@@ -409,11 +414,7 @@ export function AdminPlansPage() {
                     size="sm"
                     value={editing.currency}
                     onValueChange={(v) => setEditing({ ...editing, currency: v })}
-                    options={[
-                      { value: "inr", label: "INR" },
-                      { value: "usd", label: "USD" },
-                      { value: "eur", label: "EUR" },
-                    ]}
+                    options={currencyOptions}
                   />
                 </Field>
                 <Field>

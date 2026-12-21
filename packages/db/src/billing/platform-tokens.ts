@@ -1,8 +1,52 @@
 import type { PlatformTokenBalance, PlatformTokenRates } from "@rakazo/contracts";
-import { DEFAULT_PLATFORM_TOKEN_RATES } from "@rakazo/contracts";
+import {
+  DEFAULT_PLATFORM_TOKEN_RATES,
+  PlatformTokenRatesSchema,
+  usdToCurrencyRate,
+  withPlatformFee,
+} from "@rakazo/contracts";
+import * as z from "zod";
 import type { PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
+import { readJsonColumn } from "../database/json-column.js";
 import { runAsSystem } from "../database/row-security.js";
+
+const ExchangeRatesSchema = z.record(z.string(), z.number().positive());
+const ProviderPricesSchema = PlatformTokenRatesSchema.shape.providerPrices.unwrap();
+const ManualPricesSchema = z.record(z.string(), z.number().nonnegative());
+
+function feeFactor(rate: PlatformTokenRates) {
+  return withPlatformFee(1, rate.platformFeePercent);
+}
+
+/** Hourly computer cost from the connected provider price, or the earlier size rates. */
+function providerComputerHourMicros(rate: PlatformTokenRates, size: string | null) {
+  const manual = rate.manualPrices?.computer;
+  const providerPrice = rate.providerPrices?.computer?.hourMicros;
+  if (providerPrice !== null && providerPrice !== undefined) return providerPrice;
+  if (manual !== undefined && rate.providerPrices?.computer) return manual;
+  return computerHourMicros(rate, size);
+}
+
+function composioPriceMicros(rate: PlatformTokenRates): number | null {
+  const integration = rate.providerPrices?.integrations?.find(
+    (item) => item.provider === "composio",
+  );
+  if (!integration) return null;
+  if (integration.microsPerCall !== null) return integration.microsPerCall;
+  return rate.manualPrices?.["integration:composio"] ?? null;
+}
+
+export async function billingCurrency(prisma: Pick<PrismaClient, "deploymentSettings">) {
+  if (typeof prisma.deploymentSettings?.findUnique !== "function") return "inr";
+  const settings = await runAsSystem("read billing currency", () =>
+    prisma.deploymentSettings.findUnique({
+      where: { id: "default" },
+      select: { billingCurrency: true },
+    }),
+  );
+  return (settings?.billingCurrency ?? "inr").trim().toLowerCase() || "inr";
+}
 
 export type PlatformTokenRateVersion = PlatformTokenRates & { effectiveFrom: Date };
 
@@ -52,6 +96,25 @@ export async function loadPlatformTokenRates(
     searchMultiplier: row.searchMultiplier,
     razorpayFeePercent: row.razorpayFeePercent,
     usdToInr: row.usdToInr,
+    usdExchangeRates: readJsonColumn(
+      ExchangeRatesSchema,
+      row.usdExchangeRates ?? {},
+      { table: "platform_token_rates", column: "usdExchangeRates", id: row.id },
+      { fallback: {} },
+    ),
+    platformFeePercent: row.platformFeePercent ?? 0,
+    providerPrices: readJsonColumn(
+      ProviderPricesSchema,
+      row.providerPrices ?? {},
+      { table: "platform_token_rates", column: "providerPrices", id: row.id },
+      { fallback: {} },
+    ),
+    manualPrices: readJsonColumn(
+      ManualPricesSchema,
+      row.manualPrices ?? {},
+      { table: "platform_token_rates", column: "manualPrices", id: row.id },
+      { fallback: {} },
+    ),
   }));
 }
 
@@ -96,10 +159,19 @@ export function computerRunCost(
   run: ComputerRunRow,
   versions: readonly PlatformTokenRateVersion[],
   now: Date,
-): { micros: number; tokens: number } {
-  if (!computerBills(run)) return { micros: 0, tokens: 0 };
+  currency = "usd",
+): {
+  micros: number;
+  tokens: number;
+  currencyAmount: number;
+  chargedMicros: number;
+  feeCurrency: number;
+} {
+  if (!computerBills(run))
+    return { micros: 0, tokens: 0, currencyAmount: 0, chargedMicros: 0, feeCurrency: 0 };
   const end = run.endedAt && run.endedAt < now ? run.endedAt : now;
-  if (end <= run.startedAt) return { micros: 0, tokens: 0 };
+  if (end <= run.startedAt)
+    return { micros: 0, tokens: 0, currencyAmount: 0, chargedMicros: 0, feeCurrency: 0 };
   const boundaries = [
     run.startedAt,
     ...versions
@@ -109,16 +181,23 @@ export function computerRunCost(
   ].sort((a, b) => a.getTime() - b.getTime());
   let micros = 0;
   let tokens = 0;
+  let currencyAmount = 0;
+  let chargedMicros = 0;
+  let feeCurrency = 0;
   for (let index = 0; index < boundaries.length - 1; index += 1) {
     const from = boundaries[index]!;
     const to = boundaries[index + 1]!;
     const rate = rateAt(versions, from);
     const hours = (to.getTime() - from.getTime()) / 3_600_000;
-    const part = hours * computerHourMicros(rate, run.size);
+    const part = hours * providerComputerHourMicros(rate, run.size);
     micros += part;
-    tokens += part / rate.microsPerToken;
+    tokens += (part * feeFactor(rate)) / rate.microsPerToken;
+    chargedMicros += part * feeFactor(rate);
+    currencyAmount += (part / 1_000_000) * usdToCurrencyRate(currency, rate);
+    feeCurrency +=
+      ((part * feeFactor(rate) - part) / 1_000_000) * usdToCurrencyRate(currency, rate);
   }
-  return { micros, tokens };
+  return { micros, tokens, currencyAmount, chargedMicros, feeCurrency };
 }
 
 async function computerRuns(prisma: TokenPrisma, organizationId?: string, since?: Date) {
@@ -135,12 +214,85 @@ async function computerRuns(prisma: TokenPrisma, organizationId?: string, since?
 }
 
 function tokensFor(micros: number, versions: readonly PlatformTokenRateVersion[], at: Date) {
-  return micros / rateAt(versions, at).microsPerToken;
+  const rate = rateAt(versions, at);
+  return (micros * feeFactor(rate)) / rate.microsPerToken;
+}
+
+type ComposioEffectRow = {
+  organizationId: string | null;
+  createdAt: Date;
+  kind: string;
+  batchActions: unknown;
+};
+
+/** Completed Composio tool executions. Tool search and schema lookups are free on Composio. */
+async function composioEffects(prisma: TokenPrisma, organizationId?: string, since?: Date) {
+  if (typeof prisma.$queryRaw !== "function") return [];
+  try {
+    return await runAsSystem("read Composio usage for platform tokens", () =>
+      prisma.$queryRaw<ComposioEffectRow[]>(Prisma.sql`
+        SELECT s."organizationId", e."createdAt", e."kind", e."batchActions"
+        FROM "external_effects" AS e
+        JOIN "spaces" AS s ON s."id" = e."spaceId"
+        WHERE e."status" = 'completed'
+          AND e."kind" ILIKE '%composio%'
+          AND e."kind" NOT ILIKE '%SEARCH_TOOLS%'
+          AND e."kind" NOT ILIKE '%GET_TOOL_SCHEMAS%'
+          AND (${organizationId ?? null}::text IS NULL OR s."organizationId" = ${organizationId ?? null})
+          AND (${since ?? null}::timestamp IS NULL OR e."createdAt" >= ${since ?? null}::timestamp)
+      `),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function composioCalls(effect: ComposioEffectRow) {
+  if (/MULTI_EXECUTE_TOOL/i.test(effect.kind) && Array.isArray(effect.batchActions)) {
+    return Math.max(1, effect.batchActions.length);
+  }
+  return 1;
+}
+
+function composioCost(
+  effects: readonly ComposioEffectRow[],
+  versions: readonly PlatformTokenRateVersion[],
+  currency: string,
+) {
+  let micros = 0;
+  let tokens = 0;
+  let currencyAmount = 0;
+  let chargedMicros = 0;
+  let feeCurrency = 0;
+  for (const effect of effects) {
+    const rate = rateAt(versions, effect.createdAt);
+    const price = composioPriceMicros(rate);
+    if (price === null) continue;
+    const part = price * composioCalls(effect);
+    micros += part;
+    chargedMicros += part * feeFactor(rate);
+    tokens += (part * feeFactor(rate)) / rate.microsPerToken;
+    currencyAmount += (part / 1_000_000) * usdToCurrencyRate(currency, rate);
+    feeCurrency +=
+      ((part * feeFactor(rate) - part) / 1_000_000) * usdToCurrencyRate(currency, rate);
+  }
+  return { micros, tokens, currencyAmount, chargedMicros, feeCurrency };
 }
 
 type PlatformTokenUsage = PlatformTokenBalance & {
   remainingMicros: number;
   costUsd: { llm: number; computer: number; voice: number; media: number };
+  currency: string;
+  /** Service costs in major units of the billing currency, using the exchange rate in effect at each usage. */
+  costInCurrency: {
+    llm: number;
+    computer: number;
+    voice: number;
+    media: number;
+    integrations: number;
+  };
+  /** Platform fee added to provider costs, in major units of the billing currency. */
+  platformFeeInCurrency: number;
 };
 
 /**
@@ -152,8 +304,11 @@ export async function platformTokenUsage(
   organizationId: string,
   now = new Date(),
 ): Promise<PlatformTokenUsage> {
-  const versions = await loadPlatformTokenRates(prisma);
-  const [account, entries, runs, speech, media, llmUsage] = await Promise.all([
+  const [versions, currency] = await Promise.all([
+    loadPlatformTokenRates(prisma),
+    billingCurrency(prisma),
+  ]);
+  const [account, entries, runs, integrationEffects, speech, media, llmUsage] = await Promise.all([
     runAsSystem("read credit balance for platform tokens", () =>
       typeof prisma.modelCreditAccount?.findUnique === "function"
         ? prisma.modelCreditAccount.findUnique({
@@ -177,6 +332,7 @@ export async function platformTokenUsage(
           }),
     ),
     computerRuns(prisma, organizationId),
+    composioEffects(prisma, organizationId),
     runAsSystem("read speech costs for platform tokens", () =>
       typeof prisma.speechCost?.findMany === "function"
         ? prisma.speechCost.findMany({
@@ -221,7 +377,9 @@ export async function platformTokenUsage(
   let grantedTokens = 0;
   let llmTokens = 0;
   let llmMicros = 0;
+  let llmCurrency = 0;
   let llmAdjustmentMicros = 0;
+  let feeCurrency = 0;
   for (const entry of entries) {
     const amount = Number(entry.amountMicros);
     const rate = rateAt(versions, entry.createdAt);
@@ -260,43 +418,74 @@ export async function platformTokenUsage(
       }
     }
     if (usage?.operationKind === "search") charged *= rate.searchMultiplier;
-    llmAdjustmentMicros += charged - -amount;
+    const customerCharge = charged * feeFactor(rate);
+    llmAdjustmentMicros += customerCharge - -amount;
+    feeCurrency += ((customerCharge - charged) / 1_000_000) * usdToCurrencyRate(currency, rate);
     llmMicros += charged;
-    const tokens = charged / rate.microsPerToken;
+    llmCurrency += (charged / 1_000_000) * usdToCurrencyRate(currency, rate);
+    const tokens = customerCharge / rate.microsPerToken;
     llmTokens += tokens;
     ledgerTokens -= tokens;
   }
 
   let computerMicros = 0;
   let computerTokens = 0;
+  let computerCurrency = 0;
+  let computerChargedMicros = 0;
   for (const run of runs) {
-    const cost = computerRunCost(run, versions, now);
+    const cost = computerRunCost(run, versions, now, currency);
     computerMicros += cost.micros;
     computerTokens += cost.tokens;
+    computerCurrency += cost.currencyAmount;
+    computerChargedMicros += cost.chargedMicros;
+    feeCurrency += cost.feeCurrency ?? 0;
   }
+  const integrations = composioCost(integrationEffects, versions, currency);
 
   let voiceMicros = 0;
   let voiceTokens = 0;
+  let voiceCurrency = 0;
+  let voiceChargedMicros = 0;
   for (const row of speech) {
-    const micros = Number(row.accountedMicros) * rateAt(versions, row.createdAt).voiceMultiplier;
+    const rate = rateAt(versions, row.createdAt);
+    const micros = Number(row.accountedMicros) * rate.voiceMultiplier;
     voiceMicros += micros;
+    voiceChargedMicros += micros * feeFactor(rate);
+    feeCurrency +=
+      ((micros * feeFactor(rate) - micros) / 1_000_000) * usdToCurrencyRate(currency, rate);
+    voiceCurrency += (micros / 1_000_000) * usdToCurrencyRate(currency, rate);
     voiceTokens += tokensFor(micros, versions, row.createdAt);
   }
 
   let mediaMicros = 0;
   let mediaTokens = 0;
+  let mediaCurrency = 0;
+  let mediaChargedMicros = 0;
   for (const row of media) {
-    const micros = row.amountMicros * rateAt(versions, row.createdAt).mediaMultiplier;
+    const rate = rateAt(versions, row.createdAt);
+    const micros = row.amountMicros * rate.mediaMultiplier;
     mediaMicros += micros;
+    mediaChargedMicros += micros * feeFactor(rate);
+    feeCurrency +=
+      ((micros * feeFactor(rate) - micros) / 1_000_000) * usdToCurrencyRate(currency, rate);
+    mediaCurrency += (micros / 1_000_000) * usdToCurrencyRate(currency, rate);
     mediaTokens += tokensFor(micros, versions, row.createdAt);
   }
+  feeCurrency += integrations.feeCurrency;
 
   const balanceMicros = Number(account?.balanceMicros ?? 0n);
   // Ledger entries and the account can differ after expiry; the account is the spendable credit.
   const creditMicros = balanceMicros - llmAdjustmentMicros;
-  const remainingMicros = creditMicros - computerMicros - voiceMicros - mediaMicros;
-  const remainingTokens = ledgerTokens - computerTokens - voiceTokens - mediaTokens;
-  const usedTokens = llmTokens + computerTokens + voiceTokens + mediaTokens;
+  // External usage is withheld with the platform fee, so admission stops when charged tokens run out.
+  const remainingMicros =
+    creditMicros -
+    computerChargedMicros -
+    voiceChargedMicros -
+    mediaChargedMicros -
+    integrations.chargedMicros;
+  const remainingTokens =
+    ledgerTokens - computerTokens - voiceTokens - mediaTokens - integrations.tokens;
+  const usedTokens = llmTokens + computerTokens + voiceTokens + mediaTokens + integrations.tokens;
 
   return {
     remainingTokens,
@@ -307,6 +496,7 @@ export async function platformTokenUsage(
       computer: computerTokens,
       voice: voiceTokens,
       media: mediaTokens,
+      integrations: integrations.tokens,
     },
     remainingMicros,
     costUsd: {
@@ -314,6 +504,15 @@ export async function platformTokenUsage(
       computer: computerMicros / 1_000_000,
       voice: voiceMicros / 1_000_000,
       media: mediaMicros / 1_000_000,
+    },
+    currency,
+    platformFeeInCurrency: feeCurrency,
+    costInCurrency: {
+      integrations: integrations.currencyAmount,
+      llm: llmCurrency,
+      computer: computerCurrency,
+      voice: voiceCurrency,
+      media: mediaCurrency,
     },
   };
 }
@@ -350,42 +549,104 @@ export async function platformServiceCosts(
   prisma: TokenPrisma,
   since: Date,
   now = new Date(),
-): Promise<{ llm: number; computer: number; voice: number; media: number }> {
-  const versions = await loadPlatformTokenRates(prisma);
-  const [llm, runs, speech, media] = await Promise.all([
+): Promise<
+  { llm: number; computer: number; voice: number; media: number } & {
+    currency: string;
+    inCurrency: {
+      llm: number;
+      computer: number;
+      voice: number;
+      media: number;
+      integrations: number;
+    };
+    platformFeeInCurrency: number;
+  }
+> {
+  const [versions, currency] = await Promise.all([
+    loadPlatformTokenRates(prisma),
+    billingCurrency(prisma),
+  ]);
+  const [llm, runs, integrationEffects, speech, media] = await Promise.all([
     runAsSystem("read LLM spend for revenue split", () =>
-      prisma.modelCreditEntry.aggregate({
+      prisma.modelCreditEntry.findMany({
         where: { createdAt: { gte: since }, amountMicros: { lt: 0n }, callId: { not: null } },
-        _sum: { amountMicros: true },
+        select: { amountMicros: true, createdAt: true },
       }),
     ),
     computerRuns(prisma, undefined, since),
+    composioEffects(prisma, undefined, since),
     runAsSystem("read speech spend for revenue split", () =>
-      prisma.speechCost.aggregate({
+      prisma.speechCost.findMany({
         where: { createdAt: { gte: since } },
-        _sum: { accountedMicros: true },
+        select: { accountedMicros: true, createdAt: true },
       }),
     ),
     runAsSystem("read media spend for revenue split", () =>
-      prisma.mediaCharge.aggregate({
+      prisma.mediaCharge.findMany({
         where: { createdAt: { gte: since } },
-        _sum: { amountMicros: true },
+        select: { amountMicros: true, createdAt: true },
       }),
     ),
   ]);
+  let feeCurrency = 0;
+  const feeOf = (micros: number, at: Date) => {
+    const rate = rateAt(versions, at);
+    return ((micros * feeFactor(rate) - micros) / 1_000_000) * usdToCurrencyRate(currency, rate);
+  };
+  let llmMicros = 0;
+  let llmCurrency = 0;
+  for (const entry of llm) {
+    const micros = Math.max(0, -Number(entry.amountMicros));
+    llmMicros += micros;
+    feeCurrency += feeOf(micros, entry.createdAt);
+    llmCurrency +=
+      (micros / 1_000_000) * usdToCurrencyRate(currency, rateAt(versions, entry.createdAt));
+  }
   let computerMicros = 0;
+  let computerCurrency = 0;
   for (const run of runs) {
     const clipped = {
       ...run,
       startedAt: run.startedAt < since ? since : run.startedAt,
     };
-    computerMicros += computerRunCost(clipped, versions, now).micros;
+    const cost = computerRunCost(clipped, versions, now, currency);
+    computerMicros += cost.micros;
+    computerCurrency += cost.currencyAmount;
+    feeCurrency += cost.feeCurrency;
   }
-  const current = rateAt(versions, now);
+  let voiceMicros = 0;
+  let voiceCurrency = 0;
+  for (const row of speech) {
+    const rate = rateAt(versions, row.createdAt);
+    const micros = Number(row.accountedMicros) * rate.voiceMultiplier;
+    voiceMicros += micros;
+    feeCurrency += feeOf(micros, row.createdAt);
+    voiceCurrency += (micros / 1_000_000) * usdToCurrencyRate(currency, rate);
+  }
+  let mediaMicros = 0;
+  let mediaCurrency = 0;
+  for (const row of media) {
+    const rate = rateAt(versions, row.createdAt);
+    const micros = row.amountMicros * rate.mediaMultiplier;
+    mediaMicros += micros;
+    feeCurrency += feeOf(micros, row.createdAt);
+    mediaCurrency += (micros / 1_000_000) * usdToCurrencyRate(currency, rate);
+  }
+  const integrations = composioCost(integrationEffects, versions, currency);
+  feeCurrency += integrations.feeCurrency;
   return {
-    llm: Math.max(0, -Number(llm._sum.amountMicros ?? 0n)) / 1_000_000,
+    llm: llmMicros / 1_000_000,
     computer: computerMicros / 1_000_000,
-    voice: (Number(speech._sum.accountedMicros ?? 0n) * current.voiceMultiplier) / 1_000_000,
-    media: ((media._sum.amountMicros ?? 0) * current.mediaMultiplier) / 1_000_000,
+    voice: voiceMicros / 1_000_000,
+    media: mediaMicros / 1_000_000,
+    currency,
+    inCurrency: {
+      llm: llmCurrency,
+      computer: computerCurrency,
+      voice: voiceCurrency,
+      media: mediaCurrency,
+      integrations: integrations.currencyAmount,
+    },
+    platformFeeInCurrency: feeCurrency,
   };
 }

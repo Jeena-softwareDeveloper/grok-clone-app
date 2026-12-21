@@ -12,8 +12,10 @@ export function formatMinorMoney(amountMinor: number, currency = "inr"): string 
   }
 }
 
-export function formatCreditCents(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
+/** Shows a credit-ledger amount, stored in US cents, in the billing currency. */
+export function formatCreditCents(cents: number, currency = "usd", exchangeRate = 1): string {
+  if (currency.toLowerCase() === "usd") return `$${(cents / 100).toFixed(2)}`;
+  return formatMinorMoney(Math.round(cents * exchangeRate), currency);
 }
 
 export function formatShortDate(iso: string | null | undefined): string {

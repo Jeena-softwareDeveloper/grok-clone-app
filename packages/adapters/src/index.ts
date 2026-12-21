@@ -186,6 +186,7 @@ export {
 export * from "./models/ai-consent.js";
 export { hostedModelCreditObserver } from "./models/credits/model-credit-observer.js";
 export * from "./models/credits/model-credit-reconciler.js";
+export * from "./models/catalog-model-price.js";
 export * from "./models/deployment-model.js";
 export { dataRetentionForConnect } from "./models/endpoints/data-retention.js";
 export * from "./models/endpoints/openai-compatible-url.js";

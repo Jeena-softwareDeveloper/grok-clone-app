@@ -16,8 +16,93 @@ export const PlatformTokenRatesSchema = z.object({
   searchMultiplier: z.number().nonnegative().max(100),
   razorpayFeePercent: z.number().min(0).max(100),
   usdToInr: z.number().positive().max(10_000),
+  /** Units of each billing currency per US dollar. INR uses usdToInr so earlier releases stay consistent. */
+  usdExchangeRates: z.record(z.string(), z.number().positive().max(10_000_000)).optional(),
+  /** Extra percentage added to provider cost when customer platform tokens are deducted. */
+  platformFeePercent: z.number().min(0).max(1000).optional(),
+  /** Provider prices captured for this version, in micro-dollars. */
+  providerPrices: z
+    .object({
+      model: z
+        .object({
+          provider: z.string(),
+          id: z.string(),
+          label: z.string(),
+          inputMicrosPerMillion: z.number().nonnegative().nullable(),
+          outputMicrosPerMillion: z.number().nonnegative().nullable(),
+          cacheReadMicrosPerMillion: z.number().nonnegative().nullable().optional(),
+          source: z.string(),
+          checkedAt: z.string(),
+        })
+        .nullable()
+        .optional(),
+      computer: z
+        .object({
+          provider: z.string(),
+          label: z.string(),
+          hourMicros: z.number().nonnegative().nullable(),
+          source: z.string().nullable(),
+          checkedAt: z.string().nullable(),
+        })
+        .nullable()
+        .optional(),
+      integrations: z
+        .array(
+          z.object({
+            provider: z.string(),
+            label: z.string(),
+            microsPerCall: z.number().nonnegative().nullable(),
+            source: z.string().nullable(),
+            checkedAt: z.string().nullable(),
+          }),
+        )
+        .optional(),
+      other: z
+        .array(
+          z.object({
+            key: z.string(),
+            category: z.enum(["voice", "media", "search"]),
+            label: z.string(),
+          }),
+        )
+        .optional(),
+    })
+    .optional(),
+  /** Manual prices in micro-dollars, keyed by service, used when the provider price is unavailable. */
+  manualPrices: z.record(z.string(), z.number().nonnegative()).optional(),
 });
 export type PlatformTokenRates = z.infer<typeof PlatformTokenRatesSchema>;
+
+/** Starting rates for currencies the admin can select. The admin can change them. */
+export const DEFAULT_USD_EXCHANGE_RATES: Readonly<Record<string, number>> = {
+  usd: 1,
+  inr: 85,
+  eur: 0.92,
+};
+
+/** Units of the billing currency that equal one US dollar. */
+export function usdToCurrencyRate(
+  currency: string,
+  rate: Pick<PlatformTokenRates, "usdToInr" | "usdExchangeRates">,
+): number {
+  const code = currency.trim().toLowerCase() || "inr";
+  if (code === "usd") return 1;
+  if (code === "inr") return rate.usdToInr > 0 ? rate.usdToInr : DEFAULT_USD_EXCHANGE_RATES.inr!;
+  const configured = rate.usdExchangeRates?.[code];
+  if (configured !== undefined && configured > 0) return configured;
+  return DEFAULT_USD_EXCHANGE_RATES[code] ?? 1;
+}
+
+/** Converts micro-dollars into major units of the billing currency. */
+export function microsToCurrency(micros: number, exchangeRate: number): number {
+  return (micros / 1_000_000) * exchangeRate;
+}
+
+/** Converts major units of the billing currency into micro-dollars. */
+export function currencyToMicros(amount: number, exchangeRate: number): number {
+  if (!(exchangeRate > 0)) return 0;
+  return Math.round((amount / exchangeRate) * 1_000_000);
+}
 
 export const DEFAULT_PLATFORM_TOKEN_RATES: PlatformTokenRates = {
   microsPerToken: DEFAULT_MICROS_PER_PLATFORM_TOKEN,
@@ -33,6 +118,28 @@ export const DEFAULT_PLATFORM_TOKEN_RATES: PlatformTokenRates = {
   razorpayFeePercent: 2,
   usdToInr: 85,
 };
+
+/** Customer charge for a provider cost after the platform fee. */
+export function withPlatformFee(micros: number, platformFeePercent: number | undefined): number {
+  const fee = platformFeePercent ?? 0;
+  return micros * (1 + Math.max(0, fee) / 100);
+}
+
+const ProviderServiceViewSchema = z.object({
+  key: z.string(),
+  category: z.enum(["model", "computer", "integration", "voice", "media", "search"]),
+  name: z.string(),
+  /** What the price is charged per, for example "1M input tokens" or "1 hour". */
+  unit: z.string(),
+  /** Provider price in major units of the billing currency. Null when unavailable. */
+  price: z.number().nullable(),
+  /** Platform tokens deducted for one unit, including the platform fee. */
+  tokens: z.number().nullable(),
+  source: z.string().nullable(),
+  checkedAt: z.string().nullable(),
+  manual: z.boolean(),
+});
+export type ProviderServiceView = z.infer<typeof ProviderServiceViewSchema>;
 
 export function microsToPlatformTokens(micros: number, microsPerToken: number): number {
   if (!Number.isFinite(micros) || microsPerToken <= 0) return 0;
@@ -52,18 +159,25 @@ export const PlatformTokenBalanceSchema = z.object({
     computer: z.number().nonnegative(),
     voice: z.number().nonnegative(),
     media: z.number().nonnegative(),
+    integrations: z.number().nonnegative().optional(),
   }),
 });
 export type PlatformTokenBalance = z.infer<typeof PlatformTokenBalanceSchema>;
 
 export const AdminTokenRatesViewSchema = PlatformTokenRatesSchema.extend({
   effectiveFrom: z.string(),
+  /** Deployment billing currency, which follows the configured country. */
+  billingCurrency: z.string().optional(),
+  /** Units of the billing currency per US dollar. */
+  exchangeRate: z.number().optional(),
   preview: z.object({
     computerStandardHourTokens: z.number(),
     computerLargeHourTokens: z.number(),
     llmMillionInputTokens: z.number().nullable(),
     llmMillionOutputTokens: z.number().nullable(),
   }),
+  /** Connected services and the provider prices used to calculate platform tokens. */
+  services: z.array(ProviderServiceViewSchema).optional(),
 });
 export type AdminTokenRatesView = z.infer<typeof AdminTokenRatesViewSchema>;
 
@@ -80,10 +194,16 @@ export const AdminRevenueSplitSchema = z.object({
     computer: money,
     voice: money,
     media: money,
+    integrations: money.optional(),
   }),
   serviceCostMinor: money,
+  /** Platform fee included in customer token charges, separate from provider cost. */
+  platformFeeMinor: money.optional(),
+  platformFeePercent: z.number().optional(),
   marginMinor: money,
   usdToInr: z.number(),
+  /** Units of `currency` per US dollar. */
+  exchangeRate: z.number().optional(),
   feePercent: z.number(),
 });
 export type AdminRevenueSplit = z.infer<typeof AdminRevenueSplitSchema>;
@@ -98,5 +218,19 @@ export const AdminCustomerTokenUsageSchema = z.object({
     computer: z.number(),
     voice: z.number(),
     media: z.number(),
+    integrations: z.number().optional(),
   }),
+  /** Service costs in minor units of `currency`, converted with the exchange rate in effect when each cost was recorded. */
+  currency: z.string().optional(),
+  serviceCostMinor: z
+    .object({
+      llm: z.number(),
+      computer: z.number(),
+      voice: z.number(),
+      media: z.number(),
+      integrations: z.number().optional(),
+    })
+    .optional(),
+  platformFeeMinor: z.number().optional(),
 });
+export type AdminCustomerTokenUsage = z.infer<typeof AdminCustomerTokenUsageSchema>;

@@ -4244,6 +4244,14 @@ model PlatformTokenRate {
   razorpayFeePercent         Float    @default(2)
   /// Rupees per US dollar, used to compare INR revenue with service costs recorded in USD.
   usdToInr                   Float    @default(85)
+  /// Units of other billing currencies per US dollar, keyed by lowercase currency code.
+  usdExchangeRates           Json     @default("{}")
+  /// Extra percentage added to provider cost when platform tokens are deducted.
+  platformFeePercent         Float    @default(0)
+  /// Provider prices in effect from this version, in micro-dollars.
+  providerPrices             Json     @default("{}")
+  /// Admin prices for connected services whose provider price is unavailable, in micro-dollars.
+  manualPrices               Json     @default("{}")
   createdAt                  DateTime @default(now())
 
   @@index([effectiveFrom])

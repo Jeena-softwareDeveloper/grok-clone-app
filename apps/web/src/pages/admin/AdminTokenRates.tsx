@@ -1,5 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { PlatformTokenRates } from "@rakazo/contracts";
+import type {
+  AdminTokenRatesView,
+  PlatformTokenRates,
+  ProviderServiceView,
+} from "@rakazo/contracts";
+import {
+  currencyToMicros,
+  microsToCurrency,
+  usdToCurrencyRate,
+  withPlatformFee,
+} from "@rakazo/contracts";
 import {
   Button,
   Card,
@@ -17,114 +27,86 @@ import { useEffect, useState } from "react";
 import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
-import { formatMinorMoney } from "./format";
+import { formatMinorMoney, formatShortDate } from "./format";
 
 const tokens = (value: number) =>
   new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
 
-const usd = (micros: number) => (micros / 1_000_000).toString();
-
-type Draft = {
-  microsPerToken: string;
-  computerSmallHourUsd: string;
-  computerStandardHourUsd: string;
-  computerLargeHourUsd: string;
-  computerXlargeHourUsd: string;
-  llmInputUsdPerMillion: string;
-  llmOutputUsdPerMillion: string;
-  voiceMultiplier: string;
-  mediaMultiplier: string;
-  searchMultiplier: string;
-  razorpayFeePercent: string;
-  usdToInr: string;
-};
-
-function toDraft(rate: PlatformTokenRates): Draft {
-  return {
-    microsPerToken: String(rate.microsPerToken),
-    computerSmallHourUsd: usd(rate.computerSmallHourMicros),
-    computerStandardHourUsd: usd(rate.computerStandardHourMicros),
-    computerLargeHourUsd: usd(rate.computerLargeHourMicros),
-    computerXlargeHourUsd: usd(rate.computerXlargeHourMicros),
-    llmInputUsdPerMillion:
-      rate.llmInputMicrosPerMillion === null ? "" : usd(rate.llmInputMicrosPerMillion),
-    llmOutputUsdPerMillion:
-      rate.llmOutputMicrosPerMillion === null ? "" : usd(rate.llmOutputMicrosPerMillion),
-    voiceMultiplier: String(rate.voiceMultiplier),
-    mediaMultiplier: String(rate.mediaMultiplier),
-    searchMultiplier: String(rate.searchMultiplier),
-    razorpayFeePercent: String(rate.razorpayFeePercent),
-    usdToInr: String(rate.usdToInr),
-  };
+function formatMoney(amount: number, currency: string) {
+  const code = currency.toUpperCase();
+  try {
+    return new Intl.NumberFormat(code === "INR" ? "en-IN" : "en-US", {
+      style: "currency",
+      currency: code,
+      maximumFractionDigits: amount !== 0 && Math.abs(amount) < 0.01 ? 6 : 4,
+    }).format(amount);
+  } catch {
+    return `${amount.toFixed(4)} ${code}`;
+  }
 }
 
-function micros(value: string) {
-  return Math.max(0, Math.round((Number(value) || 0) * 1_000_000));
-}
-
-function fromDraft(draft: Draft): PlatformTokenRates {
-  const optional = (value: string) => (value.trim() === "" ? null : micros(value));
-  return {
-    microsPerToken: Math.max(1, Math.round(Number(draft.microsPerToken) || 1)),
-    computerSmallHourMicros: micros(draft.computerSmallHourUsd),
-    computerStandardHourMicros: micros(draft.computerStandardHourUsd),
-    computerLargeHourMicros: micros(draft.computerLargeHourUsd),
-    computerXlargeHourMicros: micros(draft.computerXlargeHourUsd),
-    llmInputMicrosPerMillion: optional(draft.llmInputUsdPerMillion),
-    llmOutputMicrosPerMillion: optional(draft.llmOutputUsdPerMillion),
-    voiceMultiplier: Math.max(0, Number(draft.voiceMultiplier) || 0),
-    mediaMultiplier: Math.max(0, Number(draft.mediaMultiplier) || 0),
-    searchMultiplier: Math.max(0, Number(draft.searchMultiplier) || 0),
-    razorpayFeePercent: Math.min(100, Math.max(0, Number(draft.razorpayFeePercent) || 0)),
-    usdToInr: Math.max(0.01, Number(draft.usdToInr) || 85),
-  };
-}
-
-function NumberField({
-  id,
-  label,
-  value,
-  onChange,
-  step = "0.01",
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  step?: string;
-}) {
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input
-        id={id}
-        size="sm"
-        type="number"
-        min="0"
-        step={step}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </Field>
-  );
+function useTokenRates() {
+  const queries = useSpaceQueries();
+  const ratesQuery = queries.admin.tokenRates?.get;
+  return useQuery({
+    ...(ratesQuery
+      ? ratesQuery.queryOptions()
+      : { queryKey: ["admin", "tokenRates", "unavailable"], queryFn: async () => null }),
+    enabled: Boolean(ratesQuery),
+  });
 }
 
 export function AdminTokenRates() {
   const { t } = useLingui();
   const queries = useSpaceQueries();
   const queryClient = useQueryClient();
-  const ratesQuery = queries.admin.tokenRates?.get;
-  const { data, isLoading, error } = useQuery({
-    ...(ratesQuery
-      ? ratesQuery.queryOptions()
-      : { queryKey: ["admin", "tokenRates", "unavailable"], queryFn: async () => null }),
-    enabled: Boolean(ratesQuery),
-  });
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const { data, isLoading, error } = useTokenRates();
+  const [fee, setFee] = useState("0");
+  const [tokenValue, setTokenValue] = useState("");
+  const [manual, setManual] = useState<Record<string, string>>({});
+  const [exchangeDraft, setExchangeDraft] = useState<string | null>(null);
+
+  const currency = (data?.billingCurrency ?? "inr").toLowerCase();
+  const savedExchangeRate = data ? (data.exchangeRate ?? usdToCurrencyRate(currency, data)) : 1;
+  const exchangeRate =
+    exchangeDraft !== null && Number(exchangeDraft) > 0 ? Number(exchangeDraft) : savedExchangeRate;
 
   useEffect(() => {
-    if (data) setDraft(toDraft(data));
-  }, [data]);
+    if (!data) return;
+    setFee(String(data.platformFeePercent ?? 0));
+    setExchangeDraft(null);
+    setTokenValue(
+      String(Number(microsToCurrency(data.microsPerToken, savedExchangeRate).toPrecision(12))),
+    );
+    setManual(
+      Object.fromEntries(
+        Object.entries(data.manualPrices ?? {}).map(([key, micros]) => [
+          key,
+          String(Number(microsToCurrency(micros, savedExchangeRate).toPrecision(12))),
+        ]),
+      ),
+    );
+  }, [data, savedExchangeRate]);
+
+  // A new exchange rate changes how stored dollar costs are shown, and leaves those costs unchanged.
+  const changeExchangeRate = (value: string) => {
+    const next = Number(value) > 0 ? Number(value) : savedExchangeRate;
+    const rescale = (text: string) =>
+      text.trim() === ""
+        ? text
+        : String(
+            Number(
+              microsToCurrency(currencyToMicros(Number(text) || 0, exchangeRate), next).toPrecision(
+                12,
+              ),
+            ),
+          );
+    setTokenValue(rescale);
+    setManual((current) =>
+      Object.fromEntries(Object.entries(current).map(([key, text]) => [key, rescale(text)])),
+    );
+    setExchangeDraft(value);
+  };
 
   const save = useSave<PlatformTokenRates>({
     save: async (payload, rpc) => rpc.admin.tokenRates.update(payload),
@@ -132,13 +114,72 @@ export function AdminTokenRates() {
     onSaved: async () => {
       toast.success(t`Token rates saved`);
       await queryClient.invalidateQueries({ queryKey: queries.admin.tokenRates.get.queryKey() });
+      await queryClient.invalidateQueries({ queryKey: ["admin"] });
     },
   });
 
-  const preview = draft ? fromDraft(draft) : null;
-  const perToken = preview?.microsPerToken ?? 1000;
-  const set = (key: keyof Draft) => (value: string) =>
-    setDraft((current) => (current ? { ...current, [key]: value } : current));
+  const currencyCode = currency.toUpperCase();
+  const feePercent = Math.min(1000, Math.max(0, Number(fee) || 0));
+  const enteredTokenMicros = currencyToMicros(Number(tokenValue) || 0, exchangeRate);
+  const microsPerToken =
+    enteredTokenMicros > 0 ? enteredTokenMicros : (data?.microsPerToken ?? 1000);
+
+  const submit = (source: AdminTokenRatesView) => {
+    const {
+      effectiveFrom: _from,
+      preview: _preview,
+      billingCurrency: _currency,
+      exchangeRate: _rate,
+      services: _services,
+      ...stored
+    } = source;
+    const manualPrices = { ...(source.manualPrices ?? {}) };
+    for (const [key, value] of Object.entries(manual)) {
+      if (value.trim() === "") delete manualPrices[key];
+      else manualPrices[key] = Math.max(0, currencyToMicros(Number(value) || 0, exchangeRate));
+    }
+    const usdExchangeRates = { ...(source.usdExchangeRates ?? {}) };
+    if (currency !== "usd" && currency !== "inr") usdExchangeRates[currency] = exchangeRate;
+    save.run({
+      ...stored,
+      microsPerToken,
+      platformFeePercent: feePercent,
+      manualPrices,
+      usdToInr: currency === "inr" ? exchangeRate : source.usdToInr,
+      usdExchangeRates,
+    });
+  };
+
+  const priceText = (service: ProviderServiceView) => {
+    if (
+      service.category === "voice" ||
+      service.category === "media" ||
+      service.category === "search"
+    )
+      return t`Recorded usage cost`;
+    if (service.price === null) return t`Price unavailable`;
+    return `${formatMoney(service.price, currency)} / ${service.unit}`;
+  };
+
+  const tokenText = (service: ProviderServiceView) => {
+    const draftManual = manual[service.key];
+    const unavailable = service.price === null || service.manual;
+    const amount =
+      unavailable && draftManual !== undefined && draftManual.trim() !== ""
+        ? Number(draftManual)
+        : service.price;
+    if (amount === null || amount === undefined || !Number.isFinite(amount)) return "—";
+    if (
+      service.category === "voice" ||
+      service.category === "media" ||
+      service.category === "search"
+    )
+      return "—";
+    const charged = withPlatformFee(currencyToMicros(amount, exchangeRate), feePercent);
+    return `${tokens(charged / microsPerToken)} ${t`tokens`}`;
+  };
+
+  const services = data?.services ?? [];
 
   return (
     <Card size="sm" className="rounded-lg border-slate-200 bg-white text-slate-900 shadow-xs">
@@ -152,137 +193,130 @@ export function AdminTokenRates() {
           <Spinner />
         ) : error ? (
           <Notice tone="error">{errorText(error, t`Could not load token rates.`)}</Notice>
-        ) : draft && preview ? (
+        ) : data ? (
           <form
             className="space-y-4"
             onSubmit={(event) => {
               event.preventDefault();
-              save.run(preview);
+              submit(data);
             }}
           >
             <div className="grid gap-3 sm:grid-cols-2">
-              <NumberField
-                id="token-value"
-                label={t`Cost of 1 platform token (micro-dollars)`}
-                value={draft.microsPerToken}
-                onChange={set("microsPerToken")}
-                step="1"
-              />
-              <NumberField
-                id="usd-inr"
-                label={t`Rupees per US dollar`}
-                value={draft.usdToInr}
-                onChange={set("usdToInr")}
-              />
+              <Field>
+                <FieldLabel htmlFor="platform-fee">
+                  <Trans>Platform fee (%)</Trans>
+                </FieldLabel>
+                <Input
+                  id="platform-fee"
+                  size="sm"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={fee}
+                  onChange={(event) => setFee(event.target.value)}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="token-value">
+                  <Trans>Value of 1 platform token ({currencyCode})</Trans>
+                </FieldLabel>
+                <Input
+                  id="token-value"
+                  size="sm"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={tokenValue}
+                  onChange={(event) => setTokenValue(event.target.value)}
+                />
+              </Field>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <NumberField
-                id="computer-small"
-                label={t`Small computer, cost per hour ($)`}
-                value={draft.computerSmallHourUsd}
-                onChange={set("computerSmallHourUsd")}
-              />
-              <NumberField
-                id="computer-standard"
-                label={t`Standard computer, cost per hour ($)`}
-                value={draft.computerStandardHourUsd}
-                onChange={set("computerStandardHourUsd")}
-              />
-              <NumberField
-                id="computer-large"
-                label={t`Large computer, cost per hour ($)`}
-                value={draft.computerLargeHourUsd}
-                onChange={set("computerLargeHourUsd")}
-              />
-              <NumberField
-                id="computer-xlarge"
-                label={t`Extra large computer, cost per hour ($)`}
-                value={draft.computerXlargeHourUsd}
-                onChange={set("computerXlargeHourUsd")}
-              />
-              <NumberField
-                id="llm-input"
-                label={t`LLM input, cost per 1M tokens ($)`}
-                value={draft.llmInputUsdPerMillion}
-                onChange={set("llmInputUsdPerMillion")}
-              />
-              <NumberField
-                id="llm-output"
-                label={t`LLM output, cost per 1M tokens ($)`}
-                value={draft.llmOutputUsdPerMillion}
-                onChange={set("llmOutputUsdPerMillion")}
-              />
-              <NumberField
-                id="voice-multiplier"
-                label={t`Voice cost multiplier`}
-                value={draft.voiceMultiplier}
-                onChange={set("voiceMultiplier")}
-              />
-              <NumberField
-                id="media-multiplier"
-                label={t`Image and video cost multiplier`}
-                value={draft.mediaMultiplier}
-                onChange={set("mediaMultiplier")}
-              />
-              <NumberField
-                id="search-multiplier"
-                label={t`Search cost multiplier`}
-                value={draft.searchMultiplier}
-                onChange={set("searchMultiplier")}
-              />
-              <NumberField
-                id="fee-percent"
-                label={t`Razorpay fee (%)`}
-                value={draft.razorpayFeePercent}
-                onChange={set("razorpayFeePercent")}
-              />
-            </div>
-            <dl className="grid gap-2 rounded-lg border border-slate-200 p-3 text-body-sm sm:grid-cols-2">
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">
-                  <Trans>1 hour on a standard computer</Trans>
-                </dt>
-                <dd className="tabular-nums">
-                  {tokens(preview.computerStandardHourMicros / perToken)} <Trans>tokens</Trans>
-                </dd>
+            {currency === "usd" ? null : (
+              <Field>
+                <FieldLabel htmlFor="usd-exchange">
+                  <Trans>{currencyCode} per US dollar</Trans>
+                </FieldLabel>
+                <Input
+                  id="usd-exchange"
+                  size="sm"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={exchangeDraft ?? String(savedExchangeRate)}
+                  onChange={(event) => changeExchangeRate(event.target.value)}
+                />
+              </Field>
+            )}
+
+            {services.length === 0 ? (
+              <p className="text-body-sm text-muted-foreground">
+                <Trans>No connected services yet. Add them in Credentials.</Trans>
+              </p>
+            ) : (
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
+                <table className="w-full text-body-sm">
+                  <thead className="text-muted-foreground">
+                    <tr className="border-b border-slate-200 text-left">
+                      <th className="px-3 py-2 font-medium">
+                        <Trans>Connected service</Trans>
+                      </th>
+                      <th className="px-3 py-2 font-medium">
+                        <Trans>Provider price</Trans>
+                      </th>
+                      <th className="px-3 py-2 font-medium">
+                        <Trans>Platform tokens</Trans>
+                      </th>
+                      <th className="px-3 py-2 font-medium">
+                        <Trans>Source</Trans>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {services.map((service) => {
+                      const recorded =
+                        service.category === "voice" ||
+                        service.category === "media" ||
+                        service.category === "search";
+                      const canEnter = !recorded && (service.price === null || service.manual);
+                      return (
+                        <tr key={service.key} className="border-b border-slate-100 last:border-0">
+                          <td className="px-3 py-2">
+                            <div className="font-medium">{service.name}</div>
+                            <div className="text-body-xs text-muted-foreground">{service.unit}</div>
+                          </td>
+                          <td className="px-3 py-2 tabular-nums">
+                            {canEnter ? (
+                              <Input
+                                size="sm"
+                                type="number"
+                                min="0"
+                                step="any"
+                                aria-label={t`${service.name}, price per ${service.unit} (${currencyCode})`}
+                                placeholder={t`Price unavailable`}
+                                value={manual[service.key] ?? ""}
+                                onChange={(event) =>
+                                  setManual((current) => ({
+                                    ...current,
+                                    [service.key]: event.target.value,
+                                  }))
+                                }
+                              />
+                            ) : (
+                              priceText(service)
+                            )}
+                          </td>
+                          <td className="px-3 py-2 tabular-nums">{tokenText(service)}</td>
+                          <td className="px-3 py-2 text-body-xs text-muted-foreground">
+                            {service.source ?? "—"}
+                            {service.checkedAt ? ` · ${formatShortDate(service.checkedAt)}` : ""}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">
-                  <Trans>1 hour on a large computer</Trans>
-                </dt>
-                <dd className="tabular-nums">
-                  {tokens(preview.computerLargeHourMicros / perToken)} <Trans>tokens</Trans>
-                </dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">
-                  <Trans>1M LLM input tokens</Trans>
-                </dt>
-                <dd className="tabular-nums">
-                  {preview.llmInputMicrosPerMillion === null ? (
-                    <Trans>Recorded model cost</Trans>
-                  ) : (
-                    <>
-                      {tokens(preview.llmInputMicrosPerMillion / perToken)} <Trans>tokens</Trans>
-                    </>
-                  )}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">
-                  <Trans>1M LLM output tokens</Trans>
-                </dt>
-                <dd className="tabular-nums">
-                  {preview.llmOutputMicrosPerMillion === null ? (
-                    <Trans>Recorded model cost</Trans>
-                  ) : (
-                    <>
-                      {tokens(preview.llmOutputMicrosPerMillion / perToken)} <Trans>tokens</Trans>
-                    </>
-                  )}
-                </dd>
-              </div>
-            </dl>
+            )}
             <Button
               type="submit"
               size="sm"
@@ -307,22 +341,12 @@ export function PlanMarginPreview({
   currency: string;
   tokens: number;
 }) {
-  const queries = useSpaceQueries();
-  const ratesQuery = queries.admin.tokenRates?.get;
-  const { data } = useQuery({
-    ...(ratesQuery
-      ? ratesQuery.queryOptions()
-      : { queryKey: ["admin", "tokenRates", "unavailable"], queryFn: async () => null }),
-    enabled: Boolean(ratesQuery),
-  });
+  const { data } = useTokenRates();
   if (!data) return null;
-  const costUsd = (included * data.microsPerToken) / 1_000_000;
-  const costMajor =
-    currency.toLowerCase() === "inr"
-      ? costUsd * data.usdToInr
-      : currency.toLowerCase() === "usd"
-        ? costUsd
-        : costUsd;
+  const chargedUsd = (included * data.microsPerToken) / 1_000_000;
+  const feeFactor = withPlatformFee(1, data.platformFeePercent);
+  const providerUsd = chargedUsd / feeFactor;
+  const costMajor = providerUsd * usdToCurrencyRate(currency, data);
   const costMinor = Math.round(costMajor * 100);
   const feeMinor = Math.round((priceMinor * data.razorpayFeePercent) / 100);
   const margin = priceMinor - feeMinor - costMinor;
@@ -374,6 +398,8 @@ export function AdminRevenueSplit() {
     { label: t`Cloud computer`, value: data.serviceCostsMinor.computer },
     { label: t`Voice`, value: data.serviceCostsMinor.voice },
     { label: t`Image and video`, value: data.serviceCostsMinor.media },
+    { label: t`Integrations`, value: data.serviceCostsMinor.integrations ?? 0 },
+    { label: t`Platform fee`, value: data.platformFeeMinor ?? 0 },
     { label: t`Margin`, value: data.marginMinor },
   ];
   return (
