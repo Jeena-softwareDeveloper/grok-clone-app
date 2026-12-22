@@ -165,6 +165,8 @@ export interface BillingInPageCheckout {
   name?: string;
   description?: string;
   email?: string;
+  qrCodeId?: string;
+  qrImageUrl?: string;
 }
 
 export interface BillingCheckoutSession {

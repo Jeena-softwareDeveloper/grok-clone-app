@@ -94,6 +94,14 @@ export function CreditChoice({
   const [chosenInterval, setByokInterval] = useState(initialInterval);
   const [saasPlans, setSaasPlans] = useState<SaasPlanSummary[] | null>(null);
   const [configuringPlan, setConfiguringPlan] = useState<SaasPlanSummary | null>(null);
+  const [qrCheckout, setQrCheckout] = useState<{
+    qrImageUrl: string;
+    result: Awaited<ReturnType<NonNullable<RpcClient["billing"]["startPlanCheckout"]>>>;
+    paymentMethod: CheckoutPaymentPreference;
+    customerName: string;
+    beforeBalanceUsd: number;
+  } | null>(null);
+  const [qrNotice, setQrNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const { logOut, signingOut } = useSignOut("/sign-in", toast.error);
   const closed = useRef(false);
@@ -136,6 +144,40 @@ export function CreditChoice({
     await client.billing.refresh();
     go("/app");
   }
+  async function verifyQrPayment(silent = false) {
+    if (!qrCheckout || typeof client.billing.refresh !== "function") return;
+    if (!silent) {
+      setPending(true);
+      setQrNotice(null);
+    }
+    try {
+      const next = await client.billing.refresh();
+      const funded = next.access || (next.balanceUsd ?? 0) > qrCheckout.beforeBalanceUsd + 0.0001;
+      if (funded) {
+        go("/app");
+        return;
+      }
+      if (!silent) {
+        setQrNotice(t`Waiting for UPI confirmation. If you just paid, tap verify again.`);
+      }
+    } catch {
+      if (!silent) setQrNotice(t`Could not check payment status yet. Please try again.`);
+    } finally {
+      if (!silent) setPending(false);
+    }
+  }
+  useEffect(() => {
+    if (!qrCheckout) return;
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === "visible") void verifyQrPayment(true);
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+    return () => {
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
+  });
   async function confirmConfiguredPlan(
     plan: SaasPlanSummary,
     details: {
@@ -146,11 +188,23 @@ export function CreditChoice({
   ) {
     if (typeof client.billing.startPlanCheckout !== "function") return;
     setPending(true);
+    setQrNotice(null);
     try {
       const result = await client.billing.startPlanCheckout({
         planId: plan.id,
         interval: plan.kind === "credit_pack" ? "month" : details.interval,
+        paymentMethod: details.paymentMethod,
       });
+      if (details.paymentMethod === "upi" && result.checkout?.qrImageUrl) {
+        setQrCheckout({
+          qrImageUrl: result.checkout.qrImageUrl,
+          result,
+          paymentMethod: details.paymentMethod,
+          customerName: details.fullName,
+          beforeBalanceUsd: status.balanceUsd ?? 0,
+        });
+        return;
+      }
       await openBillingCheckout(result, afterPaid, {
         customerName: details.fullName || undefined,
         paymentMethod: details.paymentMethod,
@@ -194,7 +248,27 @@ export function CreditChoice({
           }
           canManage={status.canManage}
           pending={pending}
-          onBack={() => setConfiguringPlan(null)}
+          qrImageUrl={qrCheckout?.qrImageUrl}
+          qrNotice={qrNotice}
+          onVerifyQr={() => void verifyQrPayment(false)}
+          onCancelQr={() => {
+            setQrCheckout(null);
+            setQrNotice(null);
+          }}
+          onFallbackCheckout={() => {
+            if (!qrCheckout) return;
+            const current = qrCheckout;
+            setPending(true);
+            void openBillingCheckout(current.result, afterPaid, {
+              customerName: current.customerName || undefined,
+              paymentMethod: "all",
+            }).finally(() => setPending(false));
+          }}
+          onBack={() => {
+            setQrCheckout(null);
+            setQrNotice(null);
+            setConfiguringPlan(null);
+          }}
           onConfirm={(details) => void confirmConfiguredPlan(configuringPlan, details)}
         />
       </div>

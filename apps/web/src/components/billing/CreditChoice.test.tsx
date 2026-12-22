@@ -301,3 +301,50 @@ it("opens hosted checkout on the same page with UPI config", async () => {
   act(() => root.unmount());
   container.remove();
 });
+
+it("renders direct UPI QR on the same page without opening the Razorpay popup", async () => {
+  billing.startPlanCheckout.mockResolvedValue({
+    url: "https://rzp.io/i/plink_1",
+    checkout: {
+      keyId: "rzp_test_123",
+      orderId: "order_1",
+      amountMinor: 49900,
+      currency: "INR",
+      name: "Pro",
+      qrCodeId: "qr_1",
+      qrImageUrl: "https://rzp.io/i/qr_1.png",
+    },
+  });
+  billing.refresh.mockResolvedValue({ access: true, balanceUsd: 4.99 });
+  const open = vi.fn();
+  window.Razorpay = class {
+    open() {
+      open();
+    }
+  } as never;
+
+  const { container, root } = await renderChoice({ ...status, canManage: true });
+  const pickPlan = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await settle(() => pickPlan?.click());
+
+  const confirm = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await settle(() => confirm?.click());
+
+  expect(open).not.toHaveBeenCalled();
+  const qrImg = container.querySelector<HTMLImageElement>('[data-testid="direct-upi-qr"] img');
+  expect(qrImg?.getAttribute("src")).toBe("https://rzp.io/i/qr_1.png");
+
+  const paidBtn = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "I’ve completed payment",
+  );
+  await settle(() => paidBtn?.click());
+
+  expect(billing.refresh).toHaveBeenCalledOnce();
+  expect(assign).toHaveBeenCalledWith("/app");
+  act(() => root.unmount());
+  container.remove();
+});

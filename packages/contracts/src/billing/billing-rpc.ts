@@ -112,6 +112,7 @@ export const billingRpc = {
         z.object({
           planId: z.string().min(1).max(64),
           interval: ByokIntervalSchema.optional(),
+          paymentMethod: z.enum(["upi", "card", "all"]).optional(),
           client: BillingClientSchema,
         }),
       )

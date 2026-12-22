@@ -332,16 +332,31 @@ export async function runSaasPlanCheckout(input: {
   provider: BillingProvider;
   plan: SaasPlanSummary;
   interval: ByokInterval;
+  paymentMethod?: "upi" | "card" | "all";
   priceMinor: number;
   customerId: string;
   customerEmail: string;
   successUrl: string;
   cancelUrl: string;
 }) {
-  const { provider, plan, interval, priceMinor, customerId, customerEmail, successUrl, cancelUrl } =
-    input;
-  if (plan.kind === "credit_pack") {
+  const {
+    provider,
+    plan,
+    interval,
+    paymentMethod,
+    priceMinor,
+    customerId,
+    customerEmail,
+    successUrl,
+    cancelUrl,
+  } = input;
+  const directUpiPrepaid =
+    paymentMethod === "upi" &&
+    provider.describe().id === "razorpay" &&
+    Boolean(provider.createCreditCheckout);
+  if (plan.kind === "credit_pack" || directUpiPrepaid) {
     if (!provider.createCreditCheckout) throw new ORPCError("NOT_FOUND");
+    const periodLabel = interval === "year" ? "Annual" : "Monthly";
     return provider.createCreditCheckout({
       customerId,
       amountCents: priceMinor,
@@ -349,7 +364,7 @@ export async function runSaasPlanCheckout(input: {
       currency: plan.currency,
       providerPlanId: plan.providerPlanMonthlyId ?? undefined,
       planId: plan.id,
-      description: plan.name,
+      description: plan.kind === "subscription" ? `${plan.name} (${periodLabel})` : plan.name,
       customerEmail,
       successUrl,
       cancelUrl,

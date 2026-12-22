@@ -220,11 +220,13 @@ export function createBillingService(deps: {
           where: { ...funded, mode: null },
           data,
         });
-        if (added)
+        if (added) {
           await prisma.modelCreditAccount.updateMany({
             where: { ...funded, pendingCreditCheckout: true },
             data,
           });
+          void publishOrganizationChange(prisma, deps.realtime, account.organizationId);
+        }
         if (first.count > 0)
           await bestEffort(
             "credits connect analytics",
@@ -894,7 +896,7 @@ export function createBillingService(deps: {
       return listActiveSaasPlans(prisma, settings?.billingCurrency ?? "inr");
     },
 
-    async startPlanCheckout(actor, { planId, interval = "month", client }) {
+    async startPlanCheckout(actor, { planId, interval = "month", paymentMethod, client }) {
       const { organizationId } = await managedOrganization(actor);
       const settings = await runAsSystem("read billing currency", () =>
         prisma.deploymentSettings.findUnique({
@@ -908,13 +910,16 @@ export function createBillingService(deps: {
       const successUrl = nativeReturnUrl(client) ?? returnUrl;
       const cancelUrl = nativeReturnUrl(client) ?? `${appUrl}?billing=canceled`;
 
-      if (plan.kind === "credit_pack") await creditAccount(prisma, organizationId);
+      if (plan.kind === "credit_pack" || paymentMethod === "upi") {
+        await creditAccount(prisma, organizationId);
+      }
       return openCheckout(actor, account, (customerId) =>
         runSaasPlanCheckout({
           prisma,
           provider,
           plan,
           interval,
+          paymentMethod,
           priceMinor,
           customerId,
           customerEmail: actor.email,

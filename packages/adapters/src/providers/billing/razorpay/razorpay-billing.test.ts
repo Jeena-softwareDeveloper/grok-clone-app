@@ -53,6 +53,16 @@ describe("RazorpayBillingProvider", () => {
           { status: 200 },
         );
       }
+      if (target.endsWith("/v1/payments/qr_codes")) {
+        return new Response(
+          JSON.stringify({
+            id: "qr_1",
+            image_url: "https://rzp.io/i/qr_1.png",
+            status: "active",
+          }),
+          { status: 200 },
+        );
+      }
       if (target.endsWith("/v1/subscriptions") && init?.method === "POST") {
         return new Response(
           JSON.stringify({
@@ -108,6 +118,8 @@ describe("RazorpayBillingProvider", () => {
         amountMinor: 50000,
         currency: "INR",
         name: "AI Workspace Credits",
+        qrCodeId: "qr_1",
+        qrImageUrl: "https://rzp.io/i/qr_1.png",
       },
     });
 
@@ -155,6 +167,20 @@ describe("RazorpayBillingProvider", () => {
 
     const invalidHeaders = new Headers({ "x-razorpay-signature": "bad_sig" });
     expect(parseRazorpayWebhook(secret, body, invalidHeaders)).toBeNull();
+
+    const qrBody = JSON.stringify({
+      event: "qr_code.credited",
+      payload: {
+        qr_code: { entity: { id: "qr_1", notes: { customerId: "cust_rzp_1" } } },
+      },
+    });
+    expect(
+      parseRazorpayWebhook(
+        secret,
+        qrBody,
+        new Headers({ "x-razorpay-signature": signBody(secret, qrBody) }),
+      ),
+    ).toEqual({ customerId: "cust_rzp_1" });
 
     const ignoredBody = JSON.stringify({ event: "order.paid", payload: {} });
     expect(

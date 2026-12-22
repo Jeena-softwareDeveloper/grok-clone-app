@@ -64,6 +64,12 @@ const orderSchema = z.object({
   amount: z.number().int().nonnegative(),
   currency: z.string(),
 });
+const qrCodeSchema = z.object({
+  id: z.string().min(1),
+  image_url: z.string().url(),
+  close_by: z.number().int().optional(),
+  status: z.string().optional(),
+});
 const paymentLinkSchema = z.object({
   id: z.string().min(1),
   short_url: z.string().min(1),
@@ -140,12 +146,14 @@ export class RazorpayBillingProvider implements BillingProvider {
   private readonly config: RazorpayBillingConfig;
   private readonly fetchImpl: typeof fetch;
   private readonly apiBase: string;
+  private readonly now: () => number;
   private readonly sleep: (ms: number) => Promise<void>;
 
   constructor(config: RazorpayBillingConfig) {
     this.config = config;
     this.fetchImpl = config.fetch ?? fetch;
     this.apiBase = config.apiBase ?? "https://api.razorpay.com";
+    this.now = config.now ?? Date.now;
     this.sleep = config.sleep ?? ((ms) => abortableDelay(ms));
   }
 
@@ -285,25 +293,31 @@ export class RazorpayBillingProvider implements BillingProvider {
       amountCents: String(input.amountCents),
       ...(input.planId ? { planId: input.planId } : {}),
     };
-    const order = orderSchema.parse(
-      await this.request("POST", "/v1/orders", {
-        amount: input.amountCents,
-        currency,
-        notes,
-      }),
-    );
-    // Older apps still open `url`. New apps pay the order in the checkout popup.
-    const link = paymentLinkSchema.parse(
-      await this.request("POST", "/v1/payment_links", {
-        amount: input.amountCents,
-        currency,
-        description: input.description ?? "AI Workspace Credits",
-        ...(input.customerEmail ? { customer: { email: input.customerEmail } } : {}),
-        callback_url: input.successUrl,
-        callback_method: "get",
-        notes,
-      }),
-    );
+    const description = input.description ?? "AI Workspace Credits";
+    const [order, link, qr] = await Promise.all([
+      orderSchema.parseAsync(
+        await this.request("POST", "/v1/orders", {
+          amount: input.amountCents,
+          currency,
+          notes,
+        }),
+      ),
+      // Older apps still open `url`. New apps pay the order or direct QR on the page.
+      paymentLinkSchema.parseAsync(
+        await this.request("POST", "/v1/payment_links", {
+          amount: input.amountCents,
+          currency,
+          description,
+          ...(input.customerEmail ? { customer: { email: input.customerEmail } } : {}),
+          callback_url: input.successUrl,
+          callback_method: "get",
+          notes,
+        }),
+      ),
+      currency === "INR"
+        ? this.tryCreateUpiQr({ amountMinor: input.amountCents, description, notes })
+        : Promise.resolve(null),
+    ]);
     return {
       id: order.id,
       url: link.short_url,
@@ -312,10 +326,34 @@ export class RazorpayBillingProvider implements BillingProvider {
         orderId: order.id,
         amountMinor: input.amountCents,
         currency,
-        name: input.description ?? "AI Workspace Credits",
+        name: description,
         ...(input.customerEmail ? { email: input.customerEmail } : {}),
+        ...(qr ? { qrCodeId: qr.id, qrImageUrl: qr.image_url } : {}),
       },
     };
+  }
+
+  private async tryCreateUpiQr(input: {
+    amountMinor: number;
+    description: string;
+    notes: Record<string, string>;
+  }) {
+    try {
+      return qrCodeSchema.parse(
+        await this.request("POST", "/v1/payments/qr_codes", {
+          type: "upi_qr",
+          name: "Jeenora Desk",
+          usage: "single_use",
+          fixed_amount: true,
+          payment_amount: Math.max(100, input.amountMinor),
+          description: input.description,
+          close_by: Math.floor(this.now() / 1000) + 900,
+          notes: input.notes,
+        }),
+      );
+    } catch {
+      return null;
+    }
   }
 
   private subscriptionCheckout(
@@ -639,7 +677,13 @@ export class RazorpayBillingProvider implements BillingProvider {
   }
 }
 
-const syncEventPrefixes = ["subscription.", "payment.captured", "payment_link.paid", "refund."];
+const syncEventPrefixes = [
+  "subscription.",
+  "payment.captured",
+  "payment_link.paid",
+  "qr_code.credited",
+  "refund.",
+];
 
 export function parseRazorpayWebhook(
   secret: string,
@@ -668,6 +712,9 @@ export function parseRazorpayWebhook(
       payment_link?: {
         entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
       };
+      qr_code?: {
+        entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
+      };
     };
   };
   try {
@@ -680,12 +727,15 @@ export function parseRazorpayWebhook(
 
   const sub = payload.payload?.subscription?.entity;
   const link = payload.payload?.payment_link?.entity;
+  const qr = payload.payload?.qr_code?.entity;
   const pay = payload.payload?.payment?.entity;
   const customerId =
     readNoteString(sub?.notes, "customerId") ??
     readNoteString(link?.notes, "customerId") ??
+    readNoteString(qr?.notes, "customerId") ??
     readNoteString(pay?.notes, "customerId") ??
     sub?.customer_id ??
+    qr?.customer_id ??
     pay?.customer_id;
   if (customerId) return { customerId };
   if (typeof pay?.id === "string" && pay.id) return { paymentId: pay.id };

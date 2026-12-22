@@ -60,6 +60,11 @@ export function PlanCheckoutStep({
   initialInterval,
   canManage,
   pending,
+  qrImageUrl,
+  qrNotice,
+  onVerifyQr,
+  onCancelQr,
+  onFallbackCheckout,
   onBack,
   onConfirm,
 }: {
@@ -67,6 +72,11 @@ export function PlanCheckoutStep({
   initialInterval: ByokInterval;
   canManage: boolean;
   pending: boolean;
+  qrImageUrl?: string | null;
+  qrNotice?: string | null;
+  onVerifyQr?: () => void;
+  onCancelQr?: () => void;
+  onFallbackCheckout?: () => void;
   onBack: () => void;
   onConfirm: (details: {
     interval: ByokInterval;
@@ -407,75 +417,131 @@ export function PlanCheckoutStep({
             </div>
           </div>
 
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-muted/60 p-3.5 text-caption leading-relaxed text-muted-foreground">
-            <Info className="mt-0.5 size-4 shrink-0 text-foreground/70" aria-hidden="true" />
-            {isSubscription ? (
-              <p>
-                {interval === "year" ? (
-                  <Trans>
-                    Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
-                    {formattedTotal}/year{isInr ? " (includes GST)" : ""}.
-                  </Trans>
+          {qrImageUrl ? (
+            <div
+              data-testid="direct-upi-qr"
+              className="mt-5 flex flex-col items-center border-t border-border pt-5 text-center"
+            >
+              <div className="rounded-2xl border border-border bg-white p-3 shadow-xs">
+                <img src={qrImageUrl} alt={t`UPI QR Code`} className="size-48 object-contain" />
+              </div>
+              <p className="mt-3 text-body-sm font-medium text-foreground">
+                <Trans>Scan with any UPI app</Trans>
+              </p>
+              <p className="mt-1 text-caption text-muted-foreground">
+                <Trans>Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min</Trans>
+              </p>
+              {qrNotice ? (
+                <p role="status" className="mt-3 text-caption text-warning">
+                  {qrNotice}
+                </p>
+              ) : null}
+              <Button
+                type="button"
+                size="xl"
+                className="mt-4 w-full"
+                disabled={pending}
+                onClick={onVerifyQr}
+              >
+                {pending ? <Trans>Checking…</Trans> : <Trans>I’ve completed payment</Trans>}
+              </Button>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-caption">
+                {onFallbackCheckout ? (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={onFallbackCheckout}
+                    className="font-medium text-link hover:underline"
+                  >
+                    <Trans>Use another payment method</Trans>
+                  </button>
+                ) : null}
+                {onCancelQr ? (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={onCancelQr}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <Trans>Cancel</Trans>
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-muted/60 p-3.5 text-caption leading-relaxed text-muted-foreground">
+                <Info className="mt-0.5 size-4 shrink-0 text-foreground/70" aria-hidden="true" />
+                {isSubscription ? (
+                  <p>
+                    {interval === "year" ? (
+                      <Trans>
+                        Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
+                        {formattedTotal}/year{isInr ? " (includes GST)" : ""}.
+                      </Trans>
+                    ) : (
+                      <Trans>
+                        Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
+                        {formattedTotal}/month{isInr ? " (includes GST)" : ""}.
+                      </Trans>
+                    )}
+                  </p>
                 ) : (
-                  <Trans>
-                    Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
-                    {formattedTotal}/month{isInr ? " (includes GST)" : ""}.
-                  </Trans>
+                  <p>
+                    <Trans>
+                      One-time top-up purchase. Credits are added to your balance immediately and
+                      never expire.
+                    </Trans>
+                  </p>
                 )}
-              </p>
-            ) : (
-              <p>
-                <Trans>
-                  One-time top-up purchase. Credits are added to your balance immediately and never
-                  expire.
-                </Trans>
-              </p>
-            )}
-          </div>
+              </div>
 
-          <label className="mt-5 flex cursor-pointer items-start gap-2.5 text-caption leading-relaxed text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 size-4 rounded border-border accent-primary"
-            />
-            <span>
-              {isSubscription ? (
-                <Trans>
-                  You agree that Jeenora Desk will charge your selected payment method in the amount
-                  above now and on a recurring basis until you cancel in your account settings.
-                </Trans>
-              ) : (
-                <Trans>
-                  You agree that Jeenora Desk will charge your selected payment method for this
-                  one-time credit pack.
-                </Trans>
-              )}
-            </span>
-          </label>
+              <label className="mt-5 flex cursor-pointer items-start gap-2.5 text-caption leading-relaxed text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="mt-0.5 size-4 rounded border-border accent-primary"
+                />
+                <span>
+                  {isSubscription ? (
+                    <Trans>
+                      You agree that Jeenora Desk will charge your selected payment method in the
+                      amount above now and on a recurring basis until you cancel in your account
+                      settings.
+                    </Trans>
+                  ) : (
+                    <Trans>
+                      You agree that Jeenora Desk will charge your selected payment method for this
+                      one-time credit pack.
+                    </Trans>
+                  )}
+                </span>
+              </label>
 
-          <Button
-            type="button"
-            size="xl"
-            className="mt-5 w-full"
-            disabled={pending || !agreed || !canManage}
-            onClick={() =>
-              onConfirm({
-                interval,
-                fullName: invoiceName.trim() || fullName.trim(),
-                paymentMethod,
-              })
-            }
-          >
-            {pending ? (
-              <Trans>Working…</Trans>
-            ) : isSubscription ? (
-              <Trans>Subscribe</Trans>
-            ) : (
-              <Trans>Buy tokens</Trans>
-            )}
-          </Button>
+              <Button
+                type="button"
+                size="xl"
+                className="mt-5 w-full"
+                disabled={pending || !agreed || !canManage}
+                onClick={() =>
+                  onConfirm({
+                    interval,
+                    fullName: invoiceName.trim() || fullName.trim(),
+                    paymentMethod,
+                  })
+                }
+              >
+                {pending ? (
+                  <Trans>Working…</Trans>
+                ) : isSubscription ? (
+                  <Trans>Subscribe</Trans>
+                ) : (
+                  <Trans>Buy tokens</Trans>
+                )}
+              </Button>
+            </>
+          )}
         </aside>
       </div>
     </div>
