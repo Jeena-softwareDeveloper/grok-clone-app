@@ -65,6 +65,12 @@ it("filters Razorpay options to UPI only when requested", async () => {
     prefill: { name: "Jeena", method: "upi" },
     config: {
       display: {
+        blocks: {
+          upi_block: {
+            name: "Pay via UPI QR",
+            instruments: [{ method: "upi", flows: ["qr"] }],
+          },
+        },
         sequence: ["block.upi_block"],
         preferences: { show_default_blocks: false },
       },

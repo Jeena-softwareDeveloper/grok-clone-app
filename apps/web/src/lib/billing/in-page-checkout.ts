@@ -63,12 +63,14 @@ export type BillingCheckoutOverrides = {
 
 function checkoutDisplayConfig(method: CheckoutPaymentPreference | undefined) {
   if (method === "upi") {
+    const isTouchPhone =
+      typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     return {
       display: {
         blocks: {
           upi_block: {
-            name: "Pay using UPI",
-            instruments: [{ method: "upi" }],
+            name: "Pay via UPI QR",
+            instruments: [isTouchPhone ? { method: "upi" } : { method: "upi", flows: ["qr"] }],
           },
         },
         hide: [
