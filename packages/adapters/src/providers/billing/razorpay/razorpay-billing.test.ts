@@ -221,6 +221,7 @@ describe("RazorpayBillingProvider", () => {
                 status: "captured",
                 order_id: "order_1",
                 created_at: 1_700_000_000,
+                notes: [],
               },
             ],
           }),
@@ -231,6 +232,12 @@ describe("RazorpayBillingProvider", () => {
         return new Response(
           JSON.stringify({
             items: [
+              {
+                id: "order_other",
+                amount: 100,
+                currency: "INR",
+                notes: [],
+              },
               {
                 id: "order_1",
                 amount: 49900,
@@ -251,6 +258,7 @@ describe("RazorpayBillingProvider", () => {
             status: "captured",
             order_id: "order_1",
             created_at: 1_700_000_000,
+            notes: [],
           }),
           { status: 200 },
         );

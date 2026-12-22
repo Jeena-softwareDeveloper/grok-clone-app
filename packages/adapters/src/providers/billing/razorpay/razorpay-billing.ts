@@ -45,6 +45,11 @@ const planSchema = z.object({
   interval: z.number().int().optional(),
   item: z.object({ amount: z.number().int(), currency: z.string() }),
 });
+// Razorpay returns notes as [] when none were set, and as an object when they were.
+const notesSchema = z.preprocess(
+  (value) => (Array.isArray(value) || value == null ? {} : value),
+  z.record(z.string(), z.union([z.string(), z.number(), z.null()])),
+);
 const subscriptionSchema = z.object({
   id: z.string().min(1),
   plan_id: z.string().optional(),
@@ -57,9 +62,8 @@ const subscriptionSchema = z.object({
   ended_at: z.number().int().nullish(),
   created_at: z.number().int().optional(),
   short_url: z.string().nullish(),
-  notes: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullish(),
+  notes: notesSchema,
 });
-const notesSchema = z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullish();
 const orderSchema = z.object({
   id: z.string().min(1),
   amount: z.number().int().nonnegative(),
@@ -140,11 +144,9 @@ export function mapRazorpaySubscriptionStatus(status: string): BillingSubscripti
   }
 }
 
-function readNoteString(
-  notes: Record<string, string | number | null> | null | undefined,
-  key: string,
-): string | undefined {
-  const value = notes?.[key];
+function readNoteString(notes: unknown, key: string): string | undefined {
+  if (!notes || typeof notes !== "object" || Array.isArray(notes)) return undefined;
+  const value = (notes as Record<string, unknown>)[key];
   if (typeof value === "string" && value.trim()) return value.trim();
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   return undefined;
@@ -482,7 +484,6 @@ export class RazorpayBillingProvider implements BillingProvider {
         readNoteString(order?.notes, "customerId") ??
         (await this.customerForPaymentRecord(payment, order?.notes));
       if (owner !== customerId) continue;
-      const notes = payment.notes ?? order?.notes;
       const isCredit =
         readNoteString(payment.notes, "creditPurchase") === "true" ||
         readNoteString(order?.notes, "creditPurchase") === "true";
@@ -506,7 +507,8 @@ export class RazorpayBillingProvider implements BillingProvider {
         currency: payment.currency.toLowerCase(),
         status,
         kind: isCredit ? "credit_pack" : "subscription",
-        planId: readNoteString(payment.notes, "planId") ?? readNoteString(notes, "planId") ?? null,
+        planId:
+          readNoteString(payment.notes, "planId") ?? readNoteString(order?.notes, "planId") ?? null,
         refundId: null,
         createdAt: new Date(payment.created_at * 1000),
       });
