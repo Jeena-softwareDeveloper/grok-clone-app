@@ -477,7 +477,7 @@ export function AdminCustomersPage() {
                           Current balance: {formatCreditCents(detailQuery.data.creditBalanceCents)}
                           {detailQuery.data.tokenUsage ? (
                             <>
-                              {" · "}
+                              {", "}
                               <Trans>
                                 {Math.round(
                                   detailQuery.data.tokenUsage.remainingTokens,

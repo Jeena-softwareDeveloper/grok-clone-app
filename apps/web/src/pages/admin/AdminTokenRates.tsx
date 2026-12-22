@@ -20,6 +20,12 @@ import {
   FieldLabel,
   Input,
   Spinner,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   toast,
 } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -254,24 +260,24 @@ export function AdminTokenRates() {
               </p>
             ) : (
               <div className="overflow-x-auto rounded-lg border border-slate-200">
-                <table className="w-full text-body-sm">
-                  <thead className="text-muted-foreground">
-                    <tr className="border-b border-slate-200 text-left">
-                      <th className="px-3 py-2 font-medium">
+                <Table className="text-body-sm">
+                  <TableHeader className="text-muted-foreground">
+                    <TableRow className="text-left">
+                      <TableHead>
                         <Trans>Connected service</Trans>
-                      </th>
-                      <th className="px-3 py-2 font-medium">
+                      </TableHead>
+                      <TableHead>
                         <Trans>Provider price</Trans>
-                      </th>
-                      <th className="px-3 py-2 font-medium">
+                      </TableHead>
+                      <TableHead>
                         <Trans>Platform tokens</Trans>
-                      </th>
-                      <th className="px-3 py-2 font-medium">
+                      </TableHead>
+                      <TableHead>
                         <Trans>Source</Trans>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {services.map((service) => {
                       const recorded =
                         service.category === "voice" ||
@@ -279,12 +285,12 @@ export function AdminTokenRates() {
                         service.category === "search";
                       const canEnter = !recorded && (service.price === null || service.manual);
                       return (
-                        <tr key={service.key} className="border-b border-slate-100 last:border-0">
-                          <td className="px-3 py-2">
+                        <TableRow key={service.key}>
+                          <TableCell>
                             <div className="font-medium">{service.name}</div>
                             <div className="text-body-xs text-muted-foreground">{service.unit}</div>
-                          </td>
-                          <td className="px-3 py-2 tabular-nums">
+                          </TableCell>
+                          <TableCell className="tabular-nums">
                             {canEnter ? (
                               <Input
                                 size="sm"
@@ -304,17 +310,17 @@ export function AdminTokenRates() {
                             ) : (
                               priceText(service)
                             )}
-                          </td>
-                          <td className="px-3 py-2 tabular-nums">{tokenText(service)}</td>
-                          <td className="px-3 py-2 text-body-xs text-muted-foreground">
+                          </TableCell>
+                          <TableCell className="tabular-nums">{tokenText(service)}</TableCell>
+                          <TableCell className="text-body-xs text-muted-foreground">
                             {service.source ?? "—"}
-                            {service.checkedAt ? ` · ${formatShortDate(service.checkedAt)}` : ""}
-                          </td>
-                        </tr>
+                            {service.checkedAt ? `, ${formatShortDate(service.checkedAt)}` : ""}
+                          </TableCell>
+                        </TableRow>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             )}
             <Button

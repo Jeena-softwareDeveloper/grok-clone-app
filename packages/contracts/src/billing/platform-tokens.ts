@@ -43,6 +43,8 @@ export const PlatformTokenRatesSchema = z.object({
           hourMicros: z.number().nonnegative().nullable(),
           source: z.string().nullable(),
           checkedAt: z.string().nullable(),
+          /** True when the price was read from the provider's pricing page. */
+          fromPage: z.boolean().optional(),
         })
         .nullable()
         .optional(),
@@ -54,6 +56,11 @@ export const PlatformTokenRatesSchema = z.object({
             microsPerCall: z.number().nonnegative().nullable(),
             source: z.string().nullable(),
             checkedAt: z.string().nullable(),
+            fromPage: z.boolean().optional(),
+            /** Text in a recorded tool effect that identifies calls to this integration. */
+            usageMatch: z.string().optional(),
+            /** Recorded tool effects containing these texts are not charged. */
+            freeUsage: z.array(z.string()).optional(),
           }),
         )
         .optional(),
@@ -74,7 +81,7 @@ export const PlatformTokenRatesSchema = z.object({
 export type PlatformTokenRates = z.infer<typeof PlatformTokenRatesSchema>;
 
 /** Starting rates for currencies the admin can select. The admin can change them. */
-export const DEFAULT_USD_EXCHANGE_RATES: Readonly<Record<string, number>> = {
+const DEFAULT_USD_EXCHANGE_RATES: Readonly<Record<string, number>> = {
   usd: 1,
   inr: 85,
   eur: 0.92,
@@ -233,4 +240,3 @@ export const AdminCustomerTokenUsageSchema = z.object({
     .optional(),
   platformFeeMinor: z.number().optional(),
 });
-export type AdminCustomerTokenUsage = z.infer<typeof AdminCustomerTokenUsageSchema>;

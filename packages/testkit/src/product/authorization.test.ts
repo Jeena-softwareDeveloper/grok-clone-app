@@ -1010,6 +1010,9 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["admin/credentials/test", { id: "missing-credential" }],
       ["admin/config/get"],
       ["admin/config/update", { saasMode: "byok" }],
+      ["admin/tokenRates/get"],
+      ["admin/tokenRates/update", {}],
+      ["admin/revenue/split", {}],
     ]);
 
     const results = await Promise.all(

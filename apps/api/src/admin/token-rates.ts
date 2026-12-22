@@ -1,3 +1,4 @@
+import { readConnectedProviderPrices } from "@rakazo/adapters";
 import type {
   AdminRevenueSplit,
   AdminTokenRatesView,
@@ -18,7 +19,6 @@ import {
   recordSecurityEvent,
   runAsSystem,
 } from "@rakazo/db";
-import { readConnectedProviderPrices } from "./provider-prices.js";
 
 type RateVersion = PlatformTokenRates & { effectiveFrom: Date };
 
@@ -33,6 +33,22 @@ async function refreshProviderPrices(prisma: PrismaClient, current: RateVersion)
     prices = await readConnectedProviderPrices(prisma);
   } catch {
     return current;
+  }
+  const previous = current.providerPrices;
+  if (prices && previous) {
+    // A failed price-page read falls back to the published list; keep the last price read from the page.
+    if (
+      prices.computer &&
+      prices.computer.fromPage === false &&
+      previous.computer?.provider === prices.computer.provider &&
+      previous.computer.fromPage
+    ) {
+      prices.computer = previous.computer;
+    }
+    prices.integrations = prices.integrations?.map((item) => {
+      const earlier = previous.integrations?.find((entry) => entry.provider === item.provider);
+      return item.fromPage === false && earlier?.fromPage ? earlier : item;
+    });
   }
   if (comparablePrices(prices) === comparablePrices(current.providerPrices)) return current;
   const effectiveFrom = new Date();

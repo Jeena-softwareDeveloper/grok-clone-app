@@ -28,13 +28,21 @@ function providerComputerHourMicros(rate: PlatformTokenRates, size: string | nul
   return computerHourMicros(rate, size);
 }
 
-function composioPriceMicros(rate: PlatformTokenRates): number | null {
-  const integration = rate.providerPrices?.integrations?.find(
-    (item) => item.provider === "composio",
-  );
-  if (!integration) return null;
+type IntegrationPrice = NonNullable<
+  NonNullable<PlatformTokenRates["providerPrices"]>["integrations"]
+>[number];
+
+function integrationPriceMicros(rate: PlatformTokenRates, integration: IntegrationPrice) {
   if (integration.microsPerCall !== null) return integration.microsPerCall;
-  return rate.manualPrices?.["integration:composio"] ?? null;
+  return rate.manualPrices?.[`integration:${integration.provider}`] ?? null;
+}
+
+function integrationFor(rate: PlatformTokenRates, kind: string) {
+  return rate.providerPrices?.integrations?.find((item) => {
+    const match = item.usageMatch ?? item.provider;
+    if (!kind.toLowerCase().includes(match.toLowerCase())) return false;
+    return !(item.freeUsage ?? []).some((free) => kind.toLowerCase().includes(free.toLowerCase()));
+  });
 }
 
 export async function billingCurrency(prisma: Pick<PrismaClient, "deploymentSettings">) {
@@ -218,26 +226,43 @@ function tokensFor(micros: number, versions: readonly PlatformTokenRateVersion[]
   return (micros * feeFactor(rate)) / rate.microsPerToken;
 }
 
-type ComposioEffectRow = {
+type IntegrationEffectRow = {
   organizationId: string | null;
   createdAt: Date;
   kind: string;
   batchActions: unknown;
 };
 
-/** Completed Composio tool executions. Tool search and schema lookups are free on Composio. */
-async function composioEffects(prisma: TokenPrisma, organizationId?: string, since?: Date) {
+/** Completed integration tool executions for the integrations that have a price. */
+async function integrationEffects(
+  prisma: TokenPrisma,
+  versions: readonly PlatformTokenRateVersion[],
+  organizationId?: string,
+  since?: Date,
+) {
   if (typeof prisma.$queryRaw !== "function") return [];
+  const matches = [
+    ...new Set(
+      versions.flatMap((version) =>
+        (version.providerPrices?.integrations ?? []).map((item) =>
+          (item.usageMatch ?? item.provider).toLowerCase(),
+        ),
+      ),
+    ),
+  ];
+  if (matches.length === 0) return [];
+  const kindMatches = Prisma.join(
+    matches.map((match) => Prisma.sql`LOWER(e."kind") LIKE ${`%${match}%`}`),
+    " OR ",
+  );
   try {
-    return await runAsSystem("read Composio usage for platform tokens", () =>
-      prisma.$queryRaw<ComposioEffectRow[]>(Prisma.sql`
+    return await runAsSystem("read integration usage for platform tokens", () =>
+      prisma.$queryRaw<IntegrationEffectRow[]>(Prisma.sql`
         SELECT s."organizationId", e."createdAt", e."kind", e."batchActions"
         FROM "external_effects" AS e
         JOIN "spaces" AS s ON s."id" = e."spaceId"
         WHERE e."status" = 'completed'
-          AND e."kind" ILIKE '%composio%'
-          AND e."kind" NOT ILIKE '%SEARCH_TOOLS%'
-          AND e."kind" NOT ILIKE '%GET_TOOL_SCHEMAS%'
+          AND (${kindMatches})
           AND (${organizationId ?? null}::text IS NULL OR s."organizationId" = ${organizationId ?? null})
           AND (${since ?? null}::timestamp IS NULL OR e."createdAt" >= ${since ?? null}::timestamp)
       `),
@@ -247,15 +272,15 @@ async function composioEffects(prisma: TokenPrisma, organizationId?: string, sin
   }
 }
 
-function composioCalls(effect: ComposioEffectRow) {
+function integrationCalls(effect: IntegrationEffectRow) {
   if (/MULTI_EXECUTE_TOOL/i.test(effect.kind) && Array.isArray(effect.batchActions)) {
     return Math.max(1, effect.batchActions.length);
   }
   return 1;
 }
 
-function composioCost(
-  effects: readonly ComposioEffectRow[],
+function integrationCost(
+  effects: readonly IntegrationEffectRow[],
   versions: readonly PlatformTokenRateVersion[],
   currency: string,
 ) {
@@ -266,9 +291,11 @@ function composioCost(
   let feeCurrency = 0;
   for (const effect of effects) {
     const rate = rateAt(versions, effect.createdAt);
-    const price = composioPriceMicros(rate);
+    const integration = integrationFor(rate, effect.kind);
+    if (!integration) continue;
+    const price = integrationPriceMicros(rate, integration);
     if (price === null) continue;
-    const part = price * composioCalls(effect);
+    const part = price * integrationCalls(effect);
     micros += part;
     chargedMicros += part * feeFactor(rate);
     tokens += (part * feeFactor(rate)) / rate.microsPerToken;
@@ -308,7 +335,7 @@ export async function platformTokenUsage(
     loadPlatformTokenRates(prisma),
     billingCurrency(prisma),
   ]);
-  const [account, entries, runs, integrationEffects, speech, media, llmUsage] = await Promise.all([
+  const [account, entries, runs, integrationRows, speech, media, llmUsage] = await Promise.all([
     runAsSystem("read credit balance for platform tokens", () =>
       typeof prisma.modelCreditAccount?.findUnique === "function"
         ? prisma.modelCreditAccount.findUnique({
@@ -332,7 +359,7 @@ export async function platformTokenUsage(
           }),
     ),
     computerRuns(prisma, organizationId),
-    composioEffects(prisma, organizationId),
+    integrationEffects(prisma, versions, organizationId),
     runAsSystem("read speech costs for platform tokens", () =>
       typeof prisma.speechCost?.findMany === "function"
         ? prisma.speechCost.findMany({
@@ -440,7 +467,7 @@ export async function platformTokenUsage(
     computerChargedMicros += cost.chargedMicros;
     feeCurrency += cost.feeCurrency ?? 0;
   }
-  const integrations = composioCost(integrationEffects, versions, currency);
+  const integrations = integrationCost(integrationRows, versions, currency);
 
   let voiceMicros = 0;
   let voiceTokens = 0;
@@ -566,7 +593,7 @@ export async function platformServiceCosts(
     loadPlatformTokenRates(prisma),
     billingCurrency(prisma),
   ]);
-  const [llm, runs, integrationEffects, speech, media] = await Promise.all([
+  const [llm, runs, integrationRows, speech, media] = await Promise.all([
     runAsSystem("read LLM spend for revenue split", () =>
       prisma.modelCreditEntry.findMany({
         where: { createdAt: { gte: since }, amountMicros: { lt: 0n }, callId: { not: null } },
@@ -574,7 +601,7 @@ export async function platformServiceCosts(
       }),
     ),
     computerRuns(prisma, undefined, since),
-    composioEffects(prisma, undefined, since),
+    integrationEffects(prisma, versions, undefined, since),
     runAsSystem("read speech spend for revenue split", () =>
       prisma.speechCost.findMany({
         where: { createdAt: { gte: since } },
@@ -632,7 +659,7 @@ export async function platformServiceCosts(
     feeCurrency += feeOf(micros, row.createdAt);
     mediaCurrency += (micros / 1_000_000) * usdToCurrencyRate(currency, rate);
   }
-  const integrations = composioCost(integrationEffects, versions, currency);
+  const integrations = integrationCost(integrationRows, versions, currency);
   feeCurrency += integrations.feeCurrency;
   return {
     llm: llmMicros / 1_000_000,

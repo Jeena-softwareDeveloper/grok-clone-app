@@ -229,9 +229,15 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
     );
     if (purchase) continue;
     let tokens = 0;
-    let plan = payment.planId
-      ? await findPlanForCheckout(prisma, payment.planId).catch(() => null)
-      : null;
+    let plan: Awaited<ReturnType<typeof findPlanForCheckout>> | null = null;
+    if (payment.planId) {
+      try {
+        plan = await findPlanForCheckout(prisma, payment.planId);
+      } catch {
+        // A payment for a plan that no longer exists falls through to matching by price.
+        plan = null;
+      }
+    }
     if (!plan && payment.kind === "subscription") {
       const plans = await listActiveSaasPlans(prisma);
       plan =
