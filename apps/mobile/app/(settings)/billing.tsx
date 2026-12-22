@@ -70,6 +70,12 @@ export default function BillingScreen() {
     { enabled: hostedOnly && Number.isInteger(topUpMinor) && topUpMinor >= 100 },
   );
   const topUpTokens = topUpQuote.data?.tokens ?? null;
+  const hostedPlans = useScreenQuery(rpcQuery("billing/plans", undefined, space), {
+    enabled: hostedOnly,
+  });
+  const creditsPlanEnabled = (hostedPlans.data ?? []).some((plan) => plan.kind === "credit_pack");
+  const hasActiveSubscription =
+    Boolean(status?.hostedPlanId) || status?.state === "active" || status?.state === "trialing";
   const [showComputerUsage, setShowComputerUsage] = useState(false);
   const purchasesAllowed = usePurchasesAllowed();
   const usageRead = rpcQuery("billing/computerUsage", undefined, space);
@@ -534,7 +540,7 @@ export default function BillingScreen() {
             ) : null}
           </SettingsGroup>
         ) : null}
-        {hostedOnly && canBuy && status.access ? (
+        {hostedOnly && canBuy && status.access && creditsPlanEnabled ? (
           <SettingsGroup>
             <SettingsInputRow
               value={topUpAmount}
@@ -548,7 +554,9 @@ export default function BillingScreen() {
             ) : null}
             <SettingsRow
               title={t`Add credits`}
-              disabled={pending || topUpTokens === null || topUpTokens <= 0}
+              disabled={
+                pending || topUpTokens === null || topUpTokens <= 0 || !hasActiveSubscription
+              }
               onPress={() =>
                 action(async (send) => {
                   const amountMinor = Math.round(Number(topUpAmount) * 100);

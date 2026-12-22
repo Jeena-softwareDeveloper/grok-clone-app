@@ -102,6 +102,14 @@ export const AdminCustomerRowSchema = z.object({
   suspendedAt: z.string().nullable(),
   suspendedReason: z.string().nullable(),
   createdAt: z.string(),
+  /** Platform tokens still available to the customer. */
+  remainingTokens: z.number().optional(),
+  /** Platform tokens the customer has used. */
+  usedTokens: z.number().optional(),
+  /** Platform tokens granted to the customer. */
+  grantedTokens: z.number().optional(),
+  /** When the current plan, trial or complimentary access ends. */
+  planEndsAt: z.string().nullable().optional(),
 });
 export type AdminCustomerRow = z.infer<typeof AdminCustomerRowSchema>;
 

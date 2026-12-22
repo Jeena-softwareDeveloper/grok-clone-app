@@ -27,6 +27,9 @@ export function HostedBillingSettings({
     queryFn: () => client.billing.plans(),
   });
   const plans = (plansRead.data ?? []).filter((plan) => plan.kind === "subscription");
+  const creditsPlan = (plansRead.data ?? []).find((plan) => plan.kind === "credit_pack");
+  const hasActiveSubscription =
+    Boolean(status.hostedPlanId) || status.state === "active" || status.state === "trialing";
   const [amountMajor, setAmountMajor] = useState("3");
   const amountMinor = Math.round(Number(amountMajor) * 100);
   const quoteRead = useQuery({
@@ -99,11 +102,9 @@ export function HostedBillingSettings({
           </SettingsCard>
         );
       })}
-      {status.canManage && status.access ? (
+      {status.canManage && status.access && creditsPlan ? (
         <SettingsCard>
-          <SectionHeading variant="label">
-            <Trans>Add credits</Trans>
-          </SectionHeading>
+          <SectionHeading variant="label">{creditsPlan.name}</SectionHeading>
           <Field className="mt-4">
             <FieldLabel htmlFor="top-up-amount">
               <Trans>Amount</Trans>
@@ -125,7 +126,12 @@ export function HostedBillingSettings({
           ) : null}
           <Button
             className="mt-4"
-            disabled={checkout.pending || !quoteRead.data || quoteRead.data.tokens <= 0}
+            disabled={
+              checkout.pending ||
+              !quoteRead.data ||
+              quoteRead.data.tokens <= 0 ||
+              !hasActiveSubscription
+            }
             onClick={() => checkout.run((rpc) => addCredits(rpc))}
           >
             <Trans>Add credits</Trans>

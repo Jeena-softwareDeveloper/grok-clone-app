@@ -15,7 +15,12 @@ import {
   setAdminCustomerSuspended,
 } from "../admin/customers.js";
 import { getAdminDashboardSummary } from "../admin/dashboard.js";
-import { archiveAdminPlan, listAdminPlans, upsertAdminPlan } from "../admin/plans.js";
+import {
+  archiveAdminPlan,
+  listAdminPlans,
+  setAdminPlanActive,
+  upsertAdminPlan,
+} from "../admin/plans.js";
 import { executeAdminRefund, listAdminPayments, previewAdminRefund } from "../admin/refunds.js";
 import {
   getAdminRevenueSplit,
@@ -87,6 +92,10 @@ export function adminRoutes(ctx: RouterContext) {
         archive: authed.admin.plans.archive.handler(async ({ context, input }) => {
           await requireAdmin(deps, context.actor.userId);
           return archiveAdminPlan(deps.prisma, context.actor, input.id);
+        }),
+        setActive: authed.admin.plans.setActive.handler(async ({ context, input }) => {
+          await requireAdmin(deps, context.actor.userId);
+          return setAdminPlanActive(deps.prisma, context.actor, input);
         }),
       },
       payments: {

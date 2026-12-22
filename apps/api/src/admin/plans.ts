@@ -19,7 +19,21 @@ export async function listAdminPlans(prisma: PrismaClient): Promise<AdminPlan[]>
   });
 }
 
-export function assertAdminPlan(input: AdminPlanUpsert): void {
+const FIXED_PLAN_IDS = new Set(["base", "credits", "pro", "max"]);
+
+export function assertAdminPlan(input: AdminPlanUpsert, existing = false): void {
+  if (!existing && !FIXED_PLAN_IDS.has(input.id)) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: "Plans are fixed to Base, Credits, Pro and Max",
+    });
+  }
+  if (input.id === "credits" && input.kind !== "credit_pack") {
+    throw new ORPCError("BAD_REQUEST", { message: "Credits stays a credit pack" });
+  }
+  if (["base", "pro", "max"].includes(input.id) && input.kind !== "subscription") {
+    throw new ORPCError("BAD_REQUEST", { message: "Base, Pro and Max stay subscriptions" });
+  }
+  if (!input.active) return;
   if (input.kind === "subscription") {
     if (!input.monthlyPriceMinor || input.monthlyPriceMinor <= 0) {
       throw new ORPCError("BAD_REQUEST", { message: "Enter a monthly price greater than zero" });
@@ -39,7 +53,10 @@ export async function upsertAdminPlan(
   actor: { userId: string; spaceId: string },
   input: AdminPlanUpsert,
 ): Promise<AdminPlan> {
-  assertAdminPlan(input);
+  const existing = await runAsSystem("read admin SaaS plan", () =>
+    prisma.saasPlan.findUnique({ where: { id: input.id }, select: { id: true } }),
+  );
+  assertAdminPlan(input, Boolean(existing));
   const rate = await currentPlatformTokenRates(prisma);
   const saved = await runAsSystem("upsert admin SaaS plan", async () =>
     prisma.$transaction(async (tx) => {
@@ -110,6 +127,34 @@ export async function upsertAdminPlan(
     userId: actor.userId,
     spaceId: actor.spaceId,
     metadata: { action: "admin.plans.upsert", planId: saved.id },
+  });
+  return saasPlanDto(saved);
+}
+
+export async function setAdminPlanActive(
+  prisma: PrismaClient,
+  actor: { userId: string; spaceId: string },
+  input: { id: string; active: boolean },
+): Promise<AdminPlan> {
+  const existing = await runAsSystem("read admin SaaS plan", () =>
+    prisma.saasPlan.findUnique({ where: { id: input.id } }),
+  );
+  if (!existing) throw new ORPCError("NOT_FOUND", { message: "Plan not found" });
+  if (input.active) {
+    assertAdminPlan({
+      ...saasPlanDto(existing),
+      description: existing.description,
+      active: true,
+    });
+  }
+  const saved = await runAsSystem("set admin SaaS plan visibility", () =>
+    prisma.saasPlan.update({ where: { id: input.id }, data: { active: input.active } }),
+  );
+  await recordSecurityEvent({
+    type: "deployment.settings.changed",
+    userId: actor.userId,
+    spaceId: actor.spaceId,
+    metadata: { action: "admin.plans.setActive", planId: saved.id, active: input.active },
   });
   return saasPlanDto(saved);
 }

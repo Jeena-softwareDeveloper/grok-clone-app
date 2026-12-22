@@ -45,7 +45,9 @@ export const adminRpc = {
         .input(
           z.object({
             organizationId: Id,
-            deltaCents: z.number().int().min(-10_000_000).max(10_000_000),
+            deltaCents: z.number().int().min(-10_000_000).max(10_000_000).optional(),
+            /** Platform tokens to add, or to deduct when negative. */
+            deltaTokens: z.number().min(-10_000_000_000).max(10_000_000_000).optional(),
             reason: z.string().trim().min(1).max(200),
           }),
         )
@@ -78,6 +80,9 @@ export const adminRpc = {
       archive: oc
         .input(z.object({ id: z.string().min(1).max(64) }))
         .output(z.object({ ok: z.literal(true) })),
+      setActive: oc
+        .input(z.object({ id: z.string().min(1).max(64), active: z.boolean() }))
+        .output(AdminPlanSchema),
     },
     payments: {
       list: oc

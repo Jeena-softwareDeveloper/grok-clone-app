@@ -305,10 +305,13 @@ export function AdminLayout({
   title,
   actions,
   children,
+  scrollPage = true,
 }: {
   title: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
+  /** When false, the page fills the available height and its own content scrolls. */
+  scrollPage?: boolean;
 }) {
   const insideShell = useInsideAdminShell();
   const queries = useSpaceQueries();
@@ -334,8 +337,22 @@ export function AdminLayout({
           </div>
         ) : null}
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto bg-slate-100">
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">{children}</main>
+      <div
+        className={
+          scrollPage
+            ? "min-h-0 flex-1 overflow-y-auto bg-slate-100"
+            : "flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-100"
+        }
+      >
+        <main
+          className={
+            scrollPage
+              ? "mx-auto w-full max-w-7xl px-4 py-6 sm:px-6"
+              : "mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-4 py-6 sm:px-6"
+          }
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import { ClientError } from "@rakazo/core";
 import type { Prisma } from "@rakazo/db";
 import {
   creditAccount,
+  currentPlatformTokenRates,
   extendByokFreePeriod,
   FREE_MONTH_DAYS,
   hasBillingAccess,
@@ -37,6 +38,8 @@ type CustomerPlanSource = {
     status: string | null;
     byokTier: string | null;
     creditAmountCents: number | null;
+    trialEndsAt?: Date | null;
+    currentPeriodEndsAt?: Date | null;
   } | null;
   modelCredits: {
     byokFreeUntil: Date | null;
@@ -46,7 +49,15 @@ type CustomerPlanSource = {
 
 export const CUSTOMER_PLAN_SELECT = {
   suspendedAt: true,
-  billing: { select: { status: true, byokTier: true, creditAmountCents: true } },
+  billing: {
+    select: {
+      status: true,
+      byokTier: true,
+      creditAmountCents: true,
+      trialEndsAt: true,
+      currentPeriodEndsAt: true,
+    },
+  },
   modelCredits: {
     select: {
       balanceMicros: true,
@@ -240,9 +251,19 @@ export async function listAdminCustomers(
     const runsBySpace = new Map(runCounts.map((r) => [r.spaceId, r._count._all]));
 
     const rows: AdminCustomerRow[] = [];
+    const planEnds = new Map<string, string | null>();
     for (const org of orgs) {
       const plan = customerPlan(org, now);
       if (filter !== "all" && plan.planStatus !== filter) continue;
+      const endsAt =
+        plan.planStatus === "complimentary"
+          ? plan.compExpiresAt
+          : plan.planStatus === "trialing"
+            ? (org.billing?.trialEndsAt?.toISOString() ?? null)
+            : plan.planStatus === "paid" || plan.planStatus === "past_due"
+              ? (org.billing?.currentPeriodEndsAt?.toISOString() ?? null)
+              : null;
+      planEnds.set(org.id, endsAt);
       const owner = org.members[0]?.user ?? null;
       const runsLast30d = org.spaces.reduce((sum, s) => sum + (runsBySpace.get(s.id) ?? 0), 0);
       rows.push({
@@ -263,6 +284,13 @@ export async function listAdminCustomers(
         createdAt: org.createdAt.toISOString(),
       });
       if (rows.length >= limit) break;
+    }
+    for (const row of rows) {
+      row.planEndsAt = planEnds.get(row.organizationId) ?? null;
+      const usage = await hostedPlatformTokenUsage(deps.prisma, row.organizationId, now);
+      row.remainingTokens = usage.remainingTokens;
+      row.usedTokens = usage.usedTokens;
+      row.grantedTokens = usage.grantedTokens;
     }
     return rows;
   });
@@ -397,11 +425,24 @@ export async function getAdminCustomerDetail(
 export async function adjustAdminCustomerCredits(
   deps: Pick<RouterDeps, "prisma"> & { realtime?: RealtimeFanout },
   actor: { userId: string; spaceId: string },
-  input: { organizationId: string; deltaCents: number; reason: string },
+  input: { organizationId: string; deltaCents?: number; deltaTokens?: number; reason: string },
 ): Promise<{ ok: true; newBalanceCents: number }> {
-  if (input.deltaCents === 0) {
+  let requestedMicros = BigInt(input.deltaCents ?? 0) * 10_000n;
+  if (input.deltaTokens !== undefined) {
+    const rate = await currentPlatformTokenRates(deps.prisma);
+    requestedMicros = BigInt(Math.round(input.deltaTokens * rate.microsPerToken));
+  }
+  if (requestedMicros === 0n) {
     throw new ORPCError("BAD_REQUEST", { message: "Adjustment cannot be zero" });
   }
+  const deltaCents = Number(
+    requestedMicros > 0n
+      ? requestedMicros / 10_000n
+      : requestedMicros % 10_000n === 0n
+        ? requestedMicros / 10_000n
+        : requestedMicros / 10_000n - 1n,
+  );
+  input = { ...input, deltaCents };
   const account = await runAsSystem("adjust customer credits", async () => {
     const org = await deps.prisma.organization.findUnique({
       where: { id: input.organizationId },
@@ -409,12 +450,58 @@ export async function adjustAdminCustomerCredits(
     });
     if (!org) throw new ORPCError("NOT_FOUND", { message: "Customer not found" });
 
-    let appliedMicros = BigInt(input.deltaCents) * 10_000n;
-    if (input.deltaCents > 0) {
-      await reconcileCreditPurchase(deps.prisma, input.organizationId, {
-        id: `admin_adj:${randomUUID()}`,
-        amountCents: input.deltaCents,
-      });
+    let appliedMicros = requestedMicros;
+    if (requestedMicros > 0n) {
+      const purchaseId = `admin_adj:${randomUUID()}`;
+      const wholeCents = requestedMicros / 10_000n;
+      const remainder = requestedMicros % 10_000n;
+      if (wholeCents > 0n) {
+        await reconcileCreditPurchase(deps.prisma, input.organizationId, {
+          id: purchaseId,
+          amountCents: Number(wholeCents),
+        });
+      } else {
+        await creditAccount(deps.prisma, input.organizationId);
+      }
+      if (remainder > 0n) {
+        await deps.prisma.$transaction(async (tx) => {
+          const source = `purchase:${purchaseId}`;
+          const existing = await tx.modelCreditEntry.findUnique({ where: { source } });
+          if (existing) {
+            await tx.modelCreditEntry.update({
+              where: { id: existing.id },
+              data: { amountMicros: { increment: remainder } },
+            });
+            await tx.modelCreditLot.updateMany({
+              where: { id: existing.id },
+              data: {
+                amountMicros: { increment: remainder },
+                availableMicros: { increment: remainder },
+              },
+            });
+          } else {
+            const entry = await tx.modelCreditEntry.create({
+              data: {
+                organizationId: input.organizationId,
+                source,
+                amountMicros: remainder,
+              },
+            });
+            await tx.modelCreditLot.create({
+              data: {
+                id: entry.id,
+                organizationId: input.organizationId,
+                amountMicros: remainder,
+                availableMicros: remainder,
+              },
+            });
+          }
+          await tx.modelCreditAccount.update({
+            where: { organizationId: input.organizationId },
+            data: { balanceMicros: { increment: remainder } },
+          });
+        });
+      }
       await deps.prisma.modelCreditAccount.updateMany({
         where: { organizationId: input.organizationId, mode: null },
         data: { mode: "credits" },

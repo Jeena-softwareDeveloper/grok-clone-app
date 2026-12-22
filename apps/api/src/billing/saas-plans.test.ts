@@ -34,11 +34,11 @@ describe("assertSpaceOrganizationNotSuspended", () => {
 });
 
 describe("seedDefaultSaasPlans", () => {
-  it("writes Pro and Max when the deployment has no plans", async () => {
-    const createMany = vi.fn().mockResolvedValue({ count: 2 });
+  it("writes Base, Credits, Pro and Max when the deployment has no plans", async () => {
+    const createMany = vi.fn().mockResolvedValue({ count: 4 });
     const prisma = {
       saasPlan: {
-        count: vi.fn().mockResolvedValue(0),
+        findMany: vi.fn().mockResolvedValue([]),
         createMany,
       },
     } as unknown as PrismaClient;
@@ -47,16 +47,44 @@ describe("seedDefaultSaasPlans", () => {
 
     expect(createMany).toHaveBeenCalledOnce();
     expect(createMany.mock.calls[0]?.[0].data.map((plan: { id: string }) => plan.id)).toEqual([
+      "base",
+      "credits",
       "pro",
       "max",
     ]);
+    const created = createMany.mock.calls[0]?.[0].data as { id: string; active: boolean }[];
+    expect(created.filter((plan) => plan.id === "base" || plan.id === "credits")).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: "base", active: false }),
+        expect.objectContaining({ id: "credits", active: false }),
+      ]),
+    );
   });
 
-  it("leaves existing plans unchanged", async () => {
+  it("adds missing fixed plans and leaves existing plans unchanged", async () => {
+    const createMany = vi.fn().mockResolvedValue({ count: 2 });
+    const prisma = {
+      saasPlan: {
+        findMany: vi.fn().mockResolvedValue([{ id: "pro" }, { id: "max" }]),
+        createMany,
+      },
+    } as unknown as PrismaClient;
+
+    await seedDefaultSaasPlans(prisma, "inr");
+
+    expect(createMany.mock.calls[0]?.[0].data.map((plan: { id: string }) => plan.id)).toEqual([
+      "base",
+      "credits",
+    ]);
+  });
+
+  it("writes nothing when all fixed plans exist", async () => {
     const createMany = vi.fn();
     const prisma = {
       saasPlan: {
-        count: vi.fn().mockResolvedValue(1),
+        findMany: vi
+          .fn()
+          .mockResolvedValue([{ id: "base" }, { id: "credits" }, { id: "pro" }, { id: "max" }]),
         createMany,
       },
     } as unknown as PrismaClient;

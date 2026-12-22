@@ -259,6 +259,17 @@ it("shows hosted plans actions and custom credits without the Razorpay portal", 
         },
       };
     if (method === "billing/quoteTopUp") return { amountMinor: 300, currency: "inr", tokens: 34 };
+    if (method === "billing/plans")
+      return [
+        { id: "pro", name: "Pro", kind: "subscription", currency: "inr", monthlyPriceMinor: 1000 },
+        {
+          id: "credits",
+          name: "Credits",
+          kind: "credit_pack",
+          currency: "inr",
+          monthlyPriceMinor: 1000,
+        },
+      ];
     throw new Error(`Unexpected ${method}`);
   });
   await render();

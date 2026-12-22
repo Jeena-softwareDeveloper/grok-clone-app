@@ -545,7 +545,13 @@ export default function Paywall() {
               <NativeActionButton
                 label={cta}
                 busy={pending}
-                disabled={!activeSaasPlan}
+                disabled={
+                  !activeSaasPlan ||
+                  (activeSaasPlan.kind === "credit_pack" &&
+                    !status?.hostedPlanId &&
+                    status?.state !== "active" &&
+                    status?.state !== "trialing")
+                }
                 onPress={choose}
               />
               {terms ? (

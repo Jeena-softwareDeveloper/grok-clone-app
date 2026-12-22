@@ -899,8 +899,7 @@ export function createBillingService(deps: {
           select: { billingCurrency: true },
         }),
       );
-      const plans = await listActiveSaasPlans(prisma, settings?.billingCurrency ?? "inr");
-      return plans.filter((plan) => plan.kind === "subscription");
+      return listActiveSaasPlans(prisma, settings?.billingCurrency ?? "inr");
     },
 
     async startPlanCheckout(actor, { planId, interval = "month", paymentMethod, client }) {
@@ -912,6 +911,14 @@ export function createBillingService(deps: {
         }),
       );
       const plan = await findPlanForCheckout(prisma, planId, settings?.billingCurrency ?? "inr");
+      if (
+        plan.kind === "credit_pack" &&
+        !(await organizationHasActivePlan(prisma, organizationId))
+      ) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Subscribe to a plan before adding credits",
+        });
+      }
       const priceMinor = resolvePlanPriceMinor(plan, interval);
       const account = await billingAccountFor(actor, organizationId);
       const successUrl = nativeReturnUrl(client) ?? returnUrl;
@@ -974,6 +981,12 @@ export function createBillingService(deps: {
         throw new ORPCError("BAD_REQUEST", {
           message: "Subscribe to a plan before adding credits",
         });
+      }
+      const creditsPlan = await runAsSystem("read credits plan availability", () =>
+        prisma.saasPlan.findUnique({ where: { id: "credits" }, select: { active: true } }),
+      );
+      if (creditsPlan && !creditsPlan.active) {
+        throw new ORPCError("BAD_REQUEST", { message: "This plan is not available" });
       }
       if (!provider.createCreditCheckout) throw new ORPCError("NOT_FOUND");
       const account = await billingAccountFor(actor, organizationId);

@@ -29,9 +29,8 @@ import {
   toast,
 } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, Pencil, Plus } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
-import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
@@ -60,27 +59,7 @@ interface PlanDraft {
   isDefaultStarter: boolean;
 }
 
-function emptyDraft(currency: string): PlanDraft {
-  return {
-    id: "",
-    name: "",
-    description: "",
-    kind: "subscription",
-    currency,
-    monthlyPriceMajor: "499",
-    annualPriceMajor: "4990",
-    includedCreditDollars: "15",
-    includedPlatformTokens: "20000",
-    computerAllowanceDollars: "5",
-    computerSize: "standard",
-    providerPlanMonthlyId: "",
-    providerPlanAnnualId: "",
-    featuresText: "",
-    sortOrder: "10",
-    active: true,
-    isDefaultStarter: false,
-  };
-}
+const FIXED_PLAN_ORDER = ["base", "credits", "pro", "max"];
 
 function draftFromPlan(plan: AdminPlan): PlanDraft {
   return {
@@ -115,7 +94,6 @@ export function AdminPlansPage() {
   const queryClient = useQueryClient();
 
   const [editing, setEditing] = useState<PlanDraft | null>(null);
-  const [archivingId, setArchivingId] = useState<string | null>(null);
   const billing = useAdminBillingCurrency();
   const currencyOptions = [
     ...new Set(["inr", "usd", "eur", billing.currency, editing?.currency ?? billing.currency]),
@@ -180,32 +158,27 @@ export function AdminPlansPage() {
     },
   });
 
-  const archiveSave = useSave<string>({
-    save: async (id, rpc) => {
-      await rpc.admin.plans.archive({ id });
+  const toggleSave = useSave<{ id: string; active: boolean }>({
+    save: async (input, rpc) => {
+      await rpc.admin.plans.setActive(input);
     },
-    failed: t`Could not archive plan.`,
+    failed: t`Could not change plan availability.`,
     onSaved: async () => {
-      setArchivingId(null);
-      toast.success(t`Plan archived`);
       await refreshPlans();
     },
   });
 
+  const orderedPlans = [...(plans ?? [])].sort((a, b) => {
+    const aIndex = FIXED_PLAN_ORDER.indexOf(a.id);
+    const bIndex = FIXED_PLAN_ORDER.indexOf(b.id);
+    if (aIndex === -1 && bIndex === -1) return a.sortOrder - b.sortOrder;
+    if (aIndex === -1) return 1;
+    if (bIndex === -1) return -1;
+    return aIndex - bIndex;
+  });
+
   return (
-    <AdminLayout
-      title={<Trans>Plans & pricing</Trans>}
-      actions={
-        <Button
-          size="sm"
-          className="rounded-lg bg-orange-600 text-white hover:bg-orange-700"
-          onClick={() => setEditing(emptyDraft(billing.currency))}
-        >
-          <Plus className="size-4" aria-hidden />
-          <Trans>New plan</Trans>
-        </Button>
-      }
-    >
+    <AdminLayout title={<Trans>Plans & pricing</Trans>}>
       {isLoading ? (
         <div className="flex justify-center py-12">
           <Spinner />
@@ -250,7 +223,7 @@ export function AdminPlansPage() {
                   <Trans>Computer</Trans>
                 </TableHead>
                 <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                  <Trans>Status</Trans>
+                  <Trans>On / off</Trans>
                 </TableHead>
                 <TableHead className="text-right text-xs font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>Actions</Trans>
@@ -258,18 +231,15 @@ export function AdminPlansPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {plans.map((plan) => (
+              {orderedPlans.map((plan) => (
                 <TableRow
                   key={plan.id}
-                  className={plan.active ? "hover:bg-slate-50" : "bg-slate-50/70 opacity-70"}
+                  className={plan.active ? "hover:bg-slate-50" : "bg-slate-50/70"}
                 >
                   <TableCell>
                     <div className="space-y-1">
                       <p className="font-semibold text-slate-900">{plan.name}</p>
                       <div className="flex flex-wrap items-center gap-1">
-                        <Badge variant="outline" className="text-[11px]">
-                          {plan.id}
-                        </Badge>
                         {plan.isDefaultStarter ? (
                           <Badge className="border-emerald-200 bg-emerald-50 text-[11px] text-emerald-700">
                             <Trans>Starter</Trans>
@@ -301,7 +271,11 @@ export function AdminPlansPage() {
                       plan.includedPlatformTokens ??
                         plan.includedCreditCents * 10 + plan.computerAllowanceCents * 10,
                     ).toLocaleString()}{" "}
-                    <Trans>tokens / month</Trans>
+                    {plan.kind === "credit_pack" ? (
+                      <Trans>tokens</Trans>
+                    ) : (
+                      <Trans>tokens / month</Trans>
+                    )}
                     {plan.kind === "subscription" ? (
                       <span className="mt-1 block text-xs font-normal text-slate-600">
                         {weeklyPlanTokens(
@@ -316,39 +290,25 @@ export function AdminPlansPage() {
                   </TableCell>
                   <TableCell className="text-slate-700">{plan.computerSize}</TableCell>
                   <TableCell>
-                    <Badge
-                      className={
-                        plan.active
-                          ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                          : "border border-slate-200 bg-slate-100 text-slate-600"
+                    <Switch
+                      aria-label={t`Show ${plan.name} to customers`}
+                      checked={plan.active}
+                      disabled={toggleSave.pending}
+                      onCheckedChange={(checked) =>
+                        toggleSave.run({ id: plan.id, active: checked })
                       }
-                    >
-                      {plan.active ? t`Active` : t`Archived`}
-                    </Badge>
+                    />
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="inline-flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="rounded-lg"
-                        aria-label={t`Edit plan`}
-                        onClick={() => setEditing(draftFromPlan(plan))}
-                      >
-                        <Pencil className="size-3.5 text-orange-600" aria-hidden />
-                      </Button>
-                      {plan.active ? (
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="rounded-lg"
-                          aria-label={t`Archive plan`}
-                          onClick={() => setArchivingId(plan.id)}
-                        >
-                          <Archive className="size-3.5 text-slate-500" aria-hidden />
-                        </Button>
-                      ) : null}
-                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="rounded-lg"
+                      aria-label={t`Edit plan`}
+                      onClick={() => setEditing(draftFromPlan(plan))}
+                    >
+                      <Pencil className="size-3.5 text-orange-600" aria-hidden />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -376,19 +336,6 @@ export function AdminPlansPage() {
               }}
             >
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor="plan-id">
-                    <Trans>Slug ID</Trans>
-                  </FieldLabel>
-                  <Input
-                    id="plan-id"
-                    size="sm"
-                    value={editing.id}
-                    onChange={(e) => setEditing({ ...editing, id: e.target.value })}
-                    placeholder="pro"
-                    required
-                  />
-                </Field>
                 <Field>
                   <FieldLabel htmlFor="plan-name">
                     <Trans>Display name</Trans>
@@ -425,6 +372,7 @@ export function AdminPlansPage() {
                     id="plan-kind"
                     size="sm"
                     value={editing.kind}
+                    disabled={["base", "credits", "pro", "max"].includes(editing.id)}
                     onValueChange={(v) => setEditing({ ...editing, kind: v as SaasPlanKind })}
                     options={[
                       { value: "subscription", label: t`Subscription` },
@@ -604,22 +552,6 @@ export function AdminPlansPage() {
           ) : null}
         </DialogContent>
       </Dialog>
-
-      <ConfirmDialog
-        open={Boolean(archivingId)}
-        onCancel={() => setArchivingId(null)}
-        title={<Trans>Archive plan?</Trans>}
-        description={
-          <Trans>
-            Existing subscribers stay on their current cycle, while new checkouts hide this plan.
-          </Trans>
-        }
-        confirmLabel={<Trans>Archive plan</Trans>}
-        busy={archiveSave.pending}
-        onConfirm={() => {
-          if (archivingId) archiveSave.run(archivingId);
-        }}
-      />
     </AdminLayout>
   );
 }

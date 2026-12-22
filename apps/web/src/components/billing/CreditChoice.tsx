@@ -361,7 +361,14 @@ export function CreditChoice({
                   <Button
                     className="w-full"
                     variant={idx === 0 ? "default" : "secondary"}
-                    disabled={pending || !status.canManage}
+                    disabled={
+                      pending ||
+                      !status.canManage ||
+                      (plan.kind === "credit_pack" &&
+                        !status.hostedPlanId &&
+                        status.state !== "active" &&
+                        status.state !== "trialing")
+                    }
                     onClick={() => setConfiguringPlan(plan)}
                   >
                     {plan.kind === "credit_pack" ? (

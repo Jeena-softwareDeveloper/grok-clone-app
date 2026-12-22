@@ -331,6 +331,13 @@ it("shows admin plans and custom credits on hosted billing", async () => {
               currency: "inr",
               monthlyPriceMinor: 49900,
             },
+            {
+              id: "credits",
+              name: "Credits",
+              kind: "credit_pack",
+              currency: "inr",
+              monthlyPriceMinor: 1000,
+            },
           ],
         });
       }

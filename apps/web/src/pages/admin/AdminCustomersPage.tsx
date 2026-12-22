@@ -98,7 +98,7 @@ export function AdminCustomersPage() {
   const [search, setSearch] = useState("");
   const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
 
-  const [creditDelta, setCreditDelta] = useState<string | null>(null);
+  const [creditDelta, setCreditDelta] = useState("");
   const [creditReason, setCreditReason] = useState("");
   const [grantTier, setGrantTier] = useState<ByokTier>("standard");
   const [grantMonths, setGrantMonths] = useState("1");
@@ -112,9 +112,7 @@ export function AdminCustomersPage() {
   const summary = summaryQuery.data;
   const billing = useAdminBillingCurrency();
   const formatCreditCents = billing.creditMoney;
-  const creditDeltaValue =
-    creditDelta ?? (billing.loaded ? String(Number(billing.fromUsdCents(500).toFixed(2))) : "");
-  const currencyCode = billing.currency.toUpperCase();
+  const creditDeltaValue = creditDelta;
 
   const {
     data: customers,
@@ -151,19 +149,20 @@ export function AdminCustomersPage() {
     stale,
     save: async (_input, rpc) => {
       if (!selectedOrgId) return;
-      const cents = billing.toUsdCents(Number(creditDeltaValue));
-      if (!Number.isFinite(cents) || cents === 0) {
-        throw new Error(t`Enter a non-zero credit adjustment amount.`);
+      const tokens = Number(creditDeltaValue);
+      if (!creditDeltaValue.trim() || !Number.isFinite(tokens) || tokens === 0) {
+        throw new Error(t`Enter a non-zero token adjustment.`);
       }
       await rpc.admin.customers.adjustCredits({
         organizationId: selectedOrgId,
-        deltaCents: cents,
+        deltaTokens: tokens,
         reason: creditReason.trim() || "Admin adjustment",
       });
     },
-    failed: t`Could not adjust credits.`,
+    failed: t`Could not adjust tokens.`,
     onSaved: () => {
-      toast.success(t`Credits updated`);
+      toast.success(t`Tokens updated`);
+      setCreditDelta("");
       setCreditReason("");
     },
   });
@@ -261,9 +260,12 @@ export function AdminCustomersPage() {
     ultra: t`Ultra`,
   };
   const tierLabel = (tier: string) => tierLabels[tier] ?? tier;
+  const tokenCount = (value: number | undefined) =>
+    value === undefined ? "—" : Math.round(value).toLocaleString();
 
   return (
     <AdminLayout
+      scrollPage={false}
       title={<Trans>Customers</Trans>}
       actions={
         <div className="flex w-full flex-wrap items-center justify-end gap-2.5 sm:w-auto">
@@ -296,8 +298,8 @@ export function AdminCustomersPage() {
         </div>
       }
     >
-      <div className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
+        <div className="grid shrink-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <AdminStatCard
             label={t`Total customers`}
             value={String(summary?.totalUsers ?? customers?.length ?? 0)}
@@ -358,27 +360,33 @@ export function AdminCustomersPage() {
             </EmptyHeader>
           </Empty>
         ) : (
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs [&_[data-slot=table-container]]:min-h-0 [&_[data-slot=table-container]]:flex-1 [&_[data-slot=table-container]]:overflow-auto">
             <Table>
-              <TableHeader>
+              <TableHeader className="sticky top-0 z-10 bg-slate-100">
                 <TableRow className="border-b border-slate-200 bg-slate-100/90 hover:bg-slate-100/90">
                   <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                    <Trans>Customer</Trans>
+                    <Trans>Name</Trans>
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>Email</Trans>
                   </TableHead>
                   <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Status</Trans>
                   </TableHead>
                   <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                    <Trans>AI credits</Trans>
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                    <Trans>30d burn</Trans>
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Total paid</Trans>
                   </TableHead>
                   <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                    <Trans>Runs</Trans>
+                    <Trans>Tokens</Trans>
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>Tokens used</Trans>
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>Tokens left</Trans>
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                    <Trans>Ends</Trans>
                   </TableHead>
                   <TableHead className="text-right text-xs font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Actions</Trans>
@@ -388,29 +396,24 @@ export function AdminCustomersPage() {
               <TableBody>
                 {customers.map((row) => (
                   <TableRow key={row.organizationId}>
-                    <TableCell>
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">
-                          {row.ownerName || row.organizationName}
-                        </p>
-                        <p className="truncate text-body-xs text-muted-foreground">
-                          {row.ownerEmail || row.organizationName}
-                        </p>
-                      </div>
+                    <TableCell className="font-medium">
+                      {row.ownerName || row.organizationName}
                     </TableCell>
+                    <TableCell className="text-muted-foreground">{row.ownerEmail || "—"}</TableCell>
                     <TableCell>
                       <PlanStatus plan={row} statusLabels={statusLabels} tierLabel={tierLabel} />
                     </TableCell>
                     <TableCell className="tabular-nums">
-                      {formatCreditCents(row.creditBalanceCents)}
-                    </TableCell>
-                    <TableCell className="tabular-nums">
-                      {formatCreditCents(row.totalSpent30dCents)}
-                    </TableCell>
-                    <TableCell className="tabular-nums">
                       {formatMinorMoney(row.totalPaidMinor, row.paymentCurrency)}
                     </TableCell>
-                    <TableCell className="tabular-nums">{row.runsLast30d}</TableCell>
+                    <TableCell className="tabular-nums">{tokenCount(row.grantedTokens)}</TableCell>
+                    <TableCell className="tabular-nums">{tokenCount(row.usedTokens)}</TableCell>
+                    <TableCell className="font-medium tabular-nums">
+                      {tokenCount(row.remainingTokens)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {row.planEndsAt ? formatShortDate(row.planEndsAt) : "—"}
+                    </TableCell>
                     <TableCell className="text-right">
                       <Button
                         variant="secondary"
@@ -496,34 +499,44 @@ export function AdminCustomersPage() {
                   <div className="space-y-3">
                     <div>
                       <SectionHeading>
-                        <Trans>Adjust AI credits</Trans>
+                        <Trans>Adjust tokens</Trans>
                       </SectionHeading>
-                      <p className="mt-1 text-body-xs text-slate-500">
-                        <Trans>
-                          Current balance: {formatCreditCents(detailQuery.data.creditBalanceCents)}
-                          {detailQuery.data.tokenUsage ? (
-                            <>
-                              {", "}
-                              <Trans>
-                                {Math.round(
-                                  detailQuery.data.tokenUsage.remainingTokens,
-                                ).toLocaleString()}{" "}
-                                tokens left
-                              </Trans>
-                            </>
-                          ) : null}
-                        </Trans>
+                      <p className="mt-1 text-body-sm font-medium text-slate-900">
+                        {detailQuery.data.tokenUsage ? (
+                          <Trans>
+                            Balance:{" "}
+                            {Math.round(
+                              detailQuery.data.tokenUsage.remainingTokens,
+                            ).toLocaleString()}{" "}
+                            tokens
+                          </Trans>
+                        ) : (
+                          <Trans>
+                            Current balance:{" "}
+                            {formatCreditCents(detailQuery.data.creditBalanceCents)}
+                          </Trans>
+                        )}
                       </p>
+                      {detailQuery.data.tokenUsage ? (
+                        <p className="text-body-xs text-slate-500">
+                          <Trans>
+                            {Math.round(detailQuery.data.tokenUsage.grantedTokens).toLocaleString()}{" "}
+                            granted,{" "}
+                            {Math.round(detailQuery.data.tokenUsage.usedTokens).toLocaleString()}{" "}
+                            used
+                          </Trans>
+                        </p>
+                      ) : null}
                     </div>
                     <Field>
                       <FieldLabel htmlFor="admin-credit-delta">
-                        <Trans>Amount ({currencyCode}, use negative to deduct)</Trans>
+                        <Trans>Tokens (use negative to deduct)</Trans>
                       </FieldLabel>
                       <Input
                         id="admin-credit-delta"
                         size="sm"
                         type="number"
-                        step="0.50"
+                        step="1"
                         value={creditDeltaValue}
                         onChange={(e) => setCreditDelta(e.target.value)}
                       />
@@ -548,7 +561,7 @@ export function AdminCustomersPage() {
                       disabled={adjustSave.pending}
                       onClick={() => adjustSave.run()}
                     >
-                      <Trans>Apply credit adjustment</Trans>
+                      <Trans>Apply token adjustment</Trans>
                     </Button>
                   </div>
                 </div>
