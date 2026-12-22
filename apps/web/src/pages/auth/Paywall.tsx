@@ -61,8 +61,8 @@ function LegacyPaywallPage({ status, client }: { status: BillingStatus; client: 
         window.location.assign((await client.billing.portal()).url);
       } else {
         await openBillingCheckout(await client.billing.checkout(), async () => {
-          await client.billing.refresh();
-          window.location.assign("/app");
+          const next = await client.billing.refresh();
+          if (next.access) window.location.assign("/app");
         });
       }
     } catch {

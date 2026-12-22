@@ -59,10 +59,19 @@ const subscriptionSchema = z.object({
   short_url: z.string().nullish(),
   notes: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullish(),
 });
+const notesSchema = z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullish();
 const orderSchema = z.object({
   id: z.string().min(1),
   amount: z.number().int().nonnegative(),
   currency: z.string(),
+  status: z.string().optional(),
+  notes: notesSchema,
+});
+const invoiceSchema = z.object({
+  id: z.string().min(1),
+  customer_id: z.string().nullish(),
+  subscription_id: z.string().nullish(),
+  notes: notesSchema,
 });
 const qrCodeSchema = z.object({
   id: z.string().min(1),
@@ -76,7 +85,7 @@ const paymentLinkSchema = z.object({
   amount: z.number().int().optional(),
   currency: z.string().optional(),
   status: z.string().optional(),
-  notes: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullish(),
+  notes: notesSchema,
 });
 const paymentSchema = z.object({
   id: z.string().min(1),
@@ -89,7 +98,7 @@ const paymentSchema = z.object({
   invoice_id: z.string().nullish(),
   customer_id: z.string().nullish(),
   created_at: z.number().int(),
-  notes: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullish(),
+  notes: notesSchema,
 });
 const refundSchema = z.object({
   id: z.string().min(1),
@@ -457,42 +466,52 @@ export class RazorpayBillingProvider implements BillingProvider {
   }
 
   async listCustomerPayments(customerId: string): Promise<BillingPaymentSnapshot[]> {
-    const list = listResponseSchema(paymentSchema).parse(
-      await this.request("GET", "/v1/payments?count=100"),
-    );
-    return list.items
-      .filter(
-        (payment) =>
-          payment.customer_id === customerId ||
-          readNoteString(payment.notes, "customerId") === customerId,
-      )
-      .map((payment) => {
-        const isCredit = readNoteString(payment.notes, "creditPurchase") === "true";
-        const refunded = payment.amount_refunded ?? 0;
-        const status: BillingPaymentSnapshot["status"] =
-          payment.status === "failed"
-            ? "failed"
-            : payment.status === "created" || payment.status === "authorized"
-              ? "pending"
-              : refunded >= payment.amount && payment.amount > 0
-                ? "refunded"
-                : refunded > 0
-                  ? "partially_refunded"
-                  : "captured";
-        return {
-          id: payment.id,
-          orderId: payment.order_id ?? null,
-          invoiceId: payment.invoice_id ?? null,
-          amountMinor: payment.amount,
-          refundedMinor: refunded,
-          currency: payment.currency.toLowerCase(),
-          status,
-          kind: isCredit ? "credit_pack" : "subscription",
-          planId: readNoteString(payment.notes, "planId") ?? null,
-          refundId: null,
-          createdAt: new Date(payment.created_at * 1000),
-        };
+    const [payments, orders] = await Promise.all([
+      listResponseSchema(paymentSchema).parseAsync(
+        await this.request("GET", "/v1/payments?count=100"),
+      ),
+      listResponseSchema(orderSchema).parseAsync(await this.request("GET", "/v1/orders?count=100")),
+    ]);
+    const orderById = new Map(orders.items.map((order) => [order.id, order]));
+    const matched: BillingPaymentSnapshot[] = [];
+    for (const payment of payments.items) {
+      const order = payment.order_id ? orderById.get(payment.order_id) : undefined;
+      const owner =
+        payment.customer_id ??
+        readNoteString(payment.notes, "customerId") ??
+        readNoteString(order?.notes, "customerId") ??
+        (await this.customerForPaymentRecord(payment, order?.notes));
+      if (owner !== customerId) continue;
+      const notes = payment.notes ?? order?.notes;
+      const isCredit =
+        readNoteString(payment.notes, "creditPurchase") === "true" ||
+        readNoteString(order?.notes, "creditPurchase") === "true";
+      const refunded = payment.amount_refunded ?? 0;
+      const status: BillingPaymentSnapshot["status"] =
+        payment.status === "failed"
+          ? "failed"
+          : payment.status === "created" || payment.status === "authorized"
+            ? "pending"
+            : refunded >= payment.amount && payment.amount > 0
+              ? "refunded"
+              : refunded > 0
+                ? "partially_refunded"
+                : "captured";
+      matched.push({
+        id: payment.id,
+        orderId: payment.order_id ?? null,
+        invoiceId: payment.invoice_id ?? null,
+        amountMinor: payment.amount,
+        refundedMinor: refunded,
+        currency: payment.currency.toLowerCase(),
+        status,
+        kind: isCredit ? "credit_pack" : "subscription",
+        planId: readNoteString(payment.notes, "planId") ?? readNoteString(notes, "planId") ?? null,
+        refundId: null,
+        createdAt: new Date(payment.created_at * 1000),
       });
+    }
+    return matched;
   }
 
   async refundPayment(input: {
@@ -591,9 +610,52 @@ export class RazorpayBillingProvider implements BillingProvider {
       const payment = paymentSchema.parse(
         await this.request("GET", `/v1/payments/${encodeURIComponent(paymentId)}`),
       );
-      return readNoteString(payment.notes, "customerId") ?? payment.customer_id ?? null;
+      return (await this.customerForPaymentRecord(payment)) ?? null;
     } catch (error) {
       if (error instanceof RazorpayRequestError && error.status === 404) return null;
+      throw error;
+    }
+  }
+
+  private async customerForPaymentRecord(
+    payment: z.infer<typeof paymentSchema>,
+    orderNotes?: z.infer<typeof notesSchema>,
+  ): Promise<string | undefined> {
+    const direct = readNoteString(payment.notes, "customerId") ?? payment.customer_id ?? undefined;
+    if (direct) return direct;
+    const fromOrder = readNoteString(orderNotes, "customerId");
+    if (fromOrder) return fromOrder;
+    if (payment.order_id) {
+      try {
+        const order = orderSchema.parse(
+          await this.request("GET", `/v1/orders/${encodeURIComponent(payment.order_id)}`),
+        );
+        const customerId = readNoteString(order.notes, "customerId");
+        if (customerId) return customerId;
+      } catch (error) {
+        if (!(error instanceof RazorpayRequestError && error.status === 404)) throw error;
+      }
+    }
+    if (!payment.invoice_id) return undefined;
+    try {
+      const invoice = invoiceSchema.parse(
+        await this.request("GET", `/v1/invoices/${encodeURIComponent(payment.invoice_id)}`),
+      );
+      const fromInvoice =
+        readNoteString(invoice.notes, "customerId") ?? invoice.customer_id ?? undefined;
+      if (fromInvoice) return fromInvoice;
+      if (!invoice.subscription_id) return undefined;
+      const subscription = subscriptionSchema.parse(
+        await this.request(
+          "GET",
+          `/v1/subscriptions/${encodeURIComponent(invoice.subscription_id)}`,
+        ),
+      );
+      return (
+        readNoteString(subscription.notes, "customerId") ?? subscription.customer_id ?? undefined
+      );
+    } catch (error) {
+      if (error instanceof RazorpayRequestError && error.status === 404) return undefined;
       throw error;
     }
   }
@@ -682,6 +744,7 @@ const syncEventPrefixes = [
   "payment.captured",
   "payment_link.paid",
   "qr_code.credited",
+  "order.paid",
   "refund.",
 ];
 
@@ -715,6 +778,9 @@ export function parseRazorpayWebhook(
       qr_code?: {
         entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
       };
+      order?: {
+        entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
+      };
     };
   };
   try {
@@ -728,14 +794,17 @@ export function parseRazorpayWebhook(
   const sub = payload.payload?.subscription?.entity;
   const link = payload.payload?.payment_link?.entity;
   const qr = payload.payload?.qr_code?.entity;
+  const order = payload.payload?.order?.entity;
   const pay = payload.payload?.payment?.entity;
   const customerId =
     readNoteString(sub?.notes, "customerId") ??
     readNoteString(link?.notes, "customerId") ??
     readNoteString(qr?.notes, "customerId") ??
+    readNoteString(order?.notes, "customerId") ??
     readNoteString(pay?.notes, "customerId") ??
     sub?.customer_id ??
     qr?.customer_id ??
+    order?.customer_id ??
     pay?.customer_id;
   if (customerId) return { customerId };
   if (typeof pay?.id === "string" && pay.id) return { paymentId: pay.id };

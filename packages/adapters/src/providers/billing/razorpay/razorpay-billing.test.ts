@@ -182,7 +182,7 @@ describe("RazorpayBillingProvider", () => {
       ),
     ).toEqual({ customerId: "cust_rzp_1" });
 
-    const ignoredBody = JSON.stringify({ event: "order.paid", payload: {} });
+    const ignoredBody = JSON.stringify({ event: "payment.failed", payload: {} });
     expect(
       parseRazorpayWebhook(
         secret,
@@ -190,5 +190,108 @@ describe("RazorpayBillingProvider", () => {
         new Headers({ "x-razorpay-signature": signBody(secret, ignoredBody) }),
       ),
     ).toBe("ignored");
+
+    const orderBody = JSON.stringify({
+      event: "order.paid",
+      payload: {
+        order: { entity: { id: "order_1", notes: { customerId: "cust_rzp_1" } } },
+        payment: { entity: { id: "pay_1" } },
+      },
+    });
+    expect(
+      parseRazorpayWebhook(
+        secret,
+        orderBody,
+        new Headers({ "x-razorpay-signature": signBody(secret, orderBody) }),
+      ),
+    ).toEqual({ customerId: "cust_rzp_1" });
+  });
+
+  it("credits a captured order payment from the order notes", async () => {
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const target = String(url);
+      if (target.includes("/v1/payments?count=100")) {
+        return new Response(
+          JSON.stringify({
+            items: [
+              {
+                id: "pay_1",
+                amount: 49900,
+                currency: "INR",
+                status: "captured",
+                order_id: "order_1",
+                created_at: 1_700_000_000,
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      if (target.includes("/v1/orders?count=100")) {
+        return new Response(
+          JSON.stringify({
+            items: [
+              {
+                id: "order_1",
+                amount: 49900,
+                currency: "INR",
+                notes: { customerId: "cust_rzp_1", creditPurchase: "true", planId: "plan_pro" },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      if (target.endsWith("/v1/payments/pay_1")) {
+        return new Response(
+          JSON.stringify({
+            id: "pay_1",
+            amount: 49900,
+            currency: "INR",
+            status: "captured",
+            order_id: "order_1",
+            created_at: 1_700_000_000,
+          }),
+          { status: 200 },
+        );
+      }
+      if (target.endsWith("/v1/orders/order_1")) {
+        return new Response(
+          JSON.stringify({
+            id: "order_1",
+            amount: 49900,
+            currency: "INR",
+            notes: { customerId: "cust_rzp_1", creditPurchase: "true", planId: "plan_pro" },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+    });
+
+    expect(await provider.listCustomerPayments("cust_rzp_1")).toEqual([
+      {
+        id: "pay_1",
+        orderId: "order_1",
+        invoiceId: null,
+        amountMinor: 49900,
+        refundedMinor: 0,
+        currency: "inr",
+        status: "captured",
+        kind: "credit_pack",
+        planId: "plan_pro",
+        refundId: null,
+        createdAt: new Date(1_700_000_000 * 1000),
+      },
+    ]);
+    expect(await provider.customerForPayment("pay_1")).toBe("cust_rzp_1");
   });
 });

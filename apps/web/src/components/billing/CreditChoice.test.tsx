@@ -348,3 +348,45 @@ it("renders direct UPI QR on the same page without opening the Razorpay popup", 
   act(() => root.unmount());
   container.remove();
 });
+
+it("refreshes billing when checkout closes after the order is already paid", async () => {
+  billing.startPlanCheckout.mockResolvedValue({
+    url: "https://rzp.io/i/plink_1",
+    checkout: {
+      keyId: "rzp_test_123",
+      orderId: "order_1",
+      amountMinor: 49900,
+      currency: "INR",
+      name: "Pro",
+      qrCodeId: "qr_1",
+      qrImageUrl: "https://rzp.io/i/qr_1.png",
+    },
+  });
+  billing.refresh.mockResolvedValue({ access: true, balanceUsd: 4.99 });
+  window.Razorpay = class {
+    constructor(private readonly options: { modal: { ondismiss: () => void } }) {}
+    open() {
+      this.options.modal.ondismiss();
+    }
+  } as never;
+
+  const { container, root } = await renderChoice({ ...status, canManage: true });
+  const pickPlan = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await settle(() => pickPlan?.click());
+  const confirm = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await settle(() => confirm?.click());
+
+  const fallback = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Use another payment method",
+  );
+  await settle(() => fallback?.click());
+
+  expect(billing.refresh).toHaveBeenCalledOnce();
+  expect(assign).toHaveBeenCalledWith("/app");
+  act(() => root.unmount());
+  container.remove();
+});

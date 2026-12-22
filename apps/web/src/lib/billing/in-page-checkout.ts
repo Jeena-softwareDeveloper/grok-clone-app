@@ -158,6 +158,7 @@ async function openInPageCheckout(
 /**
  * Pays on this page when the server sent checkout fields. Otherwise opens the hosted `url`.
  * Access still comes from the server refresh, not from the checkout callback alone.
+ * Refresh even after the popup closes: Razorpay can capture the order while checkout reports failure.
  */
 export async function openBillingCheckout(
   result: BillingCheckoutResult,
@@ -168,5 +169,6 @@ export async function openBillingCheckout(
     window.location.assign(result.url);
     return;
   }
-  if (await openInPageCheckout(result.checkout, overrides)) await afterPaid();
+  await openInPageCheckout(result.checkout, overrides);
+  await afterPaid();
 }

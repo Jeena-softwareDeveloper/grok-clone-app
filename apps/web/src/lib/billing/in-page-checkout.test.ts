@@ -77,3 +77,23 @@ it("filters Razorpay options to UPI only when requested", async () => {
     },
   });
 });
+
+it("refreshes billing after checkout closes on an already paid order", async () => {
+  const afterPaid = vi.fn(async () => undefined);
+  window.Razorpay = class {
+    constructor(private readonly options: { modal: { ondismiss: () => void } }) {}
+    open() {
+      this.options.modal.ondismiss();
+    }
+  } as never;
+
+  await openBillingCheckout(
+    {
+      url: "https://rzp.io/i/order_1",
+      checkout: { keyId: "rzp_test_123", orderId: "order_1", name: "Pro" },
+    },
+    afterPaid,
+  );
+
+  expect(afterPaid).toHaveBeenCalledOnce();
+});

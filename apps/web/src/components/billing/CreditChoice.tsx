@@ -141,8 +141,8 @@ export function CreditChoice({
     if (!closed.current) window.location.assign(url);
   }
   async function afterPaid() {
-    await client.billing.refresh();
-    go("/app");
+    const next = await client.billing.refresh();
+    if (next.access || (next.balanceUsd ?? 0) > (status.balanceUsd ?? 0) + 0.0001) go("/app");
   }
   async function verifyQrPayment(silent = false) {
     if (!qrCheckout || typeof client.billing.refresh !== "function") return;
