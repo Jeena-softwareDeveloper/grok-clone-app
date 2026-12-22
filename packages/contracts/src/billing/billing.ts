@@ -285,6 +285,22 @@ export const BillingStatusSchema = z.object({
     .object({ url: z.string().url(), rewards: z.number().int().nonnegative() })
     .nullable()
     .optional(),
+  /** Hosted SaaS: the paid subscription plan, when a captured plan payment is still in period. */
+  hostedPlanId: z.string().nullable().optional(),
+  hostedPlanName: z.string().nullable().optional(),
+  /** Hosted SaaS: recent captured payments, newest first. */
+  recentPayments: z
+    .array(
+      z.object({
+        id: z.string(),
+        createdAt: z.string(),
+        amountMinor: z.number().int().nonnegative(),
+        currency: z.string(),
+        status: z.string(),
+        planName: z.string().nullable(),
+      }),
+    )
+    .optional(),
 });
 export type BillingStatus = z.infer<typeof BillingStatusSchema>;
 

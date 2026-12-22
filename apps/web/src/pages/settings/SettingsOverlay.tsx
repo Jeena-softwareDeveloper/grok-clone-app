@@ -57,10 +57,9 @@ import { VoiceSettingsOverlay } from "./VoiceSettingsOverlay";
 
 function HostedUsage({ panelRef }: { panelRef?: RefObject<HTMLDivElement | null> }) {
   const tokens = usePlatformTokens();
-  if (tokens) return null;
   return (
     <>
-      <PlanUsage />
+      {tokens ? null : <PlanUsage />}
       <UsageSettingsPanel panelRef={panelRef} />
     </>
   );
@@ -489,7 +488,7 @@ export function SettingsOverlay({
                   {section === "usage" ? (
                     <>
                       <PlatformTokensSummary />
-                      <HostedUsage />
+                      <HostedUsage panelRef={usageRef} />
                     </>
                   ) : null}
                   {section === "computer" ? (

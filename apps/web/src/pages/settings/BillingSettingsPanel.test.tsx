@@ -339,7 +339,7 @@ it("shows admin plans and custom credits on hosted billing", async () => {
       }
       return Response.json({
         json: {
-          state: "active",
+          state: "none",
           access: true,
           canManage: true,
           hasCustomer: true,
@@ -362,6 +362,70 @@ it("shows admin plans and custom credits on hosted billing", async () => {
   await vi.waitFor(() => expect(container.textContent).toContain("34"));
   expect(container.textContent).not.toContain("$20");
   expect(container.textContent).not.toContain("Manage");
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("shows the paid hosted plan and captured payment", async () => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (request: Request) => {
+      const url = String(request.url);
+      if (url.endsWith("/me") || url.includes("/me?")) {
+        return Response.json({ json: { saasMode: "hosted_only" } });
+      }
+      if (url.includes("/billing/plans")) {
+        return Response.json({
+          json: [
+            {
+              id: "pro",
+              name: "Pro",
+              kind: "subscription",
+              currency: "inr",
+              monthlyPriceMinor: 1000,
+            },
+          ],
+        });
+      }
+      if (url.includes("/billing/quoteTopUp")) {
+        return Response.json({ json: { amountMinor: 300, currency: "inr", tokens: 34 } });
+      }
+      return Response.json({
+        json: {
+          state: "active",
+          access: true,
+          canManage: true,
+          hasCustomer: true,
+          funding: "credits",
+          hostedPlanId: "pro",
+          hostedPlanName: "Pro",
+          recentPayments: [
+            {
+              id: "pay-1",
+              createdAt: "2026-12-20T00:00:00.000Z",
+              amountMinor: 1000,
+              currency: "inr",
+              status: "captured",
+              planName: "Pro",
+            },
+          ],
+        },
+      });
+    }),
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => {
+    root.render(panel(createSpaceRpc("space-a"), "space-a"));
+    await flush();
+  });
+  await vi.waitFor(() => expect(container.textContent).toContain("Pro"));
+  expect(container.textContent).toContain("Active");
+  expect(container.textContent).toContain("Payments");
+  expect(container.textContent).toContain("Paid");
+  expect(container.textContent).not.toContain("Subscribe");
   act(() => root.unmount());
   container.remove();
 });

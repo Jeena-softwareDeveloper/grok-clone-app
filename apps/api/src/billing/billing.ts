@@ -94,7 +94,9 @@ import { schedulePlanStartEmails } from "./plan-start-emails.js";
 import { createReferrals } from "./referrals.js";
 import {
   assertTopUpAmount,
+  creditPurchasesWithoutPlanPayments,
   findPlanForCheckout,
+  hostedBillingDetails,
   isOrganizationSuspended,
   listActiveSaasPlans,
   organizationHasActivePlan,
@@ -214,9 +216,8 @@ export function createBillingService(deps: {
     if (isModelCredits() && provider.listCreditPurchases) {
       const account = await prisma.billingAccount.findUnique({ where: { customerId } });
       if (account) {
-        const listCreditPurchases = provider.listCreditPurchases.bind(provider);
         const added = await syncCreditPurchases(prisma, account.organizationId, () =>
-          listCreditPurchases(customerId),
+          creditPurchasesWithoutPlanPayments(prisma, provider, customerId),
         );
         const funded = { organizationId: account.organizationId, balanceMicros: { gt: 0n } };
         const data = { mode: "credits", pendingCreditCheckout: false };
@@ -738,6 +739,7 @@ export function createBillingService(deps: {
             },
           }),
           referral: await referrals.status(organizationId, isOwner),
+          ...(hostedUsage ? await hostedBillingDetails(prisma, organizationId) : {}),
         };
       }
       const { organizationId, isOwner } = await organization(actor);

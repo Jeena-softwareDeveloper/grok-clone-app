@@ -126,6 +126,28 @@ dbTests("plan token unlock", () => {
     expect(Number(second.lot?.availableMicros)).toBe(5_000 * rate.microsPerToken);
   });
 
+  it("unlocks weekly and monthly percent from a credit_pack payment with a Pro planId", async () => {
+    await prisma.billingAccount.update({
+      where: { organizationId },
+      data: {
+        status: null,
+        currentPeriodStartsAt: null,
+        currentPeriodEndsAt: null,
+      },
+    });
+    await prisma.billingPaymentRecord.update({
+      where: { providerPaymentId: `${organizationId}-pay` },
+      data: { kind: "credit_pack" },
+    });
+    const unlocked = await weekLot(periodStart);
+    expect(unlocked.window?.weekTokens).toBe(5_000);
+    const balance = await planTokenBalance(prisma, organizationId, 5_000, periodStart);
+    expect(balance.weekUsedPercent).toBe(0);
+    expect(balance.monthUsedPercent).toBe(0);
+    const account = await prisma.billingAccount.findUniqueOrThrow({ where: { organizationId } });
+    expect(account.status).toBe("active");
+  });
+
   it("does not make a yearly payment spendable for twelve months at once", async () => {
     await prisma.billingAccount.update({
       where: { organizationId },

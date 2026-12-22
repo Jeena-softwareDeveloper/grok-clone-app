@@ -5,6 +5,7 @@ import type { BillingAccount, PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
 import { isUniqueViolation } from "../database/prisma-errors.js";
 import { IsolationError } from "../database/scope.js";
+import { keepPrepaidBillingPeriod } from "./hosted-plan-payment.js";
 
 const ACCESS_STATUSES = new Set(["trialing", "active"]);
 
@@ -373,6 +374,14 @@ export async function syncBillingSnapshot(
     Prisma.sql`SELECT clock_timestamp() AS "startedAt"`,
   );
   const snapshot = await load();
+  if (!snapshot && (await keepPrepaidBillingPeriod(prisma, customerId))) {
+    const kept = await prisma.billingAccount.updateMany({
+      where: { customerId, OR: [{ syncedAt: null }, { syncedAt: { lt: startedAt } }] },
+      data: { syncedAt: startedAt },
+    });
+    if (kept.count > 0) return true;
+    return (await prisma.billingAccount.count({ where: { customerId } })) > 0;
+  }
   const written = await prisma.billingAccount.updateMany({
     where: { customerId, OR: [{ syncedAt: null }, { syncedAt: { lt: startedAt } }] },
     data: {

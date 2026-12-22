@@ -237,6 +237,18 @@ it("shows hosted plans actions and custom credits without the Razorpay portal", 
     if (method === "billing/status")
       return {
         ...status,
+        hostedPlanId: "pro",
+        hostedPlanName: "Pro",
+        recentPayments: [
+          {
+            id: "pay-1",
+            createdAt: "2026-12-20T00:00:00.000Z",
+            amountMinor: 1000,
+            currency: "inr",
+            status: "captured",
+            planName: "Pro",
+          },
+        ],
         platformTokens: {
           remainingTokens: 100,
           usedTokens: 0,
@@ -254,6 +266,8 @@ it("shows hosted plans actions and custom credits without the Razorpay portal", 
   expect(container.textContent).toContain("Weekly");
   expect(container.textContent).toContain("100% left");
   expect(container.textContent).toContain("34");
+  expect(container.textContent).toContain("Pro");
+  expect(container.textContent).toContain("₹10");
   expect(container.textContent).not.toContain("Manage billing");
   expect(container.textContent).not.toContain("Available credits");
 });

@@ -32,7 +32,20 @@ vi.mock("./AccountSettingsOverlay", () => ({
   GeneralSettingsPanels: () => null,
 }));
 
-vi.mock("./UsageSettingsPanel", () => ({ UsageSettingsPanel: () => null }));
+vi.mock("./UsageSettingsPanel", () => ({
+  UsageSettingsPanel: () => <div data-testid="usage-history" />,
+}));
+vi.mock("../../components/billing/PlatformTokens", () => ({
+  PlatformTokensSummary: () => <div data-testid="platform-tokens-summary" />,
+  usePlatformTokens: () => ({
+    remainingTokens: 1,
+    usedTokens: 0,
+    grantedTokens: 1,
+    usedByService: { llm: 0, computer: 0, voice: 0, media: 0 },
+    weekUsedPercent: 0,
+    monthUsedPercent: 0,
+  }),
+}));
 const { providerConfig, updaterStatus } = vi.hoisted(() => ({
   providerConfig: vi.fn(async (_spaceId: string | null): Promise<unknown> => null),
   updaterStatus: vi.fn(async (): Promise<unknown> => ({ installKind: "compose" })),
@@ -245,6 +258,16 @@ it("titles a space's page with its name and leads back to Spaces", async () => {
     expect(onDeleteSpace).toHaveBeenCalledWith("space-a");
     await act(async () => button(container, "Back").click());
     expect(onSectionChange).toHaveBeenCalledWith("spaces");
+  } finally {
+    await cleanup();
+  }
+});
+
+it("shows usage history under hosted usage meters", async () => {
+  const { container, cleanup } = await render({ section: "usage" });
+  try {
+    expect(container.querySelector('[data-testid="platform-tokens-summary"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="usage-history"]')).not.toBeNull();
   } finally {
     await cleanup();
   }

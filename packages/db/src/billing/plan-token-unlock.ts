@@ -8,6 +8,12 @@ import {
 import type { PrismaClient } from "../database/client.js";
 import { runAsSystem } from "../database/row-security.js";
 import { hasBillingAccess } from "./billing.js";
+import {
+  activatePrepaidPlanPeriod,
+  hostedPlanForPayment,
+  latestHostedPlanPayment,
+  loadHostedPlans,
+} from "./hosted-plan-payment.js";
 import { expireCreditLots, prepareCreditLots, setExpiredCredits } from "./model-credit-lots.js";
 import { creditAccount, reconcileCreditPurchase } from "./model-credits.js";
 import { billingMonthWindow, billingWeekWindow, weekPlanTokens } from "./plan-token-schedule.js";
@@ -44,13 +50,18 @@ function yearlyPeriod(periodStart: Date, periodEnd: Date): boolean {
   return periodEnd.getTime() - periodStart.getTime() > 32 * 86_400_000;
 }
 
-async function freezeLegacyPlanLots(prisma: PrismaClient, organizationId: string, now: Date) {
+async function expireLotsForSources(
+  prisma: PrismaClient,
+  organizationId: string,
+  sources: { startsWith: string } | { in: string[] },
+  now: Date,
+) {
   await creditAccount(prisma, organizationId);
   await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "organizationId" FROM model_credit_accounts WHERE "organizationId"=${organizationId} FOR UPDATE`;
     await prepareCreditLots(tx, organizationId, now);
     const entries = await tx.modelCreditEntry.findMany({
-      where: { organizationId, source: { startsWith: LEGACY_PLAN_SOURCE } },
+      where: { organizationId, source: sources },
       select: { id: true },
     });
     for (const entry of entries) {
@@ -71,12 +82,38 @@ async function freezeLegacyPlanLots(prisma: PrismaClient, organizationId: string
   });
 }
 
+async function freezeLegacyPlanLots(prisma: PrismaClient, organizationId: string, now: Date) {
+  await expireLotsForSources(prisma, organizationId, { startsWith: LEGACY_PLAN_SOURCE }, now);
+}
+
+async function freezePlanPaymentTopUpLots(prisma: PrismaClient, organizationId: string, now: Date) {
+  const payments = await runAsSystem("read plan payments granted as top-ups", () =>
+    prisma.billingPaymentRecord.findMany({
+      where: { organizationId, status: { in: ["captured", "partially_refunded"] } },
+      select: {
+        providerPaymentId: true,
+        kind: true,
+        planId: true,
+        amountMinor: true,
+        status: true,
+        createdAt: true,
+      },
+    }),
+  );
+  const plans = await loadHostedPlans(prisma);
+  const sources = payments
+    .filter((payment) => hostedPlanForPayment(payment, plans))
+    .map((payment) => `purchase:${payment.providerPaymentId}`);
+  if (sources.length === 0) return;
+  await expireLotsForSources(prisma, organizationId, { in: sources }, now);
+}
+
 async function activePlanEntitlement(
   prisma: PrismaClient,
   organizationId: string,
   now: Date,
 ): Promise<PlanTokenWindow | null> {
-  const [account, payment] = await Promise.all([
+  const [account, hostedPayment] = await Promise.all([
     runAsSystem("read billing account for plan tokens", () =>
       prisma.billingAccount.findUnique({
         where: { organizationId },
@@ -89,57 +126,37 @@ async function activePlanEntitlement(
         },
       }),
     ),
-    runAsSystem("read latest subscription payment for plan tokens", () =>
-      prisma.billingPaymentRecord.findFirst({
-        where: {
-          organizationId,
-          kind: "subscription",
-          status: { in: ["captured", "partially_refunded"] },
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-    ),
+    latestHostedPlanPayment(prisma, organizationId, now),
   ]);
-  if (!account || !hasBillingAccess(account.status)) return null;
+  const payment = hostedPayment?.payment ?? null;
+  if (!account) return null;
+  if (!hasBillingAccess(account.status) && !hostedPayment) return null;
 
-  const periodStart = account.currentPeriodStartsAt ?? payment?.createdAt ?? null;
+  const periodStart =
+    account.currentPeriodStartsAt ?? hostedPayment?.period.start ?? payment?.createdAt ?? null;
   if (!periodStart) return null;
   const yearly =
     account.byokInterval === "year" ||
+    hostedPayment?.period.yearly === true ||
     (account.currentPeriodStartsAt &&
       account.currentPeriodEndsAt &&
       yearlyPeriod(account.currentPeriodStartsAt, account.currentPeriodEndsAt));
   const periodEnd =
     account.currentPeriodEndsAt ??
+    hostedPayment?.period.end ??
     new Date(periodStart.getTime() + (yearly ? 365 : 31) * 86_400_000);
   const month = billingMonthWindow(periodStart, periodEnd, now);
   if (!month) return null;
   const week = billingWeekWindow(month, now);
   if (!week) return null;
 
-  const planId =
-    payment?.planId ??
-    (account.byokTier === "max" || account.byokTier === "pro" ? account.byokTier : null);
+  const planId = hostedPayment?.period.plan.id ?? payment?.planId ?? null;
   const plan = planId
     ? await runAsSystem("read SaaS plan for token unlock", () =>
         prisma.saasPlan.findUnique({ where: { id: planId } }),
       )
     : null;
-  let monthlyTokens = plan && plan.kind === "subscription" ? includedPlanTokens(plan) : 0;
-  if (monthlyTokens <= 0 && payment) {
-    const plans = await runAsSystem("list SaaS plans for token unlock", () =>
-      prisma.saasPlan.findMany({ where: { kind: "subscription", active: true } }),
-    );
-    const matched = plans.find(
-      (candidate) =>
-        candidate.monthlyPriceMinor === payment.amountMinor ||
-        candidate.annualPriceMinor === payment.amountMinor,
-    );
-    if (matched) monthlyTokens = includedPlanTokens(matched);
-  }
-  if (monthlyTokens <= 0) {
-    monthlyTokens = account.byokTier === "max" ? 70_000 : account.byokTier === "pro" ? 20_000 : 0;
-  }
+  const monthlyTokens = plan && plan.kind === "subscription" ? includedPlanTokens(plan) : 0;
   if (monthlyTokens <= 0) return null;
 
   const keptFraction =
@@ -168,7 +185,9 @@ export async function unlockPlanTokens(
   now = new Date(),
 ): Promise<PlanTokenWindow | null> {
   if (!(await isHostedSaas(prisma))) return null;
+  await activatePrepaidPlanPeriod(prisma, organizationId, now);
   await freezeLegacyPlanLots(prisma, organizationId, now);
+  await freezePlanPaymentTopUpLots(prisma, organizationId, now);
   const window = await activePlanEntitlement(prisma, organizationId, now);
   if (!window || window.weekTokens <= 0) return window;
   const versions = await loadPlatformTokenRates(prisma);

@@ -11,9 +11,13 @@ import {
 } from "@rakazo/contracts";
 import type { PrismaClient, SaasPlan } from "@rakazo/db";
 import {
+  activatePrepaidPlanPeriod,
   hasBillingAccess,
+  hostedPlanForPayment,
   hostedPlatformTokenUsage,
   isHostedSaas,
+  latestHostedPlanPayment,
+  loadHostedPlans,
   loadPlatformTokenRates,
   rateAt,
   reconcileCreditPurchase,
@@ -200,8 +204,21 @@ export async function syncCustomerPaymentRecords(
       select: { userId: true },
     }),
   );
+  const plans = await loadHostedPlans(prisma);
   await runAsSystem("sync customer payment records", async () => {
     for (const payment of payments) {
+      const plan = hostedPlanForPayment(
+        {
+          kind: payment.kind,
+          planId: payment.planId,
+          amountMinor: payment.amountMinor,
+          status: payment.status,
+          createdAt: payment.createdAt,
+        },
+        plans,
+      );
+      const kind = plan ? "subscription" : payment.kind;
+      const planId = plan?.id ?? payment.planId;
       await prisma.billingPaymentRecord.upsert({
         where: { providerPaymentId: payment.id },
         create: {
@@ -212,8 +229,8 @@ export async function syncCustomerPaymentRecords(
           organizationId,
           userId: org?.userId ?? null,
           customerId,
-          planId: payment.planId,
-          kind: payment.kind,
+          planId,
+          kind,
           amountMinor: payment.amountMinor,
           refundedMinor: payment.refundedMinor,
           currency: payment.currency,
@@ -223,15 +240,17 @@ export async function syncCustomerPaymentRecords(
         },
         update: {
           organizationId,
+          kind,
           refundedMinor: payment.refundedMinor,
           status: payment.status,
           ...(payment.refundId ? { refundId: payment.refundId } : {}),
-          ...(payment.planId ? { planId: payment.planId } : {}),
+          ...(planId ? { planId } : {}),
         },
       });
     }
   });
   await grantSaasPlanTokens(prisma, organizationId);
+  await activatePrepaidPlanPeriod(prisma, organizationId);
 }
 
 /**
@@ -249,6 +268,7 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
     }),
   );
   const versions = payments.length > 0 ? await loadPlatformTokenRates(prisma) : [];
+  const hostedPlans = await loadHostedPlans(prisma);
   for (const payment of payments) {
     const purchase = await runAsSystem("check existing credit purchase", () =>
       prisma.modelCreditEntry.findUnique({
@@ -257,27 +277,23 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
       }),
     );
     if (purchase) continue;
+    const hostedPlan = hostedPlanForPayment(payment, hostedPlans);
     let tokens = 0;
     let plan: Awaited<ReturnType<typeof findPlanForCheckout>> | null = null;
-    if (payment.planId) {
+    if (hostedPlan) {
+      try {
+        plan = await findPlanForCheckout(prisma, hostedPlan.id);
+      } catch {
+        plan = null;
+      }
+    } else if (payment.planId) {
       try {
         plan = await findPlanForCheckout(prisma, payment.planId);
       } catch {
-        // A payment for a plan that no longer exists falls through to matching by price.
         plan = null;
       }
     }
-    if (!plan && payment.kind === "subscription") {
-      const plans = await listActiveSaasPlans(prisma);
-      plan =
-        plans.find(
-          (candidate) =>
-            candidate.kind === "subscription" &&
-            (candidate.monthlyPriceMinor === payment.amountMinor ||
-              candidate.annualPriceMinor === payment.amountMinor),
-        ) ?? null;
-    }
-    if (plan?.kind === "subscription") {
+    if (plan?.kind === "subscription" || hostedPlan) {
       const existing = await runAsSystem("check existing subscription token grant", () =>
         prisma.modelCreditEntry.findUnique({
           where: { source: `purchase:saas-payment:${payment.providerPaymentId}` },
@@ -285,8 +301,9 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
         }),
       );
       if (!existing) continue;
-      tokens = plan.includedPlatformTokens ?? 0;
+      tokens = plan?.includedPlatformTokens ?? 0;
       if (
+        plan &&
         plan.annualPriceMinor !== null &&
         payment.amountMinor === plan.annualPriceMinor &&
         plan.monthlyPriceMinor !== plan.annualPriceMinor
@@ -303,7 +320,8 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
         : 0;
     // Use the conversion in effect when the payment was made, so later rate changes keep the grant.
     const paymentRate = rateAt(versions, payment.createdAt);
-    const grantedTokens = plan?.kind === "subscription" ? tokens * keptFraction : tokens;
+    const grantedTokens =
+      plan?.kind === "subscription" || hostedPlan ? tokens * keptFraction : tokens;
     const amountMicros = platformTokensToMicros(grantedTokens, paymentRate.microsPerToken);
     await reconcileCreditPurchase(prisma, organizationId, {
       id: `saas-payment:${payment.providerPaymentId}`,
@@ -346,28 +364,82 @@ export function assertTopUpAmount(amountMinor: number): void {
   }
 }
 
+/** Hosted plan payments are not extra-credit purchases, even when Razorpay stored them as credit packs. */
+export async function creditPurchasesWithoutPlanPayments(
+  prisma: PrismaClient,
+  provider: Pick<BillingProvider, "listCreditPurchases" | "listCustomerPayments">,
+  customerId: string,
+): Promise<{ id: string; amountCents: number }[]> {
+  if (!provider.listCreditPurchases) return [];
+  const purchases = await provider.listCreditPurchases(customerId);
+  if (!(await isHostedSaas(prisma)) || !provider.listCustomerPayments) return purchases;
+  const [payments, plans] = await Promise.all([
+    provider.listCustomerPayments(customerId),
+    loadHostedPlans(prisma),
+  ]);
+  const planPaymentIds = new Set(
+    payments.filter((payment) => hostedPlanForPayment(payment, plans)).map((payment) => payment.id),
+  );
+  return purchases.filter((purchase) => !planPaymentIds.has(purchase.id));
+}
+
+export async function hostedBillingDetails(
+  prisma: PrismaClient,
+  organizationId: string,
+): Promise<{
+  hostedPlanId: string | null;
+  hostedPlanName: string | null;
+  recentPayments: {
+    id: string;
+    createdAt: string;
+    amountMinor: number;
+    currency: string;
+    status: string;
+    planName: string | null;
+  }[];
+}> {
+  const [payments, plans, latest] = await Promise.all([
+    runAsSystem("read hosted payment history", () =>
+      prisma.billingPaymentRecord.findMany({
+        where: { organizationId },
+        orderBy: { createdAt: "desc" },
+        take: 8,
+      }),
+    ),
+    loadHostedPlans(prisma),
+    latestHostedPlanPayment(prisma, organizationId),
+  ]);
+  return {
+    hostedPlanId: latest?.period.plan.id ?? null,
+    hostedPlanName: latest?.period.plan.name ?? null,
+    recentPayments: payments.map((payment) => ({
+      id: payment.id,
+      createdAt: payment.createdAt.toISOString(),
+      amountMinor: payment.amountMinor,
+      currency: payment.currency,
+      status: payment.status,
+      planName: hostedPlanForPayment(payment, plans)?.name ?? null,
+    })),
+  };
+}
+
 export async function organizationHasActivePlan(
   prisma: PrismaClient,
   organizationId: string,
 ): Promise<boolean> {
-  const payment = await runAsSystem("read active plan payment for top-up", () =>
-    prisma.billingPaymentRecord.findFirst({
-      where: {
-        organizationId,
-        status: { in: ["captured", "partially_refunded"] },
-        planId: { not: null },
-      },
-      orderBy: { createdAt: "desc" },
-      select: { planId: true },
-    }),
-  );
-  if (payment?.planId) {
-    const plan = await runAsSystem("read plan for top-up", () =>
-      prisma.saasPlan.findUnique({ where: { id: payment.planId! }, select: { kind: true } }),
-    );
-    if (plan?.kind === "subscription" || payment.planId === "pro" || payment.planId === "max")
-      return true;
-  }
+  const [payments, plans] = await Promise.all([
+    runAsSystem("read active plan payment for top-up", () =>
+      prisma.billingPaymentRecord.findMany({
+        where: {
+          organizationId,
+          status: { in: ["captured", "partially_refunded"] },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+    ),
+    loadHostedPlans(prisma),
+  ]);
+  if (payments.some((payment) => hostedPlanForPayment(payment, plans))) return true;
   const account = await runAsSystem("read billing account for top-up", () =>
     prisma.billingAccount.findUnique({
       where: { organizationId },

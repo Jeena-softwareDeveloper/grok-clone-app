@@ -399,19 +399,32 @@ export default function Account() {
         contentInsetAdjustmentBehavior="automatic"
       >
         {focus === "usage" ? (
-          platformTokens ? (
-            <PlatformTokenRows tokens={platformTokens} />
-          ) : (
-            <>
+          <>
+            {platformTokens ? <PlatformTokenRows tokens={platformTokens} /> : null}
+            {platformTokens &&
+            platformTokens.weekUsedPercent === undefined &&
+            platformTokens.monthUsedPercent === undefined ? (
               <SettingsGroup>
-                {usageBlock}
-                {creditsRow}
-                {mediaRow}
+                <SettingsRow title={t`No plan is active.`} />
               </SettingsGroup>
-              {planGroups}
-              {usageModels}
-            </>
-          )
+            ) : null}
+            {platformTokens ? (
+              <>
+                <SettingsGroup>{usageBlock}</SettingsGroup>
+                {usageModels}
+              </>
+            ) : (
+              <>
+                <SettingsGroup>
+                  {usageBlock}
+                  {creditsRow}
+                  {mediaRow}
+                </SettingsGroup>
+                {planGroups}
+                {usageModels}
+              </>
+            )}
+          </>
         ) : null}
         {focus !== "usage" && platformTokens ? <PlatformTokenRows tokens={platformTokens} /> : null}
         <SettingsGroup>

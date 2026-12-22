@@ -219,17 +219,19 @@ export default function BillingScreen() {
                 : undefined
             }
             value={
-              status.state === "trialing" || status.byokFreeUntil
-                ? t`Free trial`
-                : plan === "byok"
-                  ? hostedOnly
-                    ? t`Subscription`
-                    : t`Your subscription or API key`
-                  : plan === "credits"
-                    ? status.planUsage
-                      ? t`AI included`
-                      : t`Jeenora Desk credits`
-                    : t`None`
+              hostedOnly && status.hostedPlanName
+                ? status.hostedPlanName
+                : status.state === "trialing" || status.byokFreeUntil
+                  ? t`Free trial`
+                  : plan === "byok"
+                    ? hostedOnly
+                      ? t`Subscription`
+                      : t`Your subscription or API key`
+                    : plan === "credits"
+                      ? status.planUsage
+                        ? t`AI included`
+                        : t`Jeenora Desk credits`
+                      : t`None`
             }
           />
           {currentTier && tierChange ? (
@@ -263,6 +265,8 @@ export default function BillingScreen() {
               title={status.cancelAtPeriodEnd ? t`Ends` : t`Free until`}
               value={formatDate(endsAt)}
             />
+          ) : hostedOnly && status.hostedPlanName ? (
+            <SettingsRow title={t`Active`} />
           ) : status.access && status.currentPeriodEndsAt ? (
             <SettingsRow title={t`Renews`} value={formatDate(status.currentPeriodEndsAt)} />
           ) : null}
@@ -557,6 +561,30 @@ export default function BillingScreen() {
                 })
               }
             />
+          </SettingsGroup>
+        ) : null}
+        {hostedOnly && status.recentPayments?.length ? (
+          <SettingsGroup>
+            {status.recentPayments.map((payment) => (
+              <SettingsRow
+                key={payment.id}
+                title={payment.planName ?? t`Extra credits`}
+                detail={`${formatDate(payment.createdAt)} ${
+                  payment.status === "captured"
+                    ? t`Paid`
+                    : payment.status === "partially_refunded"
+                      ? t`Partially refunded`
+                      : payment.status === "refunded"
+                        ? t`Refunded`
+                        : payment.status === "pending"
+                          ? t`Pending`
+                          : payment.status === "failed"
+                            ? t`Failed`
+                            : payment.status
+                }`}
+                value={formatBillingAmount(payment.amountMinor, payment.currency, locale)}
+              />
+            ))}
           </SettingsGroup>
         ) : null}
         {!hostedOnly && canBuy && status.hasCustomer ? (

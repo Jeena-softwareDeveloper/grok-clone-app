@@ -13,6 +13,7 @@ import {
   ownedBillingAccounts,
   syncBillingSnapshot,
 } from "./billing.js";
+import { activatePrepaidPlanPeriod } from "./hosted-plan-payment.js";
 
 const databaseUrl = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE && databaseUrl ? describe : describe.skip;
@@ -163,6 +164,57 @@ describePostgres("billing accounts (PostgreSQL)", () => {
     await expect(billingAccountForOrganization(prisma, organizationId)).resolves.toMatchObject({
       status: "active",
     });
+  });
+
+  it("does not clear a still-valid prepaid period when Razorpay has no subscription", async () => {
+    const settings = await prisma.deploymentSettings.findUnique({
+      where: { id: "default" },
+      select: { saasMode: true },
+    });
+    await prisma.deploymentSettings.upsert({
+      where: { id: "default" },
+      create: { id: "default", saasMode: "hosted_only" },
+      update: { saasMode: "hosted_only" },
+    });
+    const paidAt = new Date();
+    await prisma.saasPlan.upsert({
+      where: { id: "pro" },
+      create: {
+        id: "pro",
+        name: "Pro",
+        kind: "subscription",
+        monthlyPriceMinor: 1_000,
+        annualPriceMinor: 10_000,
+      },
+      update: {},
+    });
+    await prisma.billingPaymentRecord.create({
+      data: {
+        provider: "razorpay",
+        providerPaymentId: `${customerId}-prepaid`,
+        organizationId,
+        customerId,
+        planId: "pro",
+        kind: "credit_pack",
+        amountMinor: 1_000,
+        status: "captured",
+        createdAt: paidAt,
+      },
+    });
+    await prisma.billingAccount.update({
+      where: { organizationId },
+      data: { subscriptionId: null, status: null },
+    });
+    await activatePrepaidPlanPeriod(prisma, organizationId, paidAt);
+    await syncBillingSnapshot(prisma, customerId, async () => null);
+    await expect(billingAccountForOrganization(prisma, organizationId)).resolves.toMatchObject({
+      status: "active",
+    });
+    await prisma.billingPaymentRecord.deleteMany({
+      where: { providerPaymentId: `${customerId}-prepaid` },
+    });
+    if (settings)
+      await prisma.deploymentSettings.update({ where: { id: "default" }, data: settings });
   });
 
   it("deletes the account with its organization", async () => {
