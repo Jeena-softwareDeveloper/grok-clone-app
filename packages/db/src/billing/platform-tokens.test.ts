@@ -2,6 +2,7 @@ import {
   currencyToMicros,
   DEFAULT_PLATFORM_TOKEN_RATES,
   microsToCurrency,
+  quoteTopUpTokens,
   usdToCurrencyRate,
 } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
@@ -136,5 +137,15 @@ describe("platform token conversion", () => {
       new Date("2026-01-01T02:00:00Z"),
     );
     expect(cost).toMatchObject({ micros: 0, tokens: 0 });
+  });
+});
+
+describe("top-up token quote", () => {
+  it("grants tokens from the paid amount after the payment fee", () => {
+    expect(quoteTopUpTokens(300, "inr", DEFAULT_PLATFORM_TOKEN_RATES)).toBe(34);
+    expect(
+      quoteTopUpTokens(300, "inr", { ...DEFAULT_PLATFORM_TOKEN_RATES, usdToInr: 90 }),
+    ).toBeLessThan(34);
+    expect(quoteTopUpTokens(99, "inr", DEFAULT_PLATFORM_TOKEN_RATES)).toBe(0);
   });
 });

@@ -141,8 +141,8 @@ export function AdminPlansPage() {
         annualPriceMinor: draft.annualPriceMajor.trim()
           ? Math.round(Number(draft.annualPriceMajor) * 100)
           : null,
-        includedCreditCents: Math.max(0, Math.round(Number(draft.includedCreditDollars) * 100)),
-        includedPlatformTokens: Math.max(0, Math.round(Number(draft.includedPlatformTokens) || 0)),
+        includedCreditCents: Math.round(Number(draft.includedCreditDollars) * 100) || 0,
+        includedPlatformTokens: Math.round(Number(draft.includedPlatformTokens)),
         computerAllowanceCents: 0,
         computerSize: draft.computerSize,
         providerPlanMonthlyId: draft.providerPlanMonthlyId.trim() || null,
@@ -155,6 +155,21 @@ export function AdminPlansPage() {
         active: draft.active,
         isDefaultStarter: draft.isDefaultStarter,
       };
+      if (!payload.id || !payload.name) throw new Error(t`Enter a plan id and name.`);
+      if (!/^[a-z0-9_-]+$/.test(payload.id)) {
+        throw new Error(
+          t`Use lowercase letters, numbers, hyphens, or underscores for the plan id.`,
+        );
+      }
+      if (!payload.monthlyPriceMinor || payload.monthlyPriceMinor <= 0) {
+        throw new Error(t`Enter a price greater than zero.`);
+      }
+      if (
+        payload.kind === "subscription" &&
+        (!payload.includedPlatformTokens || payload.includedPlatformTokens <= 0)
+      ) {
+        throw new Error(t`Enter included tokens greater than zero.`);
+      }
       await rpc.admin.plans.upsert(payload);
     },
     failed: t`Could not save plan.`,

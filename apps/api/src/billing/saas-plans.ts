@@ -1,9 +1,18 @@
 import { ORPCError } from "@orpc/server";
 import type { BillingProvider } from "@rakazo/adapter-kit";
 import type { ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
-import { ComputerSizeSchema, platformTokensToMicros, SaasPlanKindSchema } from "@rakazo/contracts";
+import {
+  ComputerSizeSchema,
+  platformTokensToMicros,
+  quoteTopUpTokens,
+  SaasPlanKindSchema,
+  TOP_UP_MAX_MINOR,
+  TOP_UP_MIN_MINOR,
+} from "@rakazo/contracts";
 import type { PrismaClient, SaasPlan } from "@rakazo/db";
 import {
+  hasBillingAccess,
+  hostedPlatformTokenUsage,
   isHostedSaas,
   loadPlatformTokenRates,
   rateAt,
@@ -55,23 +64,6 @@ const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
     active: true,
     isDefaultStarter: false,
   },
-  {
-    id: "pack-500",
-    name: "AI Top-Up Pack",
-    description: "One-time extra AI tokens that never expire.",
-    kind: "credit_pack",
-    monthlyPriceMinor: 50000,
-    annualPriceMinor: null,
-    includedCreditCents: 5000,
-    computerAllowanceCents: 0,
-    computerSize: "standard",
-    providerPlanMonthlyId: null,
-    providerPlanAnnualId: null,
-    features: ["Pay once via UPI, cards, or netbanking", "Top-up tokens that never expire"],
-    sortOrder: 30,
-    active: true,
-    isDefaultStarter: false,
-  },
 ];
 
 export function saasPlanDto(row: SaasPlan): SaasPlanSummary {
@@ -104,10 +96,47 @@ export function saasPlanDto(row: SaasPlan): SaasPlanSummary {
   };
 }
 
+function defaultPlanTokens(plan: Omit<SaasPlanSummary, "currency">): number {
+  return plan.includedCreditCents * 10 + plan.computerAllowanceCents * 10;
+}
+
+/** Writes Pro and Max only when the deployment has no plans yet. */
+export async function seedDefaultSaasPlans(
+  prisma: PrismaClient,
+  fallbackCurrency = "inr",
+): Promise<void> {
+  await runAsSystem("seed default SaaS plans", async () => {
+    const count = await prisma.saasPlan.count();
+    if (count > 0) return;
+    const currency = fallbackCurrency.toLowerCase();
+    await prisma.saasPlan.createMany({
+      data: DEFAULT_HOSTED_PLANS.map((plan) => ({
+        id: plan.id,
+        name: plan.name,
+        description: plan.description,
+        kind: plan.kind,
+        currency,
+        monthlyPriceMinor: plan.monthlyPriceMinor,
+        annualPriceMinor: plan.annualPriceMinor,
+        includedCreditMicros: BigInt(plan.includedCreditCents) * 10_000n,
+        includedPlatformTokens: BigInt(defaultPlanTokens(plan)),
+        computerAllowanceCents: plan.computerAllowanceCents,
+        computerSize: plan.computerSize,
+        features: plan.features,
+        sortOrder: plan.sortOrder,
+        active: true,
+        isDefaultStarter: false,
+      })),
+      skipDuplicates: true,
+    });
+  });
+}
+
 export async function listActiveSaasPlans(
   prisma: PrismaClient,
   fallbackCurrency = "inr",
 ): Promise<SaasPlanSummary[]> {
+  await seedDefaultSaasPlans(prisma, fallbackCurrency);
   const rows = await runAsSystem("list active SaaS plans", () =>
     prisma.saasPlan.findMany({
       where: { active: true },
@@ -117,7 +146,7 @@ export async function listActiveSaasPlans(
   if (rows.length > 0) return rows.map(saasPlanDto);
   return DEFAULT_HOSTED_PLANS.map((plan) => ({
     ...plan,
-    includedPlatformTokens: plan.includedCreditCents * 10 + plan.computerAllowanceCents * 10,
+    includedPlatformTokens: defaultPlanTokens(plan),
     currency: fallbackCurrency.toLowerCase(),
   }));
 }
@@ -263,8 +292,9 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
         plan.monthlyPriceMinor !== plan.annualPriceMinor
       )
         tokens *= 12;
-    } else if (plan) {
-      tokens = plan.includedPlatformTokens ?? 0;
+    } else {
+      const keptMinor = Math.max(0, payment.amountMinor - payment.refundedMinor);
+      tokens = quoteTopUpTokens(keptMinor, payment.currency, rateAt(versions, payment.createdAt));
     }
     if (tokens <= 0) continue;
     const keptFraction =
@@ -273,7 +303,8 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
         : 0;
     // Use the conversion in effect when the payment was made, so later rate changes keep the grant.
     const paymentRate = rateAt(versions, payment.createdAt);
-    const amountMicros = platformTokensToMicros(tokens * keptFraction, paymentRate.microsPerToken);
+    const grantedTokens = plan?.kind === "subscription" ? tokens * keptFraction : tokens;
+    const amountMicros = platformTokensToMicros(grantedTokens, paymentRate.microsPerToken);
     await reconcileCreditPurchase(prisma, organizationId, {
       id: `saas-payment:${payment.providerPaymentId}`,
       amountCents: Math.round(Number(amountMicros) / 10_000),
@@ -296,7 +327,56 @@ export async function findPlanForCheckout(
   }
   const fallback = DEFAULT_HOSTED_PLANS.find((entry) => entry.id === planId);
   if (!fallback) throw new ORPCError("NOT_FOUND", { message: "Plan not found" });
-  return { ...fallback, currency: fallbackCurrency.toLowerCase() };
+  return {
+    ...fallback,
+    includedPlatformTokens: defaultPlanTokens(fallback),
+    currency: fallbackCurrency.toLowerCase(),
+  };
+}
+
+export function assertTopUpAmount(amountMinor: number): void {
+  if (
+    !Number.isInteger(amountMinor) ||
+    amountMinor < TOP_UP_MIN_MINOR ||
+    amountMinor > TOP_UP_MAX_MINOR
+  ) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: "Enter a recharge amount within the allowed range",
+    });
+  }
+}
+
+export async function organizationHasActivePlan(
+  prisma: PrismaClient,
+  organizationId: string,
+): Promise<boolean> {
+  const payment = await runAsSystem("read active plan payment for top-up", () =>
+    prisma.billingPaymentRecord.findFirst({
+      where: {
+        organizationId,
+        status: { in: ["captured", "partially_refunded"] },
+        planId: { not: null },
+      },
+      orderBy: { createdAt: "desc" },
+      select: { planId: true },
+    }),
+  );
+  if (payment?.planId) {
+    const plan = await runAsSystem("read plan for top-up", () =>
+      prisma.saasPlan.findUnique({ where: { id: payment.planId! }, select: { kind: true } }),
+    );
+    if (plan?.kind === "subscription" || payment.planId === "pro" || payment.planId === "max")
+      return true;
+  }
+  const account = await runAsSystem("read billing account for top-up", () =>
+    prisma.billingAccount.findUnique({
+      where: { organizationId },
+      select: { status: true },
+    }),
+  );
+  if (account && hasBillingAccess(account.status)) return true;
+  const usage = await hostedPlatformTokenUsage(prisma, organizationId);
+  return usage.weeklyLimitTokens !== undefined;
 }
 
 function resolvePlanTier(planId: string): "standard" | "pro" | "max" | "ultra" {

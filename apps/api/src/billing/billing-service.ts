@@ -1,5 +1,6 @@
 import type {
   Actor,
+  BillingCheckoutResult,
   BillingClient,
   BillingStatus,
   ByokInterval,
@@ -43,8 +44,25 @@ export interface BillingService extends ComputerSizes {
   plans(): Promise<SaasPlanSummary[]>;
   startPlanCheckout(
     actor: Actor,
-    input: { planId: string; interval?: ByokInterval; client?: BillingClient },
-  ): Promise<{ url: string }>;
+    input: {
+      planId: string;
+      interval?: ByokInterval;
+      paymentMethod?: "upi" | "card" | "all";
+      client?: BillingClient;
+    },
+  ): Promise<BillingCheckoutResult>;
+  quoteTopUp(
+    actor: Actor,
+    amountMinor: number,
+  ): Promise<{ amountMinor: number; currency: string; tokens: number }>;
+  startTopUpCheckout(
+    actor: Actor,
+    input: {
+      amountMinor: number;
+      paymentMethod?: "upi" | "card" | "all";
+      client?: BillingClient;
+    },
+  ): Promise<BillingCheckoutResult>;
   setMonthlyCredits(
     actor: Actor,
     amountCents: number,

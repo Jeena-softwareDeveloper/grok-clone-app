@@ -1,4 +1,4 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type { PlatformTokenBalance } from "@rakazo/contracts";
 import { limitLeftPercent } from "@rakazo/contracts";
 import { formatResetWait } from "@rakazo/i18n/billing";
@@ -76,6 +76,11 @@ export function PlatformTokensCard({ tokens }: { tokens: PlatformTokenBalance })
           />
         ) : null}
       </div>
+      {tokens.topUpTokens ? (
+        <p className="mt-3 text-body-sm text-muted-foreground">
+          <Trans>Extra usage left</Trans>
+        </p>
+      ) : null}
     </SettingsCard>
   );
 }
@@ -83,9 +88,21 @@ export function PlatformTokensCard({ tokens }: { tokens: PlatformTokenBalance })
 export function PlatformTokensSummary() {
   const tokens = usePlatformTokens();
   if (!tokens) return null;
+  const hasLimits = tokens.weekUsedPercent !== undefined || tokens.monthUsedPercent !== undefined;
   return (
     <div className="mb-4">
-      <PlatformTokensCard tokens={tokens} />
+      {hasLimits ? (
+        <PlatformTokensCard tokens={tokens} />
+      ) : (
+        <p className="text-body text-muted-foreground">
+          <Trans>No plan is active.</Trans>
+        </p>
+      )}
+      {!hasLimits && tokens.topUpTokens ? (
+        <p className="mt-2 text-body-sm text-muted-foreground">
+          <Trans>Extra usage left</Trans>
+        </p>
+      ) : null}
     </div>
   );
 }

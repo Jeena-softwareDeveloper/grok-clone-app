@@ -31,6 +31,7 @@ import {
   BYOK_TIERS,
   byokTierPriceCents,
   INVITED_TRIAL_WEEKS,
+  quoteTopUpTokens,
   SANDBOX_SIZE_HOURLY_COST_MICROS,
   TRIAL_DAYS,
 } from "@rakazo/contracts";
@@ -42,6 +43,7 @@ import {
   byokFreeUntil,
   createBillingAccount,
   creditAccount,
+  currentPlatformTokenRates,
   expireModelCredits,
   extendByokTrialCheckout,
   hasBillingAccess,
@@ -91,9 +93,11 @@ import { createPartnerSales } from "./partner-sales.js";
 import { schedulePlanStartEmails } from "./plan-start-emails.js";
 import { createReferrals } from "./referrals.js";
 import {
+  assertTopUpAmount,
   findPlanForCheckout,
   isOrganizationSuspended,
   listActiveSaasPlans,
+  organizationHasActivePlan,
   resolvePlanPriceMinor,
   runRefundPayment,
   runSaasPlanCheckout,
@@ -893,7 +897,8 @@ export function createBillingService(deps: {
           select: { billingCurrency: true },
         }),
       );
-      return listActiveSaasPlans(prisma, settings?.billingCurrency ?? "inr");
+      const plans = await listActiveSaasPlans(prisma, settings?.billingCurrency ?? "inr");
+      return plans.filter((plan) => plan.kind === "subscription");
     },
 
     async startPlanCheckout(actor, { planId, interval = "month", paymentMethod, client }) {
@@ -922,6 +927,64 @@ export function createBillingService(deps: {
           paymentMethod,
           priceMinor,
           customerId,
+          customerEmail: actor.email,
+          successUrl,
+          cancelUrl,
+        }),
+      );
+    },
+
+    async quoteTopUp(actor, amountMinor) {
+      await managedOrganization(actor);
+      assertTopUpAmount(amountMinor);
+      const settings = await runAsSystem("read billing currency", () =>
+        prisma.deploymentSettings.findUnique({
+          where: { id: "default" },
+          select: { billingCurrency: true },
+        }),
+      );
+      const currency = (settings?.billingCurrency ?? "inr").toLowerCase();
+      const rates = await currentPlatformTokenRates(prisma);
+      const tokens = quoteTopUpTokens(amountMinor, currency, rates);
+      if (tokens <= 0) {
+        throw new ORPCError("BAD_REQUEST", { message: "This amount does not buy any tokens" });
+      }
+      return { amountMinor, currency, tokens };
+    },
+
+    async startTopUpCheckout(actor, { amountMinor, client }) {
+      const { organizationId } = await managedOrganization(actor);
+      assertTopUpAmount(amountMinor);
+      const settings = await runAsSystem("read billing currency", () =>
+        prisma.deploymentSettings.findUnique({
+          where: { id: "default" },
+          select: { billingCurrency: true },
+        }),
+      );
+      const currency = (settings?.billingCurrency ?? "inr").toLowerCase();
+      const rates = await currentPlatformTokenRates(prisma);
+      const tokens = quoteTopUpTokens(amountMinor, currency, rates);
+      if (tokens <= 0) {
+        throw new ORPCError("BAD_REQUEST", { message: "This amount does not buy any tokens" });
+      }
+      const quote = { amountMinor, currency, tokens };
+      if (!(await organizationHasActivePlan(prisma, organizationId))) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Subscribe to a plan before adding credits",
+        });
+      }
+      if (!provider.createCreditCheckout) throw new ORPCError("NOT_FOUND");
+      const account = await billingAccountFor(actor, organizationId);
+      await creditAccount(prisma, organizationId);
+      const successUrl = nativeReturnUrl(client) ?? returnUrl;
+      const cancelUrl = nativeReturnUrl(client) ?? `${appUrl}?billing=canceled`;
+      return openCheckout(actor, account, (customerId) =>
+        provider.createCreditCheckout!({
+          customerId,
+          amountCents: quote.amountMinor,
+          monthly: false,
+          currency: quote.currency,
+          description: "Extra credits",
           customerEmail: actor.email,
           successUrl,
           cancelUrl,

@@ -3,20 +3,35 @@ import type { AdminPlan, AdminPlanUpsert } from "@rakazo/contracts";
 import { platformTokensToMicros } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import { currentPlatformTokenRates, recordSecurityEvent, runAsSystem } from "@rakazo/db";
-import { listActiveSaasPlans, saasPlanDto } from "../billing/saas-plans.js";
+import { saasPlanDto, seedDefaultSaasPlans } from "../billing/saas-plans.js";
 
 export async function listAdminPlans(prisma: PrismaClient): Promise<AdminPlan[]> {
+  const settings = await prisma.deploymentSettings.findUnique({
+    where: { id: "default" },
+    select: { billingCurrency: true },
+  });
+  await seedDefaultSaasPlans(prisma, settings?.billingCurrency ?? "inr");
   return runAsSystem("list admin SaaS plans", async () => {
     const rows = await prisma.saasPlan.findMany({
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     });
-    if (rows.length > 0) return rows.map(saasPlanDto);
-    const settings = await prisma.deploymentSettings.findUnique({
-      where: { id: "default" },
-      select: { billingCurrency: true },
-    });
-    return listActiveSaasPlans(prisma, settings?.billingCurrency ?? "inr");
+    return rows.map(saasPlanDto);
   });
+}
+
+export function assertAdminPlan(input: AdminPlanUpsert): void {
+  if (input.kind === "subscription") {
+    if (!input.monthlyPriceMinor || input.monthlyPriceMinor <= 0) {
+      throw new ORPCError("BAD_REQUEST", { message: "Enter a monthly price greater than zero" });
+    }
+    if (!input.includedPlatformTokens || input.includedPlatformTokens <= 0) {
+      throw new ORPCError("BAD_REQUEST", { message: "Enter included tokens greater than zero" });
+    }
+    return;
+  }
+  if (!input.monthlyPriceMinor || input.monthlyPriceMinor <= 0) {
+    throw new ORPCError("BAD_REQUEST", { message: "Enter a pack price greater than zero" });
+  }
 }
 
 export async function upsertAdminPlan(
@@ -24,6 +39,7 @@ export async function upsertAdminPlan(
   actor: { userId: string; spaceId: string },
   input: AdminPlanUpsert,
 ): Promise<AdminPlan> {
+  assertAdminPlan(input);
   const rate = await currentPlatformTokenRates(prisma);
   const saved = await runAsSystem("upsert admin SaaS plan", async () =>
     prisma.$transaction(async (tx) => {

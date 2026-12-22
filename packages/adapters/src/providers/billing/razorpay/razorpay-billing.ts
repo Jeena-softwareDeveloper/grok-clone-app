@@ -302,6 +302,7 @@ export class RazorpayBillingProvider implements BillingProvider {
       customerId: input.customerId,
       creditPurchase: "true",
       amountCents: String(input.amountCents),
+      amountMinor: String(input.amountCents),
       ...(input.planId ? { planId: input.planId } : {}),
     };
     const description = input.description ?? "AI Workspace Credits";

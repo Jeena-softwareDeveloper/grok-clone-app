@@ -157,6 +157,32 @@ export function platformTokensToMicros(tokens: number, microsPerToken: number): 
   return BigInt(Math.round(tokens * microsPerToken));
 }
 
+/** Smallest Razorpay INR charge, in minor units. */
+export const TOP_UP_MIN_MINOR = 100;
+/** Upper bound for one extra-credit recharge, in minor units. */
+export const TOP_UP_MAX_MINOR = 10_000_000;
+
+/** Tokens granted for a recharge after the payment fee, using the rates in effect then. */
+export function quoteTopUpTokens(
+  amountMinor: number,
+  currency: string,
+  rates: Pick<
+    PlatformTokenRates,
+    "microsPerToken" | "usdToInr" | "usdExchangeRates" | "razorpayFeePercent"
+  >,
+): number {
+  if (
+    !Number.isInteger(amountMinor) ||
+    amountMinor < TOP_UP_MIN_MINOR ||
+    amountMinor > TOP_UP_MAX_MINOR
+  )
+    return 0;
+  const fee = Math.min(100, Math.max(0, rates.razorpayFeePercent ?? 0));
+  const netMajor = (amountMinor / 100) * (1 - fee / 100);
+  const micros = currencyToMicros(netMajor, usdToCurrencyRate(currency, rates));
+  return Math.floor(microsToPlatformTokens(micros, rates.microsPerToken));
+}
+
 /** Weekly plan tokens are the monthly included tokens divided by 4. */
 export function weeklyPlanTokens(monthlyTokens: number): number {
   if (!Number.isFinite(monthlyTokens) || monthlyTokens <= 0) return 0;

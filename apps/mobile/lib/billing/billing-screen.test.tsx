@@ -44,12 +44,29 @@ vi.mock("../api/api", () => ({
 }));
 vi.mock("../api/session", () => ({ currentSessionGeneration: () => 1 }));
 vi.mock("../platform/app-foreground", () => ({ useAppForeground: () => true }));
+vi.mock("../native/native", () => ({ useMobileTokens: () => ({}) }));
 vi.mock("@expo/ui/community/menu", () => ({
   MenuView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));
+vi.mock("react-native-webview", () => ({ WebView: () => null }));
 vi.mock("../../components/settings/settings-group", () => ({
   useStackedSettings: () => false,
   SettingsGroup: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  SettingsInputRow: ({
+    value,
+    onChangeText,
+    placeholder,
+  }: {
+    value?: string;
+    onChangeText?: (value: string) => void;
+    placeholder?: string;
+  }) => (
+    <input
+      value={value}
+      placeholder={placeholder}
+      onChange={(event) => onChangeText?.(event.target.value)}
+    />
+  ),
   SettingsRow: ({
     title,
     value,
@@ -75,6 +92,9 @@ vi.mock("../../components/settings/settings-group", () => ({
 vi.mock("react-native", () => {
   const View = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
+    View,
+    Modal: View,
+    Platform: { OS: "web" },
     ScrollView: View,
     Alert: { alert: mocks.alert },
     Linking: { openURL: vi.fn() },
@@ -135,6 +155,7 @@ it.each([
 ])("formats available credits in %s for %s", async (locale, balanceUsd, amount) => {
   mocks.locale = locale;
   mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "me") return { saasMode: "byok" };
     if (method === "billing/status") return { ...status, balanceUsd };
     throw new Error(`Unexpected ${method}`);
   });
@@ -148,6 +169,7 @@ it.each([
 it("opens the portal once for a double tap and refreshes the status in the Space it opened in", async () => {
   const portal = deferred<{ url: string }>();
   mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "me") return { saasMode: "byok" };
     if (method === "billing/status") return status;
     if (method === "billing/portal") return portal.promise;
     if (method === "billing/refresh") return { ...status, balanceUsd: 5 };
@@ -171,6 +193,7 @@ it("opens the portal once for a double tap and refreshes the status in the Space
 
 it("says the card was not charged when the server refuses payment", async () => {
   mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "me") return { saasMode: "byok" };
     if (method === "billing/status") return status;
     throw Object.assign(new Error("Payment required"), { status: 402 });
   });
@@ -183,6 +206,7 @@ it("says the card was not charged when the server refuses payment", async () => 
 it("does not alert over another page when the status read fails after leaving", async () => {
   const read = deferred<typeof status>();
   mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "me") return { saasMode: "byok" };
     if (method === "billing/status") return read.promise;
     throw new Error(`Unexpected ${method}`);
   });
@@ -197,6 +221,7 @@ it("does not alert over another page when the status read fails after leaving", 
 it("offers no purchases on a Google Play install", async () => {
   mocks.purchasesAllowed = false;
   mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "me") return { saasMode: "byok" };
     if (method === "billing/status")
       return { ...status, state: "trialing", monthlyAmountCents: 2000 };
     throw new Error(`Unexpected ${method}`);
@@ -204,4 +229,31 @@ it("offers no purchases on a Google Play install", async () => {
   await render();
   expect(container.textContent).toContain("Available credits");
   expect(container.querySelectorAll("button")).toHaveLength(0);
+});
+
+it("shows hosted plans actions and custom credits without the Razorpay portal", async () => {
+  mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "me") return { saasMode: "hosted_only" };
+    if (method === "billing/status")
+      return {
+        ...status,
+        platformTokens: {
+          remainingTokens: 100,
+          usedTokens: 0,
+          grantedTokens: 100,
+          usedByService: { llm: 0, computer: 0, voice: 0, media: 0 },
+          weekUsedPercent: 0,
+          monthUsedPercent: 0,
+        },
+      };
+    if (method === "billing/quoteTopUp") return { amountMinor: 300, currency: "inr", tokens: 34 };
+    throw new Error(`Unexpected ${method}`);
+  });
+  await render();
+  await vi.waitFor(() => expect(container.textContent).toContain("Add credits"));
+  expect(container.textContent).toContain("Weekly");
+  expect(container.textContent).toContain("100% left");
+  expect(container.textContent).toContain("34");
+  expect(container.textContent).not.toContain("Manage billing");
+  expect(container.textContent).not.toContain("Available credits");
 });

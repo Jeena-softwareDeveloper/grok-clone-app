@@ -23,6 +23,9 @@ vi.mock("@rakazo/ui-web", () => {
     toast: { error: toastError },
     Skeleton: (props: ComponentProps<"div">) => <div {...props} />,
     SectionHeading: Container,
+    Field: Container,
+    FieldLabel: Container,
+    Input: (props: ComponentProps<"input">) => <input {...props} />,
     Card: Container,
     CardContent: Container,
     CardFooter: Container,
@@ -291,14 +294,74 @@ it("keeps showing loaded billing if a later refresh fails", async () => {
   vi.stubGlobal("fetch", fetch);
   await act(async () => root.render(panel(client, "space-a")));
   await vi.waitFor(() => expect(container.textContent).toContain("Active"));
-  fetch.mockResolvedValueOnce(Response.json({ json: { message: "down" } }, { status: 500 }));
+  fetch.mockImplementation(async (request: Request) => {
+    if (String(request.url).includes("/billing/status")) {
+      return Response.json({ json: { message: "down" } }, { status: 500 });
+    }
+    return Response.json({
+      json: { state: "active", canManage: false, hasCustomer: true, seats: 1 },
+    });
+  });
   await act(async () => {
     await root.queryClient.refetchQueries();
     await flush();
   });
-  expect(fetch).toHaveBeenCalledTimes(2);
   expect(container.textContent).toContain("Active");
   expect(container.querySelector('[role="alert"]')).toBeNull();
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("shows admin plans and custom credits on hosted billing", async () => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (request: Request) => {
+      const url = String(request.url);
+      if (url.endsWith("/me") || url.includes("/me?")) {
+        return Response.json({ json: { saasMode: "hosted_only" } });
+      }
+      if (url.includes("/billing/plans")) {
+        return Response.json({
+          json: [
+            {
+              id: "pro",
+              name: "Pro",
+              kind: "subscription",
+              currency: "inr",
+              monthlyPriceMinor: 49900,
+            },
+          ],
+        });
+      }
+      if (url.includes("/billing/quoteTopUp")) {
+        return Response.json({ json: { amountMinor: 300, currency: "inr", tokens: 34 } });
+      }
+      return Response.json({
+        json: {
+          state: "active",
+          access: true,
+          canManage: true,
+          hasCustomer: true,
+          funding: "credits",
+        },
+      });
+    }),
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => {
+    root.render(panel(createSpaceRpc("space-a"), "space-a"));
+    await flush();
+  });
+  await vi.waitFor(() => expect(container.textContent).toContain("Pro"));
+  expect(container.textContent).toContain("Subscribe");
+  expect(container.textContent).toContain("Add credits");
+  expect(container.textContent).toContain("Amount");
+  await vi.waitFor(() => expect(container.textContent).toContain("34"));
+  expect(container.textContent).not.toContain("$20");
+  expect(container.textContent).not.toContain("Manage");
   act(() => root.unmount());
   container.remove();
 });

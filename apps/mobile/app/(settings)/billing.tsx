@@ -29,6 +29,7 @@ import { Alert, ScrollView, Share, StyleSheet } from "react-native";
 import { PlatformTokenRows } from "../../components/settings/platform-token-rows";
 import {
   SettingsGroup,
+  SettingsInputRow,
   SettingsRow,
   useStackedSettings,
 } from "../../components/settings/settings-group";
@@ -53,6 +54,7 @@ export default function BillingScreen() {
   const locale = useDateLocale();
   const router = useRouter();
   const [amount, setAmount] = useState<HeldCreditAmount>(DEFAULT_MONTHLY_CREDIT_AMOUNT);
+  const [topUpAmount, setTopUpAmount] = useState("3");
   // This screen shows the Space it opened in; its reads and saves stay there.
   const [space] = useState(() => selectedSpaceId() ?? undefined);
   const target: SettingsTarget | undefined = space ? { scope: "space", spaceId: space } : undefined;
@@ -61,7 +63,13 @@ export default function BillingScreen() {
   const statusQuery = useScreenQuery(statusRead);
   const status = (statusQuery.isFetchedAfterMount && statusQuery.data) || null;
   const me = useScreenQuery(formRead(rpcQuery("me"))).data;
-  const hostedOnly = me?.saasMode === "hosted_only";
+  const hostedOnly = me?.saasMode !== "byok";
+  const topUpMinor = Math.round(Number(topUpAmount) * 100);
+  const topUpQuote = useScreenQuery(
+    rpcQuery("billing/quoteTopUp", { amountMinor: topUpMinor > 0 ? topUpMinor : 100 }, space),
+    { enabled: hostedOnly && Number.isInteger(topUpMinor) && topUpMinor >= 100 },
+  );
+  const topUpTokens = topUpQuote.data?.tokens ?? null;
   const [showComputerUsage, setShowComputerUsage] = useState(false);
   const purchasesAllowed = usePurchasesAllowed();
   const usageRead = rpcQuery("billing/computerUsage", undefined, space);
@@ -289,6 +297,14 @@ export default function BillingScreen() {
           ) : null}
         </SettingsGroup>
         {status.platformTokens ? <PlatformTokenRows tokens={status.platformTokens} /> : null}
+        {hostedOnly &&
+        status.platformTokens &&
+        status.platformTokens.weekUsedPercent === undefined &&
+        status.platformTokens.monthUsedPercent === undefined ? (
+          <SettingsGroup>
+            <SettingsRow title={t`No plan is active.`} />
+          </SettingsGroup>
+        ) : null}
         {status.computerHoursLeft != null && !status.platformTokens ? (
           <SettingsGroup
             footer={
@@ -385,7 +401,7 @@ export default function BillingScreen() {
             />
           </SettingsGroup>
         ) : null}
-        {credits && !status.platformTokens ? (
+        {credits && !hostedOnly && !status.platformTokens ? (
           <SettingsGroup
             label={status.planUsage ? t`AI usage` : t`Credits`}
             footer={
@@ -514,7 +530,36 @@ export default function BillingScreen() {
             ) : null}
           </SettingsGroup>
         ) : null}
-        {canBuy && status.hasCustomer ? (
+        {hostedOnly && canBuy && status.access ? (
+          <SettingsGroup>
+            <SettingsInputRow
+              value={topUpAmount}
+              onChangeText={setTopUpAmount}
+              keyboardType="decimal-pad"
+              placeholder={t`Amount`}
+              accessibilityLabel={t`Amount`}
+            />
+            {topUpTokens !== null ? (
+              <SettingsRow title={t`Tokens`} value={String(topUpTokens)} />
+            ) : null}
+            <SettingsRow
+              title={t`Add credits`}
+              disabled={pending || topUpTokens === null || topUpTokens <= 0}
+              onPress={() =>
+                action(async (send) => {
+                  const amountMinor = Math.round(Number(topUpAmount) * 100);
+                  const result = await send("billing/startTopUpCheckout", {
+                    amountMinor,
+                    paymentMethod: "all",
+                    client: "mobile",
+                  });
+                  return inPageCheckout.open(result, send);
+                })
+              }
+            />
+          </SettingsGroup>
+        ) : null}
+        {!hostedOnly && canBuy && status.hasCustomer ? (
           <SettingsGroup>
             <SettingsRow
               title={t`Manage billing`}

@@ -104,14 +104,32 @@ export const billingRpc = {
           .optional(),
       )
       .output(BillingCheckoutResultSchema),
-    /** Lists active hosted SaaS plans & credit top-up packs configured by the admin. */
+    /** Lists active hosted SaaS plans configured by the admin. */
     plans: oc.output(z.array(SaasPlanSummarySchema)),
-    /** Starts checkout for a specific hosted plan or top-up pack id. */
+    /** Starts checkout for a specific hosted plan id. */
     startPlanCheckout: oc
       .input(
         z.object({
           planId: z.string().min(1).max(64),
           interval: ByokIntervalSchema.optional(),
+          paymentMethod: z.enum(["upi", "card", "all"]).optional(),
+          client: BillingClientSchema,
+        }),
+      )
+      .output(BillingCheckoutResultSchema),
+    /** Quotes never-expire tokens for a custom extra-credit recharge. */
+    quoteTopUp: oc.input(z.object({ amountMinor: z.number().int().positive() })).output(
+      z.object({
+        amountMinor: z.number().int().positive(),
+        currency: z.string(),
+        tokens: z.number().int().nonnegative(),
+      }),
+    ),
+    /** Starts checkout for a custom extra-credit recharge. */
+    startTopUpCheckout: oc
+      .input(
+        z.object({
+          amountMinor: z.number().int().positive(),
           paymentMethod: z.enum(["upi", "card", "all"]).optional(),
           client: BillingClientSchema,
         }),

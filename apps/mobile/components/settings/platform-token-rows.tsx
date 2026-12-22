@@ -32,7 +32,8 @@ function UsageRow({
 
 export function PlatformTokenRows({ tokens }: { tokens: PlatformTokenBalance }) {
   const { t } = useLingui();
-  if (tokens.weekUsedPercent === undefined && tokens.monthUsedPercent === undefined) return null;
+  const hasLimits = tokens.weekUsedPercent !== undefined || tokens.monthUsedPercent !== undefined;
+  if (!hasLimits && !tokens.topUpTokens) return null;
   return (
     <SettingsGroup>
       {tokens.weekUsedPercent !== undefined ? (
@@ -51,6 +52,7 @@ export function PlatformTokenRows({ tokens }: { tokens: PlatformTokenBalance }) 
           finished={t`This month's usage is finished.`}
         />
       )}
+      {tokens.topUpTokens ? <SettingsRow title={t`Extra usage left`} /> : null}
     </SettingsGroup>
   );
 }

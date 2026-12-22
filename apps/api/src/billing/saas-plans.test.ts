@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   assertSpaceOrganizationNotSuspended,
   SUSPENDED_ORGANIZATION_MESSAGE,
+  seedDefaultSaasPlans,
 } from "./saas-plans.js";
 
 describe("assertSpaceOrganizationNotSuspended", () => {
@@ -29,5 +30,39 @@ describe("assertSpaceOrganizationNotSuspended", () => {
       code: "FORBIDDEN",
       message: SUSPENDED_ORGANIZATION_MESSAGE,
     });
+  });
+});
+
+describe("seedDefaultSaasPlans", () => {
+  it("writes Pro and Max when the deployment has no plans", async () => {
+    const createMany = vi.fn().mockResolvedValue({ count: 2 });
+    const prisma = {
+      saasPlan: {
+        count: vi.fn().mockResolvedValue(0),
+        createMany,
+      },
+    } as unknown as PrismaClient;
+
+    await seedDefaultSaasPlans(prisma, "inr");
+
+    expect(createMany).toHaveBeenCalledOnce();
+    expect(createMany.mock.calls[0]?.[0].data.map((plan: { id: string }) => plan.id)).toEqual([
+      "pro",
+      "max",
+    ]);
+  });
+
+  it("leaves existing plans unchanged", async () => {
+    const createMany = vi.fn();
+    const prisma = {
+      saasPlan: {
+        count: vi.fn().mockResolvedValue(1),
+        createMany,
+      },
+    } as unknown as PrismaClient;
+
+    await seedDefaultSaasPlans(prisma, "inr");
+
+    expect(createMany).not.toHaveBeenCalled();
   });
 });

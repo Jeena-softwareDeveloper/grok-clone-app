@@ -2,6 +2,7 @@ import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { billingDateLabel, formatBillingPrice } from "@rakazo/i18n/billing";
 import { Button, SectionHeading, Skeleton } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { HostedBillingSettings } from "../../components/billing/HostedBillingSettings";
 import { ModelCreditsSettings } from "../../components/billing/ModelCredits";
 import { Notice } from "../../components/Notice";
 import { SettingsCard } from "../../components/settings/SettingsRows";
@@ -21,6 +22,7 @@ export function BillingSettingsPanel({ client }: { client: RpcClient }) {
   const status = statusRead.data;
   const meRead = useQuery(queries.me.queryOptions());
   const hostedOnly = meRead.data?.saasMode === "hosted_only";
+  const mePending = !meRead.data && !meRead.isError;
   const error = statusRead.isError && !status;
   // Desktop opens the URL in the system browser and this page stays, so the button comes back.
   const portal = useSave({
@@ -45,6 +47,22 @@ export function BillingSettingsPanel({ client }: { client: RpcClient }) {
 
   const price = status?.price ? formatBillingPrice(status.price, locale) : null;
   const seats = status?.seats ?? 0;
+
+  if (status && mePending) return <Skeleton className="h-5 w-24" />;
+
+  if (hostedOnly && status)
+    return (
+      <HostedBillingSettings
+        status={status}
+        client={client}
+        refresh={async () => {
+          await statusRead.refetch({ throwOnError: true });
+          await queryClient.invalidateQueries({
+            queryKey: queries.billing.computerUsage.queryKey(),
+          });
+        }}
+      />
+    );
 
   if (status?.funding !== undefined)
     return (
