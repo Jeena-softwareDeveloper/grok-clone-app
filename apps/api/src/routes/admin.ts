@@ -8,6 +8,7 @@ import {
 } from "../admin/credentials.js";
 import {
   adjustAdminCustomerCredits,
+  deleteAdminCustomer,
   getAdminCustomerDetail,
   listAdminCustomers,
   setAdminCustomerPlan,
@@ -55,6 +56,10 @@ export function adminRoutes(ctx: RouterContext) {
         setSuspended: authed.admin.customers.setSuspended.handler(async ({ context, input }) => {
           await requireAdmin(deps, context.actor.userId);
           return setAdminCustomerSuspended(deps, context.actor, input);
+        }),
+        delete: authed.admin.customers.delete.handler(async ({ context, input }) => {
+          await requireAdmin(deps, context.actor.userId);
+          return deleteAdminCustomer(deps, context.actor, input);
         }),
         syncBilling: authed.admin.customers.syncBilling.handler(async ({ context, input }) => {
           await requireAdmin(deps, context.actor.userId);

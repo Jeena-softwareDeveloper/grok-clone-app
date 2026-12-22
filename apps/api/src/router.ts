@@ -190,6 +190,12 @@ export interface RouterDeps {
   };
   /** Present only when the deployment bills; self-hosted installs leave it unset. */
   billing?: BillingService;
+  /** Operator deletion of a customer account, including device revocation. */
+  accountDeletion?: {
+    beforeDeleteUser(userId: string): Promise<void>;
+    afterDeleteUser(userId: string): Promise<void>;
+    revokeDevices(userId: string): Promise<void>;
+  };
   /** Backing billing provider (supports live credential refresh from Admin → Credentials). */
   billingProvider?: BillingProvider;
   email?: TransactionalEmailProvider;

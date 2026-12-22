@@ -63,6 +63,14 @@ export const adminRpc = {
       syncBilling: oc
         .input(z.object({ organizationId: Id }))
         .output(z.object({ ok: z.literal(true), synced: z.boolean() })),
+      delete: oc
+        .input(
+          z.object({
+            organizationId: Id,
+            confirmEmail: z.string().trim().min(3).max(320),
+          }),
+        )
+        .output(z.object({ ok: z.literal(true) })),
     },
     plans: {
       list: oc.output(z.array(AdminPlanSchema)),

@@ -989,6 +989,10 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["admin/customers/setPlan", { organizationId: "missing-org" }],
       ["admin/customers/setSuspended", { organizationId: "missing-org", suspended: true }],
       ["admin/customers/syncBilling", { organizationId: "missing-org" }],
+      [
+        "admin/customers/delete",
+        { organizationId: "missing-org", confirmEmail: "person@example.test" },
+      ],
       ["admin/plans/list"],
       [
         "admin/plans/upsert",

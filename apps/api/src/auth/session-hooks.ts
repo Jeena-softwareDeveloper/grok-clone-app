@@ -8,7 +8,7 @@ import { deleteAccountContent } from "../account/account-deletion.js";
 import type { BillingService } from "../billing/billing.js";
 import type { SpaceDeletionDeps } from "../spaces/space-deletion.js";
 import type { DeviceStore } from "./user-devices.js";
-import { endUserDeviceSession } from "./user-devices.js";
+import { endUserDeviceSession, revokeUserDevices } from "./user-devices.js";
 
 /** Cleanup after a change that already happened: a failure is logged, never thrown. */
 async function logged(label: string, cleanup: Promise<void> | undefined) {
@@ -55,8 +55,29 @@ export function accountDeletionHooks(
   };
 }
 
+/** Auth hooks plus the same teardown, for an operator deleting someone else's account. */
+export function accountDeletionRuntime(
+  spaceDeletion: SpaceDeletionDeps,
+  events: ThreadEvents,
+  deps: Omit<AccountDeletionDeps, "spaceDeletion" | "events"> & { deviceSessions: DeviceStore },
+) {
+  const hooks = accountLifecycleHooks({ spaceDeletion, events, ...deps });
+  return {
+    hooks,
+    deletion: {
+      beforeDeleteUser: async (userId: string) => {
+        await hooks.beforeDeleteUser?.(userId);
+      },
+      afterDeleteUser: async (userId: string) => {
+        await hooks.afterDeleteUser?.(userId);
+      },
+      revokeDevices: (userId: string) => revokeUserDevices(deps.deviceSessions, userId),
+    },
+  };
+}
+
 /** What the auth library calls as accounts and sessions end. */
-export function accountLifecycleHooks(
+function accountLifecycleHooks(
   deps: AccountDeletionDeps & { deviceSessions: DeviceStore },
 ): Pick<
   AuthEnv,

@@ -15,17 +15,8 @@ import {
   UserDevices,
   userDeviceForwardSecret,
 } from "@rakazo/adapters";
-import {
-  assertNoOwnedOrganizationWithMembers,
-  clearAccountIdentity,
-  createThreadEvents,
-  fullMembershipOrganizationIds,
-  ownedBillingAccounts,
-  personalOrganizationIds,
-  recordAuditEvent,
-  recordSecurityEvent,
-} from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+import { assertNoOwnedOrganizationWithMembers, createThreadEvents } from "@rakazo/db";
+import { deleteOperatorAccount } from "../../account/operator-account-deletion.js";
 import { accountDeletionHooks } from "../../auth/session-hooks.js";
 import { revokeUserDevices } from "../../auth/user-devices.js";
 import { createBillingService } from "../../billing/billing.js";
@@ -62,15 +53,6 @@ async function deleteAccount(
   if (env.wakeupDriver === "memory")
     throw new AdminCommandError("Account deletion from the CLI requires the database job runner");
   const provider = adminBillingProvider(env);
-  if (!provider) {
-    const departing = new Set(await personalOrganizationIds(prisma, userId));
-    const billing = await ownedBillingAccounts(prisma, userId);
-    if (billing.some(({ organizationId }) => departing.has(organizationId)))
-      throw new AdminCommandError(
-        "Configure billing before deleting an account with billing records",
-      );
-  }
-
   const realtime = new PostgresRealtimeFanout({
     connectionString: env.realtimeDatabaseUrl,
     publisher: pool,
@@ -113,10 +95,11 @@ async function deleteAccount(
       expoAccessToken: env.expoAccessToken,
       apnsVoip: env.apnsVoip,
     });
+    const billing =
+      provider && createBillingService({ prisma, provider, realtime, webOrigin: env.webOrigin });
     const hooks = accountDeletionHooks({
       events,
-      billing:
-        provider && createBillingService({ prisma, provider, realtime, webOrigin: env.webOrigin }),
+      billing,
       pushTokens,
       workActivities,
       spaceDeletion: {
@@ -133,51 +116,26 @@ async function deleteAccount(
         secrets,
       },
     });
-    const organizationIds = await fullMembershipOrganizationIds(prisma, userId);
-    await recordSecurityEvent({
-      type: "auth.account.delete_requested",
+    await deleteOperatorAccount(
+      {
+        prisma,
+        billing,
+        beforeDeleteUser: hooks.beforeDeleteUser,
+        afterDeleteUser: hooks.afterDeleteUser,
+        revokeDevices: (id) =>
+          revokeUserDevices(
+            {
+              prisma,
+              devices: new UserDevices({
+                prisma,
+                forwardSecret: userDeviceForwardSecret(env.encryptionKey),
+              }),
+            },
+            id,
+          ),
+      },
       userId,
-      metadata: { by: "operator" },
-    });
-    await hooks.beforeDeleteUser(userId);
-    await bestEffort(
-      "account deletion device revocation",
-      revokeUserDevices(
-        {
-          prisma,
-          devices: new UserDevices({
-            prisma,
-            forwardSecret: userDeviceForwardSecret(env.encryptionKey),
-          }),
-        },
-        userId,
-      ),
     );
-    // The user row cascades to authentication accounts and sessions in the same transaction.
-    const deleted = await prisma.$transaction(async (tx) => {
-      await clearAccountIdentity(tx, userId);
-      return tx.user.deleteMany({ where: { id: userId } });
-    });
-    if (deleted.count) {
-      await recordSecurityEvent({
-        type: "auth.account.deleted",
-        userId,
-        metadata: { by: "operator" },
-      });
-      // The user row took the memberships with it, so address the completion to their
-      // organizations explicitly. Guests' account activity stays out of their hosts' logs.
-      await Promise.all(
-        organizationIds.map((organizationId) =>
-          recordAuditEvent({
-            action: "auth.account.deleted",
-            actor: { type: "system", label: "operator" },
-            organizationId,
-            target: { type: "user", id: userId },
-          }),
-        ),
-      );
-      await hooks.afterDeleteUser(userId);
-    }
   } finally {
     await starter.stop();
     await jobs.close();

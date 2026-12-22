@@ -111,7 +111,7 @@ import {
 import { scimDirectory } from "./auth/directory-route.js";
 import { preventSessionResponseCaching, requestSessions } from "./auth/request-session.js";
 import { createAuthResponseAudit } from "./auth/security-audit.js";
-import { accountLifecycleHooks } from "./auth/session-hooks.js";
+import { accountDeletionRuntime } from "./auth/session-hooks.js";
 import { isTrustedOrigin, mobileAuthOrigins } from "./auth/trusted-origins.js";
 import { mountUserDeviceRoutes } from "./auth/user-devices.js";
 import { mountBillingRoutes } from "./billing/billing-webhook.js";
@@ -476,6 +476,12 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   };
   const directory = await scimDirectory(prisma, env);
   const mcpAuth = await prepareMcpAuthorization(env, prisma);
+  const deletion = accountDeletionRuntime(spaceDeletionDeps, events, {
+    billing,
+    pushTokens,
+    workActivities,
+    deviceSessions,
+  });
   const auth = createAuth(prisma, {
     mcpOAuthPlugins: mcpAuth?.plugins,
     directoryProvisioning: Boolean(directory),
@@ -514,14 +520,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
         : undefined,
     extraOrigins: [...mobileAuthOrigins(env.nodeEnv), ...env.extraAuthOrigins],
     androidAppCertFingerprints: env.passkeyAndroidCertFingerprints,
-    ...accountLifecycleHooks({
-      spaceDeletion: spaceDeletionDeps,
-      events,
-      billing,
-      pushTokens,
-      workActivities,
-      deviceSessions,
-    }),
+    ...deletion.hooks,
   });
   const oauthTokenUpgrade = auth
     .encryptStoredOAuthTokens()
@@ -755,6 +754,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     onEmailError,
     dataDir: env.dataDir,
     billing,
+    accountDeletion: deletion.deletion,
     billingProvider,
     messagingInstallations,
     messagingDelivery,

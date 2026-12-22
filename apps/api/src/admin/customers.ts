@@ -8,6 +8,7 @@ import type {
   AdminCustomerSetPlanInput,
 } from "@rakazo/contracts";
 import { ByokTierSchema } from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
 import type { Prisma } from "@rakazo/db";
 import {
   creditAccount,
@@ -20,6 +21,8 @@ import {
   recordSecurityEvent,
   runAsSystem,
 } from "@rakazo/db";
+import { deleteOperatorAccount } from "../account/operator-account-deletion.js";
+import { isAdmin } from "../auth/admins.js";
 import type { RouterDeps } from "../router.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -579,5 +582,45 @@ export async function setAdminCustomerSuspended(
     },
   });
   await publishOrganizationChange(deps.prisma, deps.realtime, input.organizationId);
+  return { ok: true };
+}
+
+export async function deleteAdminCustomer(
+  deps: Pick<RouterDeps, "prisma" | "billing" | "accountDeletion" | "env">,
+  actor: { userId: string; spaceId: string },
+  input: { organizationId: string; confirmEmail: string },
+): Promise<{ ok: true }> {
+  const owner = await runAsSystem("read the customer to delete", () =>
+    deps.prisma.member.findFirst({
+      where: { organizationId: input.organizationId, role: { contains: "owner" } },
+      select: { user: { select: { id: true, email: true } } },
+    }),
+  );
+  if (!owner) throw new ORPCError("NOT_FOUND", { message: "Customer not found" });
+  if (owner.user.id === actor.userId)
+    throw new ClientError("FORBIDDEN", "You cannot delete your own account here");
+  if (await isAdmin(deps, owner.user.id))
+    throw new ClientError("FORBIDDEN", "Admin accounts cannot be deleted here");
+  if (input.confirmEmail.trim().toLowerCase() !== owner.user.email.toLowerCase())
+    throw new ClientError("BAD_REQUEST", "Type the customer's email to confirm");
+  if (!deps.accountDeletion) throw new Error("Account deletion is not configured");
+
+  await deleteOperatorAccount(
+    {
+      prisma: deps.prisma,
+      billing: deps.billing,
+      ...deps.accountDeletion,
+    },
+    owner.user.id,
+  );
+  await recordSecurityEvent({
+    type: "deployment.settings.changed",
+    userId: actor.userId,
+    spaceId: actor.spaceId,
+    metadata: {
+      action: "admin.customers.delete",
+      organizationId: input.organizationId,
+    },
+  });
   return { ok: true };
 }

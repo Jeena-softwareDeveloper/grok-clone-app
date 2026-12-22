@@ -34,7 +34,8 @@ import {
   toast,
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { Trash2 } from "lucide-react";
+import { useId, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
@@ -103,6 +104,9 @@ export function AdminCustomersPage() {
   const [grantMonths, setGrantMonths] = useState("1");
   const [suspendReason, setSuspendReason] = useState("");
   const [confirmSuspendOpen, setConfirmSuspendOpen] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleteConfirmEmail, setDeleteConfirmEmail] = useState("");
+  const deleteConfirmId = useId();
 
   const summaryQuery = useQuery(queries.admin.dashboard.summary.queryOptions());
   const summary = summaryQuery.data;
@@ -193,6 +197,24 @@ export function AdminCustomersPage() {
     failed: t`Could not sync billing.`,
     onSaved: (synced) =>
       synced ? toast.success(t`Billing synced`) : toast.success(t`No paid subscription to sync`),
+  });
+
+  const deleteSave = useSave<void>({
+    stale,
+    save: async (_input, rpc) => {
+      if (!selectedOrgId) return;
+      await rpc.admin.customers.delete({
+        organizationId: selectedOrgId,
+        confirmEmail: deleteConfirmEmail,
+      });
+    },
+    failed: t`Could not delete customer.`,
+    onSaved: () => {
+      setConfirmDeleteOpen(false);
+      setDeleteConfirmEmail("");
+      setSelectedOrgId(null);
+      toast.success(t`Customer deleted`);
+    },
   });
 
   const suspendSave = useSave<{ suspended: boolean }>({
@@ -410,7 +432,11 @@ export function AdminCustomersPage() {
       <Dialog
         open={Boolean(selectedOrgId)}
         onOpenChange={(open) => {
-          if (!open) setSelectedOrgId(null);
+          if (!open) {
+            setSelectedOrgId(null);
+            setConfirmDeleteOpen(false);
+            setDeleteConfirmEmail("");
+          }
         }}
       >
         <DialogContent
@@ -687,6 +713,21 @@ export function AdminCustomersPage() {
                   </div>
                 </div>
               ) : null}
+
+              {detailQuery.data.ownerEmail ? (
+                <div className="flex justify-start border-t border-slate-200 pt-4">
+                  <Button
+                    variant="destructive-secondary"
+                    size="sm"
+                    className="rounded-lg"
+                    disabled={deleteSave.pending}
+                    onClick={() => setConfirmDeleteOpen(true)}
+                  >
+                    <Trash2 />
+                    <Trans>Delete customer</Trans>
+                  </Button>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </DialogContent>
@@ -718,6 +759,44 @@ export function AdminCustomersPage() {
           />
         </Field>
       </ConfirmDialog>
+
+      {confirmDeleteOpen && detailQuery.data?.ownerEmail ? (
+        <ConfirmDialog
+          onCancel={() => {
+            setConfirmDeleteOpen(false);
+            setDeleteConfirmEmail("");
+          }}
+          title={<Trans>Delete this customer?</Trans>}
+          description={
+            <Trans>
+              This permanently deletes their account, bots, chats, files, connected apps, and
+              billing records. This cannot be undone.
+            </Trans>
+          }
+          confirmLabel={
+            deleteSave.pending ? <Trans>Deleting…</Trans> : <Trans>Delete customer</Trans>
+          }
+          busy={deleteSave.pending}
+          confirmDisabled={
+            deleteConfirmEmail.trim().toLowerCase() !== detailQuery.data.ownerEmail.toLowerCase()
+          }
+          onConfirm={() => deleteSave.run()}
+        >
+          <Field>
+            <FieldLabel htmlFor={deleteConfirmId} className="break-words">
+              {t`Type ${detailQuery.data.ownerEmail} to confirm`}
+            </FieldLabel>
+            <Input
+              id={deleteConfirmId}
+              size="sm"
+              value={deleteConfirmEmail}
+              disabled={deleteSave.pending}
+              autoComplete="off"
+              onChange={(event) => setDeleteConfirmEmail(event.target.value)}
+            />
+          </Field>
+        </ConfirmDialog>
+      ) : null}
     </AdminLayout>
   );
 }

@@ -31,6 +31,18 @@ dbTests("operator account deletion", () => {
       });
 
       const { organizationId } = await prisma.space.findUniqueOrThrow({ where: { id: spaceId } });
+      await prisma.billingPaymentRecord.create({
+        data: {
+          provider: "razorpay",
+          providerPaymentId: id,
+          organizationId,
+          userId: id,
+          customerId: id,
+          amountMinor: 100,
+          currency: "inr",
+          status: "captured",
+        },
+      });
       await prisma.user.create({
         data: { id: teammate, email: `${teammate}@example.test`, name: "Teammate" },
       });
@@ -72,6 +84,7 @@ dbTests("operator account deletion", () => {
       expect(await prisma.session.count({ where: { id } })).toBe(0);
       expect(await prisma.account.count({ where: { id } })).toBe(0);
       expect(await prisma.space.count({ where: { id: spaceId } })).toBe(0);
+      expect(await prisma.billingPaymentRecord.count({ where: { providerPaymentId: id } })).toBe(0);
       expect(
         await prisma.securityEvent.findMany({
           where: { userId: id },
@@ -92,6 +105,7 @@ dbTests("operator account deletion", () => {
       ]);
     } finally {
       await prisma.auditEvent.deleteMany({ where: { targetType: "user", targetId: id } });
+      await prisma.billingPaymentRecord.deleteMany({ where: { providerPaymentId: id } });
       await prisma.securityEvent.deleteMany({ where: { userId: id } });
       await prisma.organization.deleteMany({
         where: { members: { some: { userId: { in: [id, teammate] } } } },
