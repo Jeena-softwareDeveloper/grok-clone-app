@@ -5,6 +5,7 @@ import {
   MODEL_ACCESS_REQUIRED_RUN_ERROR,
   MODEL_CREDITS_EXHAUSTED_ERROR,
   MODEL_UNPRICED_FOR_CREDITS_ERROR,
+  WEEK_TOKENS_EXHAUSTED_ERROR,
 } from "@rakazo/core";
 import type { PrismaClient } from "../database/client.js";
 import { isUniqueViolation } from "../database/prisma-errors.js";
@@ -237,6 +238,8 @@ export async function reserveModelCredits(
 ) {
   if (!Number.isFinite(maxCostUsd) || maxCostUsd <= 0 || maxCostUsd > 10_000)
     throw new Error(MODEL_UNPRICED_FOR_CREDITS_ERROR);
+  const { unlockPlanTokens } = await import("./plan-token-unlock.js");
+  await unlockPlanTokens(prisma, organizationId, now);
   const amountMicros = BigInt(Math.ceil(maxCostUsd * MICROS_PER_DOLLAR));
   const callId = attribution?.callId ?? randomUUID();
   const source = `call:${callId}`;
@@ -282,7 +285,21 @@ export async function reserveModelCredits(
       },
       data: { balanceMicros: { decrement: amountMicros } },
     });
-    if (reserved.count !== 1) throw new Error(MODEL_CREDITS_EXHAUSTED_ERROR);
+    if (reserved.count !== 1) {
+      const { isHostedSaas } = await import("./platform-tokens.js");
+      const { hasBillingAccess } = await import("./billing.js");
+      const billing = (await isHostedSaas(prisma))
+        ? await prisma.billingAccount.findUnique({
+            where: { organizationId },
+            select: { status: true },
+          })
+        : null;
+      throw new Error(
+        billing && hasBillingAccess(billing.status)
+          ? WEEK_TOKENS_EXHAUSTED_ERROR
+          : MODEL_CREDITS_EXHAUSTED_ERROR,
+      );
+    }
     const allocations = await allocateCreditLots(tx, organizationId, amountMicros, now);
     return (
       await tx.modelCreditEntry.create({

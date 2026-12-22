@@ -14,11 +14,13 @@ const billing = vi.hoisted(() => ({
   portal: vi.fn(),
   selectFunding: vi.fn(),
   purchaseCredits: vi.fn(),
+  plans: vi.fn(),
 }));
+const me = vi.hoisted(() => vi.fn());
 const accountMenuDisabled: Array<boolean> = vi.hoisted(() => []);
 
 vi.mock("../../lib/query/rpc", () => ({
-  rpc: { billing },
+  rpc: { billing, me },
   rpcForSpace: () => ({ billing }),
   createSpaceRpc: () => ({ billing }),
   selectedSpaceId: () => null,
@@ -215,6 +217,36 @@ it("disables billing actions while opening the portal and re-enables them on fai
   expect(buttonByLabel(container, "Subscribe to AI included").disabled).toBe(false);
   expect(buttonByLabel(container, "Subscribe with your own AI").disabled).toBe(false);
 
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("shows monthly and weekly tokens on hosted plan cards", async () => {
+  me.mockResolvedValue({ saasMode: "hosted_only" });
+  billing.plans.mockResolvedValue([
+    {
+      id: "pro",
+      name: "Pro",
+      description: "Fast everyday AI bots.",
+      kind: "subscription",
+      currency: "inr",
+      monthlyPriceMinor: 49_900,
+      annualPriceMinor: 499_000,
+      includedCreditCents: 1500,
+      includedPlatformTokens: 20_000,
+      computerAllowanceCents: 500,
+      computerSize: "standard",
+      providerPlanMonthlyId: null,
+      providerPlanAnnualId: null,
+      features: [],
+      sortOrder: 10,
+      active: true,
+      isDefaultStarter: false,
+    },
+  ]);
+  const { container, root } = await renderChoice({ ...status, canManage: true });
+  expect(container.textContent).toContain("20,000 tokens a month");
+  expect(container.textContent).toContain("5,000 tokens a week");
   act(() => root.unmount());
   container.remove();
 });

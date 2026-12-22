@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { AdminPlan, AdminPlanUpsert, ComputerSize, SaasPlanKind } from "@rakazo/contracts";
+import { weeklyPlanTokens } from "@rakazo/contracts";
 import {
   Badge,
   Button,
@@ -285,7 +286,18 @@ export function AdminPlansPage() {
                       plan.includedPlatformTokens ??
                         plan.includedCreditCents * 10 + plan.computerAllowanceCents * 10,
                     ).toLocaleString()}{" "}
-                    <Trans>tokens</Trans>
+                    <Trans>tokens / month</Trans>
+                    {plan.kind === "subscription" ? (
+                      <span className="mt-1 block text-xs font-normal text-slate-600">
+                        {weeklyPlanTokens(
+                          Math.round(
+                            plan.includedPlatformTokens ??
+                              plan.includedCreditCents * 10 + plan.computerAllowanceCents * 10,
+                          ),
+                        ).toLocaleString()}{" "}
+                        <Trans>tokens / week</Trans>
+                      </span>
+                    ) : null}
                   </TableCell>
                   <TableCell className="text-slate-700">{plan.computerSize}</TableCell>
                   <TableCell>
@@ -467,7 +479,7 @@ export function AdminPlansPage() {
 
               <Field>
                 <FieldLabel htmlFor="plan-tokens">
-                  <Trans>Included platform tokens</Trans>
+                  <Trans>Included platform tokens a month</Trans>
                 </FieldLabel>
                 <Input
                   id="plan-tokens"
@@ -480,6 +492,12 @@ export function AdminPlansPage() {
                     setEditing({ ...editing, includedPlatformTokens: e.target.value })
                   }
                 />
+                {editing.kind === "subscription" ? (
+                  <p className="text-body-sm text-muted-foreground">
+                    {weeklyPlanTokens(Number(editing.includedPlatformTokens) || 0).toLocaleString()}{" "}
+                    <Trans>tokens a week</Trans>
+                  </p>
+                ) : null}
               </Field>
               <PlanMarginPreview
                 priceMinor={Math.round(Number(editing.monthlyPriceMajor || 0) * 100)}

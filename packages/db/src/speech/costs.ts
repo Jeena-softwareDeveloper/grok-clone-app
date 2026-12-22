@@ -34,10 +34,12 @@ export async function remainingSpeechAllowance(
       select: { organizationId: true },
     });
     if (!space) return 0n;
-    const { isHostedSaas, platformTokenUsage } = await import("../billing/platform-tokens.js");
+    const { hostedPlatformTokenUsage, isHostedSaas } = await import(
+      "../billing/platform-tokens.js"
+    );
     if (await isHostedSaas(prisma as unknown as Parameters<typeof isHostedSaas>[0])) {
-      const usage = await platformTokenUsage(
-        prisma as unknown as Parameters<typeof platformTokenUsage>[0],
+      const usage = await hostedPlatformTokenUsage(
+        prisma as unknown as Parameters<typeof hostedPlatformTokenUsage>[0],
         space.organizationId,
         now,
       );

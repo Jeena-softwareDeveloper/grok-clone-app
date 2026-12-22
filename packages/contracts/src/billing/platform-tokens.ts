@@ -157,6 +157,19 @@ export function platformTokensToMicros(tokens: number, microsPerToken: number): 
   return BigInt(Math.round(tokens * microsPerToken));
 }
 
+/** Weekly plan tokens are the monthly included tokens divided by 4. */
+export function weeklyPlanTokens(monthlyTokens: number): number {
+  if (!Number.isFinite(monthlyTokens) || monthlyTokens <= 0) return 0;
+  return Math.floor(monthlyTokens / 4);
+}
+
+/** Four weeks that add up to the monthly tokens; the last week keeps the remainder. */
+export function planWeekTokenAmounts(monthlyTokens: number): [number, number, number, number] {
+  const week = weeklyPlanTokens(monthlyTokens);
+  const monthly = Number.isFinite(monthlyTokens) && monthlyTokens > 0 ? monthlyTokens : 0;
+  return [week, week, week, monthly - week * 3];
+}
+
 export const PlatformTokenBalanceSchema = z.object({
   remainingTokens: z.number(),
   usedTokens: z.number().nonnegative(),
@@ -168,6 +181,11 @@ export const PlatformTokenBalanceSchema = z.object({
     media: z.number().nonnegative(),
     integrations: z.number().nonnegative().optional(),
   }),
+  weeklyLimitTokens: z.number().nonnegative().optional(),
+  monthlyLimitTokens: z.number().nonnegative().optional(),
+  weekRemainingTokens: z.number().nonnegative().optional(),
+  weekResetsAt: z.string().optional(),
+  topUpTokens: z.number().nonnegative().optional(),
 });
 export type PlatformTokenBalance = z.infer<typeof PlatformTokenBalanceSchema>;
 

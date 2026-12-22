@@ -9,6 +9,7 @@ import {
   ModelCreditAmountSchema,
   paymentOverdue,
   SELF_HOST_URL,
+  weeklyPlanTokens,
 } from "@rakazo/contracts";
 import { canDeleteOrganization } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
@@ -422,7 +423,7 @@ export default function Paywall() {
   const cta =
     hostedOnly && activeSaasPlan
       ? activeSaasPlan.kind === "credit_pack"
-        ? t`Buy credits`
+        ? t`Buy tokens`
         : t`Subscribe`
       : plan === "credits" || offer === "subscribe"
         ? t`Subscribe`
@@ -522,6 +523,15 @@ export default function Paywall() {
                   : interval === "year" && item.annualPriceMinor
                     ? t`${ph({ price: formatted })} / year`
                     : t`${ph({ price: formatted })} / month`;
+              const monthlyTokens = Math.round(
+                item.includedPlatformTokens ??
+                  item.includedCreditCents * 10 + item.computerAllowanceCents * 10,
+              );
+              const weeklyTokens = weeklyPlanTokens(monthlyTokens);
+              const tokenDetail =
+                item.kind === "credit_pack"
+                  ? t`${ph({ tokens: monthlyTokens })} tokens that never expire`
+                  : t`${ph({ monthly: monthlyTokens })} tokens a month, ${ph({ weekly: weeklyTokens })} a week`;
               return (
                 <PlanCard
                   key={item.id}
@@ -529,7 +539,7 @@ export default function Paywall() {
                   onPress={() => setSelectedSaasPlanId(item.id)}
                   title={item.name}
                   price={priceText}
-                  detail={item.description ?? t`Managed AI included.`}
+                  detail={tokenDetail}
                 />
               );
             })

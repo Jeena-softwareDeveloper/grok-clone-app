@@ -5,6 +5,7 @@ import {
   DEFAULT_MONTHLY_CREDIT_AMOUNT,
   ModelCreditAmountSchema,
   SELF_HOST_URL,
+  weeklyPlanTokens,
 } from "@rakazo/contracts";
 import { formatBillingAmount, formatMonthlyPrice } from "@rakazo/i18n/billing";
 import { bestEffort } from "@rakazo/logging/best-effort";
@@ -288,6 +289,20 @@ export function CreditChoice({
               plan.kind === "subscription" &&
               plan.monthlyPriceMinor !== null &&
               plan.annualPriceMinor !== null;
+            const monthlyTokens = Math.round(
+              plan.includedPlatformTokens ??
+                plan.includedCreditCents * 10 + plan.computerAllowanceCents * 10,
+            );
+            const weeklyTokens = weeklyPlanTokens(monthlyTokens);
+            const tokenCount = (value: number) =>
+              new Intl.NumberFormat(i18n.locale, { maximumFractionDigits: 0 }).format(value);
+            const tokenFeatures =
+              plan.kind === "credit_pack"
+                ? [t`${tokenCount(monthlyTokens)} tokens that never expire`]
+                : [
+                    t`${tokenCount(monthlyTokens)} tokens a month`,
+                    t`${tokenCount(weeklyTokens)} tokens a week`,
+                  ];
             return (
               <PlanCard
                 key={plan.id}
@@ -318,7 +333,7 @@ export function CreditChoice({
                   </p>
                 }
                 detail={plan.description ?? undefined}
-                features={plan.features}
+                features={[...tokenFeatures, ...plan.features]}
                 action={
                   <Button
                     className="w-full"
@@ -327,7 +342,7 @@ export function CreditChoice({
                     onClick={() => void choosePlan(plan)}
                   >
                     {plan.kind === "credit_pack" ? (
-                      <Trans>Buy credits</Trans>
+                      <Trans>Buy tokens</Trans>
                     ) : (
                       <Trans>Subscribe</Trans>
                     )}

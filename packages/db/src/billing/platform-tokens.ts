@@ -326,7 +326,7 @@ type PlatformTokenUsage = PlatformTokenBalance & {
  * One balance for hosted SaaS. LLM spend is already in the credit ledger. Computer time,
  * speech and media are subtracted from that same balance.
  */
-export async function platformTokenUsage(
+async function platformTokenUsage(
   prisma: TokenPrisma,
   organizationId: string,
   now = new Date(),
@@ -514,6 +514,8 @@ export async function platformTokenUsage(
     ledgerTokens - computerTokens - voiceTokens - mediaTokens - integrations.tokens;
   const usedTokens = llmTokens + computerTokens + voiceTokens + mediaTokens + integrations.tokens;
 
+  const { planTokenBalance } = await import("./plan-token-unlock.js");
+  const limits = await planTokenBalance(prisma, organizationId, remainingTokens, now);
   return {
     remainingTokens,
     usedTokens,
@@ -525,6 +527,7 @@ export async function platformTokenUsage(
       media: mediaTokens,
       integrations: integrations.tokens,
     },
+    ...limits,
     remainingMicros,
     costUsd: {
       llm: llmMicros / 1_000_000,
@@ -567,8 +570,42 @@ export async function platformTokensExhausted(
   organizationId: string,
 ): Promise<boolean> {
   if (!(await isHostedSaas(prisma))) return false;
+  const { unlockPlanTokens } = await import("./plan-token-unlock.js");
+  await unlockPlanTokens(prisma, organizationId);
   const usage = await platformTokenUsage(prisma, organizationId);
   return usage.remainingMicros <= 0;
+}
+
+/** Unlock this week's plan tokens, then read the hosted balance. */
+export async function hostedPlatformTokenUsage(
+  prisma: TokenPrisma,
+  organizationId: string,
+  now = new Date(),
+): Promise<PlatformTokenUsage> {
+  const { unlockPlanTokens } = await import("./plan-token-unlock.js");
+  await unlockPlanTokens(prisma, organizationId, now);
+  return platformTokenUsage(prisma, organizationId, now);
+}
+
+/** The hosted token fields billing status sends to web and mobile. */
+export function platformTokenStatus(usage: PlatformTokenBalance): PlatformTokenBalance {
+  return {
+    remainingTokens: usage.remainingTokens,
+    usedTokens: usage.usedTokens,
+    grantedTokens: usage.grantedTokens,
+    usedByService: usage.usedByService,
+    ...(usage.weeklyLimitTokens !== undefined
+      ? { weeklyLimitTokens: usage.weeklyLimitTokens }
+      : {}),
+    ...(usage.monthlyLimitTokens !== undefined
+      ? { monthlyLimitTokens: usage.monthlyLimitTokens }
+      : {}),
+    ...(usage.weekRemainingTokens !== undefined
+      ? { weekRemainingTokens: usage.weekRemainingTokens }
+      : {}),
+    ...(usage.weekResetsAt ? { weekResetsAt: usage.weekResetsAt } : {}),
+    ...(usage.topUpTokens !== undefined ? { topUpTokens: usage.topUpTokens } : {}),
+  };
 }
 
 /** Service costs across every organization in a period, for the admin revenue split. */

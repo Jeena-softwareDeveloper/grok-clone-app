@@ -23,17 +23,65 @@ export function PlatformTokensCard({ tokens }: { tokens: PlatformTokenBalance })
     { label: t`Voice`, value: tokens.usedByService.voice },
     { label: t`Image and video`, value: tokens.usedByService.media },
   ];
+  const weekLeft = tokens.weekRemainingTokens ?? tokens.remainingTokens;
+  const resetsAt = tokens.weekResetsAt
+    ? new Intl.DateTimeFormat(i18n.locale, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(new Date(tokens.weekResetsAt))
+    : null;
   return (
     <SettingsCard data-testid="platform-tokens">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-body-sm text-muted-foreground">
-          <Trans>Tokens left</Trans>
+          {tokens.weeklyLimitTokens !== undefined ? (
+            <Trans>Tokens left this week</Trans>
+          ) : (
+            <Trans>Tokens left</Trans>
+          )}
         </span>
         <span className="text-heading3 font-medium tabular-nums text-foreground">
-          {count(tokens.remainingTokens)}
+          {count(weekLeft)}
         </span>
       </div>
       <dl className="mt-3 divide-y divide-border text-body-sm">
+        {tokens.weeklyLimitTokens !== undefined ? (
+          <div className="flex justify-between gap-3 py-2">
+            <dt className="text-muted-foreground">
+              <Trans>Weekly limit</Trans>
+            </dt>
+            <dd className="tabular-nums">{count(tokens.weeklyLimitTokens)}</dd>
+          </div>
+        ) : null}
+        {tokens.monthlyLimitTokens !== undefined ? (
+          <div className="flex justify-between gap-3 py-2">
+            <dt className="text-muted-foreground">
+              <Trans>Monthly limit</Trans>
+            </dt>
+            <dd className="tabular-nums">{count(tokens.monthlyLimitTokens)}</dd>
+          </div>
+        ) : null}
+        {resetsAt ? (
+          <div className="flex justify-between gap-3 py-2">
+            <dt className="text-muted-foreground">
+              <Trans>Week resets</Trans>
+            </dt>
+            <dd className="tabular-nums">{resetsAt}</dd>
+          </div>
+        ) : null}
+        {tokens.topUpTokens ? (
+          <div className="flex justify-between gap-3 py-2">
+            <dt className="text-muted-foreground">
+              <Trans>Top-up left</Trans>
+            </dt>
+            <dd className="tabular-nums">{count(tokens.topUpTokens)}</dd>
+          </div>
+        ) : null}
+        {tokens.weekRemainingTokens === 0 ? (
+          <div className="py-2 text-muted-foreground">
+            <Trans>This week's tokens are finished.</Trans>
+          </div>
+        ) : null}
         <div className="flex justify-between gap-3 py-2">
           <dt className="text-muted-foreground">
             <Trans>Used</Trans>

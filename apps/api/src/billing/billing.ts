@@ -25,9 +25,7 @@ import type {
   BillingClient,
   BillingStatus,
   ByokInterval,
-  ByokPlanQuote,
   ByokTier,
-  SaasPlanSummary,
 } from "@rakazo/contracts";
 import {
   BYOK_TIERS,
@@ -48,6 +46,7 @@ import {
   extendByokTrialCheckout,
   hasBillingAccess,
   hasModelAccess,
+  hostedPlatformTokenUsage,
   isHostedSaas,
   MICROS_PER_DOLLAR,
   monthlyCreditUsage,
@@ -58,7 +57,7 @@ import {
   organizationSeatCount,
   ownedBillingAccounts,
   personalOrganizationIds,
-  platformTokenUsage,
+  platformTokenStatus,
   publishOrganizationChange,
   releaseByokTrialCheckout,
   releaseByokTrialCheckouts,
@@ -73,6 +72,7 @@ import { bestEffort, getLogger, runWithLogContext } from "@rakazo/logging";
 import { applyAccessGrants, grantCreditCode } from "../auth/access-grants.js";
 import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
 import { createBillingReporter } from "./billing-reporting.js";
+import type { BillingService } from "./billing-service.js";
 import { createByokPlanChanger } from "./byok-plan-changes.js";
 import {
   byokTierOffers,
@@ -85,9 +85,7 @@ import {
 } from "./byok-terms.js";
 import type { UnderLease } from "./checkout-lease.js";
 import { withCheckoutLease } from "./checkout-lease.js";
-import type { ComputerSizes } from "./computer-usage.js";
 import { createComputerSizes, readComputerUsage } from "./computer-usage.js";
-import type { CreditCode } from "./credit-codes.js";
 import { changeMonthlyCreditAmount } from "./monthly-credits.js";
 import { createPartnerSales } from "./partner-sales.js";
 import { schedulePlanStartEmails } from "./plan-start-emails.js";
@@ -103,101 +101,15 @@ import {
 } from "./saas-plans.js";
 import { ensureStarterCreditsIfEnabled } from "./starter-credits.js";
 
+export { isBillingConfigured } from "./billing-service.js";
+export type { BillingService };
+
 export { TRIAL_DAYS };
 export const INVITED_TRIAL_DAYS = INVITED_TRIAL_WEEKS * 7;
 const PRICE_CACHE_MS = 60 * 60 * 1000;
 
 /** Stripe returns here after checkout; served by the API through the web origin. */
 export const BILLING_RETURN_PATH = "/api/v1/billing/return";
-
-/** Where checkout was opened; the mobile app's in-app browser closes on the return. */
-
-/** Product-side billing: access rules, checkout, and pull-based sync from the provider. */
-export interface BillingService extends ComputerSizes {
-  /** False when backed by an unconfigured dynamic billing placeholder. */
-  readonly configured?: boolean;
-  readonly modelCreditsEnabled: boolean;
-  readonly referralsEnabled: boolean;
-  readonly providerId?: string;
-  refundPayment?(input: {
-    paymentId: string;
-    amountMinor?: number;
-    reason?: string;
-    idempotencyKey: string;
-  }): Promise<{ refundId: string; amountMinor: number; status: string }>;
-  status(actor: Actor): Promise<BillingStatus>;
-  /** Lightweight credit-access check for `me` / `bootstrap`, avoiding full billing status queries. */
-  modelFundingAccess?(
-    actor: Actor,
-  ): Promise<{ creditsAvailable: boolean; creditPurchasesEnabled: boolean }>;
-  computerUsage(actor: Actor): ReturnType<typeof readComputerUsage>;
-  selectFunding(
-    actor: Actor,
-    funding: "byok" | "credits",
-    client?: BillingClient,
-    interval?: ByokInterval,
-    tier?: ByokTier,
-  ): Promise<{ ok: true; url?: string }>;
-  purchaseCredits(
-    actor: Actor,
-    input: { amountCents: number; monthly: boolean; client?: BillingClient },
-  ): Promise<{ url: string }>;
-  plans(): Promise<SaasPlanSummary[]>;
-  startPlanCheckout(
-    actor: Actor,
-    input: { planId: string; interval?: ByokInterval; client?: BillingClient },
-  ): Promise<{ url: string }>;
-  setMonthlyCredits(
-    actor: Actor,
-    amountCents: number,
-    expectedAmountCents?: number,
-  ): Promise<{ ok: true }>;
-  checkout(
-    actor: Actor,
-    client?: BillingClient,
-    interval?: ByokInterval,
-    tier?: ByokTier,
-  ): Promise<{ url: string }>;
-  portal(actor: Actor, client?: BillingClient): Promise<{ url: string }>;
-  /** Ends the organization's trial and bills the first period now. */
-  endTrial(actor: Actor): Promise<void>;
-  switchToYearly(actor: Actor, quote?: ByokPlanQuote): Promise<void>;
-  /** Moves the own-key plan to another tier at the same interval, billing the difference now. */
-  changeTier(actor: Actor, tier: ByokTier, quote?: ByokPlanQuote): Promise<void>;
-  renewTrial(
-    actor: Actor,
-    tier: ByokTier,
-    interval: ByokInterval,
-    quote?: ByokPlanQuote,
-  ): Promise<void>;
-  /** Re-fetches the customer's subscription and bills the member count if it drifted. */
-  sync(customerId: string): Promise<void>;
-  /**
-   * Reports the customer's plan payments to the partner program and withdraws reversed ones, also
-   * for a customer whose organization was deleted. Rejects when a withdrawal failed or the
-   * payments could not be read; a failed sale report is left for the next event.
-   */
-  reportPartnerSales(customerId: string): Promise<void>;
-  /** Syncs the actor's organization, e.g. on return from checkout before the webhook lands. */
-  syncForActor(actor: Actor): Promise<void>;
-  /** Pushes the organization's member count to the provider. Call when members change. */
-  syncSeats(organizationId: string): Promise<void>;
-  cancelForDeletedUser(userId: string): Promise<void>;
-  cancelOrganizationSubscriptions(
-    organizationId: string,
-    expectedCustomerId?: string,
-  ): Promise<void>;
-  claimReferral(actor: Actor, code: string): Promise<void>;
-  /** Owners only: adds a credit code's credits to the organization, once per account. */
-  redeemCreditCode(actor: Actor, code: CreditCode): Promise<void>;
-}
-
-/** False only when the service explicitly wraps an unconfigured dynamic provider placeholder. */
-export function isBillingConfigured(
-  billing: Pick<BillingService, "configured"> | undefined,
-): boolean {
-  return Boolean(billing && billing.configured !== false);
-}
 
 export function createBillingService(deps: {
   prisma: PrismaClient;
@@ -698,6 +610,9 @@ export function createBillingService(deps: {
         const sized = supportsComputerSizing();
         const media = deps.mediaGeneration;
         const fits = media && mediaWithinAllowance(media);
+        const hostedUsage = (await isHostedSaas(prisma))
+          ? await hostedPlatformTokenUsage(prisma, organizationId)
+          : null;
         const [credits, account, computerAllowance, mediaLeft, days, hadTrial, usage] =
           await Promise.all([
             unexpiredCreditAccount(prisma, organizationId),
@@ -742,16 +657,7 @@ export function createBillingService(deps: {
                 ? "credits"
                 : null,
           balanceUsd: Number(credits.balanceMicros) / MICROS_PER_DOLLAR,
-          ...((await isHostedSaas(prisma))
-            ? {
-                platformTokens: await platformTokenUsage(prisma, organizationId).then((usage) => ({
-                  remainingTokens: usage.remainingTokens,
-                  usedTokens: usage.usedTokens,
-                  grantedTokens: usage.grantedTokens,
-                  usedByService: usage.usedByService,
-                })),
-              }
-            : {}),
+          ...(hostedUsage ? { platformTokens: platformTokenStatus(hostedUsage) } : {}),
           monthlyAmountCents: account?.creditAmountCents ?? null,
           ...(credits.mode === "credits" &&
             account?.creditAmountCents &&

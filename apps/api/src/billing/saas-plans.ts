@@ -9,6 +9,7 @@ import {
   rateAt,
   reconcileCreditPurchase,
   runAsSystem,
+  unlockPlanTokens,
 } from "@rakazo/db";
 
 const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
@@ -26,8 +27,8 @@ const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
     providerPlanAnnualId: null,
     features: [
       "Instant access to all hosted AI models",
-      "Automated routines & daily workflows",
-      "Shared bots across web, desktop & mobile",
+      "Automated routines and daily workflows",
+      "Shared bots across web, desktop and mobile",
     ],
     sortOrder: 10,
     active: true,
@@ -36,7 +37,7 @@ const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
   {
     id: "max",
     name: "Max",
-    description: "Higher monthly AI allowances and faster large computers.",
+    description: "Higher monthly token limits and faster large computers.",
     kind: "subscription",
     monthlyPriceMinor: 149900,
     annualPriceMinor: 1499000,
@@ -46,8 +47,8 @@ const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
     providerPlanMonthlyId: null,
     providerPlanAnnualId: null,
     features: [
-      "3x monthly AI credit allowance",
-      "Large cloud computers & browser automation",
+      "Higher monthly and weekly token limits",
+      "Large cloud computers and browser automation",
       "Priority model throughput",
     ],
     sortOrder: 20,
@@ -57,7 +58,7 @@ const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
   {
     id: "pack-500",
     name: "AI Top-Up Pack",
-    description: "One-time extra AI credits that never expire.",
+    description: "One-time extra AI tokens that never expire.",
     kind: "credit_pack",
     monthlyPriceMinor: 50000,
     annualPriceMinor: null,
@@ -66,7 +67,7 @@ const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
     computerSize: "standard",
     providerPlanMonthlyId: null,
     providerPlanAnnualId: null,
-    features: ["Pay once via UPI, cards, or netbanking", "Non-expiring top-up balance"],
+    features: ["Pay once via UPI, cards, or netbanking", "Top-up tokens that never expire"],
     sortOrder: 30,
     active: true,
     isDefaultStarter: false,
@@ -205,8 +206,8 @@ export async function syncCustomerPaymentRecords(
 }
 
 /**
- * Credits the plan's included platform tokens once for each captured SaaS payment, and lowers
- * that grant when the payment is refunded. Credit packs already credited by purchase sync are skipped.
+ * Credit packs still grant their tokens once. Subscription payments record the paid period
+ * and unlock only this week's plan tokens. Existing subscription grants are lowered on refund.
  */
 async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string) {
   if (!(await isHostedSaas(prisma))) return;
@@ -218,8 +219,7 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
       },
     }),
   );
-  if (payments.length === 0) return;
-  const versions = await loadPlatformTokenRates(prisma);
+  const versions = payments.length > 0 ? await loadPlatformTokenRates(prisma) : [];
   for (const payment of payments) {
     const purchase = await runAsSystem("check existing credit purchase", () =>
       prisma.modelCreditEntry.findUnique({
@@ -248,15 +248,23 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
               candidate.annualPriceMinor === payment.amountMinor),
         ) ?? null;
     }
-    if (plan) {
+    if (plan?.kind === "subscription") {
+      const existing = await runAsSystem("check existing subscription token grant", () =>
+        prisma.modelCreditEntry.findUnique({
+          where: { source: `purchase:saas-payment:${payment.providerPaymentId}` },
+          select: { id: true },
+        }),
+      );
+      if (!existing) continue;
       tokens = plan.includedPlatformTokens ?? 0;
       if (
-        plan.kind === "subscription" &&
         plan.annualPriceMinor !== null &&
         payment.amountMinor === plan.annualPriceMinor &&
         plan.monthlyPriceMinor !== plan.annualPriceMinor
       )
         tokens *= 12;
+    } else if (plan) {
+      tokens = plan.includedPlatformTokens ?? 0;
     }
     if (tokens <= 0) continue;
     const keptFraction =
@@ -271,6 +279,7 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
       amountCents: Math.round(Number(amountMicros) / 10_000),
     });
   }
+  await unlockPlanTokens(prisma, organizationId);
 }
 
 export async function findPlanForCheckout(

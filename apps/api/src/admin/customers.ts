@@ -15,7 +15,7 @@ import {
   extendByokFreePeriod,
   FREE_MONTH_DAYS,
   hasBillingAccess,
-  platformTokenUsage,
+  hostedPlatformTokenUsage,
   publishOrganizationChange,
   reconcileCreditPurchase,
   recordSecurityEvent,
@@ -366,7 +366,7 @@ export async function getAdminCustomerDetail(
         kind: p.kind,
         createdAt: p.createdAt.toISOString(),
       })),
-      tokenUsage: await platformTokenUsage(deps.prisma, organizationId).then((usage) => ({
+      tokenUsage: await hostedPlatformTokenUsage(deps.prisma, organizationId).then((usage) => ({
         grantedTokens: usage.grantedTokens,
         usedTokens: usage.usedTokens,
         remainingTokens: usage.remainingTokens,

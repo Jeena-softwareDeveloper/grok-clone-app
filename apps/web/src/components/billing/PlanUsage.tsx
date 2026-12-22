@@ -46,7 +46,7 @@ export function useUsageHint(): string | null {
   const { plans, planUsage, creditsUsd } = usePlanUsage();
   const usd = useFormatUsd();
   if (status?.platformTokens)
-    return t`${formatPlatformTokens(status.platformTokens.remainingTokens, i18n.locale)} tokens left`;
+    return t`${formatPlatformTokens(status.platformTokens.weekRemainingTokens ?? status.platformTokens.remainingTokens, i18n.locale)} tokens left`;
   if (planUsage) return t`${Math.round(planUsage.usedPercent)}% used`;
   const used = planUsagePercent(plans);
   if (used !== null) return t`${Math.round(Math.max(0, 100 - used))}% left`;

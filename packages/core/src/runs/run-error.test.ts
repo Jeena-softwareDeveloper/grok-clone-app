@@ -33,6 +33,7 @@ import {
   parseModelFallbackFailure,
   userRunError,
   VERBATIM_TOOL_RESULT_TOO_LARGE_ERROR,
+  WEEK_TOKENS_EXHAUSTED_ERROR,
 } from "./run-error.js";
 
 /** The classification alone, without the provider's own status and message. */
@@ -610,6 +611,14 @@ describe("normalizeRunError", () => {
         summary: MODEL_CREDITS_EXHAUSTED_ERROR,
         details: MODEL_CREDITS_EXHAUSTED_ERROR,
         recovery: "connection",
+      });
+    });
+
+    it("sends a finished hosted week to Billing", () => {
+      expect(normalizeRunError(WEEK_TOKENS_EXHAUSTED_ERROR)).toEqual({
+        summary: WEEK_TOKENS_EXHAUSTED_ERROR,
+        details: WEEK_TOKENS_EXHAUSTED_ERROR,
+        recovery: "plan",
       });
     });
 

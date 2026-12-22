@@ -52,6 +52,10 @@ export const HOSTED_MODEL_CREDITS_REQUIRED_ERROR =
 export const MODEL_CREDITS_EXHAUSTED_ERROR =
   "Not enough model credits. Add credits in Billing or connect your own API key.";
 
+/** Hosted SaaS: this week's plan tokens are gone. Top-up tokens can still be bought. */
+export const WEEK_TOKENS_EXHAUSTED_ERROR =
+  "This week's tokens are finished. They reset when the week ends. Add a top-up in Billing to keep going.";
+
 /** A model Rakazo credits cannot price, so only the member's own key can run it. */
 export const MODEL_UNPRICED_FOR_CREDITS_ERROR =
   "This model has no reliable price. Connect your own API key to use it.";
@@ -155,6 +159,7 @@ const APP_RUN_ERRORS = new Set([
   ...MODEL_CONNECTION_RUN_ERRORS,
   MODEL_ACCESS_REQUIRED_RUN_ERROR,
   MODEL_CREDIT_CAP_REACHED_ERROR,
+  WEEK_TOKENS_EXHAUSTED_ERROR,
   COMPUTER_RATE_LIMIT_ERROR,
   COMPUTER_PROVIDER_UNAVAILABLE_ERROR,
   COMPUTER_UNRESPONSIVE_ERROR,
@@ -409,6 +414,8 @@ export function normalizeRunError(
     };
   }
   if (isComputerAllowanceUsed(trimmed)) return { summary: details, details, recovery: "plan" };
+  if (trimmed === WEEK_TOKENS_EXHAUSTED_ERROR)
+    return { summary: details, details, recovery: "plan" };
   // Preserve only known recovery advice: provider diagnostics can also be plain text.
   if (APP_RUN_ERRORS.has(trimmed)) {
     return MODEL_OUTPUT_RUN_ERRORS.has(trimmed)
