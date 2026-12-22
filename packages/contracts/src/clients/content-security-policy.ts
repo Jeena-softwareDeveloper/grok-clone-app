@@ -2,7 +2,8 @@
  * Content-Security-Policy for documents the web server (and the desktop bundled renderer) serves.
  * The app talks only to its own origin: /api, /rpc, the Sentry tunnel and the /novnc screen proxy
  * all live there, so 'self' covers fetches, WebSockets and screen frames in every deployment. The
- * web server may add operator-configured https origins for a script its CDN injects.
+ * web server may add operator-configured https origins for a script its CDN injects. In-page
+ * checkout loads the payment widget from its own hosts.
  */
 
 /** Static shell for SandboxedHtmlViewer. It must load from the network so it does not inherit the
@@ -29,9 +30,12 @@ const CSP_REPORT_GROUP = "csp";
 
 export const CSP_REPORTING_ENDPOINTS = `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"`;
 
+// Checkout loads its script, iframe, API and telemetry from these hosts.
+const CHECKOUT = ["https://*.razorpay.com", "https://*.razorpay.in"] as const;
+
 const APP_DIRECTIVES: Record<string, string[]> = {
   "default-src": ["'self'"],
-  "script-src": ["'self'"],
+  "script-src": ["'self'", ...CHECKOUT],
   // Mermaid SVGs and some UI libraries inject <style> elements and style attributes as markup.
   "style-src": ["'self'", "'unsafe-inline'"],
   // Markdown images, link favicons and attachment previews (object URLs).
@@ -39,9 +43,9 @@ const APP_DIRECTIVES: Record<string, string[]> = {
   "font-src": ["'self'", "data:"],
   // Voice replies and video attachments play from object URLs.
   "media-src": ["'self'", "blob:"],
-  "connect-src": ["'self'"],
-  // The /novnc screen proxy, the HTML viewer shell and PDF object URLs.
-  "frame-src": ["'self'", "blob:"],
+  "connect-src": ["'self'", ...CHECKOUT],
+  // The /novnc screen proxy, the HTML viewer shell, PDF object URLs and the checkout iframe.
+  "frame-src": ["'self'", "blob:", ...CHECKOUT],
   "object-src": ["'none'"],
   "base-uri": ["'self'"],
   "form-action": ["'self'"],
@@ -119,8 +123,8 @@ export function parseContentSecuritySources(setting: string, value: string | und
 export function appContentSecurityPolicy(extensions: ContentSecurityPolicyExtensions = {}) {
   const directives: Record<string, string[]> = {
     ...APP_DIRECTIVES,
-    "script-src": ["'self'", ...(extensions.scriptSrc ?? [])],
-    "connect-src": ["'self'", ...(extensions.connectSrc ?? [])],
+    "script-src": ["'self'", ...CHECKOUT, ...(extensions.scriptSrc ?? [])],
+    "connect-src": ["'self'", ...CHECKOUT, ...(extensions.connectSrc ?? [])],
   };
   if (extensions.crisp) {
     for (const [name, sources] of Object.entries(CRISP_DIRECTIVES)) {

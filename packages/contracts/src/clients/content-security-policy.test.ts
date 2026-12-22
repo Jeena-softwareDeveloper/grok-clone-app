@@ -25,8 +25,12 @@ function directives(policy: string) {
 describe("app content security policy", () => {
   const policy = directives(APP_CONTENT_SECURITY_POLICY);
 
-  it("runs only same-origin script files", () => {
-    expect(policy.get("script-src")).toEqual(["'self'"]);
+  it("runs same-origin script files and the in-page checkout widget", () => {
+    expect(policy.get("script-src")).toEqual([
+      "'self'",
+      "https://*.razorpay.com",
+      "https://*.razorpay.in",
+    ]);
     expect(policy.get("default-src")).toEqual(["'self'"]);
     expect(APP_CONTENT_SECURITY_POLICY).not.toContain("'unsafe-eval'");
   });
@@ -38,9 +42,18 @@ describe("app content security policy", () => {
     expect(policy.get("frame-ancestors")).toEqual(["'none'"]);
   });
 
-  it("talks only to its own origin, which hosts the API, RPC, monitoring tunnel and screen proxy", () => {
-    expect(policy.get("connect-src")).toEqual(["'self'"]);
-    expect(policy.get("frame-src")).toEqual(["'self'", "blob:"]);
+  it("talks to its own origin and the in-page checkout hosts", () => {
+    expect(policy.get("connect-src")).toEqual([
+      "'self'",
+      "https://*.razorpay.com",
+      "https://*.razorpay.in",
+    ]);
+    expect(policy.get("frame-src")).toEqual([
+      "'self'",
+      "blob:",
+      "https://*.razorpay.com",
+      "https://*.razorpay.in",
+    ]);
   });
 
   it("reports violations to the same-origin API endpoint with both mechanisms", () => {
@@ -154,9 +167,16 @@ describe("operator-added origins", () => {
         connectSrc: ["https://beacon.example.com", "https://*.example.net"],
       }),
     );
-    expect(extended.get("script-src")).toEqual(["'self'", "https://static.example.com"]);
+    expect(extended.get("script-src")).toEqual([
+      "'self'",
+      "https://*.razorpay.com",
+      "https://*.razorpay.in",
+      "https://static.example.com",
+    ]);
     expect(extended.get("connect-src")).toEqual([
       "'self'",
+      "https://*.razorpay.com",
+      "https://*.razorpay.in",
       "https://beacon.example.com",
       "https://*.example.net",
     ]);
@@ -183,6 +203,8 @@ describe("Crisp chat widget", () => {
     );
     expect(crisp.get("script-src")).toEqual([
       "'self'",
+      "https://*.razorpay.com",
+      "https://*.razorpay.in",
       "https://static.example.com",
       "https://client.crisp.chat",
     ]);

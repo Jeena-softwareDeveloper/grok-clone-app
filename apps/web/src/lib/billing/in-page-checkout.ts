@@ -18,16 +18,23 @@ function loadCheckoutScript(): Promise<RazorpayConstructor> {
   if (window.Razorpay) return Promise.resolve(window.Razorpay);
   return new Promise((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${CHECKOUT_SCRIPT}"]`);
-    const script = existing ?? document.createElement("script");
+    if (existing?.dataset.failed === "1") existing.remove();
+    const script =
+      existing?.dataset.failed === "1" || !existing ? document.createElement("script") : existing;
     const done = () => {
       if (window.Razorpay) resolve(window.Razorpay);
       else reject(new Error("Checkout did not load"));
     };
     script.addEventListener("load", done, { once: true });
-    script.addEventListener("error", () => reject(new Error("Checkout did not load")), {
-      once: true,
-    });
-    if (!existing) {
+    script.addEventListener(
+      "error",
+      () => {
+        script.dataset.failed = "1";
+        reject(new Error("Checkout did not load"));
+      },
+      { once: true },
+    );
+    if (!script.isConnected) {
       script.src = CHECKOUT_SCRIPT;
       script.async = true;
       document.head.append(script);
