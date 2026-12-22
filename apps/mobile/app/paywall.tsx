@@ -1,19 +1,12 @@
 import { MenuView } from "@expo/ui/community/menu";
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { BillingStatus, ByokInterval } from "@rakazo/contracts";
-import {
-  AI_PRIVACY_URL,
-  DEFAULT_MONTHLY_CREDIT_AMOUNT,
-  MODEL_CREDIT_AMOUNTS,
-  ModelCreditAmountSchema,
-  paymentOverdue,
-  SELF_HOST_URL,
-} from "@rakazo/contracts";
+import type { BillingStatus } from "@rakazo/contracts";
+import { AI_PRIVACY_URL, paymentOverdue, SELF_HOST_URL } from "@rakazo/contracts";
 import { canDeleteOrganization } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
-import { formatBillingAmount, planUsageLabel } from "@rakazo/i18n/billing";
-import { botColors, botEyeColor, typeScale } from "@rakazo/ui-tokens";
+import { formatBillingAmount } from "@rakazo/i18n/billing";
+import { botColors, typeScale } from "@rakazo/ui-tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -23,7 +16,6 @@ import { BotAvatar } from "../components/bots/bot-avatar";
 import { useOrganizationMenuAction } from "../components/inbox/organization-menu";
 import { GlassIconButton } from "../components/native/glass-icon-button";
 import { NativeActionButton } from "../components/native/native-action-button";
-import { NativeSegmentedControl } from "../components/native/native-segmented-control";
 import { NativeSymbol } from "../components/native/native-symbol";
 import { useAccountDeletion } from "../components/settings/account-deletion";
 import { LoadFailure } from "../components/ui/load-failure";
@@ -34,13 +26,10 @@ import { signOut } from "../lib/auth/api-auth";
 import { replaceWithSignIn } from "../lib/auth/auth-routing";
 import type { Plan } from "../lib/billing/billing";
 import {
-  currentPlan,
   openBillingPage,
-  ownKeyOffer,
   planEndsAt,
   purchaseCompleted,
   setPaywallShown,
-  subscribedPlan,
 } from "../lib/billing/billing";
 import { useInPageCheckout } from "../lib/billing/in-page-checkout";
 import { usePurchasesAllowed } from "../lib/billing/store-billing";
@@ -60,7 +49,6 @@ import {
 } from "../lib/spaces/organizations";
 import { confirmUnsentSendLoss } from "../lib/thread/send/unsent-send-warning";
 
-type Amount = (typeof MODEL_CREDIT_AMOUNTS)[number];
 type SymbolName = ComponentProps<typeof NativeSymbol>["android"];
 
 const TERMS_URL = "https://jeenora.com/terms/";
@@ -87,9 +75,6 @@ export default function Paywall() {
   const contentBottomInset = useContentBottomInset();
   const router = useRouter();
   const dismissible = useLocalSearchParams<{ dismissible?: string }>().dismissible === "1";
-  const [plan, setPlan] = useState<Plan>("byok");
-  const [amount, setAmount] = useState<Amount>(DEFAULT_MONTHLY_CREDIT_AMOUNT);
-  const [interval, setByokInterval] = useState<ByokInterval>("month");
   const purchasesAllowed = usePurchasesAllowed();
   const leaving = useRef(false);
   const deletion = useAccountDeletion();
@@ -103,8 +88,6 @@ export default function Paywall() {
     if (deletion.error) Alert.alert(deletion.error);
   }, [deletion.error]);
   const [started, setStarted] = useState<Plan | null>(null);
-  const planPicked = useRef(false);
-
   useEffect(() => {
     setPaywallShown(true);
     return () => setPaywallShown(false);
@@ -121,9 +104,8 @@ export default function Paywall() {
   const statusRead = formRead(rpcQuery("billing/status"));
   const statusQuery = useScreenQuery(statusRead);
   const status = (statusQuery.isFetchedAfterMount && statusQuery.data) || null;
-  const me = useScreenQuery(formRead(rpcQuery("me"))).data;
-  const saasPlans = useScreenQuery(rpcQuery("billing/plans")).data ?? [];
-  const hostedOnly = me?.saasMode === "hosted_only";
+  const plansQuery = useScreenQuery(rpcQuery("billing/plans"));
+  const saasPlans = plansQuery.data ?? [];
   const [selectedSaasPlanId, setSelectedSaasPlanId] = useState<string | null>(null);
   const activeSaasPlan =
     saasPlans.find((item) => item.id === selectedSaasPlanId) ?? saasPlans[0] ?? null;
@@ -132,54 +114,19 @@ export default function Paywall() {
   const load = () => void refetch();
   useEffect(() => {
     if (!status) return;
-    if (hostedOnly) {
-      setPlan("credits");
-      return;
-    }
-    // Changing plans from Billing starts on the plan the organization is not on yet.
-    if (!planPicked.current) {
-      planPicked.current = true;
-      if (
-        dismissible &&
-        currentPlan(status) === "byok" &&
-        !status.byokFreeUntil &&
-        status.creditPurchasesEnabled !== false
-      )
-        setPlan("credits");
-    }
-    // Only the required paywall gives way once access lands (e.g. a Safari checkout);
-    // from Billing, an organization that already has access is here to change plans.
-    if (status.access && !dismissible)
-      setStarted((current) => current ?? (status.funding === "credits" ? "credits" : "byok"));
-  }, [status, dismissible, hostedOnly]);
+    // Only the required paywall gives way once access lands.
+    if (status.access && !dismissible) setStarted((current) => current ?? "credits");
+  }, [status, dismissible]);
 
   const inPageCheckout = useInPageCheckout();
   const checkout = useSave({
-    save: async (
-      input: { before: BillingStatus; plan: Plan; amount: Amount; interval: ByokInterval },
-      send,
-    ) => {
-      const { before, plan, amount, interval } = input;
-      const result =
-        hostedOnly && activeSaasPlan
-          ? await send("billing/startPlanCheckout", {
-              planId: activeSaasPlan.id,
-              interval: activeSaasPlan.kind === "credit_pack" ? "month" : interval,
-              client: "mobile",
-            })
-          : plan === "credits"
-            ? await send("billing/purchaseCredits", {
-                amountCents: amount,
-                monthly: true,
-                client: "mobile",
-              })
-            : before.byokFreeUntil
-              ? await send("billing/checkout", { client: "mobile", interval })
-              : await send("billing/selectFunding", {
-                  funding: "byok",
-                  client: "mobile",
-                  interval,
-                });
+    save: async (_input: { before: BillingStatus }, send) => {
+      if (!activeSaasPlan) return send("billing/refresh", undefined);
+      const result = await send("billing/startPlanCheckout", {
+        planId: activeSaasPlan.id,
+        interval: "month",
+        client: "mobile",
+      });
       const next = result.url
         ? await inPageCheckout.open({ url: result.url, checkout: result.checkout }, send)
         : await send("billing/refresh", undefined);
@@ -187,7 +134,7 @@ export default function Paywall() {
       return next;
     },
     onSaved: (next, input) => {
-      if (purchaseCompleted(input.before, next)) setStarted(input.plan);
+      if (purchaseCompleted(input.before, next)) setStarted("credits");
     },
     onFailed: (err) => Alert.alert(errorText(err, t`Could not open billing`)),
   });
@@ -203,7 +150,7 @@ export default function Paywall() {
   });
 
   function choose() {
-    if (status) checkout.run({ before: status, plan, amount, interval });
+    if (status && activeSaasPlan) checkout.run({ before: status });
   }
 
   async function leave() {
@@ -391,16 +338,6 @@ export default function Paywall() {
     );
   }
 
-  const offer = ownKeyOffer(status);
-  // From Billing, the plan already paid for is marked and cannot be bought again.
-  const subscribed = dismissible ? subscribedPlan(status) : null;
-  const annualCents = status.byokPriceCents ? status.byokAnnualPriceCents : null;
-  const yearly = interval === "year" && annualCents;
-  const usd = (cents: number) => formatBillingAmount(cents, "usd", dateLocale);
-  const monthlyPrice = status.byokPriceCents ? usd(status.byokPriceCents) : null;
-  // What the chosen plan bills each period, as the terms and trial timeline state it.
-  const ownKeyPrice = yearly ? usd(yearly) : monthlyPrice;
-  const creditPrice = usd(amount);
   const features: { label: string; ios: string; android: SymbolName; color: string }[] = [
     {
       label: t`Bots with their own computer`,
@@ -421,30 +358,8 @@ export default function Paywall() {
       color: botColors[0],
     },
   ];
-  const cta =
-    hostedOnly && activeSaasPlan
-      ? activeSaasPlan.kind === "credit_pack"
-        ? t`Buy tokens`
-        : t`Subscribe`
-      : plan === "credits" || offer === "subscribe"
-        ? t`Subscribe`
-        : offer === "trial"
-          ? t`Start free trial`
-          : t`Continue`;
-  const terms =
-    hostedOnly && activeSaasPlan
-      ? (activeSaasPlan.description ?? null)
-      : plan === "credits"
-        ? t`${ph({ price: creditPrice })} / month. Cancel anytime.`
-        : offer === "trial" && ownKeyPrice
-          ? yearly
-            ? t`${ph({ days: status.trialDays })} days free, then ${ph({ price: ownKeyPrice })} / year. Cancel anytime.`
-            : t`${ph({ days: status.trialDays })} days free, then ${ph({ price: ownKeyPrice })} / month. Cancel anytime.`
-          : ownKeyPrice
-            ? yearly
-              ? t`${ph({ price: ownKeyPrice })} / year. Cancel anytime.`
-              : t`${ph({ price: ownKeyPrice })} / month. Cancel anytime.`
-            : null;
+  const cta = activeSaasPlan?.kind === "credit_pack" ? t`Buy tokens` : t`Subscribe`;
+  const terms = activeSaasPlan?.description ?? null;
 
   return (
     <View style={[styles.screen, { backgroundColor: tokens.background }, sideInsets]}>
@@ -480,7 +395,7 @@ export default function Paywall() {
               </Text>
               <LegalLink label={t`Self-hosting guide`} url={SELF_HOST_URL} />
             </>
-          ) : !dismissible && monthlyPrice ? (
+          ) : !dismissible ? (
             <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
               {t`A subscription is required to use Jeenora Desk.`}
             </Text>
@@ -509,25 +424,16 @@ export default function Paywall() {
           ))}
         </View>
         <View accessibilityRole="radiogroup" style={styles.plans}>
-          {hostedOnly && saasPlans.length > 0 ? (
+          {plansQuery.data === undefined && !plansQuery.isError ? null : saasPlans.length === 0 ? (
+            <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
+              {t`No plans are available right now.`}
+            </Text>
+          ) : (
             saasPlans.map((item) => {
-              const priceMinor =
-                item.kind === "credit_pack"
-                  ? (item.monthlyPriceMinor ?? 0)
-                  : interval === "year" && item.annualPriceMinor
-                    ? item.annualPriceMinor
-                    : (item.monthlyPriceMinor ?? 0);
+              const priceMinor = item.monthlyPriceMinor ?? 0;
               const formatted = formatBillingAmount(priceMinor, item.currency, dateLocale);
               const priceText =
-                item.kind === "credit_pack"
-                  ? formatted
-                  : interval === "year" && item.annualPriceMinor
-                    ? t`${ph({ price: formatted })} / year`
-                    : t`${ph({ price: formatted })} / month`;
-              const tokenDetail =
-                item.kind === "credit_pack"
-                  ? (item.description ?? "")
-                  : t`Weekly and monthly limits`;
+                item.kind === "credit_pack" ? formatted : t`${ph({ price: formatted })} / month`;
               return (
                 <PlanCard
                   key={item.id}
@@ -535,125 +441,12 @@ export default function Paywall() {
                   onPress={() => setSelectedSaasPlanId(item.id)}
                   title={item.name}
                   price={priceText}
-                  detail={tokenDetail}
+                  detail={item.description ?? ""}
                 />
               );
             })
-          ) : (
-            <>
-              {hostedOnly ? null : (
-                <PlanCard
-                  selected={plan === "byok"}
-                  onPress={() => setPlan("byok")}
-                  title={t`Your subscription or API key`}
-                  price={
-                    yearly
-                      ? t`${ph({ price: usd(yearly) })} / year`
-                      : monthlyPrice
-                        ? t`${ph({ price: monthlyPrice })} / month`
-                        : t`Free`
-                  }
-                  accessory={
-                    monthlyPrice && annualCents && status.byokPriceCents ? (
-                      <NativeSegmentedControl
-                        accessibilityLabel={t`Billing period`}
-                        value={interval}
-                        onChange={(next) => {
-                          setByokInterval(next);
-                          setPlan("byok");
-                        }}
-                        options={[
-                          { value: "month", label: t`Monthly` },
-                          {
-                            value: "year",
-                            label: t`Yearly −${ph({ percent: Math.round((1 - annualCents / (status.byokPriceCents * 12)) * 100) })}%`,
-                          },
-                        ]}
-                      />
-                    ) : undefined
-                  }
-                  detail={t`Works with your ChatGPT or Claude plan.`}
-                  badge={
-                    subscribed === "byok"
-                      ? t`Current plan`
-                      : offer === "trial"
-                        ? t`${ph({ days: status.trialDays })} days free`
-                        : undefined
-                  }
-                />
-              )}
-              {status.creditPurchasesEnabled === false ? null : (
-                <PlanCard
-                  selected={plan === "credits"}
-                  onPress={() => setPlan("credits")}
-                  title={t`AI included`}
-                  badge={subscribed === "credits" ? t`Current plan` : undefined}
-                  price={{
-                    label: t`${ph({ price: creditPrice })} / month`,
-                    control: (
-                      <MenuView
-                        actions={MODEL_CREDIT_AMOUNTS.map((value) => {
-                          const usage = planUsageLabel(value, dateLocale);
-                          return {
-                            id: String(value),
-                            title: usage
-                              ? t`${ph({ price: usd(value) })} / month, ${ph({ usage })}`
-                              : t`${ph({ price: usd(value) })} / month`,
-                            state: amount === value ? ("on" as const) : ("off" as const),
-                          };
-                        })}
-                        onPressAction={({ nativeEvent }) => {
-                          setAmount(ModelCreditAmountSchema.parse(Number(nativeEvent.event)));
-                          setPlan("credits");
-                        }}
-                      >
-                        <View
-                          accessible
-                          accessibilityRole="button"
-                          accessibilityLabel={t`${ph({ price: creditPrice })} / month`}
-                          style={styles.amount}
-                        >
-                          <Text style={[styles.price, { color: tokens.foreground }]}>
-                            {t`${ph({ price: creditPrice })} / month`}
-                          </Text>
-                          <NativeSymbol
-                            ios="chevron.up.chevron.down"
-                            android="chevron-expand"
-                            size={12}
-                            color={tokens.mutedForeground}
-                          />
-                        </View>
-                      </MenuView>
-                    ),
-                  }}
-                  detail={t`No API key needed. AI usage included.`}
-                />
-              )}
-            </>
           )}
         </View>
-        {plan === "byok" && offer === "trial" && ownKeyPrice ? (
-          <View style={styles.timeline}>
-            <TimelineStep
-              ios="lock.open.fill"
-              android="lock-open"
-              title={t`Today`}
-              detail={t`Full access, nothing to pay`}
-              color={botColors[0]}
-              connected
-            />
-            <TimelineStep
-              ios="creditcard.fill"
-              android="card"
-              title={t`Day ${ph({ days: status.trialDays })}`}
-              detail={
-                yearly
-                  ? t`${ph({ price: ownKeyPrice })} / year begins`
-                  : t`${ph({ price: ownKeyPrice })} / month begins`
-              }
-            />
-          </View>
-        ) : null}
       </ScrollView>
       <View
         style={[
@@ -671,10 +464,10 @@ export default function Paywall() {
               <NativeActionButton
                 label={cta}
                 busy={pending}
-                disabled={plan === subscribed}
+                disabled={!activeSaasPlan}
                 onPress={choose}
               />
-              {terms && plan !== subscribed ? (
+              {terms ? (
                 <Text style={[styles.terms, { color: tokens.mutedForeground }]}>{terms}</Text>
               ) : null}
             </>
@@ -767,44 +560,6 @@ function PlanCard({
   );
 }
 
-function TimelineStep({
-  ios,
-  android,
-  title,
-  detail,
-  color,
-  connected = false,
-}: {
-  ios: string;
-  android: SymbolName;
-  title: string;
-  detail: string;
-  /** A bot colour for the free step; the paid step stays ink. */
-  color?: string;
-  connected?: boolean;
-}) {
-  const tokens = useMobileTokens();
-  return (
-    <View style={styles.step}>
-      <View style={styles.stepRail}>
-        <View style={[styles.stepIcon, { backgroundColor: color ?? tokens.primary }]}>
-          <NativeSymbol
-            ios={ios}
-            android={android}
-            size={13}
-            color={color ? botEyeColor : tokens.primaryForeground}
-          />
-        </View>
-        {connected ? <View style={[styles.stepLine, { backgroundColor: tokens.border }]} /> : null}
-      </View>
-      <View style={styles.stepText}>
-        <Text style={[styles.stepTitle, { color: tokens.foreground }]}>{title}</Text>
-        <Text style={[styles.planDetail, { color: tokens.mutedForeground }]}>{detail}</Text>
-      </View>
-    </View>
-  );
-}
-
 function LegalLink({ label, url }: { label: string; url: string }) {
   const tokens = useMobileTokens();
   return (
@@ -857,23 +612,9 @@ const styles = StyleSheet.create({
   planAccessory: { marginTop: 4, marginLeft: 32 },
   price: { fontSize: 22, lineHeight: 28, fontWeight: "600" },
   planDetail: typeScale.secondary,
-  amount: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
   priceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   badge: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   badgeLabel: { ...typeScale.footnote, fontWeight: "600" },
-  timeline: { paddingHorizontal: 4 },
-  step: { flexDirection: "row", gap: 12 },
-  stepRail: { alignItems: "center", width: 26 },
-  stepIcon: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepLine: { width: 2, flex: 1, minHeight: 18, marginVertical: 4 },
-  stepText: { flex: 1, gap: 2, paddingBottom: 16 },
-  stepTitle: { ...typeScale.body, fontWeight: "600" },
   footer: {
     gap: 10,
     width: "100%",
@@ -885,6 +626,5 @@ const styles = StyleSheet.create({
   terms: { ...typeScale.caption, textAlign: "center" },
   legal: { flexDirection: "row", justifyContent: "center", gap: 24 },
   legalLabel: { ...typeScale.footnote, textDecorationLine: "underline" },
-  failed: { alignItems: "center", gap: 14, paddingHorizontal: 32 },
   done: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14, paddingHorizontal: 32 },
 });

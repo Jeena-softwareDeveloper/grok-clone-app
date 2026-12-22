@@ -1,18 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type {
-  BillingCheckoutResult,
-  BillingStatus,
-  ByokInterval,
-  ByokTier,
-  SaasPlanSummary,
-} from "@rakazo/contracts";
-import {
-  billingPortalOffered,
-  DEFAULT_MONTHLY_CREDIT_AMOUNT,
-  ModelCreditAmountSchema,
-  SELF_HOST_URL,
-} from "@rakazo/contracts";
-import { formatBillingAmount, formatMonthlyPrice } from "@rakazo/i18n/billing";
+import type { BillingStatus, ByokInterval, ByokTier, SaasPlanSummary } from "@rakazo/contracts";
+import { billingPortalOffered, SELF_HOST_URL } from "@rakazo/contracts";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   Button,
@@ -33,8 +21,7 @@ import type { RpcClient } from "../../lib/query/rpc";
 import { rpc } from "../../lib/query/rpc";
 import { AccountMenu } from "../account/AccountMenu";
 import { InfoTooltip } from "../InfoTooltip";
-import type { CreditAmount } from "./PlanControls";
-import { ByokIntervalToggle, ByokTierSelect, CreditAmountSelect } from "./PlanControls";
+import { ByokIntervalToggle } from "./PlanControls";
 
 /** A checked line on a plan, with more about it behind an info button when it needs it. */
 type PlanFeature = string | { text: string; info: { label: string; text: string } };
@@ -89,26 +76,10 @@ function PlanCard({
   );
 }
 
-/** "$12 / month", the way a plan card shows its price. */
-function MonthlyPrice({ cents }: { cents: number }) {
-  const { i18n } = useLingui();
-  return (
-    <p className="flex items-baseline gap-1">
-      <span className="text-display font-medium tracking-tight">
-        {formatBillingAmount(cents, "usd", i18n.locale)}
-      </span>
-      <span className="text-body text-muted-foreground">
-        <Trans>/ month</Trans>
-      </span>
-    </p>
-  );
-}
-
 export function CreditChoice({
   status,
   client,
   dismissible = false,
-  initialTier = "standard",
   initialInterval = "year",
 }: {
   status: BillingStatus;
@@ -118,48 +89,54 @@ export function CreditChoice({
   initialInterval?: ByokInterval;
 }) {
   const { t, i18n } = useLingui();
-  const features = [
-    t`Bots and browser automation`,
-    t`Scheduled routines`,
-    t`Web, desktop and mobile`,
-  ];
-  const trialDays = status.trialDays;
-  const [amount, setAmount] = useState<CreditAmount>(DEFAULT_MONTHLY_CREDIT_AMOUNT);
   const [chosenInterval, setByokInterval] = useState(initialInterval);
-  const tiers = status.byokTiers ?? [];
-  const [chosenTier, setTier] = useState(initialTier);
-  const tier = tiers.some((candidate) => candidate.tier === chosenTier) ? chosenTier : "standard";
-  const offer = tiers.find((candidate) => candidate.tier === tier);
-  const monthlyCents = offer?.monthlyPriceCents ?? status.byokPriceCents;
-  const annualCents = offer ? offer.annualPriceCents : status.byokAnnualPriceCents;
-  // A tier offered monthly only bills monthly whatever was picked before.
-  const interval = annualCents ? chosenInterval : "month";
-  const [saasMode, setSaasMode] = useState<"byok" | "hosted_only" | null>(null);
-  const [saasPlans, setSaasPlans] = useState<SaasPlanSummary[]>([]);
+  const [saasPlans, setSaasPlans] = useState<SaasPlanSummary[] | null>(null);
+  const [pending, setPending] = useState(false);
+  const { logOut, signingOut } = useSignOut("/sign-in", toast.error);
+  const closed = useRef(false);
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+    };
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    if (typeof rpc.me === "function") {
-      void bestEffort(
-        "load account saas mode",
-        Promise.resolve(rpc.me(undefined, { signal })).then((me) => {
-          if (!signal.aborted && me?.saasMode) setSaasMode(me.saasMode);
-        }),
-      );
-    }
-    if (typeof client.billing.plans === "function") {
+    if (typeof client.billing?.plans === "function") {
       void bestEffort(
         "load hosted billing plans",
         Promise.resolve(client.billing.plans(undefined, { signal })).then((plans) => {
-          if (!signal.aborted && Array.isArray(plans)) setSaasPlans(plans);
+          if (!signal.aborted) setSaasPlans(Array.isArray(plans) ? plans : []);
         }),
       );
-    }
+    } else setSaasPlans([]);
     return () => controller.abort();
   }, [client]);
+  useEffect(() => {
+    if (dismissible) return;
+    void bestEffort(
+      "report the plans screen",
+      Promise.resolve().then(() =>
+        rpc.analytics.screen({
+          screen: "plans",
+          surface: desktopBridge() ? "desktop" : "web",
+        }),
+      ),
+    );
+  }, [dismissible]);
 
+  function go(url: string) {
+    if (!closed.current) window.location.assign(url);
+  }
+  async function afterPaid() {
+    await client.billing.refresh();
+    go("/app");
+  }
   async function choosePlan(plan: SaasPlanSummary) {
     if (typeof client.billing.startPlanCheckout !== "function") return;
+    const interval =
+      plan.kind === "subscription" && plan.annualPriceMinor ? chosenInterval : "month";
     setPending(true);
     try {
       const result = await client.billing.startPlanCheckout({
@@ -173,7 +150,16 @@ export function CreditChoice({
       setPending(false);
     }
   }
-
+  async function openPortal() {
+    setPending(true);
+    try {
+      go((await client.billing.portal()).url);
+    } catch {
+      toast.error(t`Could not open billing`);
+    } finally {
+      setPending(false);
+    }
+  }
   function formatSaasPrice(minor: number, currency: string): string {
     const code = currency.toUpperCase();
     try {
@@ -187,77 +173,7 @@ export function CreditChoice({
     }
   }
 
-  const hostedOnly = saasMode === "hosted_only";
-  const [pending, setPending] = useState(false);
-  const { logOut, signingOut } = useSignOut("/sign-in", toast.error);
-  // A choice that answers after the plans were closed must not leave the app.
-  const closed = useRef(false);
-  useEffect(() => {
-    closed.current = false;
-    return () => {
-      closed.current = true;
-    };
-  }, []);
-  function go(url: string) {
-    if (!closed.current) window.location.assign(url);
-  }
-  async function afterPaid() {
-    await client.billing.refresh();
-    go("/app");
-  }
-  async function openCheckout(result: Pick<BillingCheckoutResult, "checkout"> & { url?: string }) {
-    if (result.url)
-      await openBillingCheckout({ url: result.url, checkout: result.checkout }, afterPaid);
-  }
-  // Reported once, as first shown, and only when required: opened from the app it is not a
-  // first plan choice.
-  useEffect(() => {
-    if (dismissible) return;
-    void bestEffort(
-      "report the plans screen",
-      Promise.resolve().then(() =>
-        rpc.analytics.screen({
-          screen: "plans",
-          surface: desktopBridge() ? "desktop" : "web",
-        }),
-      ),
-    );
-  }, []);
-  async function choose(ownKey: boolean) {
-    setPending(true);
-    const terms = { interval, ...(offer ? { tier } : {}) };
-    try {
-      if (ownKey && status.byokFreeUntil) {
-        await openCheckout(await client.billing.checkout(terms));
-      } else if (ownKey) {
-        const result = await client.billing.selectFunding({ funding: "byok", ...terms });
-        if (result.url || result.checkout) await openCheckout(result);
-        else go("/onboarding");
-      } else {
-        await openCheckout(
-          await client.billing.purchaseCredits({
-            amountCents: amount,
-            monthly: true,
-          }),
-        );
-      }
-    } catch {
-      toast.error(t`Could not open billing`);
-    } finally {
-      // Desktop opens the URL in the system browser and this page stays, so re-enable.
-      setPending(false);
-    }
-  }
-  async function openPortal() {
-    setPending(true);
-    try {
-      go((await client.billing.portal()).url);
-    } catch {
-      toast.error(t`Could not open billing`);
-    } finally {
-      setPending(false);
-    }
-  }
+  const plans = saasPlans ?? [];
   return (
     <div
       data-testid="billing-paywall"
@@ -288,13 +204,17 @@ export function CreditChoice({
           </p>
         ) : null}
       </div>
-      {hostedOnly && saasPlans.length > 0 ? (
+      {saasPlans === null ? null : plans.length === 0 ? (
+        <p className="text-body text-muted-foreground">
+          <Trans>No plans are available right now.</Trans>
+        </p>
+      ) : (
         <div
-          className={
-            saasPlans.length >= 3 ? "grid gap-4 md:grid-cols-3" : "grid gap-4 md:grid-cols-2"
-          }
+          className={plans.length >= 3 ? "grid gap-4 md:grid-cols-3" : "grid gap-4 md:grid-cols-2"}
         >
-          {saasPlans.map((plan, idx) => {
+          {plans.map((plan, idx) => {
+            const interval =
+              plan.kind === "subscription" && plan.annualPriceMinor ? chosenInterval : "month";
             const priceMinor =
               plan.kind === "credit_pack"
                 ? (plan.monthlyPriceMinor ?? 0)
@@ -354,97 +274,6 @@ export function CreditChoice({
               />
             );
           })}
-        </div>
-      ) : (
-        <div className={hostedOnly ? "mx-auto w-full max-w-md" : "grid gap-4 md:grid-cols-2"}>
-          {hostedOnly ? null : (
-            <PlanCard
-              title={<Trans>Your own AI</Trans>}
-              titleAction={
-                monthlyCents && annualCents ? (
-                  <ByokIntervalToggle
-                    monthlyCents={monthlyCents}
-                    annualCents={annualCents}
-                    value={interval}
-                    onChange={setByokInterval}
-                  />
-                ) : null
-              }
-              price={
-                tiers.length > 1 ? (
-                  <ByokTierSelect
-                    wide
-                    tiers={tiers}
-                    interval={interval}
-                    value={tier}
-                    disabled={pending}
-                    onChange={(next) => setTier(next.tier)}
-                  />
-                ) : (
-                  <div className="flex h-12 items-center">
-                    {monthlyCents && annualCents ? (
-                      <MonthlyPrice
-                        cents={interval === "year" ? Math.round(annualCents / 12) : monthlyCents}
-                      />
-                    ) : (
-                      <p className="text-display font-medium tracking-tight">
-                        {monthlyCents ? (
-                          formatMonthlyPrice(monthlyCents, i18n.locale)
-                        ) : (
-                          <Trans>Free</Trans>
-                        )}
-                      </p>
-                    )}
-                  </div>
-                )
-              }
-              detail={<Trans>Works with your ChatGPT or Claude plan.</Trans>}
-              features={features}
-              action={
-                <Button
-                  className="w-full bg-background dark:bg-transparent"
-                  variant="outline"
-                  disabled={pending || !status.canManage}
-                  aria-label={
-                    status.byokPriceCents && !status.trialAvailable
-                      ? t`Subscribe with your own AI`
-                      : undefined
-                  }
-                  onClick={() => void choose(true)}
-                >
-                  {!status.byokPriceCents ? (
-                    <Trans>Connect my own</Trans>
-                  ) : status.trialAvailable ? (
-                    <Trans>Start {trialDays}-day free trial</Trans>
-                  ) : (
-                    <Trans>Subscribe</Trans>
-                  )}
-                </Button>
-              }
-            />
-          )}
-          <PlanCard
-            title={<Trans>AI included</Trans>}
-            price={
-              <CreditAmountSelect
-                monthly
-                value={amount}
-                onChange={(next) => setAmount(ModelCreditAmountSchema.parse(next))}
-              />
-            }
-            detail={<Trans>No API key needed. AI usage included.</Trans>}
-            features={features}
-            action={
-              <Button
-                className="w-full"
-                disabled={pending || !status.canManage || !status.creditPurchasesEnabled}
-                aria-label={t`Subscribe to AI included`}
-                onClick={() => void choose(false)}
-              >
-                <Trans>Subscribe</Trans>
-              </Button>
-            }
-          />
         </div>
       )}
       {billingPortalOffered(status) ? (

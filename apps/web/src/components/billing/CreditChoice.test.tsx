@@ -91,13 +91,27 @@ const status = {
   trialDays: 7,
 };
 
-const assign = vi.fn();
+const adminPlan = {
+  id: "pro",
+  name: "Pro",
+  description: "Fast everyday AI bots.",
+  kind: "subscription" as const,
+  currency: "inr",
+  monthlyPriceMinor: 49_900,
+  annualPriceMinor: 499_000,
+  includedCreditCents: 1500,
+  includedPlatformTokens: 20_000,
+  computerAllowanceCents: 500,
+  computerSize: "standard",
+  providerPlanMonthlyId: null,
+  providerPlanAnnualId: null,
+  features: [],
+  sortOrder: 10,
+  active: true,
+  isDefaultStarter: false,
+};
 
-function buttonByLabel(container: HTMLElement, label: string) {
-  const found = container.querySelector(`button[aria-label="${label}"]`);
-  expect(found, `button ${label}`).toBeDefined();
-  return found as HTMLButtonElement;
-}
+const assign = vi.fn();
 
 async function renderChoice(choice: object = status) {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -120,6 +134,7 @@ async function settle(action: () => void) {
 
 beforeEach(() => {
   vi.stubGlobal("location", { assign });
+  billing.plans.mockResolvedValue([adminPlan]);
 });
 
 afterEach(() => {
@@ -129,41 +144,47 @@ afterEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
 });
 
-it.each([
-  {
-    name: "own key",
-    label: "Subscribe with your own AI",
-    open: () => billing.checkout.mockResolvedValue({ url: "https://checkout.example/plan" }),
-    url: "https://checkout.example/plan",
-  },
-  {
-    name: "credits",
-    label: "Subscribe to AI included",
-    open: () =>
-      billing.purchaseCredits.mockResolvedValue({ url: "https://checkout.example/credits" }),
-    url: "https://checkout.example/credits",
-  },
-])(
-  "re-enables the $name choice after the payment page opens outside",
-  async ({ label, open, url }) => {
-    open();
-    const { container, root } = await renderChoice();
-    const choice = buttonByLabel(container, label);
-    expect(choice.disabled).toBe(false);
+it("re-enables the admin plan choice after the payment page opens outside", async () => {
+  billing.startPlanCheckout.mockResolvedValue({ url: "https://checkout.example/plan" });
+  const { container, root } = await renderChoice();
+  const choice = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  expect(choice?.disabled).toBe(false);
 
-    // The desktop shell cancels the navigation and opens the system browser, so the
-    // page stays exactly as it was.
-    await settle(() => choice.click());
+  await settle(() => choice?.click());
 
-    expect(assign).toHaveBeenCalledWith(url);
-    expect(buttonByLabel(container, label).disabled).toBe(false);
-    expect(buttonByLabel(container, "Subscribe to AI included").disabled).toBe(false);
-    expect(buttonByLabel(container, "Subscribe with your own AI").disabled).toBe(false);
-    expect(accountMenuDisabled.at(-1)).toBe(false);
-    act(() => root.unmount());
-    container.remove();
-  },
-);
+  expect(assign).toHaveBeenCalledWith("https://checkout.example/plan");
+  expect(choice?.disabled).toBe(false);
+  expect(accountMenuDisabled.at(-1)).toBe(false);
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("shows admin plan prices and not the old hardcoded cards", async () => {
+  const { container, root } = await renderChoice();
+  expect(container.textContent).toContain("Pro");
+  expect(container.textContent).toContain("₹4,990");
+  expect(container.textContent).not.toContain("Your own AI");
+  expect(container.textContent).not.toContain("AI included");
+  expect(container.textContent).not.toContain("$12");
+  expect(container.textContent).not.toContain("$20");
+  expect(container.textContent).not.toContain("ChatGPT");
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("shows no hardcoded prices when there are no admin plans", async () => {
+  billing.plans.mockResolvedValueOnce([]);
+  const { container, root } = await renderChoice();
+  expect(container.textContent).toContain("No plans are available right now.");
+  expect(container.textContent).not.toContain("Your own AI");
+  expect(container.textContent).not.toContain("AI included");
+  expect(container.textContent).not.toContain("$12");
+  expect(container.textContent).not.toContain("$20");
+  act(() => root.unmount());
+  container.remove();
+});
 
 function manageBillingButton(container: HTMLElement) {
   return Array.from(container.querySelectorAll("button")).find(
@@ -209,43 +230,22 @@ it("disables billing actions while opening the portal and re-enables them on fai
 
   await settle(() => manage?.click());
   expect(manage?.disabled).toBe(true);
-  expect(buttonByLabel(container, "Subscribe to AI included").disabled).toBe(true);
-  expect(buttonByLabel(container, "Subscribe with your own AI").disabled).toBe(true);
+  const subscribe = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  expect(subscribe?.disabled).toBe(true);
 
   await settle(() => portal.reject(new Error("Portal unavailable")));
   expect(toast.error).toHaveBeenCalledWith("Could not open billing");
   expect(assign).not.toHaveBeenCalled();
   expect(manage?.disabled).toBe(false);
-  expect(buttonByLabel(container, "Subscribe to AI included").disabled).toBe(false);
-  expect(buttonByLabel(container, "Subscribe with your own AI").disabled).toBe(false);
+  expect(subscribe?.disabled).toBe(false);
 
   act(() => root.unmount());
   container.remove();
 });
 
 it("shows weekly and monthly limits on hosted plan cards", async () => {
-  me.mockResolvedValue({ saasMode: "hosted_only" });
-  billing.plans.mockResolvedValue([
-    {
-      id: "pro",
-      name: "Pro",
-      description: "Fast everyday AI bots.",
-      kind: "subscription",
-      currency: "inr",
-      monthlyPriceMinor: 49_900,
-      annualPriceMinor: 499_000,
-      includedCreditCents: 1500,
-      includedPlatformTokens: 20_000,
-      computerAllowanceCents: 500,
-      computerSize: "standard",
-      providerPlanMonthlyId: null,
-      providerPlanAnnualId: null,
-      features: [],
-      sortOrder: 10,
-      active: true,
-      isDefaultStarter: false,
-    },
-  ]);
   const { container, root } = await renderChoice({ ...status, canManage: true });
   expect(container.textContent).toContain("Weekly and monthly limits");
   expect(container.textContent).not.toContain("20,000");
@@ -255,28 +255,6 @@ it("shows weekly and monthly limits on hosted plan cards", async () => {
 });
 
 it("opens hosted checkout on the same page", async () => {
-  me.mockResolvedValue({ saasMode: "hosted_only" });
-  billing.plans.mockResolvedValue([
-    {
-      id: "pro",
-      name: "Pro",
-      description: "Fast everyday AI bots.",
-      kind: "subscription",
-      currency: "inr",
-      monthlyPriceMinor: 49_900,
-      annualPriceMinor: 499_000,
-      includedCreditCents: 1500,
-      includedPlatformTokens: 20_000,
-      computerAllowanceCents: 500,
-      computerSize: "standard",
-      providerPlanMonthlyId: null,
-      providerPlanAnnualId: null,
-      features: [],
-      sortOrder: 10,
-      active: true,
-      isDefaultStarter: false,
-    },
-  ]);
   billing.startPlanCheckout.mockResolvedValue({
     url: "https://rzp.io/i/sub_1",
     checkout: { keyId: "rzp_test_123", subscriptionId: "sub_1", name: "Pro" },

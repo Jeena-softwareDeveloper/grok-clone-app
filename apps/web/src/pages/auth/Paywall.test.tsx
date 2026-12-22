@@ -12,12 +12,13 @@ const selected = vi.hoisted(() => ({
   portal: vi.fn(),
   selectFunding: vi.fn(),
   purchaseCredits: vi.fn(),
+  plans: vi.fn(),
+  startPlanCheckout: vi.fn(),
 }));
-const meMock = vi.hoisted(() => vi.fn(async () => ({ saasMode: "byok" })));
 
 // The global client follows the space another tab selected last.
 vi.mock("../../lib/query/rpc", () => ({
-  rpc: { billing: selected, me: meMock },
+  rpc: { billing: selected },
   clearSpaceSelection: () => undefined,
 }));
 vi.mock("../../components/account/AccountMenu", () => ({ AccountMenu: () => null }));
@@ -64,11 +65,33 @@ import { PaywallPage } from "./Paywall";
 
 i18n.activate("en");
 
+const adminPlan = {
+  id: "pro",
+  name: "Pro",
+  description: "Fast everyday AI bots.",
+  kind: "subscription" as const,
+  currency: "inr",
+  monthlyPriceMinor: 49_900,
+  annualPriceMinor: 499_000,
+  includedCreditCents: 1500,
+  includedPlatformTokens: 20_000,
+  computerAllowanceCents: 500,
+  computerSize: "standard",
+  providerPlanMonthlyId: null,
+  providerPlanAnnualId: null,
+  features: [],
+  sortOrder: 10,
+  active: true,
+  isDefaultStarter: false,
+};
+
 const pinned = {
   checkout: vi.fn(async () => ({ url: "https://checkout.example/plan" })),
   portal: vi.fn(async () => ({ url: "https://portal.example/" })),
   selectFunding: vi.fn(async () => ({ url: "https://checkout.example/funding" })),
   purchaseCredits: vi.fn(async () => ({ url: "https://checkout.example/credits" })),
+  plans: vi.fn(async () => [adminPlan]),
+  startPlanCheckout: vi.fn(async () => ({ url: "https://checkout.example/pro" })),
 };
 // The client of the space whose status (and prices) the page shows.
 const client = { billing: pinned } as unknown as RpcClient;
@@ -90,6 +113,7 @@ async function renderPaywall(status: Record<string, unknown>) {
   const root = createRoot(container);
   await act(async () => {
     root.render(<PaywallPage status={status as never} client={client} />);
+    await flush();
   });
   return {
     container,
@@ -106,26 +130,7 @@ async function renderPaywall(status: Record<string, unknown>) {
   };
 }
 
-it.each([
-  {
-    name: "own key",
-    label: "Subscribe with your own AI",
-    status: { byokFreeUntil: null },
-    call: pinned.selectFunding,
-  },
-  {
-    name: "own key with a free period",
-    label: "Subscribe with your own AI",
-    status: { byokFreeUntil: "2030-01-15T12:00:00.000Z" },
-    call: pinned.checkout,
-  },
-  {
-    name: "credits",
-    label: "Subscribe to AI included",
-    status: { byokFreeUntil: null },
-    call: pinned.purchaseCredits,
-  },
-])("sends the $name plan choice to the space whose prices it shows", async (variant) => {
+it("sends the admin plan choice to the space whose prices it shows", async () => {
   const page = await renderPaywall({
     funding: null,
     canManage: true,
@@ -133,10 +138,21 @@ it.each([
     byokPriceCents: 1000,
     trialAvailable: false,
     trialDays: 7,
-    ...variant.status,
   });
-  await page.click(`button[aria-label="${variant.label}"]`);
-  expect(variant.call).toHaveBeenCalledTimes(1);
+  expect(page.container.textContent).toContain("Pro");
+  expect(page.container.textContent).toContain("₹4,990");
+  expect(page.container.textContent).not.toContain("Your own AI");
+  expect(page.container.textContent).not.toContain("AI included");
+  expect(page.container.textContent).not.toContain("$12");
+  expect(page.container.textContent).not.toContain("$20");
+  const subscribe = [...page.container.querySelectorAll("button")].find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await act(async () => {
+    subscribe?.click();
+    await flush();
+  });
+  expect(pinned.startPlanCheckout).toHaveBeenCalledWith(expect.objectContaining({ planId: "pro" }));
   expect(Object.values(selected).every((call) => call.mock.calls.length === 0)).toBe(true);
   page.cleanup();
 });
@@ -155,14 +171,22 @@ it.each([
     trialAvailable: false,
     trialDays: 7,
   });
-  await page.click(variant.name === "checkout" ? 'button[type="submit"]' : 'button[type="button"]');
+  if (variant.name === "checkout") await page.click('button[type="submit"]');
+  else if ("funding" in variant) {
+    const manage = [...page.container.querySelectorAll("button")].find(
+      (button) => button.textContent === "Manage billing",
+    );
+    await act(async () => {
+      manage?.click();
+      await flush();
+    });
+  } else await page.click('button[type="button"]');
   expect(variant.call).toHaveBeenCalledTimes(1);
   expect(Object.values(selected).every((call) => call.mock.calls.length === 0)).toBe(true);
   page.cleanup();
 });
 
-it("hides personal API key option and uses SaaS plan checkout in hosted_only mode", async () => {
-  meMock.mockResolvedValueOnce({ saasMode: "hosted_only" });
+it("shows the admin plan and checks out that plan", async () => {
   const startPlanCheckout = vi.fn(async () => ({ url: "https://checkout.example/pro" }));
   const hostedClient = {
     billing: {
