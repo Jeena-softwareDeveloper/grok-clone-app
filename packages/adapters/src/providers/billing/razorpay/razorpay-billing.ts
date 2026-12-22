@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type {
   BillingByokCheckoutRequest,
   BillingCheckoutRequest,
+  BillingCheckoutSession,
   BillingCreditCheckoutRequest,
   BillingCreditPurchase,
   BillingInvoiceRefund,
@@ -57,6 +58,11 @@ const subscriptionSchema = z.object({
   created_at: z.number().int().optional(),
   short_url: z.string().nullish(),
   notes: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullish(),
+});
+const orderSchema = z.object({
+  id: z.string().min(1),
+  amount: z.number().int().nonnegative(),
+  currency: z.string(),
 });
 const paymentLinkSchema = z.object({
   id: z.string().min(1),
@@ -214,7 +220,7 @@ export class RazorpayBillingProvider implements BillingProvider {
       }),
     );
     if (!sub.short_url) throw new Error("Razorpay subscription did not return a checkout url");
-    return { id: sub.id, url: sub.short_url };
+    return this.subscriptionCheckout(sub.id, sub.short_url, input.planId ?? "SaaS Plan");
   }
 
   async createByokCheckout(input: BillingByokCheckoutRequest) {
@@ -250,7 +256,12 @@ export class RazorpayBillingProvider implements BillingProvider {
       }),
     );
     if (!sub.short_url) throw new Error("Razorpay subscription did not return a checkout url");
-    return { id: sub.id, url: sub.short_url };
+    return this.subscriptionCheckout(
+      sub.id,
+      sub.short_url,
+      input.description ?? `Plan (${input.tier ?? "standard"})`,
+      input.customerEmail,
+    );
   }
 
   async createCreditCheckout(input: BillingCreditCheckoutRequest) {
@@ -268,6 +279,20 @@ export class RazorpayBillingProvider implements BillingProvider {
       });
     }
     const currency = (input.currency ?? this.config.currency ?? "inr").toUpperCase();
+    const notes = {
+      customerId: input.customerId,
+      creditPurchase: "true",
+      amountCents: String(input.amountCents),
+      ...(input.planId ? { planId: input.planId } : {}),
+    };
+    const order = orderSchema.parse(
+      await this.request("POST", "/v1/orders", {
+        amount: input.amountCents,
+        currency,
+        notes,
+      }),
+    );
+    // Older apps still open `url`. New apps pay the order in the checkout popup.
     const link = paymentLinkSchema.parse(
       await this.request("POST", "/v1/payment_links", {
         amount: input.amountCents,
@@ -276,15 +301,39 @@ export class RazorpayBillingProvider implements BillingProvider {
         ...(input.customerEmail ? { customer: { email: input.customerEmail } } : {}),
         callback_url: input.successUrl,
         callback_method: "get",
-        notes: {
-          customerId: input.customerId,
-          creditPurchase: "true",
-          amountCents: String(input.amountCents),
-          ...(input.planId ? { planId: input.planId } : {}),
-        },
+        notes,
       }),
     );
-    return { id: link.id, url: link.short_url };
+    return {
+      id: order.id,
+      url: link.short_url,
+      checkout: {
+        keyId: this.config.keyId,
+        orderId: order.id,
+        amountMinor: input.amountCents,
+        currency,
+        name: input.description ?? "AI Workspace Credits",
+        ...(input.customerEmail ? { email: input.customerEmail } : {}),
+      },
+    };
+  }
+
+  private subscriptionCheckout(
+    id: string,
+    url: string,
+    name: string,
+    email?: string,
+  ): BillingCheckoutSession {
+    return {
+      id,
+      url,
+      checkout: {
+        keyId: this.config.keyId,
+        subscriptionId: id,
+        name,
+        ...(email ? { email } : {}),
+      },
+    };
   }
 
   async expireOpenCheckouts(_customerId: string): Promise<void> {

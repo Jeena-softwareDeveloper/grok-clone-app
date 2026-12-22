@@ -8,6 +8,7 @@ import { useState } from "react";
 import { AccountMenu } from "../../components/account/AccountMenu";
 import { CreditChoice } from "../../components/billing/CreditChoice";
 import { useSignOut } from "../../lib/auth/sign-out";
+import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
 import type { RpcClient } from "../../lib/query/rpc";
 import { AuthFrame, submitClass } from "./Auth";
 
@@ -56,10 +57,14 @@ function LegacyPaywallPage({ status, client }: { status: BillingStatus; client: 
     setPending(true);
     setError(null);
     try {
-      const { url } = await (target === "checkout"
-        ? client.billing.checkout()
-        : client.billing.portal());
-      window.location.assign(url);
+      if (target === "portal") {
+        window.location.assign((await client.billing.portal()).url);
+      } else {
+        await openBillingCheckout(await client.billing.checkout(), async () => {
+          await client.billing.refresh();
+          window.location.assign("/app");
+        });
+      }
     } catch {
       setError(t`Could not open billing`);
     } finally {

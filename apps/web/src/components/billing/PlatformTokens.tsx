@@ -1,102 +1,81 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import type { PlatformTokenBalance } from "@rakazo/contracts";
+import { limitLeftPercent } from "@rakazo/contracts";
+import { formatResetWait } from "@rakazo/i18n/billing";
+import { Progress } from "@rakazo/ui-web";
 import { SettingsCard } from "../settings/SettingsRows";
 import { useBilling } from "./SubscriptionGate";
-
-export function formatPlatformTokens(value: number, locale?: string) {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(
-    Math.max(0, Math.floor(value)),
-  );
-}
 
 export function usePlatformTokens() {
   const { status } = useBilling();
   return status?.platformTokens ?? null;
 }
 
-export function PlatformTokensCard({ tokens }: { tokens: PlatformTokenBalance }) {
-  const { t, i18n } = useLingui();
-  const count = (value: number) => formatPlatformTokens(value, i18n.locale);
-  const rows = [
-    { label: t`LLM`, value: tokens.usedByService.llm },
-    { label: t`Cloud computer`, value: tokens.usedByService.computer },
-    { label: t`Voice`, value: tokens.usedByService.voice },
-    { label: t`Image and video`, value: tokens.usedByService.media },
-  ];
-  const weekLeft = tokens.weekRemainingTokens ?? tokens.remainingTokens;
-  const resetsAt = tokens.weekResetsAt
-    ? new Intl.DateTimeFormat(i18n.locale, {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(new Date(tokens.weekResetsAt))
-    : null;
+function UsageMeter({
+  label,
+  usedPercent,
+  resetsAt,
+  finished,
+}: {
+  label: string;
+  usedPercent: number;
+  resetsAt?: string;
+  finished: string;
+}) {
+  const { t } = useLingui();
+  const left = limitLeftPercent(usedPercent);
+  const low = left <= 10;
+  const reset = resetsAt ? formatResetWait(resetsAt) : "";
   return (
-    <SettingsCard data-testid="platform-tokens">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-body-sm text-muted-foreground">
-          {tokens.weeklyLimitTokens !== undefined ? (
-            <Trans>Tokens left this week</Trans>
-          ) : (
-            <Trans>Tokens left</Trans>
-          )}
-        </span>
-        <span className="text-heading3 font-medium tabular-nums text-foreground">
-          {count(weekLeft)}
+    <div className="min-w-0">
+      <div className="flex items-baseline justify-between gap-2 text-body-sm">
+        <span className="text-muted-foreground">{label}</span>
+        <span className={low ? "tabular-nums text-warning" : "tabular-nums text-foreground"}>
+          {t`${left}% left`}
         </span>
       </div>
-      <dl className="mt-3 divide-y divide-border text-body-sm">
-        {tokens.weeklyLimitTokens !== undefined ? (
-          <div className="flex justify-between gap-3 py-2">
-            <dt className="text-muted-foreground">
-              <Trans>Weekly limit</Trans>
-            </dt>
-            <dd className="tabular-nums">{count(tokens.weeklyLimitTokens)}</dd>
-          </div>
+      <Progress
+        value={left}
+        aria-label={label}
+        className={
+          low
+            ? "mt-1.5 [&_[data-slot=progress-indicator]]:bg-warning"
+            : "mt-1.5 [&_[data-slot=progress-indicator]]:bg-link"
+        }
+      />
+      {left === 0 ? <p className="mt-1.5 text-label text-muted-foreground">{finished}</p> : null}
+      {reset ? (
+        <p className="mt-1 text-label text-muted-foreground">{t`Resets in ${reset}`}</p>
+      ) : null}
+    </div>
+  );
+}
+
+export function PlatformTokensCard({ tokens }: { tokens: PlatformTokenBalance }) {
+  const { t } = useLingui();
+  const week = tokens.weekUsedPercent;
+  const month = tokens.monthUsedPercent;
+  if (week === undefined && month === undefined) return null;
+  return (
+    <SettingsCard data-testid="platform-tokens">
+      <div className="grid grid-cols-2 gap-x-5 gap-y-3">
+        {week !== undefined ? (
+          <UsageMeter
+            label={t`Weekly`}
+            usedPercent={week}
+            resetsAt={tokens.weekResetsAt}
+            finished={t`This week's usage is finished.`}
+          />
         ) : null}
-        {tokens.monthlyLimitTokens !== undefined ? (
-          <div className="flex justify-between gap-3 py-2">
-            <dt className="text-muted-foreground">
-              <Trans>Monthly limit</Trans>
-            </dt>
-            <dd className="tabular-nums">{count(tokens.monthlyLimitTokens)}</dd>
-          </div>
+        {month !== undefined ? (
+          <UsageMeter
+            label={t`Monthly`}
+            usedPercent={month}
+            resetsAt={tokens.monthResetsAt}
+            finished={t`This month's usage is finished.`}
+          />
         ) : null}
-        {resetsAt ? (
-          <div className="flex justify-between gap-3 py-2">
-            <dt className="text-muted-foreground">
-              <Trans>Week resets</Trans>
-            </dt>
-            <dd className="tabular-nums">{resetsAt}</dd>
-          </div>
-        ) : null}
-        {tokens.topUpTokens ? (
-          <div className="flex justify-between gap-3 py-2">
-            <dt className="text-muted-foreground">
-              <Trans>Top-up left</Trans>
-            </dt>
-            <dd className="tabular-nums">{count(tokens.topUpTokens)}</dd>
-          </div>
-        ) : null}
-        {tokens.weekRemainingTokens === 0 ? (
-          <div className="py-2 text-muted-foreground">
-            <Trans>This week's tokens are finished.</Trans>
-          </div>
-        ) : null}
-        <div className="flex justify-between gap-3 py-2">
-          <dt className="text-muted-foreground">
-            <Trans>Used</Trans>
-          </dt>
-          <dd className="tabular-nums">{count(tokens.usedTokens)}</dd>
-        </div>
-        {rows
-          .filter((row) => row.value > 0)
-          .map((row) => (
-            <div key={row.label} className="flex justify-between gap-3 py-2">
-              <dt className="text-muted-foreground">{row.label}</dt>
-              <dd className="tabular-nums">{count(row.value)}</dd>
-            </div>
-          ))}
-      </dl>
+      </div>
     </SettingsCard>
   );
 }

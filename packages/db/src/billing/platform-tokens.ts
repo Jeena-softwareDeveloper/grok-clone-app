@@ -604,6 +604,9 @@ export function platformTokenStatus(usage: PlatformTokenBalance): PlatformTokenB
       ? { weekRemainingTokens: usage.weekRemainingTokens }
       : {}),
     ...(usage.weekResetsAt ? { weekResetsAt: usage.weekResetsAt } : {}),
+    ...(usage.monthResetsAt ? { monthResetsAt: usage.monthResetsAt } : {}),
+    ...(usage.weekUsedPercent !== undefined ? { weekUsedPercent: usage.weekUsedPercent } : {}),
+    ...(usage.monthUsedPercent !== undefined ? { monthUsedPercent: usage.monthUsedPercent } : {}),
     ...(usage.topUpTokens !== undefined ? { topUpTokens: usage.topUpTokens } : {}),
   };
 }

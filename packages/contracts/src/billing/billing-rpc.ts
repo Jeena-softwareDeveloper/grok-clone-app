@@ -8,6 +8,7 @@ import {
   CreditCodeSummarySchema,
 } from "./access-grants.js";
 import {
+  BillingCheckoutResultSchema,
   BillingClientSchema,
   BillingStatusSchema,
   ByokIntervalSchema,
@@ -67,7 +68,13 @@ export const billingRpc = {
         }),
       )
       /** `url` is the checkout to pay for the own-key plan before it has access. */
-      .output(z.object({ ok: z.literal(true), url: z.string().url().optional() })),
+      .output(
+        z.object({
+          ok: z.literal(true),
+          url: z.string().url().optional(),
+          checkout: BillingCheckoutResultSchema.shape.checkout,
+        }),
+      ),
     purchaseCredits: oc
       .input(
         z.object({
@@ -76,7 +83,7 @@ export const billingRpc = {
           client: BillingClientSchema,
         }),
       )
-      .output(z.object({ url: z.string().url() })),
+      .output(BillingCheckoutResultSchema),
     setMonthlyCredits: oc
       .input(
         z.object({
@@ -96,7 +103,7 @@ export const billingRpc = {
           })
           .optional(),
       )
-      .output(z.object({ url: z.string().url() })),
+      .output(BillingCheckoutResultSchema),
     /** Lists active hosted SaaS plans & credit top-up packs configured by the admin. */
     plans: oc.output(z.array(SaasPlanSummarySchema)),
     /** Starts checkout for a specific hosted plan or top-up pack id. */
@@ -108,7 +115,7 @@ export const billingRpc = {
           client: BillingClientSchema,
         }),
       )
-      .output(z.object({ url: z.string().url() })),
+      .output(BillingCheckoutResultSchema),
     portal: oc
       .input(z.object({ client: BillingClientSchema }).optional())
       .output(z.object({ url: z.string().url() })),

@@ -31,6 +31,7 @@ import {
 } from "@rakazo/ui-web";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
 import { analyticsSurface } from "../../lib/platform/desktop";
 import { useSave } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
@@ -311,11 +312,13 @@ export function ModelCreditsSettings({
                   disabled={pending}
                   onClick={() =>
                     action(async (client) => {
-                      const { url } = await client.billing.checkout({
-                        interval: checkoutAnnualPrice ? interval : "month",
-                        ...(checkoutOffer ? { tier: checkoutTier } : {}),
-                      });
-                      window.location.assign(url);
+                      await openBillingCheckout(
+                        await client.billing.checkout({
+                          interval: checkoutAnnualPrice ? interval : "month",
+                          ...(checkoutOffer ? { tier: checkoutTier } : {}),
+                        }),
+                        refresh,
+                      );
                     })
                   }
                 >
@@ -507,11 +510,13 @@ export function ModelCreditsSettings({
                     });
                     await refresh();
                   } else {
-                    const { url } = await client.billing.purchaseCredits({
-                      amountCents: ModelCreditAmountSchema.parse(amount),
-                      monthly: true,
-                    });
-                    window.location.assign(url);
+                    await openBillingCheckout(
+                      await client.billing.purchaseCredits({
+                        amountCents: ModelCreditAmountSchema.parse(amount),
+                        monthly: true,
+                      }),
+                      refresh,
+                    );
                   }
                 })
               }
@@ -569,8 +574,10 @@ export function ModelCreditsSettings({
           disabled={pending}
           onClick={() =>
             action(async (client) => {
-              const { url } = await client.billing.selectFunding({ funding: "byok" });
-              window.location.assign(url ?? "/app?settings=models");
+              const result = await client.billing.selectFunding({ funding: "byok" });
+              if (result.url)
+                await openBillingCheckout({ url: result.url, checkout: result.checkout }, refresh);
+              else window.location.assign("/app?settings=models");
             })
           }
         >
@@ -599,11 +606,16 @@ export function ModelCreditsSettings({
             disabled={pending}
             onClick={() =>
               action(async (client) => {
-                const { url } = await client.billing.purchaseCredits({
-                  amountCents: topupAmount,
-                  monthly: false,
-                });
-                window.location.assign(url);
+                await openBillingCheckout(
+                  await client.billing.purchaseCredits({
+                    amountCents: topupAmount,
+                    monthly: false,
+                  }),
+                  async () => {
+                    setPurchaseOpen(false);
+                    await refresh();
+                  },
+                );
               })
             }
           >

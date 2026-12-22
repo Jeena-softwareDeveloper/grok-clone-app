@@ -413,9 +413,7 @@ export default function Account() {
             </>
           )
         ) : null}
-        {focus !== "usage" && platformTokens ? (
-          <PlatformTokenRows tokens={platformTokens} compact />
-        ) : null}
+        {focus !== "usage" && platformTokens ? <PlatformTokenRows tokens={platformTokens} /> : null}
         <SettingsGroup>
           <RowMenu
             key="profile"

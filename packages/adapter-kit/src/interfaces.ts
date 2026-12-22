@@ -10,6 +10,7 @@ import type {
   BillingByokCheckoutRequest,
   BillingByokPlan,
   BillingCheckoutRequest,
+  BillingCheckoutSession,
   BillingCreditCheckoutRequest,
   BillingCreditPurchase,
   BillingInvoiceRefund,
@@ -737,7 +738,7 @@ export interface TransactionalEmailProvider {
  */
 export interface BillingProvider {
   /** Optional prepaid model usage capabilities; product code owns the balance ledger. */
-  createCreditCheckout?(input: BillingCreditCheckoutRequest): Promise<{ id: string; url: string }>;
+  createCreditCheckout?(input: BillingCreditCheckoutRequest): Promise<BillingCheckoutSession>;
   listCreditPurchases?(customerId: string): Promise<BillingCreditPurchase[]>;
   /**
    * Paid own-key plan invoices created since `since`, the payments a referring partner earns on.
@@ -765,7 +766,7 @@ export interface BillingProvider {
   }): Promise<BillingRefundResult>;
   setMonthlyCredits?(customerId: string, amountCents: number): Promise<void>;
   /** Flat monthly own-key plan: access without credits. */
-  createByokCheckout?(input: BillingByokCheckoutRequest): Promise<{ id: string; url: string }>;
+  createByokCheckout?(input: BillingByokCheckoutRequest): Promise<BillingCheckoutSession>;
   /** Ends the customer's running trial now and bills the first period; a no-op without one. */
   endTrial?(customerId: string): Promise<void>;
   /**
@@ -791,7 +792,7 @@ export interface BillingProvider {
   describe(): AdapterDescriptor<{ trials: boolean; portal: boolean; modelCredits?: boolean }>;
   getPrice(): Promise<BillingPrice>;
   createCustomer(input: { email: string; organizationId: string }): Promise<{ customerId: string }>;
-  createCheckout(input: BillingCheckoutRequest): Promise<{ id: string; url: string }>;
+  createCheckout(input: BillingCheckoutRequest): Promise<BillingCheckoutSession>;
   /** Expires every open checkout session of the customer; resolves once none can be paid. */
   expireOpenCheckouts(customerId: string): Promise<void>;
   /** Expires checkout session `id` so it cannot be paid; a no-op once it is no longer open. */

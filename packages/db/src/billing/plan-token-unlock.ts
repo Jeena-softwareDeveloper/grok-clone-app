@@ -1,5 +1,7 @@
 import {
+  limitUsedPercent,
   microsToPlatformTokens,
+  planWeekTokenAmounts,
   platformTokensToMicros,
   weeklyPlanTokens,
 } from "@rakazo/contracts";
@@ -23,7 +25,9 @@ type PlanTokenWindow = {
   monthlyLimitTokens: number;
   weeklyLimitTokens: number;
   weekTokens: number;
+  weekIndex: number;
   weekResetsAt: Date;
+  monthResetsAt: Date;
   weekPurchaseId: string;
 };
 
@@ -147,7 +151,9 @@ async function activePlanEntitlement(
     monthlyLimitTokens: monthlyTokens,
     weeklyLimitTokens: weeklyPlanTokens(monthlyTokens),
     weekTokens,
+    weekIndex: week.index,
     weekResetsAt: week.end,
+    monthResetsAt: month.end,
     weekPurchaseId: `${PLAN_WEEK_PREFIX}${organizationId}:${week.start.toISOString()}`,
   };
 }
@@ -191,6 +197,9 @@ export async function planTokenBalance(
   monthlyLimitTokens?: number;
   weekRemainingTokens?: number;
   weekResetsAt?: string;
+  monthResetsAt?: string;
+  weekUsedPercent?: number;
+  monthUsedPercent?: number;
   topUpTokens?: number;
 }> {
   if (!(await isHostedSaas(prisma))) return {};
@@ -205,11 +214,22 @@ export async function planTokenBalance(
   const topUpMicros = lots.reduce((sum, lot) => sum + Number(lot.availableMicros), 0);
   const topUpTokens = microsToPlatformTokens(topUpMicros, rate.microsPerToken);
   if (!window) return topUpTokens > 0 ? { topUpTokens } : {};
+  const weekRemaining = Math.max(
+    0,
+    Math.min(window.weeklyLimitTokens, remainingTokens - topUpTokens),
+  );
+  const laterWeeks = planWeekTokenAmounts(window.monthlyLimitTokens)
+    .slice(window.weekIndex + 1)
+    .reduce((sum, amount) => sum + amount, 0);
+  const monthRemaining = Math.min(window.monthlyLimitTokens, weekRemaining + laterWeeks);
   return {
     weeklyLimitTokens: window.weeklyLimitTokens,
     monthlyLimitTokens: window.monthlyLimitTokens,
-    weekRemainingTokens: Math.max(0, remainingTokens - topUpTokens),
+    weekRemainingTokens: weekRemaining,
     weekResetsAt: window.weekResetsAt.toISOString(),
+    monthResetsAt: window.monthResetsAt.toISOString(),
+    weekUsedPercent: limitUsedPercent(weekRemaining, window.weeklyLimitTokens),
+    monthUsedPercent: limitUsedPercent(monthRemaining, window.monthlyLimitTokens),
     ...(topUpTokens > 0 ? { topUpTokens } : {}),
   };
 }

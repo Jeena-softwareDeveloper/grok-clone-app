@@ -170,6 +170,19 @@ export function planWeekTokenAmounts(monthlyTokens: number): [number, number, nu
   return [week, week, week, monthly - week * 3];
 }
 
+/** How much of a limit is already used, from 0 to 100. */
+export function limitUsedPercent(remaining: number, limit: number): number {
+  if (!Number.isFinite(limit) || limit <= 0) return 100;
+  const left = Number.isFinite(remaining) ? Math.min(limit, Math.max(0, remaining)) : 0;
+  return ((limit - left) / limit) * 100;
+}
+
+/** The percent still left, rounded for the screen. */
+export function limitLeftPercent(usedPercent: number | undefined): number {
+  if (usedPercent === undefined || !Number.isFinite(usedPercent)) return 0;
+  return Math.min(100, Math.max(0, Math.round(100 - usedPercent)));
+}
+
 export const PlatformTokenBalanceSchema = z.object({
   remainingTokens: z.number(),
   usedTokens: z.number().nonnegative(),
@@ -185,6 +198,9 @@ export const PlatformTokenBalanceSchema = z.object({
   monthlyLimitTokens: z.number().nonnegative().optional(),
   weekRemainingTokens: z.number().nonnegative().optional(),
   weekResetsAt: z.string().optional(),
+  monthResetsAt: z.string().optional(),
+  weekUsedPercent: z.number().min(0).max(100).optional(),
+  monthUsedPercent: z.number().min(0).max(100).optional(),
   topUpTokens: z.number().nonnegative().optional(),
 });
 export type PlatformTokenBalance = z.infer<typeof PlatformTokenBalanceSchema>;

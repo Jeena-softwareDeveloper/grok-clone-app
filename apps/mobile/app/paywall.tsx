@@ -9,7 +9,6 @@ import {
   ModelCreditAmountSchema,
   paymentOverdue,
   SELF_HOST_URL,
-  weeklyPlanTokens,
 } from "@rakazo/contracts";
 import { canDeleteOrganization } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
@@ -43,6 +42,7 @@ import {
   setPaywallShown,
   subscribedPlan,
 } from "../lib/billing/billing";
+import { useInPageCheckout } from "../lib/billing/in-page-checkout";
 import { usePurchasesAllowed } from "../lib/billing/store-billing";
 import { endCallBeforeSessionEnd } from "../lib/calls/call-session";
 import { useDateLocale } from "../lib/i18n/i18n";
@@ -153,13 +153,14 @@ export default function Paywall() {
       setStarted((current) => current ?? (status.funding === "credits" ? "credits" : "byok"));
   }, [status, dismissible, hostedOnly]);
 
+  const inPageCheckout = useInPageCheckout();
   const checkout = useSave({
     save: async (
       input: { before: BillingStatus; plan: Plan; amount: Amount; interval: ByokInterval },
       send,
     ) => {
       const { before, plan, amount, interval } = input;
-      const { url } =
+      const result =
         hostedOnly && activeSaasPlan
           ? await send("billing/startPlanCheckout", {
               planId: activeSaasPlan.id,
@@ -179,8 +180,8 @@ export default function Paywall() {
                   client: "mobile",
                   interval,
                 });
-      const next = url
-        ? await openBillingPage(url, send)
+      const next = result.url
+        ? await inPageCheckout.open({ url: result.url, checkout: result.checkout }, send)
         : await send("billing/refresh", undefined);
       await writeSaved(queryClient, statusRead.queryKey, () => next);
       return next;
@@ -523,15 +524,10 @@ export default function Paywall() {
                   : interval === "year" && item.annualPriceMinor
                     ? t`${ph({ price: formatted })} / year`
                     : t`${ph({ price: formatted })} / month`;
-              const monthlyTokens = Math.round(
-                item.includedPlatformTokens ??
-                  item.includedCreditCents * 10 + item.computerAllowanceCents * 10,
-              );
-              const weeklyTokens = weeklyPlanTokens(monthlyTokens);
               const tokenDetail =
                 item.kind === "credit_pack"
-                  ? t`${ph({ tokens: monthlyTokens })} tokens that never expire`
-                  : t`${ph({ monthly: monthlyTokens })} tokens a month, ${ph({ weekly: weeklyTokens })} a week`;
+                  ? (item.description ?? "")
+                  : t`Weekly and monthly limits`;
               return (
                 <PlanCard
                   key={item.id}
@@ -693,6 +689,7 @@ export default function Paywall() {
           </View>
         </View>
       </View>
+      {inPageCheckout.modal}
     </View>
   );
 }

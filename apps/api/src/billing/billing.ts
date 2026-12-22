@@ -345,7 +345,10 @@ export function createBillingService(deps: {
   async function openCheckout(
     actor: Actor,
     account: BillingAccount,
-    call: (customerId: string, underLease: UnderLease) => Promise<{ id: string; url: string }>,
+    call: (
+      customerId: string,
+      underLease: UnderLease,
+    ) => Promise<{ id: string; url: string; checkout?: { keyId: string } }>,
   ) {
     // Opening another recurring checkout expires the old one.
     const session = await withCheckoutLease(
@@ -367,7 +370,10 @@ export function createBillingService(deps: {
           retry(() => provider.expireCheckout(late.id), { attempts: 3 }),
         ),
     );
-    return { url: session.url };
+    return {
+      url: session.url,
+      ...(session.checkout ? { checkout: session.checkout } : {}),
+    };
   }
 
   async function trialDays(organizationId: string) {
@@ -418,7 +424,7 @@ export function createBillingService(deps: {
             ? reserveByokTrialCheckout(tx, organizationId)
             : null;
         });
-        let session: { id: string; url: string };
+        let session: { id: string; url: string; checkout?: { keyId: string } };
         try {
           session = await provider.createByokCheckout!({
             customerId,

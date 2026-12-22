@@ -1,11 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BillingStatus, ByokInterval, ByokTier, SaasPlanSummary } from "@rakazo/contracts";
+import type {
+  BillingCheckoutResult,
+  BillingStatus,
+  ByokInterval,
+  ByokTier,
+  SaasPlanSummary,
+} from "@rakazo/contracts";
 import {
   billingPortalOffered,
   DEFAULT_MONTHLY_CREDIT_AMOUNT,
   ModelCreditAmountSchema,
   SELF_HOST_URL,
-  weeklyPlanTokens,
 } from "@rakazo/contracts";
 import { formatBillingAmount, formatMonthlyPrice } from "@rakazo/i18n/billing";
 import { bestEffort } from "@rakazo/logging/best-effort";
@@ -22,6 +27,7 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useSignOut } from "../../lib/auth/sign-out";
+import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
 import { desktopBridge } from "../../lib/platform/desktop";
 import type { RpcClient } from "../../lib/query/rpc";
 import { rpc } from "../../lib/query/rpc";
@@ -156,11 +162,11 @@ export function CreditChoice({
     if (typeof client.billing.startPlanCheckout !== "function") return;
     setPending(true);
     try {
-      const { url } = await client.billing.startPlanCheckout({
+      const result = await client.billing.startPlanCheckout({
         planId: plan.id,
         interval: plan.kind === "credit_pack" ? "month" : interval,
       });
-      go(url);
+      await openBillingCheckout(result, afterPaid);
     } catch {
       toast.error(t`Could not open billing`);
     } finally {
@@ -195,6 +201,14 @@ export function CreditChoice({
   function go(url: string) {
     if (!closed.current) window.location.assign(url);
   }
+  async function afterPaid() {
+    await client.billing.refresh();
+    go("/app");
+  }
+  async function openCheckout(result: Pick<BillingCheckoutResult, "checkout"> & { url?: string }) {
+    if (result.url)
+      await openBillingCheckout({ url: result.url, checkout: result.checkout }, afterPaid);
+  }
   // Reported once, as first shown, and only when required: opened from the app it is not a
   // first plan choice.
   useEffect(() => {
@@ -214,16 +228,18 @@ export function CreditChoice({
     const terms = { interval, ...(offer ? { tier } : {}) };
     try {
       if (ownKey && status.byokFreeUntil) {
-        go((await client.billing.checkout(terms)).url);
+        await openCheckout(await client.billing.checkout(terms));
       } else if (ownKey) {
-        const { url } = await client.billing.selectFunding({ funding: "byok", ...terms });
-        go(url ?? "/onboarding");
+        const result = await client.billing.selectFunding({ funding: "byok", ...terms });
+        if (result.url || result.checkout) await openCheckout(result);
+        else go("/onboarding");
       } else {
-        const { url } = await client.billing.purchaseCredits({
-          amountCents: amount,
-          monthly: true,
-        });
-        go(url);
+        await openCheckout(
+          await client.billing.purchaseCredits({
+            amountCents: amount,
+            monthly: true,
+          }),
+        );
       }
     } catch {
       toast.error(t`Could not open billing`);
@@ -289,20 +305,7 @@ export function CreditChoice({
               plan.kind === "subscription" &&
               plan.monthlyPriceMinor !== null &&
               plan.annualPriceMinor !== null;
-            const monthlyTokens = Math.round(
-              plan.includedPlatformTokens ??
-                plan.includedCreditCents * 10 + plan.computerAllowanceCents * 10,
-            );
-            const weeklyTokens = weeklyPlanTokens(monthlyTokens);
-            const tokenCount = (value: number) =>
-              new Intl.NumberFormat(i18n.locale, { maximumFractionDigits: 0 }).format(value);
-            const tokenFeatures =
-              plan.kind === "credit_pack"
-                ? [t`${tokenCount(monthlyTokens)} tokens that never expire`]
-                : [
-                    t`${tokenCount(monthlyTokens)} tokens a month`,
-                    t`${tokenCount(weeklyTokens)} tokens a week`,
-                  ];
+            const tokenFeatures = plan.kind === "credit_pack" ? [] : [t`Weekly and monthly limits`];
             return (
               <PlanCard
                 key={plan.id}

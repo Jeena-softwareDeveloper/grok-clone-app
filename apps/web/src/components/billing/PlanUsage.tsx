@@ -1,6 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { BillingStatus, PlanLimits, PlanLimitWindow } from "@rakazo/contracts";
-import { modelCreditsUsd, planUsagePercent, planWindowRemainingPercent } from "@rakazo/contracts";
+import {
+  limitLeftPercent,
+  modelCreditsUsd,
+  planUsagePercent,
+  planWindowRemainingPercent,
+} from "@rakazo/contracts";
 import { writeSaved } from "@rakazo/core/query";
 import { formatResetWait } from "@rakazo/i18n/billing";
 import { Button, Progress } from "@rakazo/ui-web";
@@ -8,7 +13,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { SettingsGroup } from "../settings/SettingsRows";
-import { formatPlatformTokens } from "./PlatformTokens";
 import { useBilling } from "./SubscriptionGate";
 
 const PLAN_LIMITS_INPUT = { includeUnavailable: true } as const;
@@ -41,12 +45,12 @@ function useFormatUsd() {
 
 /** What the account menu shows beside Usage, or null when there is nothing to watch. */
 export function useUsageHint(): string | null {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const { status } = useBilling();
   const { plans, planUsage, creditsUsd } = usePlanUsage();
   const usd = useFormatUsd();
-  if (status?.platformTokens)
-    return t`${formatPlatformTokens(status.platformTokens.weekRemainingTokens ?? status.platformTokens.remainingTokens, i18n.locale)} tokens left`;
+  if (status?.platformTokens?.weekUsedPercent !== undefined)
+    return t`${limitLeftPercent(status.platformTokens.weekUsedPercent)}% left`;
   if (planUsage) return t`${Math.round(planUsage.usedPercent)}% used`;
   const used = planUsagePercent(plans);
   if (used !== null) return t`${Math.round(Math.max(0, 100 - used))}% left`;

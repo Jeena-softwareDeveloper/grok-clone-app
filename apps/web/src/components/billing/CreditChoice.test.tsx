@@ -15,6 +15,8 @@ const billing = vi.hoisted(() => ({
   selectFunding: vi.fn(),
   purchaseCredits: vi.fn(),
   plans: vi.fn(),
+  startPlanCheckout: vi.fn(),
+  refresh: vi.fn(),
 }));
 const me = vi.hoisted(() => vi.fn());
 const accountMenuDisabled: Array<boolean> = vi.hoisted(() => []);
@@ -221,7 +223,7 @@ it("disables billing actions while opening the portal and re-enables them on fai
   container.remove();
 });
 
-it("shows monthly and weekly tokens on hosted plan cards", async () => {
+it("shows weekly and monthly limits on hosted plan cards", async () => {
   me.mockResolvedValue({ saasMode: "hosted_only" });
   billing.plans.mockResolvedValue([
     {
@@ -245,8 +247,59 @@ it("shows monthly and weekly tokens on hosted plan cards", async () => {
     },
   ]);
   const { container, root } = await renderChoice({ ...status, canManage: true });
-  expect(container.textContent).toContain("20,000 tokens a month");
-  expect(container.textContent).toContain("5,000 tokens a week");
+  expect(container.textContent).toContain("Weekly and monthly limits");
+  expect(container.textContent).not.toContain("20,000");
+  expect(container.textContent).not.toContain("tokens a week");
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("opens hosted checkout on the same page", async () => {
+  me.mockResolvedValue({ saasMode: "hosted_only" });
+  billing.plans.mockResolvedValue([
+    {
+      id: "pro",
+      name: "Pro",
+      description: "Fast everyday AI bots.",
+      kind: "subscription",
+      currency: "inr",
+      monthlyPriceMinor: 49_900,
+      annualPriceMinor: 499_000,
+      includedCreditCents: 1500,
+      includedPlatformTokens: 20_000,
+      computerAllowanceCents: 500,
+      computerSize: "standard",
+      providerPlanMonthlyId: null,
+      providerPlanAnnualId: null,
+      features: [],
+      sortOrder: 10,
+      active: true,
+      isDefaultStarter: false,
+    },
+  ]);
+  billing.startPlanCheckout.mockResolvedValue({
+    url: "https://rzp.io/i/sub_1",
+    checkout: { keyId: "rzp_test_123", subscriptionId: "sub_1", name: "Pro" },
+  });
+  billing.refresh.mockResolvedValue({ access: true });
+  const open = vi.fn();
+  window.Razorpay = class {
+    constructor(private readonly options: { handler: () => void }) {}
+    open() {
+      open();
+      this.options.handler();
+    }
+  } as never;
+  const { container, root } = await renderChoice({ ...status, canManage: true });
+  const subscribe = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  expect(subscribe).toBeDefined();
+  await settle(() => subscribe?.click());
+  expect(open).toHaveBeenCalledOnce();
+  expect(assign).not.toHaveBeenCalledWith("https://rzp.io/i/sub_1");
+  expect(billing.refresh).toHaveBeenCalledOnce();
+  expect(assign).toHaveBeenCalledWith("/app");
   act(() => root.unmount());
   container.remove();
 });

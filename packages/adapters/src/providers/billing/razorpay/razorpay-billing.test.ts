@@ -33,7 +33,7 @@ describe("RazorpayBillingProvider", () => {
     expect(mapRazorpaySubscriptionStatus("cancelled")).toBe("canceled");
   });
 
-  it("creates customers, credit payment links, subscriptions, and executes refunds", async () => {
+  it("creates customers, credit orders, subscriptions, and executes refunds", async () => {
     const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       const target = String(url);
       if (target.endsWith("/v1/customers")) {
@@ -41,6 +41,11 @@ describe("RazorpayBillingProvider", () => {
       }
       if (target.includes("/v1/subscriptions") && (!init?.method || init.method === "GET")) {
         return new Response(JSON.stringify({ items: [] }), { status: 200 });
+      }
+      if (target.endsWith("/v1/orders") && init?.method === "POST") {
+        return new Response(JSON.stringify({ id: "order_1", amount: 50000, currency: "INR" }), {
+          status: 200,
+        });
       }
       if (target.endsWith("/v1/payment_links")) {
         return new Response(
@@ -94,7 +99,17 @@ describe("RazorpayBillingProvider", () => {
         successUrl: "https://app.example.com/api/v1/billing/return",
         cancelUrl: "https://app.example.com/app",
       }),
-    ).toEqual({ id: "plink_1", url: "https://rzp.io/i/plink_1" });
+    ).toEqual({
+      id: "order_1",
+      url: "https://rzp.io/i/plink_1",
+      checkout: {
+        keyId: "rzp_test_123",
+        orderId: "order_1",
+        amountMinor: 50000,
+        currency: "INR",
+        name: "AI Workspace Credits",
+      },
+    });
 
     expect(
       await provider.createByokCheckout({
@@ -107,7 +122,15 @@ describe("RazorpayBillingProvider", () => {
         successUrl: "https://app.example.com/api/v1/billing/return",
         cancelUrl: "https://app.example.com/app",
       }),
-    ).toEqual({ id: "sub_rzp_1", url: "https://rzp.io/i/sub_1" });
+    ).toEqual({
+      id: "sub_rzp_1",
+      url: "https://rzp.io/i/sub_1",
+      checkout: {
+        keyId: "rzp_test_123",
+        subscriptionId: "sub_rzp_1",
+        name: "Plan (pro)",
+      },
+    });
 
     expect(
       await provider.refundPayment({

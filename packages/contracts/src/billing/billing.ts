@@ -149,6 +149,25 @@ export function creditAmountChoices(current: HeldCreditAmount): HeldCreditAmount
 export const BillingClientSchema = z.enum(["mobile", "exact"]).optional();
 export type BillingClient = z.infer<typeof BillingClientSchema>;
 
+/** Public checkout fields for paying on the current page. Absent when the client should open `url`. */
+export const BillingInPageCheckoutSchema = z.object({
+  keyId: z.string().min(1),
+  subscriptionId: z.string().min(1).optional(),
+  orderId: z.string().min(1).optional(),
+  amountMinor: z.number().int().positive().optional(),
+  currency: z.string().min(1).optional(),
+  name: z.string().optional(),
+  description: z.string().optional(),
+  email: z.string().optional(),
+});
+export type BillingInPageCheckout = z.infer<typeof BillingInPageCheckoutSchema>;
+
+export const BillingCheckoutResultSchema = z.object({
+  url: z.string().url(),
+  checkout: BillingInPageCheckoutSchema.optional(),
+});
+export type BillingCheckoutResult = z.infer<typeof BillingCheckoutResultSchema>;
+
 /** The deep links the API uses to return checkout to each native app. */
 export const MOBILE_BILLING_CALLBACK_URL = "jeenora://billing";
 export const EXACT_BILLING_CALLBACK_URL = "rakazo-exact://billing-checkout";

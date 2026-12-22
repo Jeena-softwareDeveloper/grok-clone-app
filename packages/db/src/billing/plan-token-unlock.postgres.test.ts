@@ -4,7 +4,7 @@ import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem } from "../database/row-security.js";
 import { creditAccount, reconcileCreditPurchase, reserveModelCredits } from "./model-credits.js";
-import { unlockPlanTokens } from "./plan-token-unlock.js";
+import { planTokenBalance, unlockPlanTokens } from "./plan-token-unlock.js";
 import { currentPlatformTokenRates } from "./platform-tokens.js";
 
 const dbTests = process.env.VERIFY_DATABASE && process.env.DATABASE_URL ? describe : describe.skip;
@@ -112,6 +112,10 @@ dbTests("plan token unlock", () => {
     expect(first.window?.weekTokens).toBe(5_000);
     expect(first.lot?.expiresAt?.toISOString()).toBe(week2.toISOString());
     expect(Number(first.lot?.amountMicros)).toBe(5_000 * rate.microsPerToken);
+    const fresh = await planTokenBalance(prisma, organizationId, 5_000, periodStart);
+    expect(fresh.weekUsedPercent).toBe(0);
+    expect(fresh.monthUsedPercent).toBe(0);
+    expect(fresh.monthResetsAt).toBe(monthEnd.toISOString());
 
     const second = await weekLot(week2);
     const expired = await prisma.modelCreditLot.findUnique({ where: { id: first.lot!.id } });
@@ -167,6 +171,10 @@ dbTests("plan token unlock", () => {
     );
     const weekUsd = (5_000 * rate.microsPerToken) / 1_000_000;
     await reserveModelCredits(prisma, organizationId, weekUsd, undefined, periodStart);
+    const spent = await planTokenBalance(prisma, organizationId, 1_000, periodStart);
+    expect(spent.weekUsedPercent).toBe(100);
+    expect(spent.weekRemainingTokens).toBe(0);
+    expect(spent.monthUsedPercent).toBe(25);
     await expect(
       reserveModelCredits(prisma, organizationId, 0.5, undefined, periodStart),
     ).resolves.toEqual(expect.any(String));

@@ -154,3 +154,21 @@ export interface BillingCheckoutRequest {
   amountMinor?: number;
   interval?: "month" | "year";
 }
+
+/** Fields a client needs to open checkout on the current page. The secret key stays on the server. */
+export interface BillingInPageCheckout {
+  keyId: string;
+  subscriptionId?: string;
+  orderId?: string;
+  amountMinor?: number;
+  currency?: string;
+  name?: string;
+  description?: string;
+  email?: string;
+}
+
+export interface BillingCheckoutSession {
+  id: string;
+  url: string;
+  checkout?: BillingInPageCheckout;
+}

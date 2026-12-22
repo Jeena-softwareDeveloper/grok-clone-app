@@ -34,6 +34,7 @@ import {
 } from "../../components/settings/settings-group";
 import { selectedSpaceId } from "../../lib/api/api";
 import { currentPlan, openBillingPage, planEndsAt } from "../../lib/billing/billing";
+import { useInPageCheckout } from "../../lib/billing/in-page-checkout";
 import { rememberReferral } from "../../lib/billing/referral";
 import { usePurchasesAllowed } from "../../lib/billing/store-billing";
 import { useDateLocale } from "../../lib/i18n/i18n";
@@ -99,7 +100,8 @@ export default function BillingScreen() {
   });
   const pending = change.pending;
   const action = (work: BillingChange, failure?: string) => change.run({ work, failure });
-  if (!status) return null;
+  const inPageCheckout = useInPageCheckout();
+  if (!status) return inPageCheckout.modal;
   const usageDetails =
     status.canManage && showComputerUsage ? computerUsageDetails(computerUsage, locale) : null;
   const usd = (cents: number) => formatBillingAmount(cents, "usd", locale);
@@ -192,167 +194,331 @@ export default function BillingScreen() {
     />
   ) : null;
   return (
-    <ScrollView
-      style={sideInsets}
-      contentContainerStyle={[styles.content, stacked && styles.compactContent]}
-      contentInsetAdjustmentBehavior="automatic"
-    >
-      <SettingsGroup>
-        <SettingsRow
-          title={t`Plan`}
-          detail={
-            ownKeyCents
-              ? status.byokInterval === "year"
-                ? t`${ph({ price: usd(ownKeyCents) })} / year`
-                : t`${ph({ price: usd(ownKeyCents) })} / month`
-              : undefined
-          }
-          value={
-            status.state === "trialing" || status.byokFreeUntil
-              ? t`Free trial`
-              : plan === "byok"
-                ? hostedOnly
-                  ? t`Subscription`
-                  : t`Your subscription or API key`
-                : plan === "credits"
-                  ? status.planUsage
-                    ? t`AI included`
-                    : t`Jeenora Desk credits`
-                  : t`None`
-          }
-        />
-        {currentTier && tierChange ? (
-          <MenuView
-            actions={tiers.flatMap((offer) => {
-              const cents = tierCents(offer);
-              return cents === null
-                ? []
-                : [
-                    {
-                      id: offer.tier,
-                      title: `${offer.name} · ${tierPrice(cents)}`,
-                      state: offer.tier === currentTier.tier ? ("on" as const) : ("off" as const),
-                    },
-                  ];
-            })}
-            onPressAction={({ nativeEvent }) => {
-              const offer = tiers.find((candidate) => candidate.tier === nativeEvent.event);
-              const cents = offer && tierCents(offer);
-              if (offer && cents != null && offer.tier !== currentTier.tier)
-                changeTier(offer, cents);
-            }}
-          >
-            {tierRow}
-          </MenuView>
-        ) : (
-          tierRow
-        )}
-        {endsAt ? (
+    <>
+      <ScrollView
+        style={sideInsets}
+        contentContainerStyle={[styles.content, stacked && styles.compactContent]}
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <SettingsGroup>
           <SettingsRow
-            title={status.cancelAtPeriodEnd ? t`Ends` : t`Free until`}
-            value={formatDate(endsAt)}
-          />
-        ) : status.access && status.currentPeriodEndsAt ? (
-          <SettingsRow title={t`Renews`} value={formatDate(status.currentPeriodEndsAt)} />
-        ) : null}
-        {yearlySavings !== null && annualCents ? (
-          <SettingsRow
-            title={t`Switch to yearly`}
-            value={`−${yearlySavings}%`}
-            disabled={pending}
-            onPress={() =>
-              Alert.alert(
-                t`Switch to yearly?`,
-                status.state === "trialing"
-                  ? t`Your plan becomes ${ph({ price: usd(annualCents) })} / year when your trial ends.`
-                  : t`Your card is charged ${ph({ price: usd(annualCents) })} today, less the unused part of this month.`,
-                [
-                  { text: t`Cancel`, style: "cancel" },
-                  {
-                    text: t`Switch`,
-                    onPress: () => action((send) => send("billing/switchToYearly", undefined)),
-                  },
-                ],
-              )
+            title={t`Plan`}
+            detail={
+              ownKeyCents
+                ? status.byokInterval === "year"
+                  ? t`${ph({ price: usd(ownKeyCents) })} / year`
+                  : t`${ph({ price: usd(ownKeyCents) })} / month`
+                : undefined
+            }
+            value={
+              status.state === "trialing" || status.byokFreeUntil
+                ? t`Free trial`
+                : plan === "byok"
+                  ? hostedOnly
+                    ? t`Subscription`
+                    : t`Your subscription or API key`
+                  : plan === "credits"
+                    ? status.planUsage
+                      ? t`AI included`
+                      : t`Jeenora Desk credits`
+                    : t`None`
             }
           />
-        ) : null}
-        {canBuy ? (
-          <SettingsRow
-            title={plan && !status.byokFreeUntil ? t`Change plan` : t`Choose a plan`}
-            prominent
-            onPress={() => openFromSettingsSheet(router, "/paywall?dismissible=1")}
-          />
-        ) : null}
-      </SettingsGroup>
-      {status.platformTokens ? <PlatformTokenRows tokens={status.platformTokens} /> : null}
-      {status.computerHoursLeft != null && !status.platformTokens ? (
-        <SettingsGroup
-          footer={
-            endTrial
-              ? t`Trials get fewer hours to prevent abuse.`
-              : cancelledTrial
-                ? t`Cancelled trials have no computer hours.`
-                : undefined
-          }
-        >
-          <SettingsRow title={t`Computer hours left`} value={String(status.computerHoursLeft)} />
-          {status.computerHoursResetAt ? (
-            <SettingsRow title={t`Resets`} value={formatDate(status.computerHoursResetAt)} />
-          ) : null}
-          {status.canManage ? (
+          {currentTier && tierChange ? (
+            <MenuView
+              actions={tiers.flatMap((offer) => {
+                const cents = tierCents(offer);
+                return cents === null
+                  ? []
+                  : [
+                      {
+                        id: offer.tier,
+                        title: `${offer.name} · ${tierPrice(cents)}`,
+                        state: offer.tier === currentTier.tier ? ("on" as const) : ("off" as const),
+                      },
+                    ];
+              })}
+              onPressAction={({ nativeEvent }) => {
+                const offer = tiers.find((candidate) => candidate.tier === nativeEvent.event);
+                const cents = offer && tierCents(offer);
+                if (offer && cents != null && offer.tier !== currentTier.tier)
+                  changeTier(offer, cents);
+              }}
+            >
+              {tierRow}
+            </MenuView>
+          ) : (
+            tierRow
+          )}
+          {endsAt ? (
             <SettingsRow
-              title={
-                status.standardComputerHours ? t`Standard hours by computer` : t`Hours by computer`
-              }
-              chevron={showComputerUsage ? "down" : "right"}
-              accessibilityState={{ expanded: showComputerUsage }}
-              onPress={() => setShowComputerUsage((open) => !open)}
+              title={status.cancelAtPeriodEnd ? t`Ends` : t`Free until`}
+              value={formatDate(endsAt)}
             />
+          ) : status.access && status.currentPeriodEndsAt ? (
+            <SettingsRow title={t`Renews`} value={formatDate(status.currentPeriodEndsAt)} />
           ) : null}
-          {usageDetails?.rows.map((row) => (
-            <SettingsRow key={row.id} title={row.label} value={row.hours} />
-          ))}
-          {usageDetails?.message ? <SettingsRow title={usageDetails.message} /> : null}
-          {endTrial ? (
+          {yearlySavings !== null && annualCents ? (
             <SettingsRow
-              title={t`Start plan now`}
+              title={t`Switch to yearly`}
+              value={`−${yearlySavings}%`}
               disabled={pending}
               onPress={() =>
                 Alert.alert(
-                  t`Start your plan now?`,
-                  ownKeyCents
-                    ? t`Your trial ends and your card is charged ${ph({ price: usd(ownKeyCents) })} today.`
-                    : t`Your trial ends and your card is charged today.`,
+                  t`Switch to yearly?`,
+                  status.state === "trialing"
+                    ? t`Your plan becomes ${ph({ price: usd(annualCents) })} / year when your trial ends.`
+                    : t`Your card is charged ${ph({ price: usd(annualCents) })} today, less the unused part of this month.`,
                   [
                     { text: t`Cancel`, style: "cancel" },
                     {
-                      text: t`Start plan`,
-                      onPress: () => action((send) => send("billing/endTrial", undefined)),
+                      text: t`Switch`,
+                      onPress: () => action((send) => send("billing/switchToYearly", undefined)),
                     },
                   ],
                 )
               }
             />
           ) : null}
-          {renewalChoices.length ? (
-            <MenuView
-              actions={renewalChoices}
-              onPressAction={({ nativeEvent }) => {
-                const [period, tier] = nativeEvent.event.split(":");
-                const offer = tiers.find((candidate) => candidate.tier === tier);
-                const chosen = ByokIntervalSchema.safeParse(period).data;
-                if (offer && chosen)
-                  action((send) =>
-                    send("billing/renewTrial", { tier: offer.tier, interval: chosen }),
-                  );
-              }}
-            >
-              <SettingsRow title={t`Renew plan`} chevron="down" disabled={pending} />
-            </MenuView>
-          ) : cancelledTrial && canBuy && status.hasCustomer ? (
+          {canBuy ? (
             <SettingsRow
-              title={t`Renew plan`}
+              title={plan && !status.byokFreeUntil ? t`Change plan` : t`Choose a plan`}
+              prominent
+              onPress={() => openFromSettingsSheet(router, "/paywall?dismissible=1")}
+            />
+          ) : null}
+        </SettingsGroup>
+        {status.platformTokens ? <PlatformTokenRows tokens={status.platformTokens} /> : null}
+        {status.computerHoursLeft != null && !status.platformTokens ? (
+          <SettingsGroup
+            footer={
+              endTrial
+                ? t`Trials get fewer hours to prevent abuse.`
+                : cancelledTrial
+                  ? t`Cancelled trials have no computer hours.`
+                  : undefined
+            }
+          >
+            <SettingsRow title={t`Computer hours left`} value={String(status.computerHoursLeft)} />
+            {status.computerHoursResetAt ? (
+              <SettingsRow title={t`Resets`} value={formatDate(status.computerHoursResetAt)} />
+            ) : null}
+            {status.canManage ? (
+              <SettingsRow
+                title={
+                  status.standardComputerHours
+                    ? t`Standard hours by computer`
+                    : t`Hours by computer`
+                }
+                chevron={showComputerUsage ? "down" : "right"}
+                accessibilityState={{ expanded: showComputerUsage }}
+                onPress={() => setShowComputerUsage((open) => !open)}
+              />
+            ) : null}
+            {usageDetails?.rows.map((row) => (
+              <SettingsRow key={row.id} title={row.label} value={row.hours} />
+            ))}
+            {usageDetails?.message ? <SettingsRow title={usageDetails.message} /> : null}
+            {endTrial ? (
+              <SettingsRow
+                title={t`Start plan now`}
+                disabled={pending}
+                onPress={() =>
+                  Alert.alert(
+                    t`Start your plan now?`,
+                    ownKeyCents
+                      ? t`Your trial ends and your card is charged ${ph({ price: usd(ownKeyCents) })} today.`
+                      : t`Your trial ends and your card is charged today.`,
+                    [
+                      { text: t`Cancel`, style: "cancel" },
+                      {
+                        text: t`Start plan`,
+                        onPress: () => action((send) => send("billing/endTrial", undefined)),
+                      },
+                    ],
+                  )
+                }
+              />
+            ) : null}
+            {renewalChoices.length ? (
+              <MenuView
+                actions={renewalChoices}
+                onPressAction={({ nativeEvent }) => {
+                  const [period, tier] = nativeEvent.event.split(":");
+                  const offer = tiers.find((candidate) => candidate.tier === tier);
+                  const chosen = ByokIntervalSchema.safeParse(period).data;
+                  if (offer && chosen)
+                    action((send) =>
+                      send("billing/renewTrial", { tier: offer.tier, interval: chosen }),
+                    );
+                }}
+              >
+                <SettingsRow title={t`Renew plan`} chevron="down" disabled={pending} />
+              </MenuView>
+            ) : cancelledTrial && canBuy && status.hasCustomer ? (
+              <SettingsRow
+                title={t`Renew plan`}
+                disabled={pending}
+                onPress={() =>
+                  action(async (send) => {
+                    const result = await send("billing/portal", { client: "mobile" });
+                    return openBillingPage(result.url, send);
+                  })
+                }
+              />
+            ) : null}
+          </SettingsGroup>
+        ) : null}
+        {referral ? (
+          <SettingsGroup footer={t`Get a free month for each friend who starts a trial.`}>
+            <SettingsRow
+              title={t`Invite friends`}
+              detail={
+                referral.rewards === 0
+                  ? undefined
+                  : referral.rewards === 1
+                    ? t`1 free month earned`
+                    : t`${ph({ count: referral.rewards })} free months earned`
+              }
+              chevron="right"
+              onPress={() => void Share.share({ message: referral.url }).catch(() => undefined)}
+            />
+          </SettingsGroup>
+        ) : null}
+        {credits && !status.platformTokens ? (
+          <SettingsGroup
+            label={status.planUsage ? t`AI usage` : t`Credits`}
+            footer={
+              status.planUsage
+                ? status.cancelAtPeriodEnd
+                  ? t`Ends ${ph({ date: formatDate(status.planUsage.resetsAt) })}`
+                  : t`Resets ${ph({ date: formatDate(status.planUsage.resetsAt) })}`
+                : recurring
+                  ? t`Monthly credits expire at renewal. Top-ups do not expire.`
+                  : undefined
+            }
+          >
+            {status.planUsage ? (
+              <>
+                <SettingsRow
+                  title={t`Used this month`}
+                  value={t`${ph({ percent: Math.round(status.planUsage.usedPercent) })}%`}
+                />
+                {status.planUsage.extraUsd ? (
+                  <SettingsRow
+                    title={t`Extra usage left`}
+                    value={new Intl.NumberFormat(locale, {
+                      style: "currency",
+                      currency: "USD",
+                    }).format(status.planUsage.extraUsd)}
+                  />
+                ) : null}
+              </>
+            ) : (
+              <SettingsRow
+                title={t`Available credits`}
+                value={new Intl.NumberFormat(locale, {
+                  style: "currency",
+                  currency: "USD",
+                }).format(status.balanceUsd ?? 0)}
+              />
+            )}
+            {canBuy && recurring ? (
+              <>
+                <MenuView
+                  actions={creditAmountChoices(
+                    HeldCreditAmountSchema.catch(amount).parse(status.monthlyAmountCents),
+                  ).map((value) => {
+                    const usage = planUsageLabel(value, locale);
+                    return {
+                      id: String(value),
+                      title: usage
+                        ? t`${ph({ price: monthly(value) })}, ${ph({ usage })}`
+                        : monthly(value),
+                      state: amount === value ? ("on" as const) : ("off" as const),
+                    };
+                  })}
+                  onPressAction={({ nativeEvent }) =>
+                    setAmount(HeldCreditAmountSchema.parse(Number(nativeEvent.event)))
+                  }
+                >
+                  <SettingsRow
+                    title={t`Monthly plan`}
+                    value={monthly(amount)}
+                    chevron="down"
+                    disabled={pending}
+                  />
+                </MenuView>
+                {amount !== status.monthlyAmountCents ? (
+                  <SettingsRow
+                    title={
+                      amount > (status.monthlyAmountCents ?? 0)
+                        ? t`Upgrade now`
+                        : t`Downgrade at renewal`
+                    }
+                    disabled={pending}
+                    onPress={() =>
+                      action(async (send) => {
+                        await send("billing/setMonthlyCredits", {
+                          amountCents: ModelCreditAmountSchema.parse(amount),
+                        });
+                        return send("billing/refresh", undefined);
+                      })
+                    }
+                  />
+                ) : null}
+              </>
+            ) : null}
+            {canBuy ? (
+              <MenuView
+                actions={MODEL_CREDIT_AMOUNTS.map((value) => ({
+                  id: String(value),
+                  title: usd(value),
+                }))}
+                onPressAction={({ nativeEvent }) =>
+                  action(async (send) => {
+                    const result = await send("billing/purchaseCredits", {
+                      amountCents: ModelCreditAmountSchema.parse(Number(nativeEvent.event)),
+                      monthly: false,
+                      client: "mobile",
+                    });
+                    return inPageCheckout.open(result, send);
+                  })
+                }
+              >
+                <SettingsRow
+                  title={status.planUsage ? t`Add extra usage` : t`Add credits`}
+                  chevron="right"
+                  disabled={pending || !status.creditPurchasesEnabled}
+                />
+              </MenuView>
+            ) : null}
+            {!hostedOnly &&
+            status.canManage &&
+            status.funding === "byok" &&
+            (status.balanceUsd ?? 0) > 0 ? (
+              <SettingsRow
+                title={t`Use Jeenora Desk credits`}
+                disabled={pending || !status.creditPurchasesEnabled}
+                onPress={() =>
+                  action(async (send) => {
+                    await send("billing/selectFunding", {
+                      funding: "credits",
+                      ...analyticsClient(),
+                    });
+                    router.replace("/models");
+                    return undefined;
+                  })
+                }
+              />
+            ) : null}
+          </SettingsGroup>
+        ) : null}
+        {canBuy && status.hasCustomer ? (
+          <SettingsGroup>
+            <SettingsRow
+              title={t`Manage billing`}
+              chevron="right"
               disabled={pending}
               onPress={() =>
                 action(async (send) => {
@@ -361,170 +527,11 @@ export default function BillingScreen() {
                 })
               }
             />
-          ) : null}
-        </SettingsGroup>
-      ) : null}
-      {referral ? (
-        <SettingsGroup footer={t`Get a free month for each friend who starts a trial.`}>
-          <SettingsRow
-            title={t`Invite friends`}
-            detail={
-              referral.rewards === 0
-                ? undefined
-                : referral.rewards === 1
-                  ? t`1 free month earned`
-                  : t`${ph({ count: referral.rewards })} free months earned`
-            }
-            chevron="right"
-            onPress={() => void Share.share({ message: referral.url }).catch(() => undefined)}
-          />
-        </SettingsGroup>
-      ) : null}
-      {credits && !status.platformTokens ? (
-        <SettingsGroup
-          label={status.planUsage ? t`AI usage` : t`Credits`}
-          footer={
-            status.planUsage
-              ? status.cancelAtPeriodEnd
-                ? t`Ends ${ph({ date: formatDate(status.planUsage.resetsAt) })}`
-                : t`Resets ${ph({ date: formatDate(status.planUsage.resetsAt) })}`
-              : recurring
-                ? t`Monthly credits expire at renewal. Top-ups do not expire.`
-                : undefined
-          }
-        >
-          {status.planUsage ? (
-            <>
-              <SettingsRow
-                title={t`Used this month`}
-                value={t`${ph({ percent: Math.round(status.planUsage.usedPercent) })}%`}
-              />
-              {status.planUsage.extraUsd ? (
-                <SettingsRow
-                  title={t`Extra usage left`}
-                  value={new Intl.NumberFormat(locale, {
-                    style: "currency",
-                    currency: "USD",
-                  }).format(status.planUsage.extraUsd)}
-                />
-              ) : null}
-            </>
-          ) : (
-            <SettingsRow
-              title={t`Available credits`}
-              value={new Intl.NumberFormat(locale, {
-                style: "currency",
-                currency: "USD",
-              }).format(status.balanceUsd ?? 0)}
-            />
-          )}
-          {canBuy && recurring ? (
-            <>
-              <MenuView
-                actions={creditAmountChoices(
-                  HeldCreditAmountSchema.catch(amount).parse(status.monthlyAmountCents),
-                ).map((value) => {
-                  const usage = planUsageLabel(value, locale);
-                  return {
-                    id: String(value),
-                    title: usage
-                      ? t`${ph({ price: monthly(value) })}, ${ph({ usage })}`
-                      : monthly(value),
-                    state: amount === value ? ("on" as const) : ("off" as const),
-                  };
-                })}
-                onPressAction={({ nativeEvent }) =>
-                  setAmount(HeldCreditAmountSchema.parse(Number(nativeEvent.event)))
-                }
-              >
-                <SettingsRow
-                  title={t`Monthly plan`}
-                  value={monthly(amount)}
-                  chevron="down"
-                  disabled={pending}
-                />
-              </MenuView>
-              {amount !== status.monthlyAmountCents ? (
-                <SettingsRow
-                  title={
-                    amount > (status.monthlyAmountCents ?? 0)
-                      ? t`Upgrade now`
-                      : t`Downgrade at renewal`
-                  }
-                  disabled={pending}
-                  onPress={() =>
-                    action(async (send) => {
-                      await send("billing/setMonthlyCredits", {
-                        amountCents: ModelCreditAmountSchema.parse(amount),
-                      });
-                      return send("billing/refresh", undefined);
-                    })
-                  }
-                />
-              ) : null}
-            </>
-          ) : null}
-          {canBuy ? (
-            <MenuView
-              actions={MODEL_CREDIT_AMOUNTS.map((value) => ({
-                id: String(value),
-                title: usd(value),
-              }))}
-              onPressAction={({ nativeEvent }) =>
-                action(async (send) => {
-                  const result = await send("billing/purchaseCredits", {
-                    amountCents: ModelCreditAmountSchema.parse(Number(nativeEvent.event)),
-                    monthly: false,
-                    client: "mobile",
-                  });
-                  return openBillingPage(result.url, send);
-                })
-              }
-            >
-              <SettingsRow
-                title={status.planUsage ? t`Add extra usage` : t`Add credits`}
-                chevron="right"
-                disabled={pending || !status.creditPurchasesEnabled}
-              />
-            </MenuView>
-          ) : null}
-          {!hostedOnly &&
-          status.canManage &&
-          status.funding === "byok" &&
-          (status.balanceUsd ?? 0) > 0 ? (
-            <SettingsRow
-              title={t`Use Jeenora Desk credits`}
-              disabled={pending || !status.creditPurchasesEnabled}
-              onPress={() =>
-                action(async (send) => {
-                  await send("billing/selectFunding", {
-                    funding: "credits",
-                    ...analyticsClient(),
-                  });
-                  router.replace("/models");
-                  return undefined;
-                })
-              }
-            />
-          ) : null}
-        </SettingsGroup>
-      ) : null}
-      {canBuy && status.hasCustomer ? (
-        <SettingsGroup>
-          <SettingsRow
-            title={t`Manage billing`}
-            chevron="right"
-            disabled={pending}
-            onPress={() =>
-              action(async (send) => {
-                const result = await send("billing/portal", { client: "mobile" });
-                return openBillingPage(result.url, send);
-              })
-            }
-          />
-        </SettingsGroup>
-      ) : null}
-    </ScrollView>
+          </SettingsGroup>
+        ) : null}
+      </ScrollView>
+      {inPageCheckout.modal}
+    </>
   );
 }
 
