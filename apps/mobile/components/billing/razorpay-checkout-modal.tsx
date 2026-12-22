@@ -1,17 +1,24 @@
 import type { BillingInPageCheckout } from "@rakazo/contracts";
 import { Modal, StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
+import { currentApiBase } from "../../lib/api/api";
 import { useMobileTokens } from "../../lib/native/native";
 
-function checkoutHtml(checkout: BillingInPageCheckout): string {
+function checkoutHtml(
+  checkout: BillingInPageCheckout,
+  theme: { color: string; background: string },
+): string {
+  const description = checkout.description ?? checkout.name;
   const options = {
     key: checkout.keyId,
     ...(checkout.subscriptionId ? { subscription_id: checkout.subscriptionId } : {}),
     ...(checkout.orderId ? { order_id: checkout.orderId } : {}),
     ...(checkout.amountMinor ? { amount: checkout.amountMinor } : {}),
     ...(checkout.currency ? { currency: checkout.currency } : {}),
-    ...(checkout.name ? { name: checkout.name } : {}),
-    ...(checkout.description ? { description: checkout.description } : {}),
+    name: "Jeenora Desk",
+    ...(description ? { description } : {}),
+    image: `${currentApiBase()}/icon-192.png`,
+    theme: { color: theme.color, backdrop_color: theme.background },
     ...(checkout.email ? { prefill: { email: checkout.email } } : {}),
   };
   return `<!DOCTYPE html>
@@ -52,7 +59,10 @@ export function RazorpayCheckoutModal({
       <View style={[styles.screen, { backgroundColor: tokens.background }]}>
         <WebView
           originWhitelist={["https://*", "about:blank"]}
-          source={{ html: checkoutHtml(checkout), baseUrl: "https://checkout.razorpay.com" }}
+          source={{
+            html: checkoutHtml(checkout, { color: tokens.primary, background: tokens.background }),
+            baseUrl: "https://checkout.razorpay.com",
+          }}
           onMessage={(event) => onDone(event.nativeEvent.data === "paid")}
           javaScriptEnabled
           setSupportMultipleWindows={false}

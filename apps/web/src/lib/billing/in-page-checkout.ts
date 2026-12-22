@@ -1,6 +1,8 @@
 import type { BillingCheckoutResult, BillingInPageCheckout } from "@rakazo/contracts";
 
 const CHECKOUT_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
+const CHECKOUT_BRAND = "Jeenora Desk";
+const CHECKOUT_LOGO = "/icon-192.png";
 
 type RazorpayCheckout = {
   open: () => void;
@@ -42,6 +44,32 @@ function loadCheckoutScript(): Promise<RazorpayConstructor> {
   });
 }
 
+function checkoutTheme() {
+  const styles = getComputedStyle(document.documentElement);
+  const color = styles.getPropertyValue("--primary").trim();
+  const backdrop = styles.getPropertyValue("--background").trim();
+  return {
+    ...(color ? { color } : {}),
+    ...(backdrop ? { backdrop_color: backdrop } : {}),
+  };
+}
+
+function checkoutWidgetOptions(checkout: BillingInPageCheckout) {
+  const description = checkout.description ?? checkout.name;
+  return {
+    key: checkout.keyId,
+    ...(checkout.subscriptionId ? { subscription_id: checkout.subscriptionId } : {}),
+    ...(checkout.orderId ? { order_id: checkout.orderId } : {}),
+    ...(checkout.amountMinor ? { amount: checkout.amountMinor } : {}),
+    ...(checkout.currency ? { currency: checkout.currency } : {}),
+    name: CHECKOUT_BRAND,
+    ...(description ? { description } : {}),
+    image: new URL(CHECKOUT_LOGO, document.baseURI).href,
+    theme: checkoutTheme(),
+    ...(checkout.email ? { prefill: { email: checkout.email } } : {}),
+  };
+}
+
 /** Opens the provider checkout on this page. Resolves true after a successful payment. */
 async function openInPageCheckout(checkout: BillingInPageCheckout): Promise<boolean> {
   const Razorpay = await loadCheckoutScript();
@@ -53,14 +81,7 @@ async function openInPageCheckout(checkout: BillingInPageCheckout): Promise<bool
       resolve(paid);
     };
     const widget = new Razorpay({
-      key: checkout.keyId,
-      ...(checkout.subscriptionId ? { subscription_id: checkout.subscriptionId } : {}),
-      ...(checkout.orderId ? { order_id: checkout.orderId } : {}),
-      ...(checkout.amountMinor ? { amount: checkout.amountMinor } : {}),
-      ...(checkout.currency ? { currency: checkout.currency } : {}),
-      ...(checkout.name ? { name: checkout.name } : {}),
-      ...(checkout.description ? { description: checkout.description } : {}),
-      ...(checkout.email ? { prefill: { email: checkout.email } } : {}),
+      ...checkoutWidgetOptions(checkout),
       handler: () => finish(true),
       modal: { ondismiss: () => finish(false) },
     });

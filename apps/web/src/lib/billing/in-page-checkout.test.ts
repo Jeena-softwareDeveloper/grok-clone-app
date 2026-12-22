@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+
+import { afterEach, expect, it, vi } from "vitest";
+import { openBillingCheckout } from "./in-page-checkout";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.documentElement.style.removeProperty("--primary");
+  document.documentElement.style.removeProperty("--background");
+  delete window.Razorpay;
+});
+
+it("opens checkout with the Jeenora Desk name, logo, and theme", async () => {
+  document.documentElement.style.setProperty("--primary", "#2563eb");
+  document.documentElement.style.setProperty("--background", "#0b1120");
+  let options: Record<string, unknown> | undefined;
+  window.Razorpay = class {
+    constructor(next: Record<string, unknown>) {
+      options = next;
+    }
+    open() {
+      (options?.handler as () => void)?.();
+    }
+  } as never;
+
+  await openBillingCheckout(
+    {
+      url: "https://rzp.io/i/sub_1",
+      checkout: { keyId: "rzp_test_123", subscriptionId: "sub_1", name: "Pro" },
+    },
+    async () => undefined,
+  );
+
+  expect(options).toMatchObject({
+    key: "rzp_test_123",
+    subscription_id: "sub_1",
+    name: "Jeenora Desk",
+    description: "Pro",
+    image: new URL("/icon-192.png", document.baseURI).href,
+    theme: { color: "#2563eb", backdrop_color: "#0b1120" },
+  });
+});
