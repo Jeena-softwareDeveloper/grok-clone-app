@@ -15,12 +15,14 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useSignOut } from "../../lib/auth/sign-out";
+import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
 import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
 import { desktopBridge } from "../../lib/platform/desktop";
 import type { RpcClient } from "../../lib/query/rpc";
 import { rpc } from "../../lib/query/rpc";
 import { AccountMenu } from "../account/AccountMenu";
 import { InfoTooltip } from "../InfoTooltip";
+import { formatSaasPrice, PlanCheckoutStep } from "./PlanCheckoutStep";
 import { ByokIntervalToggle } from "./PlanControls";
 
 /** A checked line on a plan, with more about it behind an info button when it needs it. */
@@ -91,6 +93,7 @@ export function CreditChoice({
   const { t, i18n } = useLingui();
   const [chosenInterval, setByokInterval] = useState(initialInterval);
   const [saasPlans, setSaasPlans] = useState<SaasPlanSummary[] | null>(null);
+  const [configuringPlan, setConfiguringPlan] = useState<SaasPlanSummary | null>(null);
   const [pending, setPending] = useState(false);
   const { logOut, signingOut } = useSignOut("/sign-in", toast.error);
   const closed = useRef(false);
@@ -133,17 +136,25 @@ export function CreditChoice({
     await client.billing.refresh();
     go("/app");
   }
-  async function choosePlan(plan: SaasPlanSummary) {
+  async function confirmConfiguredPlan(
+    plan: SaasPlanSummary,
+    details: {
+      interval: ByokInterval;
+      fullName: string;
+      paymentMethod: CheckoutPaymentPreference;
+    },
+  ) {
     if (typeof client.billing.startPlanCheckout !== "function") return;
-    const interval =
-      plan.kind === "subscription" && plan.annualPriceMinor ? chosenInterval : "month";
     setPending(true);
     try {
       const result = await client.billing.startPlanCheckout({
         planId: plan.id,
-        interval: plan.kind === "credit_pack" ? "month" : interval,
+        interval: plan.kind === "credit_pack" ? "month" : details.interval,
       });
-      await openBillingCheckout(result, afterPaid);
+      await openBillingCheckout(result, afterPaid, {
+        customerName: details.fullName || undefined,
+        paymentMethod: details.paymentMethod,
+      });
     } catch {
       toast.error(t`Could not open billing`);
     } finally {
@@ -160,20 +171,35 @@ export function CreditChoice({
       setPending(false);
     }
   }
-  function formatSaasPrice(minor: number, currency: string): string {
-    const code = currency.toUpperCase();
-    try {
-      return new Intl.NumberFormat(code === "INR" ? "en-IN" : i18n.locale || "en-US", {
-        style: "currency",
-        currency: code,
-        maximumFractionDigits: minor % 100 === 0 ? 0 : 2,
-      }).format(minor / 100);
-    } catch {
-      return `${(minor / 100).toFixed(0)} ${code}`;
-    }
-  }
 
   const plans = saasPlans ?? [];
+  if (configuringPlan) {
+    return (
+      <div data-testid="billing-paywall" className="min-h-dvh bg-background py-6">
+        {dismissible ? null : (
+          <div className="mx-auto max-w-5xl px-6">
+            <AccountMenu
+              disabled={pending}
+              signingOut={signingOut}
+              onLogOut={() => void logOut()}
+            />
+          </div>
+        )}
+        <PlanCheckoutStep
+          plan={configuringPlan}
+          initialInterval={
+            configuringPlan.kind === "subscription" && configuringPlan.annualPriceMinor
+              ? chosenInterval
+              : "month"
+          }
+          canManage={status.canManage}
+          pending={pending}
+          onBack={() => setConfiguringPlan(null)}
+          onConfirm={(details) => void confirmConfiguredPlan(configuringPlan, details)}
+        />
+      </div>
+    );
+  }
   return (
     <div
       data-testid="billing-paywall"
@@ -243,7 +269,7 @@ export function CreditChoice({
                 }
                 price={
                   <p className="text-display font-medium tracking-tight tabular-nums">
-                    {formatSaasPrice(priceMinor, plan.currency)}
+                    {formatSaasPrice(priceMinor, plan.currency, i18n.locale)}
                     {plan.kind === "subscription" ? (
                       <span className="text-body-sm font-normal text-muted-foreground">
                         {interval === "year" && plan.annualPriceMinor ? (
@@ -262,7 +288,7 @@ export function CreditChoice({
                     className="w-full"
                     variant={idx === 0 ? "default" : "secondary"}
                     disabled={pending || !status.canManage}
-                    onClick={() => void choosePlan(plan)}
+                    onClick={() => setConfiguringPlan(plan)}
                   >
                     {plan.kind === "credit_pack" ? (
                       <Trans>Buy tokens</Trans>

@@ -54,8 +54,68 @@ function checkoutTheme() {
   };
 }
 
-function checkoutWidgetOptions(checkout: BillingInPageCheckout) {
+export type CheckoutPaymentPreference = "upi" | "card" | "all";
+
+export type BillingCheckoutOverrides = {
+  customerName?: string;
+  paymentMethod?: CheckoutPaymentPreference;
+};
+
+function checkoutDisplayConfig(method: CheckoutPaymentPreference | undefined) {
+  if (method === "upi") {
+    return {
+      display: {
+        blocks: {
+          upi_block: {
+            name: "Pay using UPI",
+            instruments: [{ method: "upi" }],
+          },
+        },
+        hide: [
+          { method: "card" },
+          { method: "netbanking" },
+          { method: "wallet" },
+          { method: "emi" },
+          { method: "paylater" },
+        ],
+        sequence: ["block.upi_block"],
+        preferences: { show_default_blocks: false },
+      },
+    };
+  }
+  if (method === "card") {
+    return {
+      display: {
+        blocks: {
+          card_block: {
+            name: "Card & Netbanking",
+            instruments: [{ method: "card" }, { method: "netbanking" }],
+          },
+        },
+        hide: [{ method: "upi" }, { method: "wallet" }, { method: "emi" }, { method: "paylater" }],
+        sequence: ["block.card_block"],
+        preferences: { show_default_blocks: false },
+      },
+    };
+  }
+  return undefined;
+}
+
+function checkoutWidgetOptions(
+  checkout: BillingInPageCheckout,
+  overrides?: BillingCheckoutOverrides,
+) {
   const description = checkout.description ?? checkout.name;
+  const prefillMethod =
+    overrides?.paymentMethod === "upi" || overrides?.paymentMethod === "card"
+      ? overrides.paymentMethod
+      : undefined;
+  const prefill = {
+    ...(checkout.email ? { email: checkout.email } : {}),
+    ...(overrides?.customerName ? { name: overrides.customerName } : {}),
+    ...(prefillMethod ? { method: prefillMethod } : {}),
+  };
+  const config = checkoutDisplayConfig(overrides?.paymentMethod);
   return {
     key: checkout.keyId,
     ...(checkout.subscriptionId ? { subscription_id: checkout.subscriptionId } : {}),
@@ -66,12 +126,16 @@ function checkoutWidgetOptions(checkout: BillingInPageCheckout) {
     ...(description ? { description } : {}),
     image: new URL(CHECKOUT_LOGO, document.baseURI).href,
     theme: checkoutTheme(),
-    ...(checkout.email ? { prefill: { email: checkout.email } } : {}),
+    ...(Object.keys(prefill).length > 0 ? { prefill } : {}),
+    ...(config ? { config } : {}),
   };
 }
 
 /** Opens the provider checkout on this page. Resolves true after a successful payment. */
-async function openInPageCheckout(checkout: BillingInPageCheckout): Promise<boolean> {
+async function openInPageCheckout(
+  checkout: BillingInPageCheckout,
+  overrides?: BillingCheckoutOverrides,
+): Promise<boolean> {
   const Razorpay = await loadCheckoutScript();
   return new Promise((resolve) => {
     let settled = false;
@@ -81,7 +145,7 @@ async function openInPageCheckout(checkout: BillingInPageCheckout): Promise<bool
       resolve(paid);
     };
     const widget = new Razorpay({
-      ...checkoutWidgetOptions(checkout),
+      ...checkoutWidgetOptions(checkout, overrides),
       handler: () => finish(true),
       modal: { ondismiss: () => finish(false) },
     });
@@ -96,10 +160,11 @@ async function openInPageCheckout(checkout: BillingInPageCheckout): Promise<bool
 export async function openBillingCheckout(
   result: BillingCheckoutResult,
   afterPaid: () => Promise<void>,
+  overrides?: BillingCheckoutOverrides,
 ): Promise<void> {
   if (!result.checkout) {
     window.location.assign(result.url);
     return;
   }
-  if (await openInPageCheckout(result.checkout)) await afterPaid();
+  if (await openInPageCheckout(result.checkout, overrides)) await afterPaid();
 }

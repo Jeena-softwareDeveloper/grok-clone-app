@@ -93,7 +93,6 @@ export default function Paywall() {
     return () => setPaywallShown(false);
   }, []);
 
-  // Android's back button would otherwise leave the paywall for an app that cannot run.
   useEffect(() => {
     if (dismissible) return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => true);
@@ -107,8 +106,13 @@ export default function Paywall() {
   const plansQuery = useScreenQuery(rpcQuery("billing/plans"));
   const saasPlans = plansQuery.data ?? [];
   const [selectedSaasPlanId, setSelectedSaasPlanId] = useState<string | null>(null);
+  const [chosenInterval, setChosenInterval] = useState<"month" | "year">("month");
   const activeSaasPlan =
     saasPlans.find((item) => item.id === selectedSaasPlanId) ?? saasPlans[0] ?? null;
+  const activeInterval =
+    activeSaasPlan?.kind === "subscription" && activeSaasPlan.annualPriceMinor !== null
+      ? chosenInterval
+      : "month";
   const loadFailed = Boolean(statusQuery.error) && !statusQuery.isFetching;
   const { refetch } = statusQuery;
   const load = () => void refetch();
@@ -124,7 +128,7 @@ export default function Paywall() {
       if (!activeSaasPlan) return send("billing/refresh", undefined);
       const result = await send("billing/startPlanCheckout", {
         planId: activeSaasPlan.id,
-        interval: "month",
+        interval: activeInterval,
         client: "mobile",
       });
       const next = result.url
@@ -359,7 +363,21 @@ export default function Paywall() {
     },
   ];
   const cta = activeSaasPlan?.kind === "credit_pack" ? t`Buy tokens` : t`Subscribe`;
-  const terms = activeSaasPlan?.description ?? null;
+  const activePlanMinor = activeSaasPlan
+    ? activeInterval === "year" && activeSaasPlan.annualPriceMinor !== null
+      ? activeSaasPlan.annualPriceMinor
+      : (activeSaasPlan.monthlyPriceMinor ?? 0)
+    : 0;
+  const activePlanFormatted = activeSaasPlan
+    ? formatBillingAmount(activePlanMinor, activeSaasPlan.currency, dateLocale)
+    : null;
+  const terms = activeSaasPlan
+    ? activeSaasPlan.kind === "credit_pack"
+      ? t`One-time top-up (${ph({ price: activePlanFormatted ?? "" })}). Credits never expire.`
+      : activeInterval === "year"
+        ? t`Total due today ${ph({ price: activePlanFormatted ?? "" })} (includes GST). Auto-renews yearly.`
+        : t`Total due today ${ph({ price: activePlanFormatted ?? "" })} (includes GST). Auto-renews monthly.`
+    : null;
 
   return (
     <View style={[styles.screen, { backgroundColor: tokens.background }, sideInsets]}>
@@ -430,10 +448,30 @@ export default function Paywall() {
             </Text>
           ) : (
             saasPlans.map((item) => {
-              const priceMinor = item.monthlyPriceMinor ?? 0;
+              const hasAnnual =
+                item.kind === "subscription" &&
+                item.monthlyPriceMinor !== null &&
+                item.annualPriceMinor !== null;
+              const itemInterval = hasAnnual ? chosenInterval : "month";
+              const priceMinor =
+                itemInterval === "year" && item.annualPriceMinor !== null
+                  ? item.annualPriceMinor
+                  : (item.monthlyPriceMinor ?? 0);
               const formatted = formatBillingAmount(priceMinor, item.currency, dateLocale);
               const priceText =
-                item.kind === "credit_pack" ? formatted : t`${ph({ price: formatted })} / month`;
+                item.kind === "credit_pack"
+                  ? formatted
+                  : itemInterval === "year"
+                    ? t`${ph({ price: formatted })} / year`
+                    : t`${ph({ price: formatted })} / month`;
+              const savings =
+                hasAnnual && item.monthlyPriceMinor && item.annualPriceMinor
+                  ? Math.round(
+                      ((item.monthlyPriceMinor * 12 - item.annualPriceMinor) /
+                        (item.monthlyPriceMinor * 12)) *
+                        100,
+                    )
+                  : 0;
               return (
                 <PlanCard
                   key={item.id}
@@ -441,7 +479,50 @@ export default function Paywall() {
                   onPress={() => setSelectedSaasPlanId(item.id)}
                   title={item.name}
                   price={priceText}
+                  badge={
+                    itemInterval === "year" && savings > 0
+                      ? t`Save ${ph({ percent: savings })}%`
+                      : undefined
+                  }
                   detail={item.description ?? ""}
+                  accessory={
+                    hasAnnual ? (
+                      <View style={styles.intervalRow}>
+                        {(["month", "year"] as const).map((choice) => {
+                          const isChoice = itemInterval === choice;
+                          return (
+                            <Pressable
+                              key={choice}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: isChoice }}
+                              onPress={() => {
+                                setSelectedSaasPlanId(item.id);
+                                setChosenInterval(choice);
+                              }}
+                              style={[
+                                styles.intervalChip,
+                                {
+                                  backgroundColor: isChoice ? tokens.primary : tokens.muted,
+                                  borderColor: isChoice ? tokens.primary : tokens.border,
+                                },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.intervalChipLabel,
+                                  {
+                                    color: isChoice ? tokens.primaryForeground : tokens.foreground,
+                                  },
+                                ]}
+                              >
+                                {choice === "year" ? t`Annual` : t`Monthly`}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    ) : undefined
+                  }
                 />
               );
             })
@@ -609,7 +690,15 @@ const styles = StyleSheet.create({
   planTitle: { ...typeScale.cardTitle, flex: 1 },
   planBody: { paddingLeft: 32, gap: 2 },
   planPress: { gap: 8 },
-  planAccessory: { marginTop: 4, marginLeft: 32 },
+  planAccessory: { marginTop: 6, marginLeft: 32 },
+  intervalRow: { flexDirection: "row", gap: 8 },
+  intervalChip: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  intervalChipLabel: { ...typeScale.caption, fontWeight: "600" },
   price: { fontSize: 22, lineHeight: 28, fontWeight: "600" },
   planDetail: typeScale.secondary,
   priceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },

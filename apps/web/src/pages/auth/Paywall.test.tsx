@@ -145,11 +145,19 @@ it("sends the admin plan choice to the space whose prices it shows", async () =>
   expect(page.container.textContent).not.toContain("AI included");
   expect(page.container.textContent).not.toContain("$12");
   expect(page.container.textContent).not.toContain("$20");
-  const subscribe = [...page.container.querySelectorAll("button")].find(
+  const pickPlan = [...page.container.querySelectorAll("button")].find(
     (button) => button.textContent === "Subscribe",
   );
   await act(async () => {
-    subscribe?.click();
+    pickPlan?.click();
+    await flush();
+  });
+  expect(page.container.textContent).toContain("Configure your plan");
+  const confirm = [...page.container.querySelectorAll("button")].find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await act(async () => {
+    confirm?.click();
     await flush();
   });
   expect(pinned.startPlanCheckout).toHaveBeenCalledWith(expect.objectContaining({ planId: "pro" }));
@@ -242,12 +250,19 @@ it("shows the admin plan and checks out that plan", async () => {
 
   expect(container.textContent).not.toContain("Your own AI");
   expect(container.textContent).toContain("Pro");
-  const subscribeBtn = [...container.querySelectorAll("button")].find((btn) =>
+  const pickPlan = [...container.querySelectorAll("button")].find((btn) =>
     btn.textContent?.includes("Subscribe"),
   );
-  expect(subscribeBtn).toBeDefined();
+  expect(pickPlan).toBeDefined();
   await act(async () => {
-    subscribeBtn?.click();
+    pickPlan?.click();
+    await flush();
+  });
+  const confirmBtn = [...container.querySelectorAll("button")].find((btn) =>
+    btn.textContent?.includes("Subscribe"),
+  );
+  await act(async () => {
+    confirmBtn?.click();
     await flush();
   });
   expect(startPlanCheckout).toHaveBeenCalledWith(

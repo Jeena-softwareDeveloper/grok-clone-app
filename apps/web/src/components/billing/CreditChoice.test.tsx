@@ -147,15 +147,22 @@ afterEach(() => {
 it("re-enables the admin plan choice after the payment page opens outside", async () => {
   billing.startPlanCheckout.mockResolvedValue({ url: "https://checkout.example/plan" });
   const { container, root } = await renderChoice();
-  const choice = Array.from(container.querySelectorAll("button")).find(
+  const pickPlan = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
   );
-  expect(choice?.disabled).toBe(false);
+  expect(pickPlan?.disabled).toBe(false);
 
-  await settle(() => choice?.click());
+  await settle(() => pickPlan?.click());
+  expect(container.textContent).toContain("Configure your plan");
+  expect(container.textContent).toContain("Total due today");
+
+  const confirm = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await settle(() => confirm?.click());
 
   expect(assign).toHaveBeenCalledWith("https://checkout.example/plan");
-  expect(choice?.disabled).toBe(false);
+  expect(confirm?.disabled).toBe(false);
   expect(accountMenuDisabled.at(-1)).toBe(false);
   act(() => root.unmount());
   container.remove();
@@ -254,27 +261,40 @@ it("shows weekly and monthly limits on hosted plan cards", async () => {
   container.remove();
 });
 
-it("opens hosted checkout on the same page", async () => {
+it("opens hosted checkout on the same page with UPI config", async () => {
   billing.startPlanCheckout.mockResolvedValue({
     url: "https://rzp.io/i/sub_1",
     checkout: { keyId: "rzp_test_123", subscriptionId: "sub_1", name: "Pro" },
   });
   billing.refresh.mockResolvedValue({ access: true });
   const open = vi.fn();
+  let capturedOptions: Record<string, unknown> | undefined;
   window.Razorpay = class {
-    constructor(private readonly options: { handler: () => void }) {}
+    constructor(private readonly options: { handler: () => void } & Record<string, unknown>) {
+      capturedOptions = options;
+    }
     open() {
       open();
       this.options.handler();
     }
   } as never;
   const { container, root } = await renderChoice({ ...status, canManage: true });
-  const subscribe = Array.from(container.querySelectorAll("button")).find(
+  const pickPlan = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
   );
-  expect(subscribe).toBeDefined();
-  await settle(() => subscribe?.click());
+  expect(pickPlan).toBeDefined();
+  await settle(() => pickPlan?.click());
+  const confirm = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await settle(() => confirm?.click());
   expect(open).toHaveBeenCalledOnce();
+  expect(capturedOptions).toMatchObject({
+    prefill: { method: "upi" },
+    config: {
+      display: { sequence: ["block.upi_block"], preferences: { show_default_blocks: false } },
+    },
+  });
   expect(assign).not.toHaveBeenCalledWith("https://rzp.io/i/sub_1");
   expect(billing.refresh).toHaveBeenCalledOnce();
   expect(assign).toHaveBeenCalledWith("/app");

@@ -40,3 +40,34 @@ it("opens checkout with the Jeenora Desk name, logo, and theme", async () => {
     theme: { color: "#2563eb", backdrop_color: "#0b1120" },
   });
 });
+
+it("filters Razorpay options to UPI only when requested", async () => {
+  let options: Record<string, unknown> | undefined;
+  window.Razorpay = class {
+    constructor(next: Record<string, unknown>) {
+      options = next;
+    }
+    open() {
+      (options?.handler as () => void)?.();
+    }
+  } as never;
+
+  await openBillingCheckout(
+    {
+      url: "https://rzp.io/i/sub_1",
+      checkout: { keyId: "rzp_test_123", subscriptionId: "sub_1", name: "Pro" },
+    },
+    async () => undefined,
+    { customerName: "Jeena", paymentMethod: "upi" },
+  );
+
+  expect(options).toMatchObject({
+    prefill: { name: "Jeena", method: "upi" },
+    config: {
+      display: {
+        sequence: ["block.upi_block"],
+        preferences: { show_default_blocks: false },
+      },
+    },
+  });
+});
