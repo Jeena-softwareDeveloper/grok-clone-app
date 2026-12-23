@@ -372,7 +372,7 @@ export function CreditChoice({
                     onClick={() => setConfiguringPlan(plan)}
                   >
                     {plan.kind === "credit_pack" ? (
-                      <Trans>Buy tokens</Trans>
+                      <Trans>Add credits</Trans>
                     ) : (
                       <Trans>Subscribe</Trans>
                     )}

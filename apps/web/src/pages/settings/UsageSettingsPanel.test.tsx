@@ -225,8 +225,8 @@ it("shows the routine split only when the selection includes routine usage", asy
         [...row.querySelectorAll("td")].map((cell) => cell.textContent),
       ),
     ).toEqual([
-      ["Morning briefAlpha", "2", "300", "$0.03"],
-      ["Chats and other work", "1", "167", "$0.01"],
+      ["Morning briefAlpha", "2", "$0.03"],
+      ["Chats and other work", "1", "$0.01"],
     ]);
     await panel.choose("Bot", "Alpha");
     expect(table!.isConnected).toBe(false);
@@ -239,17 +239,18 @@ it("shows every bot's usage first, then narrows it by bot, model and date range"
   const panel = await renderPanel();
   try {
     expect(breakdown.fetch).toHaveBeenLastCalledWith({ range: "30d" });
-    expect(panel.totals()).toEqual(["3", "467", "$0.04"]);
+    expect(panel.totals()).toEqual(["3", "$0.04"]);
+    expect(panel.container.textContent).not.toContain("Tokens");
     expect(await panel.options("Bot")).toEqual(["All bots", "Alpha", "Old bot (deleted)"]);
     expect(
       [...panel.container.querySelectorAll("tbody tr")].map((row) =>
         [...row.querySelectorAll("td")].map((cell) => cell.textContent),
       ),
-    ).toEqual([["2. Unlisted model", "3", "399", "250", "1", "$0.04"]]);
+    ).toEqual([["2. Unlisted model", "3", "$0.04"]]);
 
     await panel.choose("Bot", "Alpha");
     expect(breakdown.fetch).toHaveBeenLastCalledWith({ range: "30d", botId: "bot-a" });
-    expect(panel.totals()).toEqual(["2", "400", "$0.04"]);
+    expect(panel.totals()).toEqual(["2", "$0.04"]);
 
     // The model list keeps every model, and a provider id with a colon survives the round trip.
     await panel.choose("Model", "2. Unlisted model");
@@ -319,31 +320,17 @@ it("goes back to all bots when the chosen bot has no usage in the new range", as
 it("does not show the previous selection's numbers while the next one loads", async () => {
   const panel = await renderPanel();
   try {
-    expect(panel.totals()).toEqual(["3", "467", "$0.04"]);
+    expect(panel.totals()).toEqual(["3", "$0.04"]);
     const pending = deferred<unknown>();
     breakdown.fetch.mockImplementation(() => pending.promise);
     await panel.pick("Today");
-    expect(panel.totals()).toEqual(["—", "—", "—"]);
+    expect(panel.totals()).toEqual(["—", "—"]);
     expect(panel.container.querySelector('[aria-label="Loading usage…"]')).not.toBeNull();
     // The filters stay usable from the last result.
     expect(await panel.options("Bot")).toEqual(["All bots", "Alpha", "Old bot (deleted)"]);
     await act(async () => pending.resolve(usageFor({ range: "today" })));
     await settle();
-    expect(panel.totals()).toEqual(["3", "467", "$0.04"]);
-  } finally {
-    await panel.unmount();
-  }
-});
-
-it("marks a token total that leaves out calls with no count", async () => {
-  const panel = await renderPanel();
-  try {
-    breakdown.fetch.mockImplementation(async (input: Input) => {
-      const usage = usageFor(input);
-      return { ...usage, totals: { ...usage.totals, tokensPartial: true } };
-    });
-    await panel.pick("Today");
-    expect(panel.totals()).toEqual(["3", "467+", "$0.04"]);
+    expect(panel.totals()).toEqual(["3", "$0.04"]);
   } finally {
     await panel.unmount();
   }
@@ -358,7 +345,7 @@ it("says the request failed instead of showing zero spend", async () => {
     await panel.pick("Today");
     expect(panel.chosen("Bot")).toBe("Alpha");
     expect(panel.chosen("Model")).toBe("2. Unlisted model");
-    expect(panel.totals()).toEqual(["—", "—", "—"]);
+    expect(panel.totals()).toEqual(["—", "—"]);
     expect(panel.container.textContent).toContain("Could not load usage.");
     expect(panel.container.textContent).not.toContain("No usage for this selection.");
   } finally {
@@ -408,7 +395,7 @@ it("draws every bar on one baseline and puts the dates in a separate row", async
     expect(bars.children).toHaveLength(30);
     for (const bar of bars.children) {
       expect(bar.textContent).toBe("");
-      expect(bar.getAttribute("aria-label")).toMatch(/tokens/);
+      expect(bar.getAttribute("aria-label")).toMatch(/calls/);
     }
     expect(bars.contains(axis)).toBe(false);
     expect(axis.getAttribute("aria-hidden")).toBe("true");
@@ -465,7 +452,7 @@ it("distinguishes a failed catalog read from an unlisted model", async () => {
   try {
     expect(panel.container.textContent).toContain("Model name unavailable");
     expect(panel.container.textContent).not.toContain("Unlisted model");
-    expect(panel.totals()).toEqual(["3", "467", "$0.04"]);
+    expect(panel.totals()).toEqual(["3", "$0.04"]);
   } finally {
     await panel.unmount();
   }

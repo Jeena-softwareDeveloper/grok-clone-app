@@ -152,6 +152,13 @@ function readNoteString(notes: unknown, key: string): string | undefined {
   return undefined;
 }
 
+function isMissingRazorpayRecord(error: unknown): boolean {
+  return (
+    error instanceof BillingCustomerNotFoundError ||
+    (error instanceof RazorpayRequestError && error.status === 404)
+  );
+}
+
 /** Razorpay REST API adapter behind the provider-neutral BillingProvider interface. */
 export class RazorpayBillingProvider implements BillingProvider {
   private readonly config: RazorpayBillingConfig;
@@ -476,9 +483,32 @@ export class RazorpayBillingProvider implements BillingProvider {
       listResponseSchema(orderSchema).parseAsync(await this.request("GET", "/v1/orders?count=100")),
     ]);
     const orderById = new Map(orders.items.map((order) => [order.id, order]));
+    const paymentById = new Map(payments.items.map((payment) => [payment.id, payment]));
+    for (const order of orders.items) {
+      if (readNoteString(order.notes, "customerId") !== customerId) continue;
+      try {
+        const orderPayments = listResponseSchema(paymentSchema).parse(
+          await this.request("GET", `/v1/orders/${encodeURIComponent(order.id)}/payments`),
+        );
+        for (const payment of orderPayments.items) paymentById.set(payment.id, payment);
+      } catch (error) {
+        if (isMissingRazorpayRecord(error)) continue;
+        throw error;
+      }
+    }
     const matched: BillingPaymentSnapshot[] = [];
-    for (const payment of payments.items) {
-      const order = payment.order_id ? orderById.get(payment.order_id) : undefined;
+    for (const payment of paymentById.values()) {
+      let order = payment.order_id ? orderById.get(payment.order_id) : undefined;
+      if (!order && payment.order_id) {
+        try {
+          order = orderSchema.parse(
+            await this.request("GET", `/v1/orders/${encodeURIComponent(payment.order_id)}`),
+          );
+          orderById.set(order.id, order);
+        } catch (error) {
+          if (!isMissingRazorpayRecord(error)) throw error;
+        }
+      }
       const owner =
         payment.customer_id ??
         readNoteString(payment.notes, "customerId") ??
@@ -615,7 +645,21 @@ export class RazorpayBillingProvider implements BillingProvider {
       );
       return (await this.customerForPaymentRecord(payment)) ?? null;
     } catch (error) {
-      if (error instanceof RazorpayRequestError && error.status === 404) return null;
+      if (isMissingRazorpayRecord(error)) {
+        return paymentId.startsWith("order_") ? this.customerForOrder(paymentId) : null;
+      }
+      throw error;
+    }
+  }
+
+  private async customerForOrder(orderId: string): Promise<string | null> {
+    try {
+      const order = orderSchema.parse(
+        await this.request("GET", `/v1/orders/${encodeURIComponent(orderId)}`),
+      );
+      return readNoteString(order.notes, "customerId") ?? null;
+    } catch (error) {
+      if (isMissingRazorpayRecord(error)) return null;
       throw error;
     }
   }
@@ -636,7 +680,7 @@ export class RazorpayBillingProvider implements BillingProvider {
         const customerId = readNoteString(order.notes, "customerId");
         if (customerId) return customerId;
       } catch (error) {
-        if (!(error instanceof RazorpayRequestError && error.status === 404)) throw error;
+        if (!isMissingRazorpayRecord(error)) throw error;
       }
     }
     if (!payment.invoice_id) return undefined;
@@ -658,7 +702,7 @@ export class RazorpayBillingProvider implements BillingProvider {
         readNoteString(subscription.notes, "customerId") ?? subscription.customer_id ?? undefined
       );
     } catch (error) {
-      if (error instanceof RazorpayRequestError && error.status === 404) return undefined;
+      if (isMissingRazorpayRecord(error)) return undefined;
       throw error;
     }
   }
@@ -782,7 +826,11 @@ export function parseRazorpayWebhook(
         entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
       };
       order?: {
-        entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
+        entity?: {
+          id?: string;
+          customer_id?: string;
+          notes?: Record<string, string | number | null>;
+        };
       };
     };
   };
@@ -811,6 +859,8 @@ export function parseRazorpayWebhook(
     pay?.customer_id;
   if (customerId) return { customerId };
   if (typeof pay?.id === "string" && pay.id) return { paymentId: pay.id };
+  const orderId = typeof order?.id === "string" ? order.id : undefined;
+  if (orderId) return { paymentId: orderId };
   return "ignored";
 }
 

@@ -1,24 +1,24 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
-import { Button } from "@rakazo/ui-web";
+import {
+  Button,
+  Checkbox,
+  Field,
+  FieldError,
+  FieldLabel,
+  Input,
+  OptionSelect,
+} from "@rakazo/ui-web";
 import { ArrowLeft, Check, CreditCard, Info, QrCode, Wallet } from "lucide-react";
 import { useState } from "react";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
 
 const GST_RATE = 0.18;
 
-const COUNTRIES = [
-  { value: "IN", label: "India" },
-  { value: "US", label: "United States" },
-  { value: "GB", label: "United Kingdom" },
-  { value: "SG", label: "Singapore" },
-  { value: "AE", label: "United Arab Emirates" },
-] as const;
-
 const TAX_TYPES = [
-  { value: "in_gst", label: "India (IN GST)", placeholder: "22AAAAA0000A1Z5 (optional)" },
-  { value: "eu_vat", label: "VAT ID", placeholder: "VAT number (optional)" },
-  { value: "other", label: "Tax ID", placeholder: "Tax ID (optional)" },
+  { value: "in_gst", placeholder: "22AAAAA0000A1Z5" },
+  { value: "eu_vat", placeholder: "VAT number" },
+  { value: "other", placeholder: "Tax ID" },
 ] as const;
 
 export function formatSaasPrice(minor: number, currency: string, locale = "en-US"): string {
@@ -50,10 +50,6 @@ function annualSavingsPercent(monthlyMinor: number, annualMinor: number): number
   if (yearlyMonthly <= 0 || annualMinor >= yearlyMonthly) return 0;
   return Math.round(((yearlyMonthly - annualMinor) / yearlyMonthly) * 100);
 }
-
-const inputClass =
-  "h-10 w-full rounded-lg border border-input bg-popover px-3.5 text-body text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
-const labelClass = "mb-1.5 block text-body-sm font-medium text-muted-foreground";
 
 export function PlanCheckoutStep({
   plan,
@@ -99,6 +95,9 @@ export function PlanCheckoutStep({
   const [invoiceName, setInvoiceName] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentPreference>("upi");
   const [agreed, setAgreed] = useState(true);
+  const [nameTouched, setNameTouched] = useState(false);
+  const [addressTouched, setAddressTouched] = useState(false);
+  const [countryTouched, setCountryTouched] = useState(false);
 
   const monthlyMinor = plan.monthlyPriceMinor ?? 0;
   const annualMinor = plan.annualPriceMinor ?? monthlyMinor;
@@ -116,6 +115,34 @@ export function PlanCheckoutStep({
   const selectedTaxType = TAX_TYPES.find((item) => item.value === taxType) ?? TAX_TYPES[0];
   const renewalDate = nextRenewalLabel(interval, locale);
   const formattedTotal = formatSaasPrice(activeMinor, plan.currency, locale);
+  const nameReady = fullName.trim().length > 0;
+  const addressReady = address.trim().length > 0;
+  const countryReady = country.trim().length > 0;
+  const detailsReady = nameReady && addressReady && countryReady;
+  const countries = [
+    { value: "IN", label: t`India` },
+    { value: "US", label: t`United States` },
+    { value: "GB", label: t`United Kingdom` },
+    { value: "SG", label: t`Singapore` },
+    { value: "AE", label: t`United Arab Emirates` },
+  ] as const;
+  const taxTypes = [
+    { value: "in_gst" as const, label: t`India (IN GST)` },
+    { value: "eu_vat" as const, label: t`VAT ID` },
+    { value: "other" as const, label: t`Tax ID` },
+  ];
+
+  function confirm() {
+    setNameTouched(true);
+    setAddressTouched(true);
+    setCountryTouched(true);
+    if (!detailsReady || pending || !agreed || !canManage) return;
+    onConfirm({
+      interval,
+      fullName: invoiceName.trim() || fullName.trim(),
+      paymentMethod,
+    });
+  }
 
   return (
     <div data-testid="plan-configure-checkout" className="mx-auto w-full max-w-5xl px-6 py-8">
@@ -207,109 +234,101 @@ export function PlanCheckoutStep({
             <h2 id="billing-info-heading" className="text-body font-semibold text-foreground">
               <Trans>Billing information</Trans>
             </h2>
-            <div>
-              <label htmlFor="billing-full-name" className={labelClass}>
+            <Field data-invalid={nameTouched && !nameReady ? true : undefined}>
+              <FieldLabel htmlFor="billing-full-name">
                 <Trans>Full name</Trans>
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="billing-full-name"
-                type="text"
                 autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
+                onBlur={() => setNameTouched(true)}
                 placeholder={t`Your full name`}
-                className={inputClass}
               />
-            </div>
-            <div>
-              <label htmlFor="billing-country" className={labelClass}>
+              {nameTouched && !nameReady ? (
+                <FieldError>{t`Enter your full name.`}</FieldError>
+              ) : null}
+            </Field>
+            <Field data-invalid={countryTouched && !countryReady ? true : undefined}>
+              <FieldLabel htmlFor="billing-country">
                 <Trans>Country or region</Trans>
-              </label>
-              <select
+              </FieldLabel>
+              <OptionSelect
                 id="billing-country"
                 value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                className={inputClass}
-              >
-                {COUNTRIES.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="billing-address" className={labelClass}>
+                onValueChange={(next) => {
+                  setCountry(next);
+                  setCountryTouched(true);
+                }}
+                options={countries}
+              />
+              {countryTouched && !countryReady ? (
+                <FieldError>{t`Choose a country or region.`}</FieldError>
+              ) : null}
+            </Field>
+            <Field data-invalid={addressTouched && !addressReady ? true : undefined}>
+              <FieldLabel htmlFor="billing-address">
                 <Trans>Address</Trans>
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="billing-address"
-                type="text"
                 autoComplete="street-address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
+                onBlur={() => setAddressTouched(true)}
                 placeholder={t`Street, city, postal code`}
-                className={inputClass}
               />
-            </div>
-            <div>
-              <label htmlFor="billing-business" className={labelClass}>
+              {addressTouched && !addressReady ? (
+                <FieldError>{t`Enter your address.`}</FieldError>
+              ) : null}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="billing-business">
                 <Trans>Business name</Trans>
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="billing-business"
-                type="text"
                 autoComplete="organization"
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 placeholder={t`Company (optional)`}
-                className={inputClass}
               />
-            </div>
+            </Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="billing-tax-type" className={labelClass}>
+              <Field>
+                <FieldLabel htmlFor="billing-tax-type">
                   <Trans>Tax ID type</Trans>
-                </label>
-                <select
+                </FieldLabel>
+                <OptionSelect
                   id="billing-tax-type"
                   value={taxType}
-                  onChange={(e) => setTaxType(e.target.value as typeof taxType)}
-                  className={inputClass}
-                >
-                  {TAX_TYPES.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="billing-tax-id" className={labelClass}>
+                  onValueChange={setTaxType}
+                  options={taxTypes}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="billing-tax-id">
                   <Trans>Tax ID</Trans>
-                </label>
-                <input
+                </FieldLabel>
+                <Input
                   id="billing-tax-id"
-                  type="text"
                   value={taxId}
                   onChange={(e) => setTaxId(e.target.value)}
                   placeholder={selectedTaxType.placeholder}
-                  className={inputClass}
                 />
-              </div>
+              </Field>
             </div>
-            <div>
-              <label htmlFor="billing-invoice-name" className={labelClass}>
+            <Field>
+              <FieldLabel htmlFor="billing-invoice-name">
                 <Trans>Use a different name on invoices (optional)</Trans>
-              </label>
-              <input
+              </FieldLabel>
+              <Input
                 id="billing-invoice-name"
-                type="text"
                 value={invoiceName}
                 onChange={(e) => setInvoiceName(e.target.value)}
-                className={inputClass}
               />
-            </div>
+            </Field>
           </section>
 
           <section aria-labelledby="payment-method-heading" className="space-y-3">
@@ -496,14 +515,17 @@ export function PlanCheckoutStep({
                 )}
               </div>
 
-              <label className="mt-5 flex cursor-pointer items-start gap-2.5 text-caption leading-relaxed text-muted-foreground">
-                <input
-                  type="checkbox"
+              <Field orientation="horizontal" className="mt-5">
+                <Checkbox
                   checked={agreed}
-                  onChange={(e) => setAgreed(e.target.checked)}
-                  className="mt-0.5 size-4 rounded border-border accent-primary"
+                  onCheckedChange={(next) => setAgreed(next === true)}
+                  aria-label={
+                    isSubscription
+                      ? t`Agree to recurring charges until you cancel`
+                      : t`Agree to this one-time credit pack charge`
+                  }
                 />
-                <span>
+                <FieldLabel className="text-caption font-normal leading-relaxed text-muted-foreground">
                   {isSubscription ? (
                     <Trans>
                       You agree that Jeenora Desk will charge your selected payment method in the
@@ -516,28 +538,22 @@ export function PlanCheckoutStep({
                       one-time credit pack.
                     </Trans>
                   )}
-                </span>
-              </label>
+                </FieldLabel>
+              </Field>
 
               <Button
                 type="button"
                 size="xl"
                 className="mt-5 w-full"
-                disabled={pending || !agreed || !canManage}
-                onClick={() =>
-                  onConfirm({
-                    interval,
-                    fullName: invoiceName.trim() || fullName.trim(),
-                    paymentMethod,
-                  })
-                }
+                disabled={pending || !agreed || !canManage || !detailsReady}
+                onClick={confirm}
               >
                 {pending ? (
                   <Trans>Working…</Trans>
                 ) : isSubscription ? (
                   <Trans>Subscribe</Trans>
                 ) : (
-                  <Trans>Buy tokens</Trans>
+                  <Trans>Add credits</Trans>
                 )}
               </Button>
             </>

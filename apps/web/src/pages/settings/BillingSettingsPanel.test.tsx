@@ -25,7 +25,28 @@ vi.mock("@rakazo/ui-web", () => {
     SectionHeading: Container,
     Field: Container,
     FieldLabel: Container,
+    FieldError: ({ children }: { children?: ReactNode }) => <div role="alert">{children}</div>,
     Input: (props: ComponentProps<"input">) => <input {...props} />,
+    Checkbox: (props: ComponentProps<"input">) => <input type="checkbox" {...props} />,
+    OptionSelect: ({
+      id,
+      value,
+      onValueChange,
+      options,
+    }: {
+      id?: string;
+      value: string | null;
+      onValueChange: (value: string) => void;
+      options: { value: string; label: string }[];
+    }) => (
+      <select id={id} value={value ?? ""} onChange={(event) => onValueChange(event.target.value)}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    ),
     Card: Container,
     CardContent: Container,
     CardFooter: Container,
@@ -366,7 +387,8 @@ it("shows admin plans and custom credits on hosted billing", async () => {
   expect(container.textContent).toContain("Subscribe");
   expect(container.textContent).toContain("Add credits");
   expect(container.textContent).toContain("Amount");
-  await vi.waitFor(() => expect(container.textContent).toContain("34"));
+  expect(container.textContent).not.toContain("34");
+  expect(container.textContent).not.toContain("tokens");
   expect(container.textContent).not.toContain("$20");
   expect(container.textContent).not.toContain("Manage");
   act(() => root.unmount());
@@ -433,6 +455,107 @@ it("shows the paid hosted plan and captured payment", async () => {
   expect(container.textContent).toContain("Payments");
   expect(container.textContent).toContain("Paid");
   expect(container.textContent).not.toContain("Subscribe");
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("syncs a captured hosted payment when billing opens", async () => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  const urls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (request: Request) => {
+      const url = String(request.url);
+      urls.push(url);
+      if (url.endsWith("/me") || url.includes("/me?")) {
+        return Response.json({ json: { saasMode: "hosted_only" } });
+      }
+      if (url.includes("/billing/plans")) {
+        return Response.json({
+          json: [
+            {
+              id: "pro",
+              name: "Pro",
+              kind: "subscription",
+              currency: "inr",
+              monthlyPriceMinor: 1000,
+            },
+          ],
+        });
+      }
+      return Response.json({
+        json: {
+          state: url.includes("/billing/refresh") ? "active" : "none",
+          access: true,
+          canManage: true,
+          hasCustomer: true,
+          funding: "credits",
+          hostedPlanId: url.includes("/billing/refresh") ? "pro" : undefined,
+          hostedPlanName: url.includes("/billing/refresh") ? "Pro" : undefined,
+        },
+      });
+    }),
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => {
+    root.render(panel(createSpaceRpc("space-a"), "space-a"));
+    await flush();
+  });
+  await vi.waitFor(() => expect(urls.some((url) => url.includes("/billing/refresh"))).toBe(true));
+  await vi.waitFor(() => expect(container.textContent).toContain("Active"));
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("keeps hosted checkout closed until name and address are filled", async () => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (request: Request) => {
+      const url = String(request.url);
+      if (url.endsWith("/me") || url.includes("/me?")) {
+        return Response.json({ json: { saasMode: "hosted_only" } });
+      }
+      if (url.includes("/billing/plans")) {
+        return Response.json({
+          json: [
+            {
+              id: "pro",
+              name: "Pro",
+              kind: "subscription",
+              currency: "inr",
+              monthlyPriceMinor: 1000,
+            },
+          ],
+        });
+      }
+      return Response.json({
+        json: {
+          state: "none",
+          access: true,
+          canManage: true,
+          hasCustomer: true,
+          funding: "credits",
+        },
+      });
+    }),
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => {
+    root.render(panel(createSpaceRpc("space-a"), "space-a"));
+    await flush();
+  });
+  await vi.waitFor(() => expect(container.textContent).toContain("Subscribe"));
+  await act(async () => {
+    button(container, "Subscribe").click();
+    await flush();
+  });
+  expect(container.textContent).toContain("Configure your plan");
+  expect(button(container, "Subscribe").disabled).toBe(true);
   act(() => root.unmount());
   container.remove();
 });

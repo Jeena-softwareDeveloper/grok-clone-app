@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { useTimeout } from "@rakazo/chat-ui/hooks";
 import type { Bot, BotAvatarSet, LabFeature } from "@rakazo/contracts";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   Button,
   Dialog,
@@ -55,8 +56,23 @@ import { useSettingsNavItems } from "./settings-nav";
 import { UsageSettingsPanel } from "./UsageSettingsPanel";
 import { VoiceSettingsOverlay } from "./VoiceSettingsOverlay";
 
-function HostedUsage({ panelRef }: { panelRef?: RefObject<HTMLDivElement | null> }) {
+function HostedUsage({
+  panelRef,
+  client,
+}: {
+  panelRef?: RefObject<HTMLDivElement | null>;
+  client: RpcClient;
+}) {
   const tokens = usePlatformTokens();
+  useEffect(() => {
+    if (typeof client.billing?.refresh !== "function") return;
+    void bestEffort(
+      "refresh hosted usage billing",
+      client.billing.refresh().then(() => {
+        window.dispatchEvent(new Event("focus"));
+      }),
+    );
+  }, [client]);
   return (
     <>
       {tokens ? null : <PlanUsage />}
@@ -488,7 +504,7 @@ export function SettingsOverlay({
                   {section === "usage" ? (
                     <>
                       <PlatformTokensSummary />
-                      <HostedUsage panelRef={usageRef} />
+                      <HostedUsage panelRef={usageRef} client={shellRpc} />
                     </>
                   ) : null}
                   {section === "computer" ? (

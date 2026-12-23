@@ -106,7 +106,10 @@ export function SubscriptionGate({
         // it, so a deleted or left organization is rejected rather than resolved to another one.
         tabSpaceId.current = selectedSpaceId() ?? me.spaceId;
         const client = createSpaceRpc(tabSpaceId.current);
-        const status = await loadBillingStatus(client);
+        let status = await loadBillingStatus(client);
+        if (me?.saasMode === "hosted_only" && status.canManage) {
+          status = (await bestEffort("refresh hosted billing", client.billing.refresh())) ?? status;
+        }
         if (active) {
           setSurveyBeforePayment(me.signupSurveyBeforePayment === true);
           if (capabilities.crispWebsiteId)
@@ -145,8 +148,12 @@ export function SubscriptionGate({
     if (document.visibilityState === "hidden") return;
     const read = ++latestRead.current;
     const client = createSpaceRpc(tabSpaceId.current);
-    client.billing
-      .status()
+    const readStatus = hostedOnly
+      ? bestEffort("refresh hosted billing", client.billing.refresh()).then(
+          (status) => status ?? client.billing.status(),
+        )
+      : client.billing.status();
+    readStatus
       .then((status) => {
         if (read === latestRead.current) setState(gateFor(status, client));
       })

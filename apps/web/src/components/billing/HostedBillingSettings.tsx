@@ -1,15 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BillingStatus, SaasPlanSummary } from "@rakazo/contracts";
+import type { BillingStatus, ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
 import { TOP_UP_MIN_MINOR } from "@rakazo/contracts";
 import { formatBillingAmount, formatBillingDate } from "@rakazo/i18n/billing";
 import { Button, Field, FieldLabel, Input, SectionHeading } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
 import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { SettingsCard } from "../settings/SettingsRows";
-import { formatSaasPrice } from "./PlanCheckoutStep";
+import { formatSaasPrice, PlanCheckoutStep } from "./PlanCheckoutStep";
 
 export function HostedBillingSettings({
   status,
@@ -31,6 +32,7 @@ export function HostedBillingSettings({
   const hasActiveSubscription =
     Boolean(status.hostedPlanId) || status.state === "active" || status.state === "trialing";
   const [amountMajor, setAmountMajor] = useState("3");
+  const [configuring, setConfiguring] = useState<SaasPlanSummary | null>(null);
   const amountMinor = Math.round(Number(amountMajor) * 100);
   const quoteRead = useQuery({
     queryKey: [...queries.billing.status.queryKey(), "top-up", amountMinor],
@@ -43,24 +45,40 @@ export function HostedBillingSettings({
   });
   const payments = status.recentPayments ?? [];
 
-  async function subscribe(rpc: RpcClient, plan: SaasPlanSummary) {
+  async function confirmCheckout(
+    rpc: RpcClient,
+    plan: SaasPlanSummary,
+    details: {
+      interval: ByokInterval;
+      fullName: string;
+      paymentMethod: CheckoutPaymentPreference;
+    },
+  ) {
+    if (plan.kind === "credit_pack") {
+      await openBillingCheckout(
+        await rpc.billing.startTopUpCheckout({
+          amountMinor,
+          paymentMethod: details.paymentMethod,
+        }),
+        refresh,
+        {
+          customerName: details.fullName || undefined,
+          paymentMethod: details.paymentMethod,
+        },
+      );
+      return;
+    }
     await openBillingCheckout(
       await rpc.billing.startPlanCheckout({
         planId: plan.id,
-        interval: "month",
-        paymentMethod: "all",
+        interval: details.interval,
+        paymentMethod: details.paymentMethod,
       }),
       refresh,
-    );
-  }
-
-  async function addCredits(rpc: RpcClient) {
-    await openBillingCheckout(
-      await rpc.billing.startTopUpCheckout({
-        amountMinor,
-        paymentMethod: "all",
-      }),
-      refresh,
+      {
+        customerName: details.fullName || undefined,
+        paymentMethod: details.paymentMethod,
+      },
     );
   }
 
@@ -70,6 +88,24 @@ export function HostedBillingSettings({
       (status.state === "active" || status.state === "trialing") &&
       plans.length === 1 &&
       plans[0]?.id === plan.id
+    );
+  }
+
+  if (configuring) {
+    return (
+      <PlanCheckoutStep
+        plan={configuring}
+        initialInterval="month"
+        canManage={status.canManage}
+        pending={checkout.pending}
+        onBack={() => setConfiguring(null)}
+        onConfirm={(details) =>
+          checkout.run(async (rpc) => {
+            await confirmCheckout(rpc, configuring, details);
+            setConfiguring(null);
+          })
+        }
+      />
     );
   }
 
@@ -94,7 +130,7 @@ export function HostedBillingSettings({
               <Button
                 className="mt-4"
                 disabled={checkout.pending}
-                onClick={() => checkout.run((rpc) => subscribe(rpc, plan))}
+                onClick={() => setConfiguring(plan)}
               >
                 <Trans>Subscribe</Trans>
               </Button>
@@ -119,11 +155,6 @@ export function HostedBillingSettings({
               onChange={(event) => setAmountMajor(event.target.value)}
             />
           </Field>
-          {quoteRead.data ? (
-            <p className="mt-2 text-body-sm text-muted-foreground">
-              {quoteRead.data.tokens.toLocaleString(i18n.locale)} <Trans>tokens</Trans>
-            </p>
-          ) : null}
           <Button
             className="mt-4"
             disabled={
@@ -132,7 +163,12 @@ export function HostedBillingSettings({
               quoteRead.data.tokens <= 0 ||
               !hasActiveSubscription
             }
-            onClick={() => checkout.run((rpc) => addCredits(rpc))}
+            onClick={() =>
+              setConfiguring({
+                ...creditsPlan,
+                monthlyPriceMinor: amountMinor,
+              })
+            }
           >
             <Trans>Add credits</Trans>
           </Button>

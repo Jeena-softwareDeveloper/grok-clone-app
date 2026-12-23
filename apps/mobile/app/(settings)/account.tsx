@@ -16,7 +16,7 @@ import {
   planWindowRemainingPercent,
   SUPPORT_EMAIL,
 } from "@rakazo/contracts";
-import { accountDisplay, formatCompactCount } from "@rakazo/core";
+import { accountDisplay } from "@rakazo/core";
 import { formatResetWait } from "@rakazo/i18n/billing";
 import type { Href } from "expo-router";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -180,7 +180,7 @@ export default function Account() {
     void rpc("usage/limits", { includeUnavailable: true })
       .then(setPlans)
       .catch(() => undefined);
-    void rpc("billing/status")
+    void rpc("billing/refresh")
       .then((status) => {
         setPlatformTokens(status.platformTokens);
         setPlanUsage(status.planUsage);
@@ -211,8 +211,6 @@ export default function Account() {
     style: "currency",
     currency: "USD",
   });
-  const tokenCount = (value: number | null | undefined) =>
-    value == null ? "—" : formatCompactCount(value, dateLocaleForUi(locale));
   const cost = (value: number | null | undefined) =>
     value == null
       ? undefined
@@ -224,11 +222,7 @@ export default function Account() {
       key="usage"
       accessible
       title={t`Usage`}
-      detail={
-        usage
-          ? t`${ph({ runs: count.format(usage.runs) })} runs, ${ph({ tokens: tokenCount(usage.totalTokens) })} tokens`
-          : undefined
-      }
+      detail={usage ? t`${ph({ runs: count.format(usage.runs) })} runs` : undefined}
       value={cost(usage?.costUsd)}
     />
   );
@@ -320,7 +314,7 @@ export default function Account() {
           key={`${row.provider}:${row.model}`}
           accessible
           title={row.model}
-          detail={`${row.provider}, ${t`${ph({ calls: count.format(row.modelCalls) })} calls, ${ph({ tokens: tokenCount(row.totalTokens) })} tokens`}`}
+          detail={`${row.provider}, ${t`${ph({ calls: count.format(row.modelCalls) })} calls`}`}
           value={cost(row.costUsd)}
         />
       ))}

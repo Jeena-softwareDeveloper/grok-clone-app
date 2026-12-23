@@ -59,17 +59,24 @@ export default function BillingScreen() {
   const [space] = useState(() => selectedSpaceId() ?? undefined);
   const target: SettingsTarget | undefined = space ? { scope: "space", spaceId: space } : undefined;
   // What is offered here depends on the status as it is now, so each visit reads it afresh.
-  const statusRead = formRead(rpcQuery("billing/status", undefined, space));
-  const statusQuery = useScreenQuery(statusRead);
-  const status = (statusQuery.isFetchedAfterMount && statusQuery.data) || null;
   const me = useScreenQuery(formRead(rpcQuery("me"))).data;
   const hostedOnly = me?.saasMode !== "byok";
+  const statusRead = formRead(
+    rpcQuery(
+      me?.saasMode === "hosted_only" ? "billing/refresh" : "billing/status",
+      undefined,
+      space,
+    ),
+  );
+  const statusQuery = useScreenQuery(statusRead);
+  const status = (statusQuery.isFetchedAfterMount && statusQuery.data) || null;
   const topUpMinor = Math.round(Number(topUpAmount) * 100);
   const topUpQuote = useScreenQuery(
     rpcQuery("billing/quoteTopUp", { amountMinor: topUpMinor > 0 ? topUpMinor : 100 }, space),
     { enabled: hostedOnly && Number.isInteger(topUpMinor) && topUpMinor >= 100 },
   );
-  const topUpTokens = topUpQuote.data?.tokens ?? null;
+  const topUpReady =
+    Number.isInteger(topUpMinor) && topUpMinor >= 100 && (topUpQuote.data?.tokens ?? 0) > 0;
   const hostedPlans = useScreenQuery(rpcQuery("billing/plans", undefined, space), {
     enabled: hostedOnly,
   });
@@ -549,14 +556,9 @@ export default function BillingScreen() {
               placeholder={t`Amount`}
               accessibilityLabel={t`Amount`}
             />
-            {topUpTokens !== null ? (
-              <SettingsRow title={t`Tokens`} value={String(topUpTokens)} />
-            ) : null}
             <SettingsRow
               title={t`Add credits`}
-              disabled={
-                pending || topUpTokens === null || topUpTokens <= 0 || !hasActiveSubscription
-              }
+              disabled={pending || !topUpReady || !hasActiveSubscription}
               onPress={() =>
                 action(async (send) => {
                   const amountMinor = Math.round(Number(topUpAmount) * 100);

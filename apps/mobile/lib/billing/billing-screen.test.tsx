@@ -258,6 +258,30 @@ it("shows hosted plans actions and custom credits without the Razorpay portal", 
           monthUsedPercent: 0,
         },
       };
+    if (method === "billing/refresh")
+      return {
+        ...status,
+        hostedPlanId: "pro",
+        hostedPlanName: "Pro",
+        recentPayments: [
+          {
+            id: "pay-1",
+            createdAt: "2026-12-20T00:00:00.000Z",
+            amountMinor: 1000,
+            currency: "inr",
+            status: "captured",
+            planName: "Pro",
+          },
+        ],
+        platformTokens: {
+          remainingTokens: 100,
+          usedTokens: 0,
+          grantedTokens: 100,
+          usedByService: { llm: 0, computer: 0, voice: 0, media: 0 },
+          weekUsedPercent: 0,
+          monthUsedPercent: 0,
+        },
+      };
     if (method === "billing/quoteTopUp") return { amountMinor: 300, currency: "inr", tokens: 34 };
     if (method === "billing/plans")
       return [
@@ -276,8 +300,10 @@ it("shows hosted plans actions and custom credits without the Razorpay portal", 
   await vi.waitFor(() => expect(container.textContent).toContain("Add credits"));
   expect(container.textContent).toContain("Weekly");
   expect(container.textContent).toContain("100% left");
-  expect(container.textContent).toContain("34");
+  expect(container.textContent).not.toContain("34");
+  expect(container.textContent).not.toContain("Tokens");
   expect(container.textContent).toContain("Pro");
+  expect(sent("billing/refresh").length).toBeGreaterThan(0);
   expect(container.textContent).toContain("₹10");
   expect(container.textContent).not.toContain("Manage billing");
   expect(container.textContent).not.toContain("Available credits");

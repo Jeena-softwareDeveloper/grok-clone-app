@@ -362,7 +362,7 @@ export default function Paywall() {
       color: botColors[0],
     },
   ];
-  const cta = activeSaasPlan?.kind === "credit_pack" ? t`Buy tokens` : t`Subscribe`;
+  const cta = activeSaasPlan?.kind === "credit_pack" ? t`Add credits` : t`Subscribe`;
   const activePlanMinor = activeSaasPlan
     ? activeInterval === "year" && activeSaasPlan.annualPriceMinor !== null
       ? activeSaasPlan.annualPriceMinor

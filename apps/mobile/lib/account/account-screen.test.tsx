@@ -313,7 +313,7 @@ vi.mock("../api/api", async (importOriginal) => ({
               ? account.messaging
               : method === "usage/limits"
                 ? account.plans
-                : method === "billing/status"
+                : method === "billing/status" || method === "billing/refresh"
                   ? account.billing
                   : {},
   ),

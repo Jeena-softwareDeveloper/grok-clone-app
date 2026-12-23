@@ -198,13 +198,9 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
         </Field>
       </div>
 
-      <dl className="grid grid-cols-3 gap-3">
+      <dl className="grid grid-cols-2 gap-3">
         {[
           { label: t`Runs`, value: number(totals?.runs) },
-          {
-            label: t`Tokens`,
-            value: `${number(totals?.totalTokens)}${totals?.tokensPartial ? "+" : ""}`,
-          },
           { label: t`Cost`, value: cost(totals?.costUsd) },
         ].map((stat) => (
           <SettingsCard key={stat.label} className="py-3">
@@ -223,7 +219,7 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
           </SectionHeading>
           <div data-testid="usage-bars" className="flex h-24 items-end gap-1">
             {usageHistoryBars(overTime).map((point) => {
-              const label = t`${dayLabel(point.date)}: ${number(point.totalTokens)} tokens, ${cost(point.costUsd)}`;
+              const label = t`${dayLabel(point.date)}: ${number(point.modelCalls)} calls, ${cost(point.costUsd)}`;
               return (
                 <Tooltip key={point.date}>
                   <TooltipTrigger
@@ -273,15 +269,6 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
                   <Trans>Calls</Trans>
                 </TableHead>
                 <TableHead className="text-right text-muted-foreground">
-                  <Trans>Input</Trans>
-                </TableHead>
-                <TableHead className="text-right text-muted-foreground">
-                  <Trans>Cached</Trans>
-                </TableHead>
-                <TableHead className="text-right text-muted-foreground">
-                  <Trans>Output</Trans>
-                </TableHead>
-                <TableHead className="text-right text-muted-foreground">
                   <Trans>Cost</Trans>
                 </TableHead>
               </TableRow>
@@ -302,15 +289,6 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {number(row.modelCalls)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {number(row.inputTokens)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {number(row.cachedTokens)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {number(row.outputTokens)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{cost(row.costUsd)}</TableCell>
                   </TableRow>
@@ -343,9 +321,6 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
                   <Trans>Runs</Trans>
                 </TableHead>
                 <TableHead className="text-right text-muted-foreground">
-                  <Trans>Tokens</Trans>
-                </TableHead>
-                <TableHead className="text-right text-muted-foreground">
                   <Trans>Cost</Trans>
                 </TableHead>
               </TableRow>
@@ -362,9 +337,6 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
                     ) : null}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{number(row.runs)}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {number(row.totalTokens)}
-                  </TableCell>
                   <TableCell className="text-right tabular-nums">{cost(row.costUsd)}</TableCell>
                 </TableRow>
               ))}

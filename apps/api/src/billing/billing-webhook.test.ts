@@ -81,6 +81,15 @@ describe("billing webhook", () => {
     expect(sync).toHaveBeenCalledWith("cus_1");
   });
 
+  it("syncs a captured payment whose order notes name the customer", async () => {
+    const { app, sync } = mount(() => ({ paymentId: "pay_1" }), {
+      customerForPayment: async (paymentId) => (paymentId === "pay_1" ? "cust_rzp_1" : null),
+    });
+    const res = await app.request(BILLING_WEBHOOK_PATH, post("{}"));
+    expect(res.status).toBe(200);
+    expect(sync).toHaveBeenCalledWith("cust_rzp_1");
+  });
+
   it("syncs and reconciles the customer a payment event's payment belongs to", async () => {
     const { app, sync, reportPartnerSales } = mount(() => ({ paymentId: "ch_1" }), {
       customerForPayment: async (paymentId) => (paymentId === "ch_1" ? "cus_1" : null),

@@ -43,6 +43,30 @@ vi.mock("@rakazo/ui-web", () => {
   const Container = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
     Button,
+    Field: Container,
+    FieldLabel: Container,
+    FieldError: ({ children }: { children?: ReactNode }) => <div role="alert">{children}</div>,
+    Input: (props: ComponentProps<"input">) => <input {...props} />,
+    Checkbox: (props: ComponentProps<"input">) => <input type="checkbox" {...props} />,
+    OptionSelect: ({
+      id,
+      value,
+      onValueChange,
+      options,
+    }: {
+      id?: string;
+      value: string | null;
+      onValueChange: (value: string) => void;
+      options: { value: string; label: string }[];
+    }) => (
+      <select id={id} value={value ?? ""} onChange={(event) => onValueChange(event.target.value)}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    ),
     toast: { error: vi.fn() },
     SectionHeading: ({ children }: { children?: ReactNode }) => <h2>{children}</h2>,
     Card: Container,
@@ -153,6 +177,16 @@ it("sends the admin plan choice to the space whose prices it shows", async () =>
     await flush();
   });
   expect(page.container.textContent).toContain("Configure your plan");
+  for (const [id, value] of [
+    ["billing-full-name", "Jamie"],
+    ["billing-address", "1 Main Street"],
+  ] as const) {
+    const input = page.container.querySelector<HTMLInputElement>(`#${id}`);
+    if (!input) throw new Error(`Missing ${id}`);
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   const confirm = [...page.container.querySelectorAll("button")].find(
     (button) => button.textContent === "Subscribe",
   );
@@ -258,6 +292,16 @@ it("shows the admin plan and checks out that plan", async () => {
     pickPlan?.click();
     await flush();
   });
+  for (const [id, value] of [
+    ["billing-full-name", "Jamie"],
+    ["billing-address", "1 Main Street"],
+  ] as const) {
+    const input = container.querySelector<HTMLInputElement>(`#${id}`);
+    if (!input) throw new Error(`Missing ${id}`);
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   const confirmBtn = [...container.querySelectorAll("button")].find((btn) =>
     btn.textContent?.includes("Subscribe"),
   );

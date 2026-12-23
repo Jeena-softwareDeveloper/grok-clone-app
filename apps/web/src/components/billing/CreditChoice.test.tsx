@@ -47,6 +47,30 @@ vi.mock("@rakazo/ui-web", () => {
     toast: { error: vi.fn() },
     SectionHeading: ({ children }: { children?: ReactNode }) => <h2>{children}</h2>,
     Button,
+    Field: Container,
+    FieldLabel: Container,
+    FieldError: ({ children }: { children?: ReactNode }) => <div role="alert">{children}</div>,
+    Input: (props: ComponentProps<"input">) => <input {...props} />,
+    Checkbox: (props: ComponentProps<"input">) => <input type="checkbox" {...props} />,
+    OptionSelect: ({
+      id,
+      value,
+      onValueChange,
+      options,
+    }: {
+      id?: string;
+      value: string | null;
+      onValueChange: (value: string) => void;
+      options: { value: string; label: string }[];
+    }) => (
+      <select id={id} value={value ?? ""} onChange={(event) => onValueChange(event.target.value)}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    ),
     Skeleton: (props: ComponentProps<"div">) => <div {...props} />,
     Card: Container,
     CardContent: Container,
@@ -132,6 +156,19 @@ async function settle(action: () => void) {
   });
 }
 
+function fillCheckout(container: HTMLElement) {
+  for (const [id, value] of [
+    ["billing-full-name", "Jamie"],
+    ["billing-address", "1 Main Street"],
+  ] as const) {
+    const input = container.querySelector<HTMLInputElement>(`#${id}`);
+    if (!input) throw new Error(`Missing ${id}`);
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+
 beforeEach(() => {
   vi.stubGlobal("location", { assign });
   billing.plans.mockResolvedValue([adminPlan]);
@@ -155,6 +192,7 @@ it("re-enables the admin plan choice after the payment page opens outside", asyn
   await settle(() => pickPlan?.click());
   expect(container.textContent).toContain("Configure your plan");
   expect(container.textContent).toContain("Total due today");
+  fillCheckout(container);
 
   const confirm = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
@@ -284,6 +322,7 @@ it("opens hosted checkout on the same page with UPI config", async () => {
   );
   expect(pickPlan).toBeDefined();
   await settle(() => pickPlan?.click());
+  fillCheckout(container);
   const confirm = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
   );
@@ -328,6 +367,7 @@ it("renders direct UPI QR on the same page without opening the Razorpay popup", 
     (button) => button.textContent === "Subscribe",
   );
   await settle(() => pickPlan?.click());
+  fillCheckout(container);
 
   const confirm = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
@@ -375,6 +415,7 @@ it("refreshes billing when checkout closes after the order is already paid", asy
     (button) => button.textContent === "Subscribe",
   );
   await settle(() => pickPlan?.click());
+  fillCheckout(container);
   const confirm = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
   );

@@ -1,7 +1,9 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { billingDateLabel, formatBillingPrice } from "@rakazo/i18n/billing";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import { Button, SectionHeading, Skeleton } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { HostedBillingSettings } from "../../components/billing/HostedBillingSettings";
 import { ModelCreditsSettings } from "../../components/billing/ModelCredits";
 import { Notice } from "../../components/Notice";
@@ -23,6 +25,20 @@ export function BillingSettingsPanel({ client }: { client: RpcClient }) {
   const meRead = useQuery(queries.me.queryOptions());
   const hostedOnly = meRead.data?.saasMode === "hosted_only";
   const mePending = !meRead.data && !meRead.isError;
+  const refreshHosted = async () => {
+    const next =
+      hostedOnly && status?.canManage !== false
+        ? await client.billing.refresh()
+        : await statusRead.refetch({ throwOnError: true }).then((result) => result.data);
+    if (next) queryClient.setQueryData(queries.billing.status.queryKey(), next);
+    await queryClient.invalidateQueries({
+      queryKey: queries.billing.computerUsage.queryKey(),
+    });
+  };
+  useEffect(() => {
+    if (!hostedOnly || status?.canManage === false) return;
+    void bestEffort("refresh hosted billing", refreshHosted());
+  }, [hostedOnly, status?.canManage, client]);
   const error = statusRead.isError && !status;
   // Desktop opens the URL in the system browser and this page stays, so the button comes back.
   const portal = useSave({
@@ -51,18 +67,7 @@ export function BillingSettingsPanel({ client }: { client: RpcClient }) {
   if (status && mePending) return <Skeleton className="h-5 w-24" />;
 
   if (hostedOnly && status)
-    return (
-      <HostedBillingSettings
-        status={status}
-        client={client}
-        refresh={async () => {
-          await statusRead.refetch({ throwOnError: true });
-          await queryClient.invalidateQueries({
-            queryKey: queries.billing.computerUsage.queryKey(),
-          });
-        }}
-      />
-    );
+    return <HostedBillingSettings status={status} client={client} refresh={refreshHosted} />;
 
   if (status?.funding !== undefined)
     return (
