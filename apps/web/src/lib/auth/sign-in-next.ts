@@ -50,6 +50,7 @@ export function signInNext(next: string | null): string | null {
     next === "/admin/plans" ||
     next === "/admin/refunds" ||
     next === "/admin/credentials" ||
+    next === "/admin/usage" ||
     next === "/admin/settings" ||
     next === "/admin/plugins" ||
     next === "/admin/templates" ||

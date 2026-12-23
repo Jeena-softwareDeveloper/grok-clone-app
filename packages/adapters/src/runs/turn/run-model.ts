@@ -433,6 +433,7 @@ async function resolveModelKeyMaterial(
   cliConnection?: true;
   billing?: ModelBilling;
   redact: string[];
+  deploymentCredentialId?: string;
 }> {
   if (credential) {
     if (canonicalPiProviderId(credential.provider) !== canonicalPiProviderId(provider))
@@ -576,6 +577,7 @@ async function resolveModelKeyMaterial(
     registerSecrets?.(pooled.redact);
     return {
       apiKey: pooled.apiKey,
+      deploymentCredentialId: pooled.id,
       ...(callObserver ? { callObserver } : {}),
       redact: pooled.redact,
     };
@@ -600,6 +602,9 @@ export function resolvedModelRunFields(
 ): Omit<AgentRunRequest["model"], "provider" | "id"> {
   return {
     connectionId: resolved.connectionId,
+    ...(resolved.deploymentCredentialId
+      ? { deploymentCredentialId: resolved.deploymentCredentialId }
+      : {}),
     billing: resolved.billing,
     apiKey: resolved.oauth ? undefined : resolved.apiKey,
     callObserver: resolved.callObserver,

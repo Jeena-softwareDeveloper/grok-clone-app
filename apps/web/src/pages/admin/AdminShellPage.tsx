@@ -16,6 +16,7 @@ import {
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import {
+  ChartColumn,
   CreditCard,
   KeyRound,
   LayoutDashboard,
@@ -93,6 +94,7 @@ const ROUTE_PRELOAD: Record<string, () => Promise<unknown>> = {
   "/admin/plans": () => import("./AdminPlansPage"),
   "/admin/refunds": () => import("./AdminRefundsPage"),
   "/admin/credentials": () => import("./AdminCredentialsPage"),
+  "/admin/usage": () => import("./AdminUsagePage"),
   "/admin/settings": () => import("./AdminConfigPage"),
 };
 
@@ -111,6 +113,7 @@ function AdminSidebar({ signingOut, onSignOut }: { signingOut: boolean; onSignOu
     { to: "/admin/plans", label: t`Plans`, Icon: Package },
     { to: "/admin/refunds", label: t`Payments`, Icon: CreditCard },
     { to: "/admin/credentials", label: t`Credentials`, Icon: KeyRound },
+    { to: "/admin/usage", label: t`Usage`, Icon: ChartColumn },
     { to: "/admin/settings", label: t`Settings`, Icon: Settings },
   ];
 

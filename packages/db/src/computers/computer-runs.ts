@@ -1,4 +1,5 @@
 import { getLogger } from "@rakazo/logging";
+import { runAsSystem } from "../database/row-security.js";
 import type { PrismaClient } from "../generated/prisma/client.js";
 
 /**
@@ -25,7 +26,47 @@ type ComputerRunEnd =
   | "deleted"
   | "reconciled";
 
-type RunsClient = Pick<PrismaClient, "computerRun" | "$executeRaw">;
+type RunsClient = Pick<PrismaClient, "computerRun" | "$executeRaw"> &
+  Partial<Pick<PrismaClient, "deploymentCredential" | "deploymentSettings" | "$queryRaw">>;
+
+/**
+ * The saved sandbox key a new computer run uses, or null when the run is on the owner's own
+ * connection, deployment settings, or an environment key.
+ */
+export async function pooledSandboxCredentialId(
+  prisma: Partial<Pick<PrismaClient, "deploymentCredential" | "deploymentSettings">>,
+  kind: string,
+  ownConnection = false,
+): Promise<string | null> {
+  if (ownConnection || kind === "desktop" || kind === "host" || kind === "local") return null;
+  const credentials = prisma.deploymentCredential;
+  if (!credentials) return null;
+  return runAsSystem("read pooled sandbox credential for a computer run", async () => {
+    if (typeof prisma.deploymentSettings?.findUnique === "function") {
+      const settings = await prisma.deploymentSettings.findUnique({
+        where: { id: "default" },
+        select: { computerProvider: true, computerProviderCipher: true },
+      });
+      if (
+        settings?.computerProviderCipher &&
+        settings.computerProvider &&
+        settings.computerProvider !== "default"
+      )
+        return null;
+    }
+    const rows = await credentials.findMany({
+      where: { category: "sandbox", enabled: true },
+      orderBy: [{ isDefault: "desc" }, { priority: "asc" }, { createdAt: "asc" }],
+      select: { id: true, provider: true, isDefault: true },
+    });
+    const match =
+      rows.find((row) => row.isDefault) ?? rows.find((row) => row.provider === kind) ?? rows[0];
+    if (!match) return null;
+    if (match.provider === kind || rows.every((row) => row.provider === match.provider))
+      return match.id;
+    return rows.find((row) => row.provider === kind)?.id ?? null;
+  });
+}
 
 /**
  * Records the run that began at the computer's `runningSince`, and closes an earlier run whose
@@ -43,6 +84,7 @@ export async function recordComputerRunStart(
     runningSize?: string | null;
     runningSizeSince?: Date | null;
     ownConnection?: boolean;
+    deploymentCredentialId?: string | null;
   },
   startedAt: Date,
   previousEnd: ComputerRunEnd = "reconciled",
@@ -50,6 +92,9 @@ export async function recordComputerRunStart(
   // Host computers run on the user's own machine, and Electron, not Rakazo, sees them stop.
   if (computer.kind === "desktop") return;
   try {
+    const deploymentCredentialId =
+      computer.deploymentCredentialId ??
+      (await pooledSandboxCredentialId(prisma, computer.kind, computer.ownConnection ?? false));
     await prisma.$executeRaw`
       UPDATE "computer_runs"
       SET "endedAt" = COALESCE("lastSeenAt", ${startedAt}::timestamp(3)), "endReason" = ${previousEnd}
@@ -64,6 +109,7 @@ export async function recordComputerRunStart(
           kind: computer.kind,
           providerRef: computer.providerRef,
           ownConnection: computer.ownConnection ?? false,
+          deploymentCredentialId,
           ...(computer.runningSizeSince?.getTime() === startedAt.getTime() && {
             size: computer.runningSize,
           }),
@@ -152,7 +198,8 @@ export async function recordComputerRunEnd(
  * usage write, and paths that stop a computer without recording it.
  */
 export async function reconcileComputerRuns(
-  prisma: Pick<PrismaClient, "$executeRaw">,
+  prisma: Pick<PrismaClient, "$executeRaw"> &
+    Partial<Pick<PrismaClient, "deploymentCredential" | "deploymentSettings" | "$queryRaw">>,
   now = new Date(),
 ): Promise<void> {
   await prisma.$executeRaw`
@@ -194,17 +241,51 @@ export async function reconcileComputerRuns(
       )`;
   // A booting computer may still carry the start of its previous stretch, so only rows that
   // finished starting count. The start is the one time it was seen; this pass reads only the row. Host computers are never recorded (see recordComputerRunStart).
-  await prisma.$executeRaw`
-    INSERT INTO "computer_runs" ("id", "computerId", "spaceId", "userId", "kind", "providerRef", "ownConnection", "startedAt", "lastSeenAt", "size")
-    SELECT gen_random_uuid()::text, c."id", c."spaceId", c."userId", c."kind", c."providerRef", c."ownConnection", c."runningSince", c."runningSince",
-      CASE WHEN c."runningSizeSince" = c."runningSince" THEN c."runningSize" END
-    FROM "computers" AS c
-    WHERE c."state" IN ('running', 'suspending')
-      AND c."runningSince" IS NOT NULL
-      AND c."kind" <> 'desktop'
-      AND NOT EXISTS (
-        SELECT 1 FROM "computer_runs" AS r
-        WHERE r."computerId" = c."id" AND r."startedAt" = c."runningSince"
-      )
-    ON CONFLICT ("computerId", "startedAt") DO NOTHING`;
+  const inserted =
+    typeof prisma.$queryRaw === "function"
+      ? await prisma.$queryRaw<Array<{ id: string; kind: string; ownConnection: boolean }>>`
+          INSERT INTO "computer_runs" ("id", "computerId", "spaceId", "userId", "kind", "providerRef", "ownConnection", "startedAt", "lastSeenAt", "size")
+          SELECT gen_random_uuid()::text, c."id", c."spaceId", c."userId", c."kind", c."providerRef", c."ownConnection", c."runningSince", c."runningSince",
+            CASE WHEN c."runningSizeSince" = c."runningSince" THEN c."runningSize" END
+          FROM "computers" AS c
+          WHERE c."state" IN ('running', 'suspending')
+            AND c."runningSince" IS NOT NULL
+            AND c."kind" <> 'desktop'
+            AND NOT EXISTS (
+              SELECT 1 FROM "computer_runs" AS r
+              WHERE r."computerId" = c."id" AND r."startedAt" = c."runningSince"
+            )
+          ON CONFLICT ("computerId", "startedAt") DO NOTHING
+          RETURNING "id", "kind", "ownConnection"`
+      : [];
+  if (inserted.length === 0) {
+    if (typeof prisma.$queryRaw !== "function") {
+      await prisma.$executeRaw`
+        INSERT INTO "computer_runs" ("id", "computerId", "spaceId", "userId", "kind", "providerRef", "ownConnection", "startedAt", "lastSeenAt", "size")
+        SELECT gen_random_uuid()::text, c."id", c."spaceId", c."userId", c."kind", c."providerRef", c."ownConnection", c."runningSince", c."runningSince",
+          CASE WHEN c."runningSizeSince" = c."runningSince" THEN c."runningSize" END
+        FROM "computers" AS c
+        WHERE c."state" IN ('running', 'suspending')
+          AND c."runningSince" IS NOT NULL
+          AND c."kind" <> 'desktop'
+          AND NOT EXISTS (
+            SELECT 1 FROM "computer_runs" AS r
+            WHERE r."computerId" = c."id" AND r."startedAt" = c."runningSince"
+          )
+        ON CONFLICT ("computerId", "startedAt") DO NOTHING`;
+    }
+    return;
+  }
+  for (const row of inserted) {
+    const deploymentCredentialId = await pooledSandboxCredentialId(
+      prisma,
+      row.kind,
+      row.ownConnection,
+    );
+    if (!deploymentCredentialId) continue;
+    await prisma.$executeRaw`
+      UPDATE "computer_runs"
+      SET "deploymentCredentialId" = ${deploymentCredentialId}
+      WHERE "id" = ${row.id} AND "deploymentCredentialId" IS NULL`;
+  }
 }

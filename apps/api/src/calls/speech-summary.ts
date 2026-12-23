@@ -53,11 +53,18 @@ export function createSpeechSummarizer(deps: {
     const scope = { userId: actor.userId, spaceId: actor.spaceId, botId };
     const id = `speech-summary:${randomUUID()}`;
     // Usage kinds are a fixed set; an auxiliary call like this one counts as setup.
+    let deploymentCredentialId: string | undefined;
     const record = async (event: UsageEvent) => {
-      await recordUsage(deps.prisma, event, { ...scope, operationId: id, operationKind: "setup" });
+      await recordUsage(deps.prisma, event, {
+        ...scope,
+        operationId: id,
+        operationKind: "setup",
+        deploymentCredentialId,
+      });
     };
     try {
       const model = await deps.resolveModel(scope);
+      deploymentCredentialId = model.deploymentCredentialId;
       // "scripted" means no model is configured; it would echo canned text.
       if (!deps.runtime.describe().capabilities.compaction || model.provider === "scripted") {
         return null;

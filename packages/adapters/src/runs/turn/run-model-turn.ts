@@ -51,6 +51,7 @@ export async function runModelTurn(
   const { activeModel } = turn.fallbacks;
   const { ctx } = turn;
   const { state } = turn.ctx;
+  state.deploymentCredentialId = resolved.deploymentCredentialId;
   // Shutdown must not finalize the attempt. The finally block queues the run
   // when this worker still owns it.
   const interruptedByShutdown = async () => {
@@ -199,6 +200,7 @@ function modelTurnRequest(
         runId,
         parentRunId: runId,
         operationId: runId,
+        deploymentCredentialId: turn.model.resolved.deploymentCredentialId,
       });
     },
     prompt: turnData ? `${prompt}\n\n${turnData}` : prompt,

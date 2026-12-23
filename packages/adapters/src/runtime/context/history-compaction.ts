@@ -449,6 +449,7 @@ export async function compactHistory(
           botId,
           operationId: `compact:${threadId}:${fromSeqExclusive}`,
           operationKind: "compaction",
+          deploymentCredentialId: model.deploymentCredentialId,
         });
       },
       prompt,
@@ -475,6 +476,7 @@ export async function compactHistory(
         botId,
         operationId: `compact:${threadId}:${fromSeqExclusive}`,
         operationKind: "compaction",
+        deploymentCredentialId: model.deploymentCredentialId,
       });
     }
     if (event.type === "text" && /^(?:I hit a problem:|Unknown model )/i.test(event.text.trim())) {

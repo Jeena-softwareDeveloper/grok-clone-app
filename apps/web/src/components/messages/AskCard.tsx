@@ -620,11 +620,6 @@ function PromptAskCard({
               {block.expired ? t`Expired` : answered ? t`Answered` : t`Dismissed`}
             </span>
           ) : null}
-          {!optionsClosed && canAnswer ? (
-            <p className="pt-1 text-caption text-muted-foreground">
-              <Trans>Select an option or type in the message bar below.</Trans>
-            </p>
-          ) : null}
         </div>
       ) : typedAnswer ? (
         answerIsSeparate ? null : (

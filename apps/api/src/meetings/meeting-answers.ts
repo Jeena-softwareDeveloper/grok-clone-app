@@ -120,6 +120,7 @@ export function createMeetingAnswers(deps: MeetingAnswerDeps) {
           ...scope,
           operationId: id,
           operationKind: "answer",
+          deploymentCredentialId: model.deploymentCredentialId,
         });
       };
       for await (const event of deps.runtime.run(

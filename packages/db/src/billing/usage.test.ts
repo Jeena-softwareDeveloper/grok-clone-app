@@ -25,7 +25,12 @@ describe("usage ledger", () => {
         inputTokens: 10,
         outputTokens: 2,
       },
-      { spaceId: "space-fixture", userId: "user-fixture", runId: "deleted-run" },
+      {
+        spaceId: "space-fixture",
+        userId: "user-fixture",
+        runId: "deleted-run",
+        deploymentCredentialId: "cred-fixture",
+      },
     );
     expect(createMany).toHaveBeenCalledTimes(1);
     expect(createMany.mock.calls[0]?.[0]).toMatchObject({
@@ -34,6 +39,7 @@ describe("usage ledger", () => {
           runId: "deleted-run",
           parentRunId: "deleted-run",
           inputTokens: 10,
+          deploymentCredentialId: "cred-fixture",
         }),
       ],
     });

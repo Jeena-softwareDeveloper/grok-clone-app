@@ -4,7 +4,7 @@ import { AdminCustomerTokenUsageSchema } from "../billing/platform-tokens.js";
 import { ComputerSizeSchema } from "../computers/computer.js";
 import { Id } from "../ids.js";
 
-const CredentialCategorySchema = z.enum([
+export const CredentialCategorySchema = z.enum([
   "ai_model",
   "billing",
   "sandbox",
@@ -291,3 +291,34 @@ export const AdminCustomerSetPlanInputSchema = z.object({
   bonusCreditCents: z.number().int().min(0).max(10_000_000).default(0),
 });
 export type AdminCustomerSetPlanInput = z.infer<typeof AdminCustomerSetPlanInputSchema>;
+
+export const AdminUsageRangeSchema = z.enum(["today", "7d", "30d", "all"]);
+export type AdminUsageRange = z.infer<typeof AdminUsageRangeSchema>;
+
+export const AdminUsageRowSchema = z.object({
+  credentialId: z.string().nullable(),
+  category: CredentialCategorySchema,
+  provider: z.string(),
+  label: z.string(),
+  keyHint: z.string().nullable(),
+  enabled: z.boolean(),
+  unassigned: z.boolean(),
+  modelCalls: z.number().int().nonnegative(),
+  inputTokens: z.number().nonnegative(),
+  outputTokens: z.number().nonnegative(),
+  totalTokens: z.number().nonnegative(),
+  computerSeconds: z.number().nonnegative(),
+  speechUnits: z.number().nonnegative(),
+  mediaGenerations: z.number().int().nonnegative(),
+  platformTokens: z.number().nonnegative(),
+});
+export type AdminUsageRow = z.infer<typeof AdminUsageRowSchema>;
+
+export const AdminUsageSummarySchema = z.object({
+  range: AdminUsageRangeSchema,
+  modelTokens: z.number().nonnegative(),
+  computerSeconds: z.number().nonnegative(),
+  platformTokens: z.number().nonnegative(),
+  rows: z.array(AdminUsageRowSchema),
+});
+export type AdminUsageSummary = z.infer<typeof AdminUsageSummarySchema>;

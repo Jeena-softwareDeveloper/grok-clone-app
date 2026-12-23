@@ -110,13 +110,10 @@ export function useThreadRows({
   pinnedIds,
   botId,
   groupId,
-  inGroup,
   readOnly,
   onCall,
   displayName,
   mentionBots,
-  currentBot,
-  currentBotStatus,
   userBubble,
   columnWidth,
   readSeq,
@@ -131,13 +128,10 @@ export function useThreadRows({
   pinnedIds?: ReadonlySet<string>;
   botId?: string;
   groupId?: string;
-  inGroup: boolean;
   readOnly: boolean;
   onCall: boolean;
   displayName?: string;
   mentionBots: MobileBot[];
-  currentBot?: MobileBot;
-  currentBotStatus?: string;
   userBubble?: UserBubble;
   columnWidth: number;
   /** What the user had read up to when this visit began. */
@@ -222,18 +216,6 @@ export function useThreadRows({
         { you: t`You`, bot: t`Bot` },
       );
       const messageReactions = reactionView.reactions.get(message.id);
-      const activityBotId =
-        !inGroup && message.role === "bot" && message.id.startsWith("progress:")
-          ? (message.botId ?? botId)
-          : undefined;
-      const activityBot = activityBotId
-        ? (snap?.members?.find((member) => member.botId === activityBotId) ??
-          (currentBot?.id === activityBotId ? currentBot : undefined))
-        : undefined;
-      const activityStatus = activityBotId
-        ? (snap?.activeRuns?.find((run) => run.botId === activityBotId)?.status ??
-          (snap?.run?.botId === activityBotId ? snap.run.status : currentBotStatus))
-        : undefined;
       return (
         <MessageRow
           key={message.id}
@@ -272,12 +254,7 @@ export function useThreadRows({
           messageReactions={messageReactions}
           mentions={reactionView.mentions.get(message.id)}
           peerExchange={exchanges.lines.get(message.id)}
-          activityBotId={activityBotId}
-          activityColor={activityBot?.color}
-          activityAvatarSet={activityBot?.avatarSet}
-          activityStatus={activityStatus}
           userBubble={userBubble}
-          inGroup={inGroup}
           columnWidth={columnWidth}
           enableJump={options?.enableJump ?? false}
           index={options?.index ?? 0}
@@ -299,11 +276,8 @@ export function useThreadRows({
       reactionView.reactions,
       reactionView.mentions,
       exchanges.lines,
-      inGroup,
       botId,
       groupId,
-      currentBot,
-      currentBotStatus,
       userBubble,
       rowActions,
       readOnly,
@@ -401,11 +375,8 @@ export function useThreadRows({
       reactions: reactionView.reactions,
       mentions: reactionView.mentions,
       exchangeLines: exchanges.lines,
-      inGroup,
       botId,
       groupId,
-      currentBot,
-      currentBotStatus,
       userBubble,
       rowActions,
       readOnly,
@@ -434,11 +405,8 @@ export function useThreadRows({
       reactionView.reactions,
       reactionView.mentions,
       exchanges.lines,
-      inGroup,
       botId,
       groupId,
-      currentBot,
-      currentBotStatus,
       userBubble,
       rowActions,
       readOnly,

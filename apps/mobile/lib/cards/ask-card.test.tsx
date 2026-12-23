@@ -562,8 +562,7 @@ it("stretches the secret field and enables Save only with input", async () => {
 
 it("fills the message column only for secret asks, including answered and login asks", async () => {
   const isWideAskBlock = (blocks: unknown[]) =>
-    messageRowLayout(blocks as MobileMessage["blocks"], { inGroup: false, columnWidth: 400 })
-      .menuFullWidth;
+    messageRowLayout(blocks as MobileMessage["blocks"], { columnWidth: 400 }).menuFullWidth;
   for (const status of ["pending", "answered"]) {
     for (const ask of [{ input: "secret" }, loginAsk]) {
       expect(isWideAskBlock([{ kind: "ask", ...ask, status }])).toBe(true);
@@ -579,7 +578,7 @@ it("fills the message column only for secret asks, including answered and login 
   expect((container.firstElementChild as HTMLElement).style.width).toBe("90%");
 });
 
-it("uses the full column for wide asks and reserves only the visible avatar gutter", () => {
+it("uses the full column for wide asks", () => {
   const blocks = {
     wide: [{ kind: "ask", text: "Secret", input: "secret", status: "pending" }],
     regular: [{ kind: "text", text: "Hello" }],
@@ -604,28 +603,20 @@ it("uses the full column for wide asks and reserves only the visible avatar gutt
       },
     ],
   };
-  const measure = (kind: keyof typeof blocks, avatar: boolean, inGroup: boolean) =>
+  const measure = (kind: keyof typeof blocks) =>
     messageRowLayout(blocks[kind] as MobileMessage["blocks"], {
-      activityBotId: avatar ? "bot-1" : undefined,
-      inGroup,
       columnWidth: 400,
     });
-  for (const [avatar, inGroup, gutter] of [
-    [false, false, 0],
-    [true, false, 36],
-    [true, true, 28],
-  ] as const) {
-    const wide = measure("wide", avatar, inGroup);
-    expect(wide.width).toBe("100%");
-    expect(wide.maxWidth).toBe("100%");
-    expect(wide.menuMaxWidth).toBe(400 - 40 - gutter);
-    const regular = measure("regular", avatar, inGroup);
-    expect(regular.width).toBeUndefined();
-    expect(regular.maxWidth).toBe(avatar ? undefined : "90%");
-    expect(regular.menuMaxWidth).toBe(avatar ? 360 - gutter : 324);
-  }
+  const wide = measure("wide");
+  expect(wide.width).toBe("100%");
+  expect(wide.maxWidth).toBe("100%");
+  expect(wide.menuMaxWidth).toBe(400 - 40);
+  const regular = measure("regular");
+  expect(regular.width).toBeUndefined();
+  expect(regular.maxWidth).toBe("90%");
+  expect(regular.menuMaxWidth).toBe(324);
   for (const kind of ["appConnect", "mcpApproval", "options", "page"] as const) {
-    const card = measure(kind, false, false);
+    const card = measure(kind);
     expect(card.width).toBe("90%");
     expect(card.maxWidth).toBe("90%");
     expect(card.menuMaxWidth).toBe(324);
@@ -641,7 +632,7 @@ it("uses the full column for wide asks and reserves only the visible avatar gutt
   ]) {
     const layout = messageRowLayout(
       [{ kind: "ask", text: "Allow?", status: "pending", actions: allow, ...ask }],
-      { inGroup: false, columnWidth: 400 },
+      { columnWidth: 400 },
     );
     expect(layout.menuFullWidth).toBe(false);
     expect(layout.width).toBeUndefined();
@@ -717,7 +708,7 @@ it.each([undefined, "pending", "answered"] as const)(
           actions: [{ id: "choice-1", label: "Plan a trip" }],
         },
       ],
-      { inGroup: false, columnWidth: 400 },
+      { columnWidth: 400 },
     );
     expect(layout.width).toBe("90%");
     expect(layout.menuFullWidth).toBe(true);

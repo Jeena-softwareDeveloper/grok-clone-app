@@ -175,6 +175,7 @@ export class ModelTeamChatEngagementJudge implements TeamChatEngagementJudge {
               userId: input.bot.userId,
               operationId: judgeId,
               operationKind: "setup",
+              deploymentCredentialId: resolved.model.deploymentCredentialId,
             });
           },
           prompt,
@@ -200,6 +201,7 @@ export class ModelTeamChatEngagementJudge implements TeamChatEngagementJudge {
             userId: input.bot.userId,
             operationId: judgeId,
             operationKind: "setup",
+            deploymentCredentialId: resolved.model.deploymentCredentialId,
           });
         }
       }

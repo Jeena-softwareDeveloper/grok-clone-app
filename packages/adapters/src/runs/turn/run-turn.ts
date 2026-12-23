@@ -206,6 +206,7 @@ export async function consumeRunEvents(
           runId,
           parentRunId: runId,
           operationId: runId,
+          deploymentCredentialId: ctx.state.deploymentCredentialId,
         });
       } else if (event.type === "done") {
         settleHeldTurn(ctx, heldTurn, false);

@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { MobileMessage } from "../api/mobile-types";
 import { messageRowLayout } from "./message-row-layout";
 
-const layout = (blocks: MobileMessage["blocks"]) =>
-  messageRowLayout(blocks, { inGroup: false, columnWidth: 390 });
+const layout = (blocks: MobileMessage["blocks"]) => messageRowLayout(blocks, { columnWidth: 390 });
 
 describe("messageRowLayout", () => {
   it("lets a message from another bot span the column so its line centers", () => {

@@ -289,7 +289,12 @@ async function generateDraft(
   signal.throwIfAborted();
   const id = `${revisionKey(requestId)}:${randomUUID()}`;
   const onUsage: NonNullable<AgentRunRequest["onUsage"]> = async (event) => {
-    await recordUsage(deps.prisma, event, { ...scope, operationId: id, operationKind: "answer" });
+    await recordUsage(deps.prisma, event, {
+      ...scope,
+      operationId: id,
+      operationKind: "answer",
+      deploymentCredentialId: model.deploymentCredentialId,
+    });
   };
   let text: string | undefined;
   for await (const event of deps.runtime.run(

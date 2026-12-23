@@ -20,7 +20,7 @@ export function ChatCard({
   return (
     <BuiCard
       className={cn(
-        "w-full min-w-0 border border-border px-5 py-4 shadow-xs dark:border-transparent dark:shadow-none",
+        "w-full min-w-0 border border-border px-3.5 py-3.5 shadow-xs sm:px-5 sm:py-4 dark:border-transparent dark:shadow-none",
         cardMaxWidth[size],
         className,
       )}

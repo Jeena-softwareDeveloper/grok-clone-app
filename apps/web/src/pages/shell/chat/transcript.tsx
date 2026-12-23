@@ -722,7 +722,7 @@ export const Transcript = memo(function Transcript({
               following.current = false;
             }
           }}
-          className="rk-scroll isolate flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto scroll-pt-6 scroll-pb-10 px-6 pt-6 pb-10"
+          className="rk-scroll isolate flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto scroll-pt-6 scroll-pb-10 px-3 pt-4 pb-8 sm:px-6 sm:pt-6 sm:pb-10"
           style={
             userBubble
               ? ({
@@ -903,6 +903,7 @@ export const Transcript = memo(function Transcript({
                 messages={messages}
                 startedAt={workingSince}
                 routine={workingRoutine}
+                showAvatars={"groupId" in artifactTarget}
               />
             ) : null}
           </div>

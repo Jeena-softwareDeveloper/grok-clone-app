@@ -226,6 +226,8 @@ export interface RunState {
   toolStarted?: true;
   /** Result fingerprints of finished calls, read when the next call is tracked. */
   toolResults: Map<string, string>;
+  /** Saved deployment key serving this turn, when a hosted pool key was used. */
+  deploymentCredentialId?: string;
   /** Calls refused before their tool ran, by execution id, for the log of a loop one causes. */
   toolRefusals?: Map<string, ToolRefusal>;
   /** Consecutive `computer_act`/`browser_act` batches over the action limit, this one included. */

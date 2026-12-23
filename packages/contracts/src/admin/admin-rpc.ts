@@ -21,6 +21,8 @@ import {
   AdminPlanSchema,
   AdminPlanUpsertSchema,
   AdminRefundPreviewSchema,
+  AdminUsageRangeSchema,
+  AdminUsageSummarySchema,
 } from "./admin.js";
 
 export const adminRpc = {
@@ -148,6 +150,11 @@ export const adminRpc = {
       split: oc
         .input(z.object({ days: z.number().int().min(1).max(366).optional() }).optional())
         .output(AdminRevenueSplitSchema),
+    },
+    usage: {
+      summary: oc
+        .input(z.object({ range: AdminUsageRangeSchema.default("30d") }).optional())
+        .output(AdminUsageSummarySchema),
     },
   },
 };

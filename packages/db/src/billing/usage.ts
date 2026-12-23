@@ -17,6 +17,8 @@ export interface UsageAttribution {
   parentRunId?: string;
   operationId?: string;
   operationKind?: UsageOperationKind;
+  /** Saved deployment key that served this call, when a hosted pool key was used. */
+  deploymentCredentialId?: string;
 }
 
 /** Usage is financial history, independent from message clearing or bot deletion. */
@@ -58,6 +60,7 @@ export async function recordUsage(
     callId: event.callId ?? null,
     operationKind: attribution.operationKind ?? event.operationKind ?? "answer",
     agentId: event.agentId ?? null,
+    deploymentCredentialId: attribution.deploymentCredentialId ?? null,
   };
   return withTransactionRetry(() =>
     prisma.$transaction(async (tx) => {

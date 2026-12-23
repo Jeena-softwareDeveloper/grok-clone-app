@@ -1,12 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { markdownCodeBlocks } from "@rakazo/chat-ui/native";
 import { canSwipeToReply } from "@rakazo/chat-ui/reply-swipe";
-import type {
-  BotAvatarSet,
-  LoginFieldInput,
-  MessageBlock,
-  MessageReaction,
-} from "@rakazo/contracts";
+import type { LoginFieldInput, MessageBlock, MessageReaction } from "@rakazo/contracts";
 import { canReactToThreadMessage, MESSAGE_REACTIONS } from "@rakazo/contracts";
 import type { ChildBotBlock, PeerExchange } from "@rakazo/core";
 import {
@@ -16,7 +11,6 @@ import {
   copyableMessageText,
   isMidTurnCardMessage,
   isPeerReceiptBlocks,
-  liveMessageComposing,
   selectableMessageText,
   skippableMessageImages,
   speechFromBlocks,
@@ -48,7 +42,6 @@ import type { UserBubble } from "../../lib/messages/user-bubble";
 import { useMobileTokens, useResolvedAppearance } from "../../lib/native/native";
 import { previewMessageText } from "../../lib/thread/thread-message-text";
 import { ThreadReadOnlyContext } from "../../lib/thread/thread-read-only";
-import { BotAvatar } from "../bots/bot-avatar";
 import { presentMessageMenu } from "../messages/message-action-menu";
 import { MessageContextMenu } from "../messages/message-context-menu";
 import { NativeSymbol } from "../native/native-symbol";
@@ -129,12 +122,7 @@ type MessageRowProps = {
   mentions?: readonly ChildBotBlock[];
   /** The adjacent receipts represented by this peer line. */
   peerExchange?: PeerExchange;
-  activityBotId?: string;
-  activityColor?: string;
-  activityAvatarSet?: BotAvatarSet;
-  activityStatus?: MobileBot["status"];
   userBubble?: UserBubble;
-  inGroup: boolean;
   columnWidth: number;
   enableJump: boolean;
   index: number;
@@ -173,12 +161,7 @@ export const MessageRow = memo(function MessageRow({
   mentions,
   waitingForUser,
   peerExchange,
-  activityBotId,
-  activityColor,
-  activityAvatarSet,
-  activityStatus,
   userBubble,
-  inGroup,
   columnWidth,
   enableJump,
   index,
@@ -495,7 +478,7 @@ export const MessageRow = memo(function MessageRow({
     [message],
   );
   const quotesOnly = ownMessage !== message && ownMessage.blocks.length === 0;
-  const layout = messageRowLayout(message.blocks, { activityBotId, inGroup, columnWidth });
+  const layout = messageRowLayout(message.blocks, { columnWidth });
   const choosable = selecting && canSelectMessage(message);
   const inlineControls = messageHasInlineControls(message.blocks);
   const swipe = useReplySwipe(
@@ -526,20 +509,6 @@ export const MessageRow = memo(function MessageRow({
           justifyContent: message.role === "user" ? "flex-end" : "flex-start",
         }}
       >
-        {activityBotId ? (
-          <View style={{ paddingTop: 22 }}>
-            <BotAvatar
-              color={activityColor ?? tokens.mutedForeground}
-              avatarSet={activityAvatarSet}
-              identity={activityBotId}
-              size={inGroup ? 20 : 28}
-              status={activityStatus}
-              motion="running"
-              composing={liveMessageComposing(message.blocks)}
-              pokeable
-            />
-          </View>
-        ) : null}
         <Animated.View
           {...swipe.handlers}
           // Taps belong to the selection while messages are being chosen, not to links and buttons in them.
@@ -551,7 +520,6 @@ export const MessageRow = memo(function MessageRow({
             {
               width: layout.width,
               maxWidth: layout.maxWidth,
-              flex: activityBotId ? 1 : undefined,
               flexShrink: 1,
             },
           ]}

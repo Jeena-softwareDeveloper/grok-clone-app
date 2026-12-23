@@ -142,6 +142,9 @@ const AdminRefundsPage = lazyComponent(() =>
 const AdminCredentialsPage = lazyComponent(() =>
   import("./pages/admin/AdminCredentialsPage").then((module) => module.AdminCredentialsPage),
 );
+const AdminUsagePage = lazyComponent(() =>
+  import("./pages/admin/AdminUsagePage").then((module) => module.AdminUsagePage),
+);
 const AdminConfigPage = lazyComponent(() =>
   import("./pages/admin/AdminConfigPage").then((module) => module.AdminConfigPage),
 );
@@ -494,6 +497,7 @@ function SessionApp() {
                 <Route path="plans" element={<AdminPlansPage />} />
                 <Route path="refunds" element={<AdminRefundsPage />} />
                 <Route path="credentials" element={<AdminCredentialsPage />} />
+                <Route path="usage" element={<AdminUsagePage />} />
                 <Route path="settings" element={<AdminConfigPage />} />
                 <Route path="plugins" element={<AdminPluginsPage />} />
                 <Route path="templates" element={<AdminBotTemplatesPage />} />

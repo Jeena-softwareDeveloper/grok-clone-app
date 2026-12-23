@@ -67,6 +67,7 @@ it("returns to a bot's chat", () => {
 
 it("returns to the admin page after sign-in", () => {
   expect(signInNext("/admin")).toBe("/admin");
+  expect(signInNext("/admin/usage")).toBe("/admin/usage");
 });
 
 it("carries a pricing plan through sign-in or new-account onboarding", () => {

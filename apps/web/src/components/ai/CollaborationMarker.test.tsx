@@ -41,6 +41,7 @@ function renderActivity(blocks: MessageBlock[], startedAt?: string) {
         bots={bots}
         messages={[{ id: "progress:run-1", blocks }]}
         startedAt={startedAt}
+        showAvatars={false}
       />,
     ),
   );
@@ -111,5 +112,28 @@ it.each([
     expect(row.querySelector('[data-testid="live-activity-detail"]')).toBeNull();
     expect(row.textContent).toBe(expectedText);
     expect(row.textContent).not.toMatch(/python3|urllib|53s|1 step|Shell/i);
+    expect(row.querySelector(".rakazo-group-avatar")).toBeNull();
   },
 );
+
+it("shows who is working when the chat header does not already show that bot", () => {
+  act(() =>
+    root.render(
+      <LiveActivityCard
+        bots={bots}
+        messages={[
+          {
+            id: "progress:run-1",
+            blocks: [
+              { kind: "progress", text: "", activity: true, phase: "thinking", elapsedSec: 8 },
+            ],
+          },
+        ]}
+        showAvatars
+      />,
+    ),
+  );
+  const row = host.querySelector('[data-testid="live-activity"]')!;
+  expect(row.querySelector(".rakazo-group-avatar")).not.toBeNull();
+  expect(row.querySelector('[role="status"]')?.textContent).toBe("Thinking…");
+});

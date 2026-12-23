@@ -2647,6 +2647,8 @@ model ComputerRun {
   providerRef String?
   /// Ran on a provider account its owner connected: counted, but free against the allowance.
   ownConnection Boolean @default(false)
+  /// Saved sandbox key that ran this stretch. No foreign key: deleting the key keeps the usage.
+  deploymentCredentialId String?
   startedAt  DateTime
   /// Null while running. When the end was not seen as it happened, this is when it was detected.
   endedAt    DateTime?
@@ -3114,6 +3116,8 @@ model UsageRecord {
   /// Durable attribution, deliberately without lifecycle foreign keys.
   parentRunId        String?
   agentId            String?
+  /// Saved deployment key that served this call. No foreign key: deleting the key keeps the usage.
+  deploymentCredentialId String?
   createdAt          DateTime @default(now())
 
   // usage_records_spaceId_userId_createdAt_covering_idx is raw SQL: Prisma cannot express INCLUDE columns.
@@ -3998,6 +4002,8 @@ model SpeechCost {
   pricingVersion String
   providerRequestId String?
   state String @default("pending")
+  /// Saved voice key that served this charge. No foreign key: deleting the key keeps the usage.
+  deploymentCredentialId String?
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
   @@index([userId, createdAt], map: "speech_costs_account")

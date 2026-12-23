@@ -27,6 +27,7 @@ import {
   getAdminTokenRates,
   updateAdminTokenRates,
 } from "../admin/token-rates.js";
+import { getAdminUsageSummary } from "../admin/usage.js";
 import { requireAdmin } from "../auth/admins.js";
 import type { RouterContext } from "./context.js";
 
@@ -146,6 +147,12 @@ export function adminRoutes(ctx: RouterContext) {
         split: authed.admin.revenue.split.handler(async ({ context, input }) => {
           await requireAdmin(deps, context.actor.userId);
           return getAdminRevenueSplit(deps.prisma, input?.days ?? 30);
+        }),
+      },
+      usage: {
+        summary: authed.admin.usage.summary.handler(async ({ context, input }) => {
+          await requireAdmin(deps, context.actor.userId);
+          return getAdminUsageSummary(deps, input?.range ?? "30d");
         }),
       },
       config: {

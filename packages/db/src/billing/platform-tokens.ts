@@ -227,6 +227,61 @@ function tokensFor(micros: number, versions: readonly PlatformTokenRateVersion[]
   return (micros * feeFactor(rate)) / rate.microsPerToken;
 }
 
+/** Platform tokens charged for one model call, using the same rate rules as the hosted balance. */
+export function modelUsagePlatformTokens(
+  usage: {
+    inputTokens: number | null;
+    outputTokens: number | null;
+    costUsd: number | null;
+    operationKind?: string | null;
+  },
+  versions: readonly PlatformTokenRateVersion[],
+  at: Date,
+) {
+  const rate = rateAt(versions, at);
+  let charged = Math.max(0, (usage.costUsd ?? 0) * 1_000_000);
+  if (rate.llmInputMicrosPerMillion !== null || rate.llmOutputMicrosPerMillion !== null) {
+    const input = usage.inputTokens ?? 0;
+    const output = usage.outputTokens ?? 0;
+    if (input + output > 0) {
+      const inputCost =
+        rate.llmInputMicrosPerMillion === null
+          ? null
+          : (input / 1_000_000) * rate.llmInputMicrosPerMillion;
+      const outputCost =
+        rate.llmOutputMicrosPerMillion === null
+          ? null
+          : (output / 1_000_000) * rate.llmOutputMicrosPerMillion;
+      if (
+        (inputCost !== null || input === 0) &&
+        (outputCost !== null || output === 0) &&
+        (inputCost !== null || outputCost !== null)
+      )
+        charged = (inputCost ?? 0) + (outputCost ?? 0);
+    }
+  }
+  if (usage.operationKind === "search") charged *= rate.searchMultiplier;
+  return (charged * feeFactor(rate)) / rate.microsPerToken;
+}
+
+export function speechUsagePlatformTokens(
+  accountedMicros: number,
+  versions: readonly PlatformTokenRateVersion[],
+  at: Date,
+) {
+  const rate = rateAt(versions, at);
+  return tokensFor(accountedMicros * rate.voiceMultiplier, versions, at);
+}
+
+export function mediaUsagePlatformTokens(
+  amountMicros: number,
+  versions: readonly PlatformTokenRateVersion[],
+  at: Date,
+) {
+  const rate = rateAt(versions, at);
+  return tokensFor(amountMicros * rate.mediaMultiplier, versions, at);
+}
+
 type IntegrationEffectRow = {
   organizationId: string | null;
   createdAt: Date;

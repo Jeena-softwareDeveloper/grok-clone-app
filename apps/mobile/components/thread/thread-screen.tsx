@@ -624,13 +624,10 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
     pinnedIds: pins.ids,
     botId,
     groupId,
-    inGroup,
     readOnly,
     onCall,
     displayName,
     mentionBots,
-    currentBot,
-    currentBotStatus,
     userBubble,
     columnWidth,
     readSeq: readBoundary?.visit === readVisit.current.visit ? readBoundary.seq : null,
@@ -667,6 +664,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
       }))}
       atBottom={!scroll.state.detached}
       label={activityLine}
+      showAvatars={inGroup}
     />
   );
 

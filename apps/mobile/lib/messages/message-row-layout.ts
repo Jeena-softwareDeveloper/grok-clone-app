@@ -4,16 +4,12 @@ import { isCenteredAgentEvent, THREAD_COLUMN_GUTTER } from "./message-presentati
 
 const COLUMN_PADDING = THREAD_COLUMN_GUTTER * 2;
 
-/** Sizes a message's column: wide asks and centered events fill it, minus the avatar gutter. */
+/** Sizes a message's column: wide asks and centered events fill it. */
 export function messageRowLayout(
   blocks: MobileMessage["blocks"],
   {
-    activityBotId,
-    inGroup,
     columnWidth,
   }: {
-    activityBotId?: string;
-    inGroup: boolean;
     columnWidth: number;
   },
 ) {
@@ -37,18 +33,15 @@ export function messageRowLayout(
         !block.instructionUpdate &&
         !block.settingsUpdate),
   );
-  const gutter = activityBotId ? (inGroup ? 28 : 36) : 0;
   return {
-    width: full ? "100%" : fillsBubble && !activityBotId ? "90%" : undefined,
-    maxWidth: full ? "100%" : activityBotId ? undefined : "90%",
+    width: full ? "100%" : fillsBubble ? "90%" : undefined,
+    maxWidth: full ? "100%" : "90%",
     // A centered event is one line, so its menu host spans the column instead of the text.
     menuFullWidth: wideAsk || fillsBubble || centered,
     menuMaxWidth: wideAsk
-      ? columnWidth - COLUMN_PADDING - gutter
+      ? columnWidth - COLUMN_PADDING
       : centered
         ? columnWidth - COLUMN_PADDING
-        : activityBotId
-          ? columnWidth - COLUMN_PADDING - gutter
-          : (columnWidth - COLUMN_PADDING) * 0.9,
+        : (columnWidth - COLUMN_PADDING) * 0.9,
   } as const;
 }

@@ -151,7 +151,12 @@ Bot: ${answer}`,
   ) {
     const id = `meeting-voice:${randomUUID()}`;
     const onUsage = async (event: Extract<AgentRuntimeEvent, { type: "usage" }>) => {
-      await recordUsage(deps.prisma, event, { ...scope, operationId: id, operationKind: "answer" });
+      await recordUsage(deps.prisma, event, {
+        ...scope,
+        operationId: id,
+        operationKind: "answer",
+        deploymentCredentialId: model.deploymentCredentialId,
+      });
     };
     signal.throwIfAborted();
     for await (const event of deps.runtime.run(

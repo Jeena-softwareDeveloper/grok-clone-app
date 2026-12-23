@@ -1,4 +1,5 @@
 import type { AgentRuntimeEvent, AutoReviewProvider } from "@rakazo/adapter-kit";
+import type { UsageAttribution } from "@rakazo/db";
 import { recordUsage } from "@rakazo/db";
 import type { AutoReviewChecker } from "../../approvals/auto-review.js";
 import {
@@ -77,17 +78,19 @@ export async function autoReviewCheckerProvider(
           { credentialId: checker.credentialId },
         );
   const operatorFunded = hosted && !reviewCredential;
+  const operatorAttribution: UsageAttribution = {
+    spaceId,
+    userId,
+    botId,
+    runId,
+    parentRunId: runId,
+    operationId,
+    operationKind: "setup",
+  };
   const operatorObserver = operatorFunded
-    ? operatorReviewObserver(deps.prisma, {
-        spaceId,
-        userId,
-        botId,
-        runId,
-        parentRunId: runId,
-        operationId,
-        operationKind: "setup",
-      })
+    ? operatorReviewObserver(deps.prisma, operatorAttribution)
     : undefined;
+  let deploymentCredentialId: string | undefined;
   const onUsage = (event: Extract<AgentRuntimeEvent, { type: "usage" }>) =>
     recordUsage(deps.prisma, event, {
       spaceId,
@@ -98,6 +101,7 @@ export async function autoReviewCheckerProvider(
       operationId,
       operationKind: "setup",
       fundingSource: operatorFunded ? "operator" : "customer",
+      deploymentCredentialId,
     });
   if (kind === "jev" || kind === "scripted") {
     return createAutoReviewProvider(kind, {
@@ -133,6 +137,8 @@ export async function autoReviewCheckerProvider(
           operatorFunded,
         },
       );
+  deploymentCredentialId = judgeKey?.deploymentCredentialId;
+  if (deploymentCredentialId) operatorAttribution.deploymentCredentialId = deploymentCredentialId;
   const callObserver = operatorObserver ?? judgeKey?.callObserver;
   if (decision && judgeKey?.zeroDataRetention && !decision.dataRetentionControl) {
     throw new DataRetentionRefusedError("Selected checker cannot restrict data retention");

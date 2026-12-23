@@ -2,14 +2,14 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { BillingStatus, ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
 import { TOP_UP_MIN_MINOR } from "@rakazo/contracts";
 import { formatBillingAmount, formatBillingDate } from "@rakazo/i18n/billing";
-import { Button, Field, FieldLabel, Input, SectionHeading } from "@rakazo/ui-web";
+import { Button, Field, FieldLabel, Input, SectionHeading, Skeleton } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
 import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
-import { SettingsCard } from "../settings/SettingsRows";
+import { SettingsCard, SettingsGroup, SettingsRow } from "../settings/SettingsRows";
 import { formatSaasPrice, PlanCheckoutStep } from "./PlanCheckoutStep";
 
 export function HostedBillingSettings({
@@ -110,71 +110,87 @@ export function HostedBillingSettings({
   }
 
   return (
-    <div data-testid="hosted-billing-settings" className="space-y-5">
-      {plans.map((plan) => {
-        const current = planIsCurrent(plan);
-        return (
-          <SettingsCard key={plan.id}>
-            <SectionHeading variant="label">{plan.name}</SectionHeading>
-            <p className="mt-2 text-display font-medium tabular-nums">
-              {formatSaasPrice(plan.monthlyPriceMinor ?? 0, plan.currency, i18n.locale)}
-              <span className="text-body-sm font-normal text-muted-foreground">
-                <Trans> / month</Trans>
-              </span>
-            </p>
-            {plan.description ? (
-              <p className="mt-2 text-body-sm text-muted-foreground">{plan.description}</p>
-            ) : null}
-            {current ? (
-              <p className="mt-4 text-body-sm text-muted-foreground">
-                <Trans>Active</Trans>
-              </p>
-            ) : status.canManage ? (
-              <Button
-                className="mt-4"
-                disabled={checkout.pending}
-                onClick={() => setConfiguring(plan)}
-              >
-                <Trans>Subscribe</Trans>
-              </Button>
-            ) : null}
-          </SettingsCard>
-        );
-      })}
+    <div data-testid="hosted-billing-settings" className="space-y-8">
+      {plansRead.isPending ? (
+        <Skeleton className="h-32 w-full" />
+      ) : plans.length ? (
+        <SettingsGroup>
+          {plans.map((plan) => {
+            const current = planIsCurrent(plan);
+            const price = formatSaasPrice(plan.monthlyPriceMinor ?? 0, plan.currency, i18n.locale);
+            return (
+              <SettingsRow
+                key={plan.id}
+                label={
+                  <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <span>{plan.name}</span>
+                    <span className="text-body-sm font-normal tabular-nums text-muted-foreground">
+                      {price}
+                      <Trans> / month</Trans>
+                    </span>
+                  </span>
+                }
+                description={plan.description}
+                control={
+                  current ? (
+                    <span className="text-body-sm text-muted-foreground">
+                      <Trans>Active</Trans>
+                    </span>
+                  ) : status.canManage ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={checkout.pending}
+                      onClick={() => setConfiguring(plan)}
+                    >
+                      <Trans>Subscribe</Trans>
+                    </Button>
+                  ) : null
+                }
+              />
+            );
+          })}
+        </SettingsGroup>
+      ) : null}
       {status.canManage && status.access && creditsPlan ? (
         <SettingsCard>
           <SectionHeading variant="label">{creditsPlan.name}</SectionHeading>
-          <Field className="mt-4">
-            <FieldLabel htmlFor="top-up-amount">
-              <Trans>Amount</Trans>
-            </FieldLabel>
-            <Input
-              id="top-up-amount"
+          <div className="mt-3 flex flex-wrap items-end gap-2">
+            <div className="w-32">
+              <Field>
+                <FieldLabel htmlFor="top-up-amount">
+                  <Trans>Amount</Trans>
+                </FieldLabel>
+                <Input
+                  id="top-up-amount"
+                  size="sm"
+                  type="number"
+                  min="1"
+                  step="0.01"
+                  value={amountMajor}
+                  onChange={(event) => setAmountMajor(event.target.value)}
+                />
+              </Field>
+            </div>
+            <Button
+              variant="secondary"
               size="sm"
-              type="number"
-              min="1"
-              step="0.01"
-              value={amountMajor}
-              onChange={(event) => setAmountMajor(event.target.value)}
-            />
-          </Field>
-          <Button
-            className="mt-4"
-            disabled={
-              checkout.pending ||
-              !quoteRead.data ||
-              quoteRead.data.tokens <= 0 ||
-              !hasActiveSubscription
-            }
-            onClick={() =>
-              setConfiguring({
-                ...creditsPlan,
-                monthlyPriceMinor: amountMinor,
-              })
-            }
-          >
-            <Trans>Add credits</Trans>
-          </Button>
+              disabled={
+                checkout.pending ||
+                !quoteRead.data ||
+                quoteRead.data.tokens <= 0 ||
+                !hasActiveSubscription
+              }
+              onClick={() =>
+                setConfiguring({
+                  ...creditsPlan,
+                  monthlyPriceMinor: amountMinor,
+                })
+              }
+            >
+              <Trans>Add credits</Trans>
+            </Button>
+          </div>
         </SettingsCard>
       ) : null}
       {payments.length ? (
@@ -184,15 +200,14 @@ export function HostedBillingSettings({
           </SectionHeading>
           <ul className="mt-3 divide-y divide-border">
             {payments.map((payment) => (
-              <li key={payment.id} className="flex items-baseline justify-between gap-4 py-2">
+              <li key={payment.id} className="flex items-baseline justify-between gap-4 py-2.5">
                 <div className="min-w-0">
                   <p className="truncate text-body-sm text-foreground">
                     {payment.planName ?? t`Extra credits`}
                   </p>
                   <p className="truncate text-label text-muted-foreground">
                     {formatBillingDate(payment.createdAt, i18n.locale)}
-                  </p>
-                  <p className="truncate text-label text-muted-foreground">
+                    {" · "}
                     {payment.status === "captured" ? (
                       <Trans>Paid</Trans>
                     ) : payment.status === "partially_refunded" ? (

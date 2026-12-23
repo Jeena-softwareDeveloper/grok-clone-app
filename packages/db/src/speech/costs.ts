@@ -55,6 +55,22 @@ export async function remainingSpeechAllowance(
   });
 }
 
+/** Saved voice key for this provider, when the deployment has one enabled. */
+async function pooledVoiceCredentialId(
+  prisma: { deploymentCredential?: PrismaClient["deploymentCredential"] },
+  provider: string,
+): Promise<string | null> {
+  if (typeof prisma.deploymentCredential?.findMany !== "function") return null;
+  const rows = await prisma.deploymentCredential.findMany({
+    where: { category: "voice", enabled: true },
+    orderBy: [{ isDefault: "desc" }, { priority: "asc" }, { createdAt: "asc" }],
+    select: { id: true, provider: true },
+  });
+  const match =
+    rows.find((row) => row.provider === provider) ?? (rows.length === 1 ? rows[0] : undefined);
+  return match?.id ?? null;
+}
+
 /** A reservation survives a crash/cancel: only evidence of no charge may release it. */
 export async function admitSpeech(
   prisma: Pick<PrismaClient, "$transaction">,
@@ -62,6 +78,7 @@ export async function admitSpeech(
   provider: string,
   operation: "synthesize" | "transcribe",
   price: SpeechPrice,
+  deploymentCredentialId?: string | null,
 ) {
   const context = currentDbContext();
   if (!context) throw new Error("Speech admission requires the owning account context");
@@ -73,6 +90,7 @@ export async function admitSpeech(
   const id = randomUUID();
   await runAsSystem("Admit operator-funded speech for the authenticated account", () =>
     prisma.$transaction(async (tx) => {
+      const credentialId = deploymentCredentialId ?? (await pooledVoiceCredentialId(tx, provider));
       // One organization's admissions run one at a time, so concurrent requests cannot overspend.
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(
         'speech:' || (SELECT "organizationId" FROM spaces WHERE id = ${scope.spaceId}), 0))::text`;
@@ -82,13 +100,14 @@ export async function admitSpeech(
       await tx.$executeRaw`
       INSERT INTO speech_costs
         (id, "userId", "spaceId", "organizationId", "callId", provider, operation, model, unit,
-         "reservedMicros", "accountedMicros", "pricingSource", "pricingVersion", "microsPerUnit")
+         "reservedMicros", "accountedMicros", "pricingSource", "pricingVersion", "microsPerUnit",
+         "deploymentCredentialId")
       VALUES (${id}, ${scope.userId}, ${scope.spaceId},
         (SELECT "organizationId" FROM spaces WHERE id = ${scope.spaceId}),
         ${scope.callId === undefined ? null : storedText(scope.callId)}, ${storedText(provider)},
         ${operation}, ${storedText(price.model)}, ${price.unit}, ${BigInt(price.maxRequestMicros)},
         ${BigInt(price.maxRequestMicros)}, ${storedText(price.source)}, ${storedText(price.version)},
-        ${price.microsPerUnit})`;
+        ${price.microsPerUnit}, ${credentialId})`;
     }),
   );
   return id;

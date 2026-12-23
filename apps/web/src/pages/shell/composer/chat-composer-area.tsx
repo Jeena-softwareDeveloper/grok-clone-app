@@ -98,9 +98,9 @@ export function ChatComposerArea({
   const replyTargetName = replyTarget ? authorOf(replyTarget) : undefined;
   return (
     // Dedicated bottom footer container so scrolled messages never hide behind the composer.
-    <div className="relative z-20 shrink-0 bg-gradient-to-t from-background via-background to-background/80 px-6 pt-2 pb-4">
+    <div className="relative z-20 shrink-0 bg-gradient-to-t from-background via-background to-background/80 px-3 pt-2 pb-4 sm:px-6">
       {recordingSkill ? (
-        <div className="pointer-events-auto bg-background px-6 pb-2 text-center text-body-sm text-destructive">
+        <div className="pointer-events-auto bg-background px-3 pb-2 text-center text-body-sm text-destructive sm:px-6">
           <Trans>Teaching in progress. Stop teaching before sending a new message.</Trans>
         </div>
       ) : null}

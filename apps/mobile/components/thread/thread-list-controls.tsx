@@ -1,9 +1,13 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import { MAX_FONT_SCALE, typeScale } from "@rakazo/ui-tokens";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { mobileTokens } from "../../lib/appearance/appearance";
+import { useAvatarOnScreen } from "../../lib/bots/avatar-life";
+import { useMobileTokens } from "../../lib/native/native";
 import type { ActivityMarkBot } from "../bots/activity-mark";
 import { ActivityMark } from "../bots/activity-mark";
+import { ShimmerText } from "../ui/shimmer-text";
 import { ScrollToBottomButton } from "./scroll-to-bottom-button";
 
 /** The bots still working on a reply, under the newest message. */
@@ -11,12 +15,17 @@ export function ThreadWorkingFooter({
   bots,
   label,
   atBottom,
+  showAvatars,
 }: {
   bots: ReadonlyArray<ActivityMarkBot & { name?: string }>;
   label: string;
   atBottom: boolean;
+  /** Group chats show who is working. A one-to-one chat already shows the bot in the header. */
+  showAvatars: boolean;
 }) {
   const { t } = useLingui();
+  const tokens = useMobileTokens();
+  const onScreen = useAvatarOnScreen();
   if (bots.length === 0) return null;
   return (
     <View
@@ -26,9 +35,21 @@ export function ThreadWorkingFooter({
           : t`${ph({ count: bots.length })} agents working`
       }
       accessibilityRole="text"
-      style={{ minHeight: 40, marginTop: 12, justifyContent: "center" }}
+      style={{ minHeight: showAvatars ? 40 : undefined, marginTop: 12, justifyContent: "center" }}
     >
-      <ActivityMark bots={bots} atBottom={atBottom} label={label} />
+      {showAvatars ? (
+        <ActivityMark bots={bots} atBottom={atBottom} label={label} />
+      ) : (
+        <ShimmerText
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          style={typeScale.secondary}
+          color={tokens.mutedForeground}
+          highlight={tokens.foreground}
+          paused={!onScreen}
+        >
+          {label}
+        </ShimmerText>
+      )}
     </View>
   );
 }

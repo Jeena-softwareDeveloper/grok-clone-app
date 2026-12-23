@@ -114,6 +114,8 @@ export interface AgentRunModel {
   id: string;
   /** Opaque id of the stored connection serving it, so a model can fall back to another account. */
   connectionId?: string;
+  /** Saved deployment key that served this call, when a hosted pool key was used. */
+  deploymentCredentialId?: string;
   /** The bot explicitly chose this personal connection, disabling account backups. */
   fixedPersonalConnection?: boolean;
   apiKey?: string;
