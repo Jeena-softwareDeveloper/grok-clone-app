@@ -41,6 +41,9 @@ export function SpaceSettingOverrides({
   const { t } = useLingui();
   const queries = useSpaceQueries();
   const queryClient = useQueryClient();
+  const me = useQuery(queries.me.queryOptions()).data;
+  const hostedOnly = me?.saasMode === "hosted_only";
+  const showCustomerSetup = me != null && !hostedOnly;
   const overrides = useQuery(queries.spaceSettings.overrides.queryOptions());
   const computerSize = useCloudComputers("space");
   const memory = useQuery({
@@ -142,7 +145,7 @@ export function SpaceSettingOverrides({
     <div className="space-y-3">
       <SettingsGroup title={t`Settings for this Space`} data-testid="space-setting-overrides">
         {settings
-          .filter(({ id }) => id !== "models")
+          .filter(({ id }) => id !== "models" && (showCustomerSetup || id !== "voice"))
           .map(({ id, label, panel, resetConfirmation, busy }) => {
             const custom = customized.includes(id);
             return (
@@ -179,9 +182,9 @@ export function SpaceSettingOverrides({
               </div>
             );
           })}
-        {ownsSpace && memory.data !== undefined ? (
+        {ownsSpace && showCustomerSetup && memory.data !== undefined ? (
           <MemoryProviderOverride customized={memory.data !== null} onBusyChange={setMemoryBusy} />
-        ) : ownsSpace && memory.isError ? (
+        ) : ownsSpace && showCustomerSetup && memory.isError ? (
           <div className="px-4 py-3">
             <Notice tone="error">
               {errorText(memory.error)}

@@ -646,7 +646,7 @@ test("Configured models shows a bot and the routine that inherits its model", as
   const section = page.getByTestId("models-in-use");
   await section.getByRole("button", { name: "Configured models" }).click();
   const group = section.getByTestId(`models-in-use-bot-${botId}`);
-  const bot = group.getByRole("button", { name: "Change model for Chief" });
+  const bot = group.getByRole("button", { name: "Change model for Jeenu" });
   const routine = group.getByRole("button", { name: "Change model for Morning digest" });
   await expect(bot).toContainText("Follows main model");
   await expect(routine).toContainText("Follows bot");

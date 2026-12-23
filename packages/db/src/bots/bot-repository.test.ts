@@ -693,6 +693,7 @@ describe("createRepos.createBot computer", () => {
       bot: {
         aggregate: vi.fn(async () => ({ _max: { position: null } })),
         findMany: vi.fn(async () => []),
+        findFirst: vi.fn(async () => null),
         create: vi.fn(async (args: { data: Record<string, unknown> }) => ({
           ...baseBot,
           ...args.data,
@@ -713,6 +714,9 @@ describe("createRepos.createBot computer", () => {
     };
     const prisma = {
       spacePolicy: { findUnique: async () => null },
+      space: {
+        findUnique: vi.fn(async () => ({ organization: { workspaceMode: "multi_worker" } })),
+      },
       deploymentSettings: { findUnique: vi.fn(async () => null) },
       $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)),
     };

@@ -77,6 +77,8 @@ export function MemorySettingsOverlay({
   const [openSpace, setOpenSpace] = useState<{ id: string; name: string } | null>(null);
   const [providerBusy, setProviderBusy] = useState(false);
   const [notesBusy, setNotesBusy] = useState(false);
+  const me = useQuery(useSpaceQueries().me.queryOptions()).data;
+  const showProvider = me != null && me.saasMode !== "hosted_only";
 
   useEffect(() => {
     onBusyChange?.(providerBusy || notesBusy);
@@ -97,9 +99,11 @@ export function MemorySettingsOverlay({
             <SharedNotesSettings onOpenSpace={setOpenSpace} />
           )}
           {/* Keep the provider panel mounted while viewing shared memory so drafts and in-flight saves persist. */}
-          <div className={openSpace ? "hidden" : undefined}>
-            <MemoryProviderSettings scope="account" onBusyChange={setProviderBusy} />
-          </div>
+          {showProvider ? (
+            <div className={openSpace ? "hidden" : undefined}>
+              <MemoryProviderSettings scope="account" onBusyChange={setProviderBusy} />
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

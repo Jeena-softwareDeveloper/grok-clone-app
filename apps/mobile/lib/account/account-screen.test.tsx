@@ -313,9 +313,11 @@ vi.mock("../api/api", async (importOriginal) => ({
               ? account.messaging
               : method === "usage/limits"
                 ? account.plans
-                : method === "billing/status" || method === "billing/refresh"
-                  ? account.billing
-                  : {},
+                : method === "usage/breakdown"
+                  ? { totals: { runs: 0, modelCalls: 0 }, bots: [] }
+                  : method === "billing/status" || method === "billing/refresh"
+                    ? account.billing
+                    : {},
   ),
   captureApiRequestContext: async (spaceId: string | null = "space-1") => ({
     apiBase: "http://127.0.0.1:3100",
@@ -721,7 +723,8 @@ it("saves an Original choice even when the saved style is absent", async () => {
 });
 
 it("puts the bot style back and releases it when the save fails", async () => {
-  account.me = { ...account.me, botAvatarSet: "rakazo" };
+  const { botAvatarSet: _saved, ...me } = account.me;
+  account.me = me;
   const { screen } = await renderAccount(General);
   const { saving } = holdPreferenceSave();
   await act(async () => botStyleButton(screen).click());
@@ -732,7 +735,7 @@ it("puts the bot style back and releases it when the save fails", async () => {
   await act(async () => saving.reject(new Error("offline")));
   await act(flush);
   expect(Alert.alert).toHaveBeenCalledWith("Couldn't update bot style");
-  expect(botStyleButton(screen, "rakazo").dataset.state).toBe("on");
+  expect(botStyleButton(screen, "organic").dataset.state).toBe("off");
   expect(String(botStyleButton(screen).disabled)).toBe("false");
 });
 

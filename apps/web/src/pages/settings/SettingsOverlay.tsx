@@ -33,7 +33,7 @@ import { SETTINGS_CONTENT_WIDTH } from "../../components/settings/SettingsRows";
 import { VaultSettings } from "../../components/vault/VaultSettings";
 import { canChooseOwnComputer } from "../../lib/computers/computer-sandbox";
 import { desktopBridge } from "../../lib/platform/desktop";
-import { useQueryUserId } from "../../lib/query/query";
+import { useQueryUserId, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { selectedSpaceId } from "../../lib/query/rpc";
 import { SpaceRpcProvider } from "../../lib/query/space-rpc";
@@ -189,6 +189,8 @@ export function SettingsOverlay({
     thisComputer !== null ||
     plainHttp;
   const showUpdates = Boolean(desktopBridge()?.update);
+  const me = useQuery(useSpaceQueries().me.queryOptions()).data;
+  const hostedOnly = me?.saasMode === "hosted_only";
   const { navItems, hasPhoneAccess } = useSettingsNavItems({
     messaging: messagingEnabled,
     wallet: Boolean(paymentWalletProvider),
@@ -196,12 +198,14 @@ export function SettingsOverlay({
     billing: billingEnabled,
     updates: showUpdates,
     labs: labsAvailable.length > 0,
+    voice: !hostedOnly,
   });
 
   const computerTab = navItems.find((item) => item.id === "computer");
   // A section that isn't available yet (billing before its flag loads) shows General until it is.
   const section =
     requestedSection === "models" ||
+    (requestedSection === "voice" && hostedOnly) ||
     (requestedSection === "computer" && !computerTab) ||
     (requestedSection === "billing" && !billingEnabled) ||
     (requestedSection === "messaging" && !messagingEnabled) ||

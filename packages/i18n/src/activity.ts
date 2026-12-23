@@ -5,6 +5,8 @@ import { formatShortHistoryDate, routineRunLateness } from "@rakazo/core";
 import { activityBrowserRouteMessage, activityPreviewText } from "./activity-preview.js";
 import { runStatusMessages } from "./run-status.js";
 
+export { friendlyLiveActivityLine } from "./live-activity.js";
+
 /** "5m ago" for the last week, then a short date in `locale`. */
 export function formatRelativeTime(iso: string, locale: string, now = new Date()): string {
   const date = new Date(iso);

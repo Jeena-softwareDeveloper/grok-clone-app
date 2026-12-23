@@ -10,6 +10,6 @@ test("sidebar shows the chats without a Recent filter", async ({ page }, testInf
   await expect(aside.getByTestId("create-menu-trigger")).toBeVisible();
   await expect(aside.getByRole("button", { name: "Activity", exact: true })).toHaveCount(0);
   await expect(aside.getByText("Recent", { exact: true })).toHaveCount(0);
-  await expect(aside.locator("[data-sidebar-group]").getByText("Chief").first()).toBeVisible();
+  await expect(aside.locator("[data-sidebar-group]").getByText("Jeenu").first()).toBeVisible();
   await captureScreenshot(page, testInfo, "57-sidebar-chats");
 });

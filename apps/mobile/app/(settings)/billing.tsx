@@ -125,7 +125,8 @@ export default function BillingScreen() {
   if (!status) return inPageCheckout.modal;
   const usageDetails =
     status.canManage && showComputerUsage ? computerUsageDetails(computerUsage, locale) : null;
-  const usd = (cents: number) => formatBillingAmount(cents, "usd", locale);
+  const usd = (cents: number) =>
+    formatBillingAmount(cents, (me?.billingCurrency ?? "usd").toLowerCase(), locale);
   const monthly = (cents: number) => formatMonthlyPrice(cents, locale);
   const formatDate = (iso: string) => formatBillingDate(iso, locale);
 
@@ -442,7 +443,7 @@ export default function BillingScreen() {
                     title={t`Extra usage left`}
                     value={new Intl.NumberFormat(locale, {
                       style: "currency",
-                      currency: "USD",
+                      currency: (me?.billingCurrency ?? "usd").toUpperCase(),
                     }).format(status.planUsage.extraUsd)}
                   />
                 ) : null}
@@ -452,7 +453,7 @@ export default function BillingScreen() {
                 title={t`Available credits`}
                 value={new Intl.NumberFormat(locale, {
                   style: "currency",
-                  currency: "USD",
+                  currency: (me?.billingCurrency ?? "usd").toUpperCase(),
                 }).format(status.balanceUsd ?? 0)}
               />
             )}

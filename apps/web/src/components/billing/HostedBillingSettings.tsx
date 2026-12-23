@@ -122,6 +122,9 @@ export function HostedBillingSettings({
                 <Trans> / month</Trans>
               </span>
             </p>
+            {plan.description ? (
+              <p className="mt-2 text-body-sm text-muted-foreground">{plan.description}</p>
+            ) : null}
             {current ? (
               <p className="mt-4 text-body-sm text-muted-foreground">
                 <Trans>Active</Trans>

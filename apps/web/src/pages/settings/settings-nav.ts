@@ -37,6 +37,7 @@ export function useSettingsNavItems(available: {
   billing: boolean;
   updates: boolean;
   labs: boolean;
+  voice: boolean;
 }) {
   const { t } = useLingui();
   const { phoneAccess } = useDesktopPhoneAccess();
@@ -91,12 +92,16 @@ export function useSettingsNavItems(available: {
       icon: Brain,
       description: t`What your bots remember between chats.`,
     },
-    {
-      id: "voice",
-      label: t`Voice`,
-      icon: Volume2,
-      description: t`Calls, dictation, and replies read aloud.`,
-    },
+    ...(available.voice
+      ? [
+          {
+            id: "voice" as const,
+            label: t`Voice`,
+            icon: Volume2,
+            description: t`Calls, dictation, and replies read aloud.`,
+          },
+        ]
+      : []),
     ...(available.messaging
       ? [
           {

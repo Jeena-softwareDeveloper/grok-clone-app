@@ -288,6 +288,7 @@ export default function General() {
           <AvatarPackPicker
             label={t`Bot style`}
             disabled={botStyle.pending || designer.pending}
+            brandLogo
             onCustom={
               canCreateAvatarDesigner(generation.data) ? () => designer.run(me.userId) : undefined
             }

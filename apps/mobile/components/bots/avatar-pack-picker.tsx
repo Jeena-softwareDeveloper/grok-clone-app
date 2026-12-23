@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { BotAvatarSet } from "@rakazo/contracts";
-import { avatarPackSamples } from "@rakazo/core/illustrated-avatar";
+import { DEFAULT_BOT_AVATAR_COLOR } from "@rakazo/core";
 import { avatarPackOptions } from "@rakazo/i18n/avatar-label";
 import { Text, View } from "react-native";
 import { useMobileTokens } from "../../lib/native/native";
@@ -14,16 +14,18 @@ export function AvatarPackPicker({
   disabled = false,
   onChange,
   onCustom,
+  brandLogo = false,
 }: {
   label: string;
   value?: BotAvatarSet;
   disabled?: boolean;
   onCustom?: () => void;
   onChange: (set: BotAvatarSet) => void;
+  /** General Bot style previews the first-bot emblem; a bot's own Icon set keeps its samples. */
+  brandLogo?: boolean;
 }) {
   const { t } = useLingui();
   const tokens = useMobileTokens();
-  const sample = avatarPackSamples[0]!;
   const packs = avatarPackOptions(value, onChange);
   return (
     <MenuPickerMenu
@@ -39,7 +41,9 @@ export function AvatarPackPicker({
           {packs.choices.map(({ key }) => (
             <BotAvatar
               key={key}
-              {...sample}
+              color={DEFAULT_BOT_AVATAR_COLOR}
+              identity="style"
+              brandLogo={brandLogo}
               avatarSet={key}
               size={key === (value ?? "organic") ? 30 : 22}
             />

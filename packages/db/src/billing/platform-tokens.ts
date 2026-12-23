@@ -131,6 +131,7 @@ export async function currentPlatformTokenRates(prisma: TokenPrisma, now = new D
 }
 
 export async function isHostedSaas(prisma: Pick<PrismaClient, "deploymentSettings">) {
+  if (typeof prisma.deploymentSettings?.findUnique !== "function") return false;
   const settings = await runAsSystem("read SaaS mode for platform tokens", () =>
     prisma.deploymentSettings.findUnique({
       where: { id: "default" },

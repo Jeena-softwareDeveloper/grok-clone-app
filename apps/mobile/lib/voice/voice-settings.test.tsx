@@ -19,6 +19,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("../layout/side-insets", () => ({ useSideInsets: () => ({}) }));
 vi.mock("expo-router", () => ({
+  Redirect: () => null,
   useFocusEffect: (callback: () => void) => useEffect(callback, [callback]),
   useLocalSearchParams: () => state.params,
   useRouter: () => ({ push: state.push }),
@@ -206,6 +207,7 @@ beforeEach(() => {
   state.push.mockReset();
   state.rpc.mockReset().mockImplementation(async (proc: string, args?: { provider: string }) => {
     if (state.held) await state.held;
+    if (proc === "me") return { saasMode: "byok" };
     if (proc === "voice/catalog") return catalog;
     if (proc === "voice/credentials") return credentials;
     if (proc === "voice/setVoice") activeProvider = args!.provider;

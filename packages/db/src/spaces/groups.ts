@@ -3,6 +3,10 @@ import { GROUP_MEMBER_MAX, GROUP_MEMBER_MIN, resolveBotAvatarSet } from "@rakazo
 import { ClientError, displayName } from "@rakazo/core";
 import { deletePageShareSecrets } from "../artifacts/page-shares.js";
 import {
+  assertHostedPlanAllowsBot,
+  assertHostedPlanAllowsChat,
+} from "../billing/hosted-plan-limits.js";
+import {
   expireComputerExecutionLeases,
   restoreBotUnderComputerQuota,
 } from "../computers/computers.js";
@@ -462,6 +466,7 @@ export function createGroupRepos(prisma: PrismaClient) {
           actor,
           members.map((member) => member.botId),
         );
+        await assertHostedPlanAllowsChat(tx, prisma, actor.spaceId);
         const group = await tx.chatGroup.create({
           data: {
             spaceId: actor.spaceId,
@@ -663,6 +668,7 @@ export function createGroupRepos(prisma: PrismaClient) {
       await withTransactionRetry(() =>
         prisma.$transaction(async (tx) => {
           await lockSpaceGroup(tx, actor, groupId);
+          await assertHostedPlanAllowsChat(tx, prisma, actor.spaceId);
           const archived = await tx.chatGroupMember.findMany({
             where: { groupId, bot: { archivedAt: { not: null } } },
             select: {
@@ -671,6 +677,7 @@ export function createGroupRepos(prisma: PrismaClient) {
             orderBy: groupMemberOrder,
           });
           for (const { bot } of archived) {
+            await assertHostedPlanAllowsBot(tx, prisma, actor.spaceId);
             // The limit is the computer's owner's: a shared Team Computer is the space owner's.
             if (bot.computer) {
               await restoreBotUnderComputerQuota(tx, {

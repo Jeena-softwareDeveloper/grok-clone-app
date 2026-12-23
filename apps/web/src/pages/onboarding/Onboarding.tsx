@@ -92,7 +92,7 @@ export function OnboardingPage() {
     createStartedRef.current = true;
     setError(null);
     try {
-      // The server creates and greets Chief only in a Space that never held a chat; otherwise
+      // The server creates and greets Jeenu only in a Space that never held a chat; otherwise
       // the app shows the Space as it is.
       const { botId } = await rpc.onboarding.firstBot();
       navigate({

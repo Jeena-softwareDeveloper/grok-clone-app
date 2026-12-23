@@ -1,13 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { UsageBreakdownBot, UsageDateRange } from "@rakazo/contracts";
-import {
-  usageBotLabel,
-  usageFormatters,
-  usageHistoryBars,
-  usageModelCatalog,
-  usageModelKey,
-  usageModelLabels,
-} from "@rakazo/core/usage-model-labels";
+import { usageBotLabel, usageFormatters, usageHistoryBars } from "@rakazo/core/usage-model-labels";
 import {
   Field,
   FieldLabel,
@@ -30,7 +23,7 @@ import {
 } from "@rakazo/ui-web/components/ui/table";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { RefObject } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useOwnSpaces } from "../../components/integrations/space-availability";
 import { Notice } from "../../components/Notice";
 import { SettingsCard } from "../../components/settings/SettingsRows";
@@ -47,17 +40,12 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
   const spaceId =
     spaces.length > 1 && spaces.some((space) => space.id === selectedSpace) ? selectedSpace : null;
   const [selectedBot, setSelectedBot] = useState<UsageBreakdownBot | null>(null);
-  const [selectedModel, setSelectedModel] = useState<{ key: string; label: string } | null>(null);
   const botId = selectedBot?.id ?? "all";
-  const modelKey = selectedModel?.key ?? "all";
 
   const input = {
     range,
     ...(spaceId ? { spaceId } : {}),
     ...(botId !== "all" ? { botId } : {}),
-    ...(modelKey !== "all"
-      ? (([provider, model]) => ({ provider, model }))(JSON.parse(modelKey) as [string, string])
-      : {}),
   };
 
   const { data, isError, isPlaceholderData } = useQuery({
@@ -66,24 +54,10 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
     staleTime: 30_000,
   });
 
-  const catalogQuery = useQuery(queries.models.list.queryOptions());
-  const { data: media } = useQuery(queries.models.media.queryOptions({ input: {} }));
-  const catalog = useMemo(
-    () => usageModelCatalog(catalogQuery.data, media),
-    [catalogQuery.data, media],
+  const { count: number, date: dayLabel } = usageFormatters(
+    i18n.locale,
+    data?.overTimeUnit ?? "day",
   );
-  const fallbackLabel =
-    catalogQuery.data !== undefined
-      ? t`Unlisted model`
-      : catalogQuery.isError
-        ? t`Model name unavailable`
-        : t`Loading model name…`;
-
-  const {
-    count: number,
-    cost,
-    date: dayLabel,
-  } = usageFormatters(i18n.locale, data?.overTimeUnit ?? "day");
 
   const ranges: { id: UsageDateRange; label: string }[] = [
     { id: "today", label: t`Today` },
@@ -95,19 +69,16 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
   // The lists keep the previous result while the next one loads; the numbers never do, nor after a failed read.
   const fresh = isPlaceholderData || isError ? undefined : data;
   const bots = data?.bots ?? (selectedBot ? [selectedBot] : []);
-  const models = fresh?.models ?? [];
+  const botRows = fresh?.bots ?? [];
   const routines = fresh?.routines?.some((row) => row.id) ? fresh.routines : [];
   const overTime = fresh?.overTime ?? [];
   const totals = fresh?.totals;
-  const modelLabels = usageModelLabels(data?.modelOptions ?? [], catalog, fallbackLabel);
-  const modelOptions = data ? modelLabels.options : selectedModel ? [selectedModel] : [];
 
-  // A new date range can drop the selected bot or model from the lists: go back to all.
+  // A new date range can drop the selected bot from the lists: go back to all.
   useEffect(() => {
     if (!data || isPlaceholderData) return;
     if (botId !== "all" && !data.bots.some((b) => b.id === botId)) setSelectedBot(null);
-    if (modelKey !== "all" && !modelOptions.some((m) => m.key === modelKey)) setSelectedModel(null);
-  }, [data, isPlaceholderData, botId, modelKey, modelOptions]);
+  }, [data, isPlaceholderData, botId]);
 
   const every = overTime.length <= 8;
   const axisPoints = every ? overTime : [overTime.at(0), overTime.at(-1)].filter((p) => p != null);
@@ -158,23 +129,6 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
             ]}
           />
         </Field>
-        <Field className="min-w-[180px] flex-1">
-          <FieldLabel>
-            <Trans>Model</Trans>
-          </FieldLabel>
-          <OptionSelect
-            value={modelKey}
-            onValueChange={(key) =>
-              setSelectedModel(modelOptions.find((model) => model.key === key) ?? null)
-            }
-            aria-label={t`Model`}
-            className="w-fit"
-            options={[
-              { value: "all", label: t`All models` },
-              ...modelOptions.map((m) => ({ value: m.key, label: m.label })),
-            ]}
-          />
-        </Field>
         <Field className="min-w-[220px]">
           <FieldLabel>
             <Trans>Date range</Trans>
@@ -201,7 +155,7 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
       <dl className="grid grid-cols-2 gap-3">
         {[
           { label: t`Runs`, value: number(totals?.runs) },
-          { label: t`Cost`, value: cost(totals?.costUsd) },
+          { label: t`Calls`, value: number(totals?.modelCalls) },
         ].map((stat) => (
           <SettingsCard key={stat.label} className="py-3">
             <dt className="text-body-sm text-muted-foreground">{stat.label}</dt>
@@ -219,7 +173,7 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
           </SectionHeading>
           <div data-testid="usage-bars" className="flex h-24 items-end gap-1">
             {usageHistoryBars(overTime).map((point) => {
-              const label = t`${dayLabel(point.date)}: ${number(point.modelCalls)} calls, ${cost(point.costUsd)}`;
+              const label = t`${dayLabel(point.date)}: ${number(point.modelCalls)} calls`;
               return (
                 <Tooltip key={point.date}>
                   <TooltipTrigger
@@ -257,43 +211,36 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
         </SettingsCard>
       ) : null}
 
-      {models.length > 0 ? (
+      {botRows.length > 0 ? (
         <SettingsCard className="px-2 py-0">
           <Table className="text-body">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="text-muted-foreground">
-                  <Trans>Model</Trans>
+                  <Trans>Bot</Trans>
+                </TableHead>
+                <TableHead className="text-right text-muted-foreground">
+                  <Trans>Runs</Trans>
                 </TableHead>
                 <TableHead className="text-right text-muted-foreground">
                   <Trans>Calls</Trans>
                 </TableHead>
-                <TableHead className="text-right text-muted-foreground">
-                  <Trans>Cost</Trans>
-                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {models.map((row) => {
-                const display = modelLabels.byKey.get(usageModelKey(row));
-                const { modelLabel, providerLabel } = modelLabels.labelsFor(row);
-                return (
-                  <TableRow key={`${row.provider}:${row.model}`} className="hover:bg-transparent">
-                    <TableCell>
-                      <div className="text-foreground">{display?.label ?? modelLabel}</div>
-                      {(display ? display.providerLabel : providerLabel) && (
-                        <div className="text-label text-muted-foreground">
-                          {display ? display.providerLabel : providerLabel}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {number(row.modelCalls)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{cost(row.costUsd)}</TableCell>
-                  </TableRow>
-                );
-              })}
+              {botRows.map((row) => (
+                <TableRow key={row.id} className="hover:bg-transparent">
+                  <TableCell>
+                    <div className="text-foreground">
+                      {usageBotLabel(row, t`Deleted bot`, (name) => t`${name} (deleted)`)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{number(row.runs)}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {number(row.modelCalls)}
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </SettingsCard>
@@ -320,9 +267,6 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
                 <TableHead className="text-right text-muted-foreground">
                   <Trans>Runs</Trans>
                 </TableHead>
-                <TableHead className="text-right text-muted-foreground">
-                  <Trans>Cost</Trans>
-                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -337,7 +281,6 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
                     ) : null}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{number(row.runs)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{cost(row.costUsd)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

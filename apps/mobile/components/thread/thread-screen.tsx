@@ -6,8 +6,8 @@ import {
   chatUserBubbleColors,
   isRunWaitingOnUser,
   isRunWorking,
-  liveActivityLine,
   liveMessageComposing,
+  liveRunActivity,
   messageAuthorName,
   newClientId,
   newestPageCards,
@@ -16,6 +16,7 @@ import {
   shownBotThreadId,
   workingRoutineName,
 } from "@rakazo/core";
+import { friendlyLiveActivityLine } from "@rakazo/i18n/activity";
 import { cronLabels } from "@rakazo/i18n/cron";
 import { imageSkipFailedLabel } from "@rakazo/i18n/image-skip";
 import { bestEffort } from "@rakazo/logging/best-effort";
@@ -345,8 +346,14 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   const hasLiveProgress = visibleMessages.some(
     (message) => message.id.startsWith("progress:") && liveMessageComposing(message.blocks),
   );
-  const activityLine = liveActivityLine(snap?.messages ?? []);
+  const activity = liveRunActivity(snap?.messages ?? []);
   const workingRoutine = workingRoutineName(snap?.activeRuns ?? (snap?.run ? [snap.run] : []));
+  const activityLine = friendlyLiveActivityLine({
+    text: activity?.text ?? "",
+    detail: activity?.detail ?? "",
+    phase: activity?.phase,
+    routine: workingRoutine,
+  });
   const userBubble = useMemo(
     () => (!inGroup && titleBot ? chatUserBubbleColors(titleBot.color, titleBot.id) : undefined),
     [inGroup, titleBot?.color, titleBot?.id],
@@ -659,10 +666,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
         composing: composingBots.split(",").includes(bot.id),
       }))}
       atBottom={!scroll.state.detached}
-      label={
-        activityLine ??
-        (workingRoutine ? t`Running ${ph({ name: workingRoutine })}…` : t`Thinking…`)
-      }
+      label={activityLine}
     />
   );
 

@@ -51,13 +51,15 @@ const { providerConfig, updaterStatus } = vi.hoisted(() => ({
   updaterStatus: vi.fn(async (): Promise<unknown> => ({ installKind: "compose" })),
 }));
 vi.mock("../../lib/query/rpc", () => ({
-  rpc: { updater: { status: updaterStatus } },
+  rpc: { updater: { status: updaterStatus }, me: async () => ({ saasMode: "byok" }) },
   createSpaceRpc: (spaceId: string | null) => ({
     memory: { providerConfig: () => providerConfig(spaceId) },
+    me: async () => ({ saasMode: "byok" }),
   }),
   selectedSpaceId: () => null,
   rpcForSpace: (spaceId: string) => ({
     memory: { providerConfig: () => providerConfig(spaceId) },
+    me: async () => ({ saasMode: "byok" }),
   }),
 }));
 vi.mock("./BillingSettingsPanel", () => ({ BillingSettingsPanel: () => null }));

@@ -1,11 +1,15 @@
 import type { Actor, Bot } from "@rakazo/contracts";
-import { BOT_COLOR_LIST, FIRST_BOT_SPAWN_KEY } from "@rakazo/contracts";
+import {
+  BOT_COLOR_LIST,
+  FIRST_BOT_NAME,
+  FIRST_BOT_SPAWN_KEY,
+  LEGACY_FIRST_BOT_NAME,
+} from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import { BotCreationLockedError, runAsSystem } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 
-const FIRST_BOT_NAME = "Chief";
-/** Also the key earlier web clients created it with, so their Chief is found, never duplicated. */
+/** Also the key earlier web clients created it with, so their first bot is found, never duplicated. */
 
 type BotCreate = {
   name: string;
@@ -27,10 +31,10 @@ export type FirstBotDeps = {
 };
 
 /**
- * The actor's Space's first-run bot. Reuses the Chief already there; otherwise creates one only
+ * The actor's Space's first-run bot. Reuses the first bot already there; otherwise creates one only
  * for a person none of whose own Spaces has ever held a chat. Bots, groups and deleted bots all count,
  * so a person who archived or deleted their bots, or who adds a Space later, gets an empty Space
- * with a New bot button instead of a new Chief.
+ * with a New bot button instead of a new first bot.
  */
 export async function ensureFirstBot(
   deps: FirstBotDeps,
@@ -39,7 +43,7 @@ export async function ensureFirstBot(
   const botId =
     (await existingFirstBot(deps.prisma, actor)) ??
     (await createFirstBot(deps, actor)) ??
-    // Another tab or device may have made Chief between the two reads, so its history is Chief.
+    // Another tab or device may have made the first bot between the two reads, so its history is that bot.
     (await existingFirstBot(deps.prisma, actor));
   return { botId };
 }
@@ -49,15 +53,32 @@ async function existingFirstBot(prisma: PrismaClient, actor: Actor): Promise<str
     where: {
       spaceId: actor.spaceId,
       archivedAt: null,
-      OR: [{ spawnKey: FIRST_BOT_SPAWN_KEY }, { name: FIRST_BOT_NAME }],
+      OR: [
+        { spawnKey: FIRST_BOT_SPAWN_KEY },
+        { name: FIRST_BOT_NAME },
+        { name: LEGACY_FIRST_BOT_NAME },
+      ],
     },
-    select: { id: true, spawnKey: true },
+    select: { id: true, spawnKey: true, name: true },
     orderBy: { createdAt: "asc" },
   });
-  // A Chief made before the spawn key existed is matched by name.
+  // A first bot made before the spawn key existed is matched by name.
   const found =
     candidates.find((bot) => bot.spawnKey === FIRST_BOT_SPAWN_KEY) ?? candidates.at(0) ?? null;
-  return found?.id ?? null;
+  if (!found) return null;
+  if (
+    found.name === LEGACY_FIRST_BOT_NAME &&
+    (found.spawnKey === FIRST_BOT_SPAWN_KEY || found.spawnKey == null)
+  ) {
+    await prisma.bot.update({
+      where: { id: found.id },
+      data: {
+        name: FIRST_BOT_NAME,
+        ...(found.spawnKey ? {} : { spawnKey: FIRST_BOT_SPAWN_KEY }),
+      },
+    });
+  }
+  return found.id;
 }
 
 async function createFirstBot(deps: FirstBotDeps, actor: Actor): Promise<string | null> {
@@ -78,19 +99,19 @@ async function createFirstBot(deps: FirstBotDeps, actor: Actor): Promise<string 
     throw error;
   }
   // Each runs at most once per thread, and in this order: the focus card waits for an intro run
-  // that is already committed, so a concurrent call cannot leave both openers. A Chief that is
+  // that is already committed, so a concurrent call cannot leave both openers. A first bot that is
   // only found is left as it is, since whoever created it greets it.
   await bestEffort("first bot intro run", deps.introduce(actor, bot));
-  // A failed card leaves Chief usable; the person can type to it.
+  // A failed card leaves the first bot usable; the person can type to it.
   await bestEffort("first bot focus prompt", deps.promptFocus(actor, bot.id));
   return bot.id;
 }
 
 /**
- * Whether the person has chatted before. Chief welcomes a new account, not a new Space: a chat in
+ * Whether the person has chatted before. The first bot welcomes a new account, not a new Space: a chat in
  * any Space the person made means they have been here before, so a Space or organization they add
  * later starts empty. Spaces they were invited to do not count, so a new invitee still gets their
- * own Chief. A request sees only its own Space, so this one read looks past it, and only at
+ * own first bot. A request sees only its own Space, so this one read looks past it, and only at
  * whether the person's own Spaces hold anything: ids, never content.
  */
 export function hasChatHistory(prisma: PrismaClient, actor: Actor): Promise<boolean> {

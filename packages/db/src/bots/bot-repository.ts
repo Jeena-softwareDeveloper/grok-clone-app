@@ -18,6 +18,7 @@ import {
 } from "@rakazo/contracts";
 import { ClientError, displayName, phoneCallSettings, ringingCall } from "@rakazo/core";
 import { isOwnerRole } from "../billing/billing.js";
+import { assertHostedPlanAllowsBot } from "../billing/hosted-plan-limits.js";
 import type { ComputerMode } from "../computers/computers.js";
 import {
   ensureComputerRecord,
@@ -737,15 +738,23 @@ export function createRepos(
           : prisma.$transaction(run);
       const insertBot = () =>
         inTransaction(async (tx) => {
-          await lockSpaceForContentCreation(tx, {
-            spaceId: actor.spaceId,
-            userId: actor.userId,
-          });
+          await lockSpaceForContentCreation(tx, { spaceId: actor.spaceId, userId: actor.userId });
           await lockSpacePolicy(tx, actor.spaceId);
           const policy = await readSpacePolicy(tx, actor.spaceId);
           if (!(await mayCreateBots(tx, actor))) {
             throw new BotCreationLockedError();
           }
+          if (spawnKey) {
+            const existing = await tx.bot.findFirst({
+              where: { spaceId: actor.spaceId, spawnKey, archivedAt: null },
+              include: {
+                thread: { include: { reads: readStateFor(actor.userId) } },
+                computer: true,
+              },
+            });
+            if (existing) return existing;
+          }
+          await assertHostedPlanAllowsBot(tx, prisma, actor.spaceId);
           // A locked model is the Space's, so the bot follows the default once it is lifted.
           const modelLocked = Boolean(policy.model);
           const positions = await tx.bot.aggregate({
@@ -820,11 +829,7 @@ export function createRepos(
             },
           });
           const thread = await tx.thread.create({
-            data: {
-              spaceId: actor.spaceId,
-              botId: created.id,
-              userId: actor.userId,
-            },
+            data: { spaceId: actor.spaceId, botId: created.id, userId: actor.userId },
           });
           if (input.initialMessage) {
             await createThreadMessageInTransaction(tx, {
@@ -834,11 +839,7 @@ export function createRepos(
             });
           }
           await tx.browserProfile.create({
-            data: {
-              spaceId: actor.spaceId,
-              botId: created.id,
-              userId: actor.userId,
-            },
+            data: { spaceId: actor.spaceId, botId: created.id, userId: actor.userId },
           });
           await tx.memoryDocument.create({
             data: {
@@ -860,12 +861,7 @@ export function createRepos(
       const findBySpawnKey = async () => {
         if (!spawnKey) return null;
         return prisma.bot.findUnique({
-          where: {
-            spaceId_spawnKey: {
-              spaceId: actor.spaceId,
-              spawnKey,
-            },
-          },
+          where: { spaceId_spawnKey: { spaceId: actor.spaceId, spawnKey } },
           include: { thread: { include: { reads: readStateFor(actor.userId) } }, computer: true },
         });
       };
@@ -993,7 +989,6 @@ export function createRepos(
           });
         }),
       );
-      if (isPrivateBot(updated)) return viewerBot(actor, updated.id);
       return viewerBot(actor, updated.id);
     },
   };

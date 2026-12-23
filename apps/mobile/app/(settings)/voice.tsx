@@ -18,8 +18,8 @@ import {
 } from "@rakazo/contracts";
 import { fetchFresh, writeSaved } from "@rakazo/core/query";
 import { bestEffort } from "@rakazo/logging/best-effort";
-import { isCancelledError } from "@tanstack/react-query";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { isCancelledError, useQuery } from "@tanstack/react-query";
+import { Redirect, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import { DisclosureRow } from "../../components/models/model-connection-fields";
@@ -97,6 +97,12 @@ function cachedVoiceSettings(target: SettingsTarget) {
  * this device's voice and sounds stay with the device, so only the account's screen shows them.
  */
 export default function VoiceSettings() {
+  const me = useQuery(rpcQuery("me"), queryClient).data;
+  if (me?.saasMode === "hosted_only") return <Redirect href="/account" />;
+  return <VoiceSettingsForm />;
+}
+
+function VoiceSettingsForm() {
   const params = useLocalSearchParams<{ spaceId?: string }>();
   const target = useMemo(() => settingsTarget(params.spaceId), [params.spaceId]);
   const rpc = useMemo(() => settingsRpc(target), [target]);

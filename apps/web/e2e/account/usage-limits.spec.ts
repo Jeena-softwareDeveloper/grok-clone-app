@@ -315,22 +315,16 @@ test("account menu shows the usage hint and Usage shows allowances and credits o
   await cards.first().getByRole("button", { name: "Refresh Claude allowance" }).click();
   await expect(cards.first().getByTestId("plan-limits-stale")).toBeVisible();
   await expect(settings.getByTestId("credit-balance")).toHaveCount(0);
-  await expect(settings.getByRole("cell", { name: /Claude Sonnet 4.5/ })).toBeVisible();
-  await expect(settings.getByRole("cell", { name: /Claude Sonnet 4.5/ })).toContainText(
-    "Anthropic",
-  );
-  const unlisted = settings.getByRole("cell", { name: "Unlisted model", exact: true });
-  await expect(unlisted).toBeVisible();
-  await expect(settings.getByRole("row").filter({ hasText: "Gemini 2.5 Flash Image" })).toHaveText(
-    /Google: Gemini 2\.5 Flash ImageOpenRouter6—{3}\$0\.24/,
-  );
+  await expect(settings.getByRole("cell", { name: "Assistant" })).toBeVisible();
+  await expect(settings.getByRole("columnheader", { name: "Bot" })).toBeVisible();
+  await expect(settings).not.toContainText("Claude Sonnet 4.5");
   await expect(settings).not.toContainText("opaque-legacy-id");
-  await unlisted.scrollIntoViewIfNeeded();
-  await captureScreenshot(page, testInfo, "usage-model-labels");
+  await expect(settings).not.toContainText("$");
+  await captureScreenshot(page, testInfo, "usage-bot-names");
   const routineUsage = settings.getByRole("table").filter({
     has: page.getByRole("columnheader", { name: "Routine" }),
   });
-  await expect(routineUsage.getByRole("row", { name: /Morning brief/ })).toContainText("$3.20");
+  await expect(routineUsage.getByRole("row", { name: /Morning brief/ })).toContainText("30");
   await expect(routineUsage.getByRole("row", { name: /Chats and other work/ })).toBeVisible();
   await routineUsage.scrollIntoViewIfNeeded();
   await captureScreenshot(page, testInfo, "usage-by-routine");
@@ -366,26 +360,21 @@ test("account menu shows the usage hint and Usage shows allowances and credits o
     .poll(() => requests.some((body) => body.includes('"botId":"bot-1"') && body.includes('"7d"')))
     .toBe(true);
   const totals = settings.getByTestId("usage-settings").locator("dl");
-  // One call in this range reported no token count, so the total is marked as a lower bound.
-  await expect(totals).toContainText("330,000+");
+  await expect(totals).toContainText("14");
+  await expect(totals).not.toContainText("$");
   await captureScreenshot(page, testInfo, "usage-tokens-partial");
-  await expect(totals).toContainText("$1.40");
-  await expect(settings.getByRole("row").filter({ hasText: "Claude Sonnet 4.5" })).toContainText(
-    "300,000",
-  );
-  await expect(settings.getByRole("button", { name: "Nov 12: 330,000 tokens, $1.40" })).toHaveCount(
-    1,
-  );
+  await expect(settings.getByRole("cell", { name: "Assistant" })).toBeVisible();
+  await expect(settings.getByRole("button", { name: /Nov 12: .* calls/ })).toHaveCount(1);
   await captureScreenshot(page, testInfo, "usage-limits-settings-filtered");
-  await settings.getByRole("cell", { name: /Claude Sonnet 4.5/ }).scrollIntoViewIfNeeded();
-  const bar = settings.getByRole("button", { name: "Nov 12: 330,000 tokens, $1.40" });
+  await settings.getByRole("cell", { name: "Assistant" }).scrollIntoViewIfNeeded();
+  const bar = settings.getByRole("button", { name: /Nov 12: .* calls/ });
   await bar.focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   await expect(bar).toBeFocused();
   const tooltip = page.locator('[data-slot="tooltip-content"]');
   await expect(tooltip).toBeVisible();
-  await expect(tooltip).toContainText("Nov 12: 330,000 tokens, $1.40");
+  await expect(tooltip).toContainText("calls");
   await page.keyboard.press("Escape");
   await captureScreenshot(page, testInfo, "usage-limits-chart");
 

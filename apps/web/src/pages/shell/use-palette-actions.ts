@@ -53,6 +53,7 @@ export function usePaletteActions({
     billing: me?.billingEnabled === true,
     updates: Boolean(desktopBridge()?.update),
     labs: Boolean(me?.labsAvailable.length),
+    voice: me?.saasMode !== "hosted_only",
   });
   // The sidebar disables the same choice where only the Space's owner can create bots.
   const { botsLocked } = useMemberLimits();

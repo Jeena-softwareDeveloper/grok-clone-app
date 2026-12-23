@@ -27,10 +27,6 @@ vi.mock("@rakazo/ui-web", async (importOriginal) => ({
 
 const breakdown = vi.hoisted(() => ({ fetch: vi.fn() }));
 const ownSpaces = vi.hoisted(() => ({ list: [{ id: "space-a", name: "Home" }] }));
-const catalog = vi.hoisted(() => ({
-  entries: [] as { provider: string; id: string; label: string; providerName?: string }[] | Error,
-  imageModels: [] as Array<{ provider: string; modelId: string; label: string }>,
-}));
 
 vi.mock("../../lib/query/query", async (importOriginal) => ({
   ...(await importOriginal<typeof QueryModule>()),
@@ -40,33 +36,6 @@ vi.mock("../../lib/query/query", async (importOriginal) => ({
         queryOptions: () => ({
           queryKey: ["spaces-list"],
           queryFn: async () => ({ spaces: ownSpaces.list }),
-        }),
-      },
-    },
-    models: {
-      list: {
-        queryOptions: () => ({
-          queryKey: ["models-list"],
-          queryFn: async () => {
-            if (catalog.entries instanceof Error) throw catalog.entries;
-            return catalog.entries;
-          },
-        }),
-      },
-      media: {
-        queryOptions: () => ({
-          queryKey: ["models-media"],
-          queryFn: async () => ({
-            image: {
-              options: catalog.imageModels.map((model) => ({
-                ...model,
-                credentialId: "key",
-                connectionLabel: "Work",
-              })),
-              selected: null,
-            },
-            video: { options: [], selected: null },
-          }),
         }),
       },
     },
@@ -86,8 +55,6 @@ import { UsageSettingsPanel } from "./UsageSettingsPanel";
 type Input = {
   spaceId?: string;
   botId?: string;
-  provider?: string;
-  model?: string;
   range: UsageDateRange;
 };
 
@@ -115,8 +82,8 @@ const usageFor = (input: Input): UsageBreakdown => ({
   },
   models: [
     {
-      provider: input.provider ?? "p:1",
-      model: input.model ?? "m1",
+      provider: "p:1",
+      model: "m1",
       ...point(3, 400, 0.04),
       cachedTokens: 250,
     },
@@ -128,15 +95,9 @@ const usageFor = (input: Input): UsageBreakdown => ({
 
 const settle = () => act(flush);
 
-async function renderPanel(
-  entries: typeof catalog.entries = [],
-  imageModels: typeof catalog.imageModels = [],
-  usage = usageFor,
-) {
+async function renderPanel(usage = usageFor) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   breakdown.fetch.mockReset();
-  catalog.entries = entries;
-  catalog.imageModels = imageModels;
   breakdown.fetch.mockImplementation(async (input: Input) => usage(input));
   const container = document.createElement("div");
   document.body.append(container);
@@ -161,10 +122,6 @@ async function renderPanel(
     [...container.querySelectorAll("button")].find((node) => node.textContent === text)!;
   return {
     container,
-    refetchCatalog: async () => {
-      await act(async () => client.refetchQueries({ queryKey: ["models-list"] }));
-      await settle();
-    },
     chosen: (label: string) => trigger(label).textContent,
     totals: () => [...container.querySelectorAll("dd")].map((node) => node.textContent),
     options: async (label: string) => {
@@ -196,7 +153,6 @@ async function renderPanel(
 
 beforeEach(() => {
   i18n.loadAndActivate({ locale: "en", messages: {} });
-  i18n.loadAndActivate({ locale: "en", messages: {} });
 });
 
 afterEach(() => {
@@ -212,7 +168,7 @@ it("shows the routine split only when the selection includes routine usage", asy
     runs: 2,
     ...point(2, 300, 0.03),
   };
-  const panel = await renderPanel([], [], (input) => ({
+  const panel = await renderPanel((input) => ({
     ...usageFor(input),
     routines: input.botId ? [other] : [routine, other],
   }));
@@ -225,8 +181,8 @@ it("shows the routine split only when the selection includes routine usage", asy
         [...row.querySelectorAll("td")].map((cell) => cell.textContent),
       ),
     ).toEqual([
-      ["Morning briefAlpha", "2", "$0.03"],
-      ["Chats and other work", "1", "$0.01"],
+      ["Morning briefAlpha", "2"],
+      ["Chats and other work", "1"],
     ]);
     await panel.choose("Bot", "Alpha");
     expect(table!.isConnected).toBe(false);
@@ -235,44 +191,28 @@ it("shows the routine split only when the selection includes routine usage", asy
   }
 });
 
-it("shows every bot's usage first, then narrows it by bot, model and date range", async () => {
+it("lists bot names and hides dollar cost and models", async () => {
   const panel = await renderPanel();
   try {
     expect(breakdown.fetch).toHaveBeenLastCalledWith({ range: "30d" });
-    expect(panel.totals()).toEqual(["3", "$0.04"]);
-    expect(panel.container.textContent).not.toContain("Tokens");
+    expect(panel.totals()).toEqual(["3", "4"]);
+    expect(panel.container.textContent).not.toContain("$");
+    expect(panel.container.querySelector('[aria-label="Model"]')).toBeNull();
     expect(await panel.options("Bot")).toEqual(["All bots", "Alpha", "Old bot (deleted)"]);
     expect(
       [...panel.container.querySelectorAll("tbody tr")].map((row) =>
         [...row.querySelectorAll("td")].map((cell) => cell.textContent),
       ),
-    ).toEqual([["2. Unlisted model", "3", "$0.04"]]);
+    ).toEqual([
+      ["Alpha", "2", "3"],
+      ["Old bot (deleted)", "1", "1"],
+    ]);
 
     await panel.choose("Bot", "Alpha");
     expect(breakdown.fetch).toHaveBeenLastCalledWith({ range: "30d", botId: "bot-a" });
-    expect(panel.totals()).toEqual(["2", "$0.04"]);
-
-    // The model list keeps every model, and a provider id with a colon survives the round trip.
-    await panel.choose("Model", "2. Unlisted model");
-    expect(breakdown.fetch).toHaveBeenLastCalledWith({
-      range: "30d",
-      botId: "bot-a",
-      provider: "p:1",
-      model: "m1",
-    });
-    expect(await panel.options("Model")).toEqual([
-      "All models",
-      "2. Unlisted model",
-      "1. Unlisted model",
-    ]);
-
+    expect(panel.totals()).toEqual(["2", "3"]);
     await panel.pick("7 days");
-    expect(breakdown.fetch).toHaveBeenLastCalledWith({
-      range: "7d",
-      botId: "bot-a",
-      provider: "p:1",
-      model: "m1",
-    });
+    expect(breakdown.fetch).toHaveBeenLastCalledWith({ range: "7d", botId: "bot-a" });
   } finally {
     await panel.unmount();
   }
@@ -320,17 +260,16 @@ it("goes back to all bots when the chosen bot has no usage in the new range", as
 it("does not show the previous selection's numbers while the next one loads", async () => {
   const panel = await renderPanel();
   try {
-    expect(panel.totals()).toEqual(["3", "$0.04"]);
+    expect(panel.totals()).toEqual(["3", "4"]);
     const pending = deferred<unknown>();
     breakdown.fetch.mockImplementation(() => pending.promise);
     await panel.pick("Today");
     expect(panel.totals()).toEqual(["—", "—"]);
     expect(panel.container.querySelector('[aria-label="Loading usage…"]')).not.toBeNull();
-    // The filters stay usable from the last result.
     expect(await panel.options("Bot")).toEqual(["All bots", "Alpha", "Old bot (deleted)"]);
     await act(async () => pending.resolve(usageFor({ range: "today" })));
     await settle();
-    expect(panel.totals()).toEqual(["3", "$0.04"]);
+    expect(panel.totals()).toEqual(["3", "4"]);
   } finally {
     await panel.unmount();
   }
@@ -340,37 +279,12 @@ it("says the request failed instead of showing zero spend", async () => {
   const panel = await renderPanel();
   try {
     await panel.choose("Bot", "Alpha");
-    await panel.choose("Model", "2. Unlisted model");
     breakdown.fetch.mockRejectedValue(new Error("offline"));
     await panel.pick("Today");
     expect(panel.chosen("Bot")).toBe("Alpha");
-    expect(panel.chosen("Model")).toBe("2. Unlisted model");
     expect(panel.totals()).toEqual(["—", "—"]);
     expect(panel.container.textContent).toContain("Could not load usage.");
     expect(panel.container.textContent).not.toContain("No usage for this selection.");
-  } finally {
-    await panel.unmount();
-  }
-});
-
-it("tells apart a model name that two providers share", async () => {
-  const panel = await renderPanel();
-  try {
-    breakdown.fetch.mockImplementation(async (input: Input) => ({
-      ...usageFor(input),
-      modelOptions: [
-        { provider: "alpha", model: "shared" },
-        { provider: "beta", model: "shared" },
-        { provider: "alpha", model: "solo" },
-      ],
-    }));
-    await panel.pick("7 days");
-    expect(await panel.options("Model")).toEqual([
-      "All models",
-      "1. Unlisted model",
-      "3. Unlisted model",
-      "2. Unlisted model",
-    ]);
   } finally {
     await panel.unmount();
   }
@@ -388,8 +302,6 @@ it("draws every bar on one baseline and puts the dates in a separate row", async
       overTime: days,
     }));
     await panel.pick("7 days");
-    // jsdom does no layout, so this checks the structure that gives the shared baseline,
-    // not the measured pixels.
     const bars = panel.container.querySelector('[data-testid="usage-bars"]')!;
     const axis = panel.container.querySelector('[data-testid="usage-axis"]')!;
     expect(bars.children).toHaveLength(30);
@@ -401,159 +313,6 @@ it("draws every bar on one baseline and puts the dates in a separate row", async
     expect(axis.getAttribute("aria-hidden")).toBe("true");
     const labels = [...axis.children];
     expect(labels).toHaveLength(2);
-  } finally {
-    await panel.unmount();
-  }
-});
-
-it("names models and providers by their labels, and hides identifiers when none is known", async () => {
-  const panel = await renderPanel([
-    { provider: "openai-codex", id: "gpt-6-luna", label: "GPT-6 Luna", providerName: "ChatGPT" },
-    { provider: "alpha", id: "shared", label: "Shared Model", providerName: "Alpha AI" },
-    { provider: "alpha", id: "shared-v2", label: "Shared Model", providerName: "Alpha AI" },
-    { provider: "beta", id: "shared", label: "Shared Model", providerName: "Beta AI" },
-  ]);
-  try {
-    breakdown.fetch.mockImplementation(async (input: Input) => ({
-      ...usageFor(input),
-      modelOptions: [
-        { provider: "openai-codex", model: "gpt-6-luna" },
-        { provider: "alpha", model: "shared" },
-        { provider: "alpha", model: "shared-v2" },
-        { provider: "beta", model: "shared" },
-        { provider: "custom", model: "my-model" },
-      ],
-      models: [
-        { provider: "openai-codex", model: "gpt-6-luna", ...point(3, 400, 0.04) },
-        { provider: "custom", model: "my-model", ...point(1, 10, 0.001) },
-      ],
-    }));
-    await panel.pick("7 days");
-    expect(
-      [...panel.container.querySelectorAll("tbody tr")].map(
-        (row) => row.querySelector("td")?.textContent,
-      ),
-    ).toEqual(["5. GPT-6 LunaChatGPT", "4. Unlisted model"]);
-    expect(await panel.options("Model")).toEqual([
-      "All models",
-      "5. GPT-6 Luna",
-      "1. Shared Model (Alpha AI)",
-      "2. Shared Model (Alpha AI)",
-      "3. Shared Model (Beta AI)",
-      "4. Unlisted model",
-    ]);
-  } finally {
-    await panel.unmount();
-  }
-});
-
-it("distinguishes a failed catalog read from an unlisted model", async () => {
-  const panel = await renderPanel(new Error("catalog offline"));
-  try {
-    expect(panel.container.textContent).toContain("Model name unavailable");
-    expect(panel.container.textContent).not.toContain("Unlisted model");
-    expect(panel.totals()).toEqual(["3", "$0.04"]);
-  } finally {
-    await panel.unmount();
-  }
-});
-
-it("uses stable matching references for table rows and colliding final filter labels", async () => {
-  const entries = [
-    { provider: "a", id: "opaque-a", label: "Foo (Bar)", providerName: "Quux" },
-    { provider: "b", id: "opaque-b", label: "Foo", providerName: "Bar" },
-    { provider: "c", id: "opaque-c", label: "Foo", providerName: "Baz" },
-  ];
-  const panel = await renderPanel(entries);
-  try {
-    let options = entries.map((entry) => ({ provider: entry.provider, model: entry.id }));
-    breakdown.fetch.mockImplementation(async (input: Input) => ({
-      ...usageFor(input),
-      modelOptions: options,
-      models: options.map((option) => ({ ...option, ...point(1, 10, 0.001) })),
-    }));
-    await panel.pick("7 days");
-    const labels = ["1. Foo (Bar)", "2. Foo (Bar)", "3. Foo (Baz)"];
-    expect(await panel.options("Model")).toEqual(["All models", ...labels]);
-    const rowLabels = () =>
-      [...panel.container.querySelectorAll("tbody tr")].map(
-        (row) => row.querySelector("td > div")?.textContent,
-      );
-    expect(rowLabels()).toEqual(labels);
-    await panel.choose("Model", labels[1]!);
-    expect(breakdown.fetch).toHaveBeenLastCalledWith({
-      range: "7d",
-      provider: "b",
-      model: "opaque-b",
-    });
-    options = [...options].reverse();
-    await panel.pick("Today");
-    expect(await panel.options("Model")).toEqual(["All models", ...[...labels].reverse()]);
-    expect(rowLabels()).toEqual([...labels].reverse());
-    expect(panel.container.textContent).not.toContain("opaque-");
-  } finally {
-    await panel.unmount();
-  }
-});
-
-it("keeps a known provider name when the recorded model is no longer listed", async () => {
-  const panel = await renderPanel([
-    { provider: "alpha", id: "current", label: "Current model", providerName: "Alpha AI" },
-  ]);
-  try {
-    breakdown.fetch.mockImplementation(async (input: Input) => ({
-      ...usageFor(input),
-      modelOptions: [{ provider: "alpha", model: "retired-opaque-id" }],
-      models: [{ provider: "alpha", model: "retired-opaque-id", ...point(1, 10, 0.001) }],
-    }));
-    await panel.pick("7 days");
-    expect(panel.container.querySelector("tbody tr td")?.textContent).toBe(
-      "Unlisted modelAlpha AI",
-    );
-    expect(panel.container.textContent).not.toContain("retired-opaque-id");
-    expect(await panel.options("Model")).toEqual(["All models", "Unlisted model"]);
-  } finally {
-    await panel.unmount();
-  }
-});
-
-it("names an image model from the member's media models", async () => {
-  const panel = await renderPanel([], [{ provider: "alpha", modelId: "draw-2", label: "Draw 2" }]);
-  try {
-    breakdown.fetch.mockImplementation(async (input: Input) => ({
-      ...usageFor(input),
-      modelOptions: [{ provider: "alpha", model: "draw-2" }],
-      models: [{ provider: "alpha", model: "draw-2", ...point(1, 0, 0.04) }],
-    }));
-    await panel.pick("7 days");
-    expect(await panel.options("Model")).toEqual(["All models", "Draw 2"]);
-  } finally {
-    await panel.unmount();
-  }
-});
-
-it("keeps cached catalog names and unlisted labels after a failed refresh", async () => {
-  const panel = await renderPanel([
-    { provider: "p:1", id: "m1", label: "Known model", providerName: "Known provider" },
-  ]);
-  try {
-    breakdown.fetch.mockImplementation(async (input: Input) => ({
-      ...usageFor(input),
-      models: [
-        { provider: "p:1", model: "m1", ...point(1, 10, 0.001) },
-        { provider: "p", model: "m2", ...point(1, 10, 0.001) },
-      ],
-    }));
-    await panel.pick("7 days");
-    catalog.entries = new Error("catalog refresh failed");
-    await panel.refetchCatalog();
-    expect(
-      [...panel.container.querySelectorAll("tbody tr")].map(
-        (row) => row.querySelector("td")?.textContent,
-      ),
-    ).toEqual(["Known modelKnown provider", "Unlisted model"]);
-    expect(await panel.options("Model")).toEqual(["All models", "Known model", "Unlisted model"]);
-    expect(panel.container.textContent).not.toContain("Model name unavailable");
   } finally {
     await panel.unmount();
   }

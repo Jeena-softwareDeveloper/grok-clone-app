@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import type {
   BillingStatus,
   PlanLimits,
-  UsageSummary,
+  UsageBreakdown,
   WorkspaceAppDescriptor,
   WorkspaceAppId,
 } from "@rakazo/contracts";
@@ -115,7 +115,7 @@ export default function Account() {
   // Held from the tap, so a second tap while the unsent-message check runs starts nothing.
   const signOutStarted = useRef(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
-  const [usage, setUsage] = useState<UsageSummary | null>(null);
+  const [usage, setUsage] = useState<UsageBreakdown | null>(null);
   // Subscription allowances and a credit balance show only for members who have them.
   const [plans, setPlans] = useState<PlanLimits[]>([]);
   const [creditsUsd, setCreditsUsd] = useState<number | null>(null);
@@ -174,7 +174,7 @@ export default function Account() {
   );
 
   useEffect(() => {
-    void rpc("usage/summary")
+    void rpc("usage/breakdown", { range: "30d" })
       .then(setUsage)
       .catch(() => undefined);
     void rpc("usage/limits", { includeUnavailable: true })
@@ -209,21 +209,14 @@ export default function Account() {
   const count = new Intl.NumberFormat(dateLocaleForUi(locale));
   const usd = new Intl.NumberFormat(dateLocaleForUi(locale), {
     style: "currency",
-    currency: "USD",
+    currency: (me?.billingCurrency ?? "usd").toUpperCase(),
   });
-  const cost = (value: number | null | undefined) =>
-    value == null
-      ? undefined
-      : value > 0 && value < 0.01
-        ? `<${usd.format(0.01)}`
-        : usd.format(value);
   const usageBlock = (
     <SettingsRow
       key="usage"
       accessible
       title={t`Usage`}
-      detail={usage ? t`${ph({ runs: count.format(usage.runs) })} runs` : undefined}
-      value={cost(usage?.costUsd)}
+      detail={usage?.totals ? t`${ph({ runs: count.format(usage.totals.runs) })} runs` : undefined}
     />
   );
   const planReset = planUsage ? formatResetWait(planUsage.resetsAt) : "";
@@ -307,15 +300,21 @@ export default function Account() {
       </SettingsGroup>
     );
   });
-  const usageModels = usage?.models?.length ? (
+  const usageBots = usage?.bots?.length ? (
     <SettingsGroup>
-      {usage.models.map((row) => (
+      {usage.bots.map((row) => (
         <SettingsRow
-          key={`${row.provider}:${row.model}`}
+          key={row.id}
           accessible
-          title={row.model}
-          detail={`${row.provider}, ${t`${ph({ calls: count.format(row.modelCalls) })} calls`}`}
-          value={cost(row.costUsd)}
+          title={
+            row.name
+              ? row.deleted
+                ? t`${ph({ name: row.name })} (deleted)`
+                : row.name
+              : t`Deleted bot`
+          }
+          detail={t`${ph({ runs: count.format(row.runs) })} runs`}
+          value={t`${ph({ calls: count.format(row.modelCalls) })} calls`}
         />
       ))}
     </SettingsGroup>
@@ -405,7 +404,7 @@ export default function Account() {
             {platformTokens ? (
               <>
                 <SettingsGroup>{usageBlock}</SettingsGroup>
-                {usageModels}
+                {usageBots}
               </>
             ) : (
               <>
@@ -415,7 +414,7 @@ export default function Account() {
                   {mediaRow}
                 </SettingsGroup>
                 {planGroups}
-                {usageModels}
+                {usageBots}
               </>
             )}
           </>
@@ -590,12 +589,16 @@ export default function Account() {
               icon: { ios: "brain", android: { material: "brain" } },
               color: tokens.unread,
             } as const,
-            {
-              title: t`Voice`,
-              href: "/voice",
-              icon: { ios: "speaker.wave.2", android: "volume-high-outline" },
-              color: tokens.success,
-            } as const,
+            ...(me?.saasMode === "hosted_only"
+              ? []
+              : [
+                  {
+                    title: t`Voice`,
+                    href: "/voice",
+                    icon: { ios: "speaker.wave.2", android: "volume-high-outline" },
+                    color: tokens.success,
+                  } as const,
+                ]),
             ...(messagingEnabled
               ? [
                   {

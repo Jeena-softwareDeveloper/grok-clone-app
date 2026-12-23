@@ -3,6 +3,7 @@ import type { Actor, OrganizationList } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
 import { createOrganizationWithDefaultSpace } from "../account/bootstrap-user.js";
 import { GUEST_ROLE, isOwnerRole, LIVE_ORGANIZATION as LIVE } from "../billing/billing.js";
+import { assertHostedPlanAllowsOrganization } from "../billing/hosted-plan-limits.js";
 import type { PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
 import { IsolationError } from "../database/scope.js";
@@ -57,9 +58,11 @@ export async function createOrganizationForUser(
 ): Promise<{ id: string; name: string; defaultSpaceId: string }> {
   const name = normalizeSpaceName(input.name);
   const orgId = randomUUID();
+  await assertHostedPlanAllowsOrganization(prisma, input.userId);
   await withTransactionRetry(() =>
     prisma.$transaction(async (tx) => {
       await lockUserOrganizations(tx, input.userId);
+      await assertHostedPlanAllowsOrganization(prisma, input.userId);
       const owned = await tx.member.count({
         where: { userId: input.userId, role: OWNER, organization: LIVE },
       });

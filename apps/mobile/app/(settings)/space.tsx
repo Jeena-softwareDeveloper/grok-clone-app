@@ -36,6 +36,8 @@ export default function SpaceSettings() {
   const styles = useThemedStyles(createStyles);
   const isSpace = target.scope === "space";
   const space = isSpace ? target.spaceId : undefined;
+  const me = useQuery(rpcQuery("me"), queryClient).data;
+  const hostedOnly = me?.saasMode === "hosted_only";
   const overridesRead = rpcQuery("spaceSettings/overrides", undefined, space);
   const overridesQuery = useQuery({ ...overridesRead, enabled: isSpace }, queryClient);
   const overrides = overridesQuery.data ?? null;
@@ -151,7 +153,7 @@ export default function SpaceSettings() {
         label={t`Settings for this Space`}
       >
         {row("models", t`Models`)}
-        {row("voice", t`Voice`)}
+        {hostedOnly ? null : row("voice", t`Voice`)}
         {row("confirmations", t`Approvals`)}
         {row("credentials", t`Vault`)}
         {computerSize ? (

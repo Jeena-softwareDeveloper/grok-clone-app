@@ -29,7 +29,7 @@ const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
   {
     id: "base",
     name: "Base",
-    description: "Base subscription. Credits can be added while this plan is active.",
+    description: "Personal use. One bot and one chat.",
     kind: "subscription",
     monthlyPriceMinor: null,
     annualPriceMinor: null,
@@ -39,7 +39,7 @@ const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
     computerSize: "standard",
     providerPlanMonthlyId: null,
     providerPlanAnnualId: null,
-    features: [],
+    features: ["One bot", "One chat"],
     sortOrder: 1,
     active: false,
     isDefaultStarter: false,
@@ -65,7 +65,7 @@ const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
   {
     id: "pro",
     name: "Pro",
-    description: "Fast everyday AI bots, web search, and routines.",
+    description: "Organizations, extra bots, and extra chats.",
     kind: "subscription",
     monthlyPriceMinor: 49900,
     annualPriceMinor: 499000,
@@ -75,6 +75,7 @@ const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
     providerPlanMonthlyId: null,
     providerPlanAnnualId: null,
     features: [
+      "Organizations, extra bots, and extra chats",
       "Instant access to all hosted AI models",
       "Automated routines and daily workflows",
       "Shared bots across web, desktop and mobile",
@@ -494,6 +495,7 @@ export async function organizationHasActivePlan(
 
 function resolvePlanTier(planId: string): "standard" | "pro" | "max" | "ultra" {
   if (planId === "pro" || planId === "max" || planId === "ultra") return planId;
+  if (planId === "base") return "standard";
   return "pro";
 }
 

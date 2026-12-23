@@ -17,7 +17,13 @@ import { DisabledBuiltinToolsSchema } from "./builtin-tools.js";
 /** The spawn key of the bot a new account starts with. */
 export const FIRST_BOT_SPAWN_KEY = "onboarding:first";
 
-/** True when a bot keeps the default Chief identity and should show the brand 3D emblem. */
+/** The name of the bot a new account starts with. */
+export const FIRST_BOT_NAME = "Jeenu";
+
+/** The name earlier first bots used, kept so those bots still show the emblem. */
+export const LEGACY_FIRST_BOT_NAME = "Chief";
+
+/** True when a bot keeps the default first-bot identity and should show the brand 3D emblem. */
 export function usesBrandLogoAvatar(
   bot:
     | {
@@ -30,7 +36,13 @@ export function usesBrandLogoAvatar(
     | undefined,
 ): boolean {
   if (!bot) return false;
-  if (bot.spawnKey !== FIRST_BOT_SPAWN_KEY && bot.name !== "Chief") return false;
+  if (
+    bot.spawnKey !== FIRST_BOT_SPAWN_KEY &&
+    bot.name !== FIRST_BOT_NAME &&
+    bot.name !== LEGACY_FIRST_BOT_NAME
+  ) {
+    return false;
+  }
   if (resolveBotAvatarSet(bot.avatarSet) !== "organic") return false;
   const parsed = parseBotAvatarValue(bot.color ?? "");
   return parsed.kind === "color" || parsed.kind === "other";

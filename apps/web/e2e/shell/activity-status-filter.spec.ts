@@ -6,7 +6,7 @@ test("Activity can find a failure before the same chat's latest success", async 
 }, testInfo) => {
   await signup(page, `activity-status-${Date.now()}@rakazo.test`, "password12", "Activity");
   await completeOnboarding(page);
-  const composer = page.getByPlaceholder("Message Chief");
+  const composer = page.getByPlaceholder("Message Jeenu");
   const send = page.getByRole("button", { name: "Send", exact: true });
   const earlier = "Which checks could fail this run?";
   const later = "Summarize the launch notes";
@@ -20,7 +20,7 @@ test("Activity can find a failure before the same chat's latest success", async 
   const aside = page.locator("aside").first();
   await expect(aside.getByText("Recent", { exact: true })).toHaveCount(0);
   await expect(aside.getByRole("button", { name: "Activity", exact: true })).toHaveCount(0);
-  await expect(aside.locator("[data-sidebar-group]").getByText("Chief").first()).toBeVisible();
+  await expect(aside.locator("[data-sidebar-group]").getByText("Jeenu").first()).toBeVisible();
   await expect(page.getByTestId("transcript").getByText(later, { exact: true })).toBeVisible();
   await captureScreenshot(page, testInfo, "61c-activity-older-failure");
 });

@@ -172,11 +172,13 @@ export async function activatePrepaidPlanPeriod(
       data: {
         status: "active",
         byokInterval: latest.period.yearly ? "year" : "month",
-        ...(latest.period.plan.id === "max" ||
-        latest.period.plan.id === "pro" ||
-        latest.period.plan.id === "ultra"
-          ? { byokTier: latest.period.plan.id }
-          : {}),
+        ...(latest.period.plan.id === "base"
+          ? { byokTier: "standard" }
+          : latest.period.plan.id === "max" ||
+              latest.period.plan.id === "pro" ||
+              latest.period.plan.id === "ultra"
+            ? { byokTier: latest.period.plan.id }
+            : {}),
         currentPeriodStartsAt: latest.period.start,
         currentPeriodEndsAt: periodEnd,
         cancelAtPeriodEnd: false,

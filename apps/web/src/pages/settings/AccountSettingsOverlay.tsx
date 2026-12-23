@@ -327,6 +327,7 @@ export function GeneralSettingsPanels({
                 label={t`Bot style`}
                 value={botStyle.pending ? botStyle.input : botAvatarSet}
                 disabled={botStyle.pending}
+                brandLogo
                 onChange={(next) => botStyle.run(next)}
               >
                 {onOpenBot ? <CustomAvatarsOption onOpenBot={onOpenBot} /> : null}

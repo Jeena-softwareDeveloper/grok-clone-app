@@ -117,13 +117,14 @@ describe("per-bot avatar sets", () => {
     }
   });
 
-  it("uses the brand logo only for default Chief bots without a custom shape, photo, or pack", () => {
+  it("uses the brand logo only for default first bots without a custom shape, photo, or pack", () => {
+    expect(usesBrandLogoAvatar({ name: "Jeenu", color: "#F97316" })).toBe(true);
     expect(usesBrandLogoAvatar({ name: "Chief", color: "#F97316" })).toBe(true);
     expect(usesBrandLogoAvatar({ spawnKey: FIRST_BOT_SPAWN_KEY, color: "#FF781C" })).toBe(true);
     expect(usesBrandLogoAvatar({ name: "Researcher", color: "#FF781C" })).toBe(false);
-    expect(usesBrandLogoAvatar({ name: "Chief", color: "#FF781C::shape_2" })).toBe(false);
-    expect(usesBrandLogoAvatar({ name: "Chief", color: "data:image/png;base64,abc" })).toBe(false);
-    expect(usesBrandLogoAvatar({ name: "Chief", color: "#FF781C", avatarSet: "rakazo" })).toBe(
+    expect(usesBrandLogoAvatar({ name: "Jeenu", color: "#FF781C::shape_2" })).toBe(false);
+    expect(usesBrandLogoAvatar({ name: "Jeenu", color: "data:image/png;base64,abc" })).toBe(false);
+    expect(usesBrandLogoAvatar({ name: "Jeenu", color: "#FF781C", avatarSet: "rakazo" })).toBe(
       false,
     );
   });

@@ -6,6 +6,7 @@ import { isOneShotRoutineCrons, nextCronDateAcross } from "@rakazo/core";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   assertCanChangeLockedBot,
+  assertHostedPlanAllowsBot,
   restoreBotUnderComputerQuota,
   withTransactionRetry,
 } from "@rakazo/db";
@@ -24,6 +25,7 @@ export async function restoreBotAndRoutines(
   if (bot.archivedAt) {
     await withTransactionRetry(() =>
       deps.prisma.$transaction(async (tx) => {
+        await assertHostedPlanAllowsBot(tx, deps.prisma, actor.spaceId);
         if (bot.computer) {
           await restoreBotUnderComputerQuota(tx, {
             userId: bot.computer.userId,

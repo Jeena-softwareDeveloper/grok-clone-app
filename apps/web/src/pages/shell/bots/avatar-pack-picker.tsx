@@ -1,25 +1,29 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { BotAvatarSet } from "@rakazo/contracts";
-import { avatarPackSamples as samples } from "@rakazo/core/illustrated-avatar";
+import { DEFAULT_BOT_AVATAR_COLOR } from "@rakazo/core";
 import { avatarPackOptions } from "@rakazo/i18n/avatar-label";
 import { BotAvatar } from "@rakazo/ui-web";
 import { Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web/components/ui/popover";
 import { Check, ChevronsUpDown, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { useId, useState } from "react";
+
 export function AvatarPackPicker({
   value,
   onChange,
   children,
   disabled,
   label,
+  brandLogo = false,
 }: {
   value?: BotAvatarSet;
   onChange: (set: BotAvatarSet) => void;
   children?: ReactNode;
   disabled?: boolean;
   label: string;
+  /** General Bot style previews the first-bot emblem; a bot's own Icon set keeps its samples. */
+  brandLogo?: boolean;
 }) {
   const packs = avatarPackOptions(value, onChange);
   const [open, setOpen] = useState(false);
@@ -31,7 +35,13 @@ export function AvatarPackPicker({
         aria-label={`${label} ${packs.label}`}
         className="flex items-center gap-2 rounded-lg px-2 py-1 text-label font-medium hover:bg-accent"
       >
-        <BotAvatar size={30} avatarSet={value} {...samples[0]!} />
+        <BotAvatar
+          size={30}
+          avatarSet={value}
+          brandLogo={brandLogo}
+          color={DEFAULT_BOT_AVATAR_COLOR}
+          identity="style"
+        />
         {packs.label}
         <ChevronsUpDown size={14} className="text-muted-foreground" />
       </PopoverTrigger>
@@ -53,17 +63,13 @@ export function AvatarPackPicker({
             }}
             className="flex items-center gap-2 rounded-lg p-2 text-label font-medium hover:bg-accent aria-pressed:bg-secondary"
           >
-            <div className="flex gap-1">
-              {samples.map(({ color, identity }) => (
-                <BotAvatar
-                  key={color}
-                  size={36}
-                  color={color}
-                  avatarSet={set}
-                  identity={identity}
-                />
-              ))}
-            </div>
+            <BotAvatar
+              size={36}
+              avatarSet={set}
+              brandLogo={brandLogo}
+              color={DEFAULT_BOT_AVATAR_COLOR}
+              identity="style"
+            />
             {label}
             {set === packs.value ? <Check size={16} className="ml-auto" /> : null}
           </button>

@@ -37,10 +37,14 @@ export function usePlanUsage() {
   };
 }
 
-function useFormatUsd() {
+function useFormatPlanMoney() {
   const { i18n } = useLingui();
+  const queries = useSpaceQueries();
+  const currency = (
+    useQuery(queries.me.queryOptions()).data?.billingCurrency ?? "usd"
+  ).toUpperCase();
   return (value: number) =>
-    new Intl.NumberFormat(i18n.locale, { style: "currency", currency: "USD" }).format(value);
+    new Intl.NumberFormat(i18n.locale, { style: "currency", currency }).format(value);
 }
 
 /** What the account menu shows beside Usage, or null when there is nothing to watch. */
@@ -48,13 +52,13 @@ export function useUsageHint(): string | null {
   const { t } = useLingui();
   const { status } = useBilling();
   const { plans, planUsage, creditsUsd } = usePlanUsage();
-  const usd = useFormatUsd();
+  const money = useFormatPlanMoney();
   if (status?.platformTokens?.weekUsedPercent !== undefined)
     return t`${limitLeftPercent(status.platformTokens.weekUsedPercent)}% left`;
   if (planUsage) return t`${Math.round(planUsage.usedPercent)}% used`;
   const used = planUsagePercent(plans);
   if (used !== null) return t`${Math.round(Math.max(0, 100 - used))}% left`;
-  if (creditsUsd !== null) return t`${usd(creditsUsd)} left`;
+  if (creditsUsd !== null) return t`${money(creditsUsd)} left`;
   return null;
 }
 
@@ -161,12 +165,12 @@ export function IncludedUsageMeter({
   ending: boolean;
 }) {
   const { t } = useLingui();
-  const usd = useFormatUsd();
+  const money = useFormatPlanMoney();
   const used = Math.round(usage.usedPercent);
   const high = used >= 90;
   const reset = formatResetWait(usage.resetsAt);
   const resetText = reset ? (ending ? t`Ends in ${reset}` : t`Resets in ${reset}`) : null;
-  const extraText = usage.extraUsd ? t`${usd(usage.extraUsd)} extra usage left` : null;
+  const extraText = usage.extraUsd ? t`${money(usage.extraUsd)} extra usage left` : null;
   return (
     <div data-testid="included-usage">
       <p className="text-body text-foreground">{t`${used}% of this month's usage used`}</p>
@@ -193,7 +197,7 @@ export function IncludedUsageMeter({
 export function PlanUsageRows() {
   const { t } = useLingui();
   const { plans, planUsage, planEnding, creditsUsd, media } = usePlanUsage();
-  const usd = useFormatUsd();
+  const money = useFormatPlanMoney();
   return (
     <div className="divide-y divide-border">
       {planUsage ? (
@@ -210,7 +214,7 @@ export function PlanUsageRows() {
           className="flex items-baseline justify-between gap-3 px-4 py-3"
         >
           <span className="text-body font-medium text-foreground">{t`Credits`}</span>
-          <span className="text-body tabular-nums text-foreground">{t`${usd(creditsUsd)} left`}</span>
+          <span className="text-body tabular-nums text-foreground">{t`${money(creditsUsd)} left`}</span>
         </div>
       ) : null}
       {media ? (
@@ -220,7 +224,7 @@ export function PlanUsageRows() {
         >
           <span className="text-body font-medium text-foreground">{t`Images and video`}</span>
           <span className="text-body tabular-nums text-foreground">
-            {t`${usd(media.leftCents / 100)} of ${usd(media.limitCents / 100)} left`}
+            {t`${money(media.leftCents / 100)} of ${money(media.limitCents / 100)} left`}
           </span>
         </div>
       ) : null}
