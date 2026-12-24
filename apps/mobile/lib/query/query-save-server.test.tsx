@@ -65,7 +65,7 @@ beforeEach(async () => {
       requests.push({
         url: String(input),
         authorization: headers.get("authorization"),
-        space: headers.get("x-rakazo-space-id"),
+        space: headers.get("x-jeenora-space-id"),
       });
       return jsonResponse({ json: [] });
     }),

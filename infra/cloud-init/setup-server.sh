@@ -4,10 +4,12 @@
 # the operator reruns it with --domain or --close-signup.
 
 set -Eeuo pipefail
+# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 
-readonly INSTALL_DIR="${RAKAZO_INSTALL_DIR:-/opt/rakazo}"
-readonly SETTINGS_FILE="${RAKAZO_SETTINGS_FILE:-/run/rakazo/settings.env}"
-readonly DOWNLOAD_BASE="${RAKAZO_DOWNLOAD_BASE:-https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose}"
+readonly INSTALL_DIR="${JEENORA_INSTALL_DIR:-/opt/rakazo}"
+readonly SETTINGS_FILE="${JEENORA_SETTINGS_FILE:-/run/rakazo/settings.env}"
+readonly DOWNLOAD_BASE="${JEENORA_DOWNLOAD_BASE:-https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose}"
 readonly HTTPS_PROJECT="rakazo-https"
 # The same Caddy build as docker-compose.prod.yml.
 readonly CADDY_IMAGE="${CADDY_IMAGE:-caddy:2@sha256:df7f1c2fb114453b951de51a98efc010db1655a92c2e86be6706714e2417a78d}"
@@ -46,7 +48,7 @@ read_setting() {
   [[ -r "$SETTINGS_FILE" ]] || return 0
   sed -nE "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*[\"']?([^\"'[:space:]]*).*/\1/p" "$SETTINGS_FILE" | tail -n 1
 }
-[[ -n "$domain" ]] || domain="${RAKAZO_DOMAIN:-$(read_setting RAKAZO_DOMAIN)}"
+[[ -n "$domain" ]] || domain="${JEENORA_DOMAIN:-$(read_setting JEENORA_DOMAIN)}"
 model_key="${OPENROUTER_API_KEY:-$(read_setting OPENROUTER_API_KEY)}"
 
 domain="$(tr '[:upper:]' '[:lower:]' <<<"$domain")"
@@ -90,7 +92,7 @@ if [[ -n "$domain" ]]; then
   for key in BETTER_AUTH_URL WEB_ORIGIN API_URL; do
     set_env "$key" "https://${domain}"
   done
-  set_env RAKAZO_HOST "$domain"
+  set_env JEENORA_HOST "$domain"
 fi
 if [[ "$close_signup" == true ]]; then
   set_env SIGNUPS_ENABLED false
@@ -101,15 +103,15 @@ rm -f -- "$SETTINGS_FILE"
 bash install-images.sh
 
 if [[ -n "$domain" ]]; then
-  web_bind="$(env_value RAKAZO_WEB_BIND)"
+  web_bind="$(env_value JEENORA_WEB_BIND)"
   [[ -n "$web_bind" && "$web_bind" != 0.0.0.0 ]] || web_bind=127.0.0.1
-  web_port="$(env_value RAKAZO_WEB_PORT)"
+  web_port="$(env_value JEENORA_WEB_PORT)"
   mkdir -p https
   cat >https/Caddyfile <<'CADDYFILE'
-{$RAKAZO_HOST} {
+{$JEENORA_HOST} {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
-	reverse_proxy {$RAKAZO_WEB_UPSTREAM}
+	reverse_proxy {$JEENORA_WEB_UPSTREAM}
 }
 CADDYFILE
   # Host networking reaches the web port wherever .env binds it, loopback by default.
@@ -128,8 +130,8 @@ services:
     cap_add:
       - NET_BIND_SERVICE
     environment:
-      RAKAZO_HOST: ${domain}
-      RAKAZO_WEB_UPSTREAM: ${web_bind}:${web_port:-5173}
+      JEENORA_HOST: ${domain}
+      JEENORA_WEB_UPSTREAM: ${web_bind}:${web_port:-5173}
       GODEBUG: multipathtcp=0
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
@@ -149,7 +151,7 @@ YAML
   docker compose -f https/compose.yml up -d --force-recreate
 fi
 
-public_host="$(env_value RAKAZO_HOST)"
+public_host="$(env_value JEENORA_HOST)"
 {
   if [[ "$public_host" == localhost ]]; then
     echo "Rakazo answers only on this server. To open it, run this on your computer:"

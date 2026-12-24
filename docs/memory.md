@@ -14,7 +14,7 @@ A bot keeps its notes short, one fact per line. When something changes, it rewri
 instead of adding a second one, and it deletes notes that no longer hold. Ended notes stay in a
 memory archive outside everyday memory, which the bot can look up when you ask about past
 arrangements. It keeps at most 4 KB of
-notes in `MEMORY.md` (a self-hosted server can raise this with `RAKAZO_BOT_MEMORY_MAX_KB`), merging
+notes in `MEMORY.md` (a self-hosted server can raise this with `JEENORA_BOT_MEMORY_MAX_KB`), merging
 or removing notes to make room. You can still add more by hand.
 
 To see what a bot remembers, click its name at the top of the chat and open **Memory**. Each note can

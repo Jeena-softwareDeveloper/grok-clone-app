@@ -172,7 +172,7 @@ export async function authHeaders(
   return {
     ...clientBuild.headers(),
     ...(token ? { authorization: `Bearer ${token}` } : {}),
-    ...(spaceId ? { "x-rakazo-space-id": spaceId } : {}),
+    ...(spaceId ? { "x-jeenora-space-id": spaceId } : {}),
   };
 }
 export type ApiRequestContext = {
@@ -182,7 +182,9 @@ export type ApiRequestContext = {
 };
 /** Keeps consent prompts separate across servers and the selected Space. */
 export function aiConsentCoalesceKey(requestContext: ApiRequestContext): string {
-  return [requestContext.apiBase, requestContext.headers["x-rakazo-space-id"] ?? ""].join("\u0000");
+  return [requestContext.apiBase, requestContext.headers["x-jeenora-space-id"] ?? ""].join(
+    "\u0000",
+  );
 }
 const aiConsentListeners = new Set<() => void>();
 /** Runs after a consent prompt's Allow is saved, so whatever shows the permissions reads them again. */
@@ -735,7 +737,7 @@ async function request(
   // a 401 arriving after the user switched Spaces — including A → B → A —
   // belongs to a stale request and must not touch the current selection.
   const requestHeaders = consentContext?.headers ?? (await authHeaders());
-  const requestSpaceId = requestHeaders["x-rakazo-space-id"];
+  const requestSpaceId = requestHeaders["x-jeenora-space-id"];
   try {
     if (
       consentContext?.sessionGeneration !== undefined &&

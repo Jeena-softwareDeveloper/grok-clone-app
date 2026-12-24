@@ -192,12 +192,12 @@
 }
 
 [data-theme="light"] .brand-accent-surface:not(:disabled) {
-  background-color: #2563eb;
-  color: #ffffff;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
 }
 
 [data-theme="light"] .brand-accent-surface:hover:not(:disabled) {
-  background-color: #1d4ed8;
+  background-color: var(--primary-hover);
 }
 
 .assistant-message-card {

@@ -11,6 +11,7 @@ import {
   CHANGELOG_URL,
   enabledWorkspaceApps,
   FEEDBACK_ISSUE_URL,
+  legalLinks,
   modelCreditsUsd,
   parseLabs,
   planWindowRemainingPercent,
@@ -28,6 +29,7 @@ import { BOT_TEMPLATES_SYMBOL } from "../../components/bots/bot-template-icon";
 import { useAccountSwitching } from "../../components/inbox/account-switching";
 import { OrganizationRowMenu } from "../../components/inbox/organization-menu";
 import { ServerRowMenu } from "../../components/inbox/server-menu";
+import { LegalLinks } from "../../components/legal/legal-links";
 import { NativeActionButton } from "../../components/native/native-action-button";
 import { NativeSymbol } from "../../components/native/native-symbol";
 import {
@@ -419,7 +421,6 @@ export default function Account() {
             )}
           </>
         ) : null}
-        {focus !== "usage" && platformTokens ? <PlatformTokenRows tokens={platformTokens} /> : null}
         <SettingsGroup>
           <RowMenu
             key="profile"
@@ -749,6 +750,10 @@ export default function Account() {
               style={styles.updateButton}
             />
           ) : null}
+          <LegalLinks
+            links={legalLinks(me?.legalLinks)}
+            pages={me?.billingEnabled ? ["terms", "privacy", "refunds"] : ["terms", "privacy"]}
+          />
           <Text style={styles.versionLine}>{t`Open Source Licenses: Apache-2.0`}</Text>
         </View>
       </ScrollView>

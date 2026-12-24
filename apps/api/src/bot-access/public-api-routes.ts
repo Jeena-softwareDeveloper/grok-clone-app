@@ -174,7 +174,7 @@ export function mountPublicApiRoutes(
       access.assertCanFollow(caller);
       const started = await access.createTask(caller, { bot: request.model, text });
       const created = Math.floor(Date.now() / 1000);
-      const headers = { "x-rakazo-task-id": started.task.id };
+      const headers = { "x-jeenora-task-id": started.task.id };
       if (!request.stream) {
         // Past this, the answer so far is returned; the task goes on and the chat shows the rest.
         const task = await access.waitForTask(

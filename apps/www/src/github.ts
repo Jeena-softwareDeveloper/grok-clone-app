@@ -83,7 +83,7 @@ async function fetchGithubJson<T>(
   maxBytes: number,
   fetchImpl: typeof fetch,
 ): Promise<T | null> {
-  if (process.env.RAKAZO_GITHUB_API === "offline") return null;
+  if (process.env.JEENORA_GITHUB_API === "offline") return null;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), GITHUB_STARS_TIMEOUT_MS);
   try {

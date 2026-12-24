@@ -17,7 +17,7 @@
 
 ## สิ่งที่ต้องมี
 
-- เซิร์ฟเวอร์ 2 vCPU และ RAM 4 GB ตัว Rakazo เองใช้ประมาณ 1 GB และ computer ของ bot ที่กำลังรันแต่ละตัวใช้ได้ถึง 2 GB (`RAKAZO_COMPUTER_MEMORY`) ถ้ามีหลาย bot ที่ทำงานหนักให้เพิ่มหน่วยความจำ หรือใช้ computer provider ระยะไกล
+- เซิร์ฟเวอร์ 2 vCPU และ RAM 4 GB ตัว Rakazo เองใช้ประมาณ 1 GB และ computer ของ bot ที่กำลังรันแต่ละตัวใช้ได้ถึง 2 GB (`JEENORA_COMPUTER_MEMORY`) ถ้ามีหลาย bot ที่ทำงานหนักให้เพิ่มหน่วยความจำ หรือใช้ computer provider ระยะไกล
 - Docker Engine 26 ขึ้นไป พร้อม Compose plugin, curl และ OpenSSL บน Linux ถ้ารันตัวติดตั้งด้วย root จะติดตั้ง Docker ให้ สำหรับ published images ไม่ต้องใช้อย่างอื่น
 - โมเดล: คีย์ OpenRouter, connection ที่เพิ่มในแอปหลังสมัคร หรือเซิร์ฟเวอร์โมเดลที่คุณรันเอง ([โมเดล](./self-host-models.md))
 - สำหรับโฮสต์สาธารณะ: โดเมนและ TLS ([deploy บน production](./self-host-production.md))
@@ -34,7 +34,7 @@ bash install-images.sh
 ```
 
 ตัวติดตั้งจะดาวน์โหลด `docker-compose.images.yml` และ `.env.images.example` สร้าง `.env` พร้อม secret แบบสุ่ม แล้วดึงและสตาร์ท image การรันซ้ำจะเก็บ `.env` เดิมไว้ รายการ secret ที่ตัวติดตั้งสร้าง กฎห้ามใช้ค่าซ้ำ และการกู้คืน ดูที่ [รายการตรวจ secret สำหรับ self-host](./self-host-secrets.md) ถ้าจะปรับ URL สาธารณะ, tag ของ image หรือ provider เสริมก่อนสตาร์ท ให้รัน `bash install-images.sh --prepare-only` แก้ `.env` แล้วรัน `bash install-images.sh` ใช้ flag ร่วมกันได้ในลำดับใดก็ได้: `--prepare-only`, `--local`
-เมื่อ `RAKAZO_IMAGE_TAG` เป็น release เช่น `v0.8.0` ตัวติดตั้งจะดาวน์โหลดไฟล์ Compose จาก release นั้นแทน `main`
+เมื่อ `JEENORA_IMAGE_TAG` เป็น release เช่น `v0.8.0` ตัวติดตั้งจะดาวน์โหลดไฟล์ Compose จาก release นั้นแทน `main`
 
 `SANDBOX_PROVIDER` มีค่าเริ่มต้นเป็น `docker` ไฟล์ Compose ของ images จะรัน sandbox supervisor (จาก app image บนเครือข่ายภายในเท่านั้น) และดึง `ghcr.io/elie222/rakazo/computer` การสมัครและ Docker computer บนเครื่องใช้งานได้โดยไม่ต้องมีบัญชี E2B ถ้าจะใช้ provider ระยะไกล ให้ตั้ง `SANDBOX_PROVIDER` เป็น `e2b`, `novita`, `daytona`, `createos` หรือ `boat` แล้วใส่ API key ที่ตรงกัน Compose stack ของ published images ต้องมี `SANDBOX_SUPERVISOR_TOKEN` สำหรับทุก provider ถ้าปล่อยว่าง `compose up` จะล้มเหลวแบบปิดไว้ก่อน
 
@@ -44,9 +44,9 @@ bash install-images.sh
 
 เปิด [http://127.0.0.1:5173](http://127.0.0.1:5173) การสมัครไม่เคยให้สิทธิ์ดูแลเซิร์ฟเวอร์ สำหรับโฮสต์สาธารณะ ให้วาง TLS ไว้หน้า `:5173` และตั้ง origin สาธารณะทั้งสามเป็น HTTPS URL นั้น
 
-Compose ของ images bind เว็บไว้ที่ loopback (`127.0.0.1:5173`) ให้จบ TLS บนโฮสต์แล้ว proxy มาที่นั่น Vite preview proxy `/api` และ `/rpc` แบบ same-origin จึงไม่ต้องเปิด `:3100` ออกภายนอก ตั้ง `BETTER_AUTH_URL`, `WEB_ORIGIN` และ `API_URL` เป็น HTTPS origin เดียวกันนั้น และตั้ง `RAKAZO_HOST` เป็นชื่อโฮสต์ (เช่น `app.example.com`) cookie และ CORS จะยึดตาม origin เหล่านี้
+Compose ของ images bind เว็บไว้ที่ loopback (`127.0.0.1:5173`) ให้จบ TLS บนโฮสต์แล้ว proxy มาที่นั่น Vite preview proxy `/api` และ `/rpc` แบบ same-origin จึงไม่ต้องเปิด `:3100` ออกภายนอก ตั้ง `BETTER_AUTH_URL`, `WEB_ORIGIN` และ `API_URL` เป็น HTTPS origin เดียวกันนั้น และตั้ง `JEENORA_HOST` เป็นชื่อโฮสต์ (เช่น `app.example.com`) cookie และ CORS จะยึดตาม origin เหล่านี้
 
-ถ้าต้องการเข้าเว็บแอปด้วยชื่อโฮสต์อื่นด้วย (เช่น IP ใน LAN หรือชื่อใน tailnet) ให้ใส่ชื่อเหล่านั้นคั่นด้วยจุลภาคใน `RAKAZO_ALLOWED_HOSTS` Vite preview จะปฏิเสธ header `Host` อื่น และหน้าจอ computer จะว่างเปล่า
+ถ้าต้องการเข้าเว็บแอปด้วยชื่อโฮสต์อื่นด้วย (เช่น IP ใน LAN หรือชื่อใน tailnet) ให้ใส่ชื่อเหล่านั้นคั่นด้วยจุลภาคใน `JEENORA_ALLOWED_HOSTS` Vite preview จะปฏิเสธ header `Host` อื่น และหน้าจอ computer จะว่างเปล่า
 
 ```Caddyfile
 app.example.com {
@@ -66,10 +66,10 @@ https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/docker-compo
 
 ไฟล์นี้คือไฟล์ Compose ของ images ที่เพิ่มมาอย่างเดียว: ตอนสตาร์ทครั้งแรก service `secrets` ที่รันครั้งเดียวจะสร้าง secret ทุกตัวที่ตัวติดตั้งจะสร้าง ([รายการตรวจ secret](./self-host-secrets.md)) ลงใน volume `secrets` การสตาร์ทครั้งต่อไปใช้ค่าเดิมและไม่แทนที่ค่าใดเลย แต่ละ service ได้สำเนาเฉพาะ secret ที่ตัวเองใช้ ค่าที่คุณตั้งเป็น environment variable ในแผงควบคุมจะชนะค่าที่สร้างขึ้นเสมอ จึงต้องตั้งก่อนสตาร์ทครั้งแรกหรือไม่ตั้งเลย การเปลี่ยนรหัสผ่านฐานข้อมูลหรือ `ENCRYPTION_KEY` จะทำให้การติดตั้งเดิมเสีย
 
-ตั้ง `RAKAZO_PUBLIC_URL` เป็นที่อยู่ที่ผู้คนเปิด เช่น `https://app.example.com` ทุกครั้งที่เข้าถึง Rakazo ด้วยที่อยู่อื่นที่ไม่ใช่ `127.0.0.1` ค่านี้จะตั้ง `BETTER_AUTH_URL`, `WEB_ORIGIN` และ `API_URL` และอนุญาตโฮสต์นั้น ถ้าไม่ตั้ง แอปจะปฏิเสธที่อยู่นั้น ตัวแปรที่ไม่บังคับ:
+ตั้ง `JEENORA_PUBLIC_URL` เป็นที่อยู่ที่ผู้คนเปิด เช่น `https://app.example.com` ทุกครั้งที่เข้าถึง Rakazo ด้วยที่อยู่อื่นที่ไม่ใช่ `127.0.0.1` ค่านี้จะตั้ง `BETTER_AUTH_URL`, `WEB_ORIGIN` และ `API_URL` และอนุญาตโฮสต์นั้น ถ้าไม่ตั้ง แอปจะปฏิเสธที่อยู่นั้น ตัวแปรที่ไม่บังคับ:
 
 - `OPENROUTER_API_KEY` หรือเพิ่มโมเดลในแอปหลังสมัคร
-- `RAKAZO_WEB_BIND`: พอร์ตเว็บอยู่ที่ `127.0.0.1:5173` จึงยังไม่มีอะไรเปิดสู่สาธารณะจนกว่าคุณจะเลือก ถ้า proxy ของแผงควบคุมเข้าถึง service `web` ที่พอร์ต 5173 ผ่านเครือข่ายของ Docker ก็ไม่ต้องเปลี่ยน ถ้าจะเปิดแอปตรงที่ที่อยู่ของเซิร์ฟเวอร์ ให้ตั้ง `RAKAZO_WEB_BIND=0.0.0.0` และ `RAKAZO_PUBLIC_URL=http://<server-address>:5173` ซึ่งจะให้บริการการลงชื่อเข้าใช้ผ่าน HTTP ธรรมดา จึงใช้เพื่อทดลอง Rakazo เท่านั้น และวาง TLS ไว้ด้านหน้าก่อนใช้งานจริง
+- `JEENORA_WEB_BIND`: พอร์ตเว็บอยู่ที่ `127.0.0.1:5173` จึงยังไม่มีอะไรเปิดสู่สาธารณะจนกว่าคุณจะเลือก ถ้า proxy ของแผงควบคุมเข้าถึง service `web` ที่พอร์ต 5173 ผ่านเครือข่ายของ Docker ก็ไม่ต้องเปลี่ยน ถ้าจะเปิดแอปตรงที่ที่อยู่ของเซิร์ฟเวอร์ ให้ตั้ง `JEENORA_WEB_BIND=0.0.0.0` และ `JEENORA_PUBLIC_URL=http://<server-address>:5173` ซึ่งจะให้บริการการลงชื่อเข้าใช้ผ่าน HTTP ธรรมดา จึงใช้เพื่อทดลอง Rakazo เท่านั้น และวาง TLS ไว้ด้านหน้าก่อนใช้งานจริง
 
 volume `secrets` เก็บ `ENCRYPTION_KEY` จึงต้องสำรองไปพร้อมกับฐานข้อมูล เนื้อหาที่เข้ารหัสอ่านไม่ได้ถ้าไม่มีคีย์นี้ การลบ volume ของ stack จะลบทั้งสองอย่าง
 
@@ -83,7 +83,7 @@ volume `secrets` เก็บ `ENCRYPTION_KEY` จึงต้องสำรอ
 
 โฮสต์อย่าง DigitalOcean, Vultr, Akamai (Linode), Hetzner และ Hostinger รับสคริปต์ cloud-init "user data" ตอนสร้างเซิร์ฟเวอร์ สร้างเซิร์ฟเวอร์ Ubuntu 22.04 ขึ้นไปที่มี[ขนาดตามด้านบน](#สิ่งที่ต้องมี) วาง [`infra/cloud-init/user-data.yaml`](../../infra/cloud-init/user-data.yaml) ลงในช่องนั้น แล้ว Rakazo จะติดตั้งตัวเองลงใน `/opt/rakazo` ตอนบูตครั้งแรกโดยไม่ต้องใช้ SSH ดูความคืบหน้าได้ที่ `/var/log/cloud-init-output.log`
 
-การตั้งค่าสองตัวของสคริปต์ไม่บังคับ `OPENROUTER_API_KEY` ให้ทุกคนมีโมเดลใช้ แต่ user data ยังอ่านได้จาก metadata service ของโฮสต์ จึงอาจเลือกเชื่อมต่อโมเดลในแอปแทน ถ้าไม่ตั้ง `RAKAZO_DOMAIN` Rakazo จะ listen เฉพาะ loopback ของเซิร์ฟเวอร์ ให้เปิด SSH tunnel ด้วย `ssh -N -L 5173:127.0.0.1:5173 root@SERVER_IP` แล้วเปิด `http://127.0.0.1:5173`
+การตั้งค่าสองตัวของสคริปต์ไม่บังคับ `OPENROUTER_API_KEY` ให้ทุกคนมีโมเดลใช้ แต่ user data ยังอ่านได้จาก metadata service ของโฮสต์ จึงอาจเลือกเชื่อมต่อโมเดลในแอปแทน ถ้าไม่ตั้ง `JEENORA_DOMAIN` Rakazo จะ listen เฉพาะ loopback ของเซิร์ฟเวอร์ ให้เปิด SSH tunnel ด้วย `ssh -N -L 5173:127.0.0.1:5173 root@SERVER_IP` แล้วเปิด `http://127.0.0.1:5173`
 
 ถ้าจะเปิดให้บริการสาธารณะ ให้ชี้ DNS ของโดเมนมาที่เซิร์ฟเวอร์แล้วรัน:
 
@@ -91,7 +91,7 @@ volume `secrets` เก็บ `ENCRYPTION_KEY` จึงต้องสำรอ
 sudo bash /opt/rakazo/setup-server.sh --domain app.example.com
 ```
 
-คำสั่งนี้ตั้ง origin สาธารณะใน `.env` รีสตาร์ท stack และเริ่ม Caddy ซึ่งให้บริการโดเมนพร้อม certificate HTTPS อัตโนมัติ การตั้ง `RAKAZO_DOMAIN` ใน user data ทำแบบเดียวกันตอนบูตครั้งแรก การสมัครยังเปิดอยู่ เมื่อสร้างบัญชีของคุณแล้วให้ปิด:
+คำสั่งนี้ตั้ง origin สาธารณะใน `.env` รีสตาร์ท stack และเริ่ม Caddy ซึ่งให้บริการโดเมนพร้อม certificate HTTPS อัตโนมัติ การตั้ง `JEENORA_DOMAIN` ใน user data ทำแบบเดียวกันตอนบูตครั้งแรก การสมัครยังเปิดอยู่ เมื่อสร้างบัญชีของคุณแล้วให้ปิด:
 
 ```bash
 sudo bash /opt/rakazo/setup-server.sh --close-signup

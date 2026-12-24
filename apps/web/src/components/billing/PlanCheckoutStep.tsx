@@ -12,6 +12,7 @@ import {
 import { ArrowLeft, Check, CreditCard, Info, QrCode, Wallet } from "lucide-react";
 import { useState } from "react";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
+import { LegalLinks, useLegalLinks } from "../legal/LegalLinks";
 
 const GST_RATE = 0.18;
 
@@ -81,6 +82,7 @@ export function PlanCheckoutStep({
   }) => void;
 }) {
   const { t, i18n } = useLingui();
+  const legalLinks = useLegalLinks();
   const locale = i18n.locale || "en-US";
   const isSubscription = plan.kind === "subscription";
   const hasAnnual =
@@ -90,11 +92,13 @@ export function PlanCheckoutStep({
   const [country, setCountry] = useState(plan.currency.toUpperCase() === "INR" ? "IN" : "US");
   const [address, setAddress] = useState("");
   const [businessName, setBusinessName] = useState("");
-  const [taxType, setTaxType] = useState<(typeof TAX_TYPES)[number]["value"]>("in_gst");
+  const [taxType, setTaxType] = useState<(typeof TAX_TYPES)[number]["value"]>(
+    plan.currency.toUpperCase() === "INR" ? "in_gst" : "other",
+  );
   const [taxId, setTaxId] = useState("");
   const [invoiceName, setInvoiceName] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentPreference>("upi");
-  const [agreed, setAgreed] = useState(true);
+  const [agreed, setAgreed] = useState(false);
   const [nameTouched, setNameTouched] = useState(false);
   const [addressTouched, setAddressTouched] = useState(false);
   const [countryTouched, setCountryTouched] = useState(false);
@@ -108,7 +112,10 @@ export function PlanCheckoutStep({
         ? annualMinor
         : monthlyMinor;
 
-  const isInr = plan.currency.toUpperCase() === "INR" || country === "IN";
+  // Prices are GST-inclusive only in rupees; another currency shows no tax line.
+  const isInr = plan.currency.toUpperCase() === "INR";
+  // A UPI payment covers one period and does not renew on its own.
+  const recurring = isSubscription && paymentMethod !== "upi";
   const subtotalMinor = isInr ? Math.round(activeMinor / (1 + GST_RATE)) : activeMinor;
   const taxMinor = activeMinor - subtotalMinor;
   const savingsPct = hasAnnual ? annualSavingsPercent(monthlyMinor, annualMinor) : 0;
@@ -491,7 +498,21 @@ export function PlanCheckoutStep({
             <>
               <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-muted/60 p-3.5 text-caption leading-relaxed text-muted-foreground">
                 <Info className="mt-0.5 size-4 shrink-0 text-foreground/70" aria-hidden="true" />
-                {isSubscription ? (
+                {isSubscription && !recurring ? (
+                  <p>
+                    {interval === "year" ? (
+                      <Trans>
+                        This payment covers one year, until {renewalDate}. It does not renew on its
+                        own; pay again to continue.
+                      </Trans>
+                    ) : (
+                      <Trans>
+                        This payment covers one month, until {renewalDate}. It does not renew on its
+                        own; pay again to continue.
+                      </Trans>
+                    )}
+                  </p>
+                ) : isSubscription ? (
                   <p>
                     {interval === "year" ? (
                       <Trans>
@@ -520,17 +541,24 @@ export function PlanCheckoutStep({
                   checked={agreed}
                   onCheckedChange={(next) => setAgreed(next === true)}
                   aria-label={
-                    isSubscription
+                    recurring
                       ? t`Agree to recurring charges until you cancel`
-                      : t`Agree to this one-time credit pack charge`
+                      : isSubscription
+                        ? t`Agree to this payment for one period`
+                        : t`Agree to this one-time credit pack charge`
                   }
                 />
                 <FieldLabel className="text-caption font-normal leading-relaxed text-muted-foreground">
-                  {isSubscription ? (
+                  {recurring ? (
                     <Trans>
                       You agree that Jeenora Desk will charge your selected payment method in the
                       amount above now and on a recurring basis until you cancel in your account
                       settings.
+                    </Trans>
+                  ) : isSubscription ? (
+                    <Trans>
+                      You agree that Jeenora Desk will charge your selected payment method the
+                      amount above once, for this period only.
                     </Trans>
                   ) : (
                     <Trans>
@@ -556,6 +584,11 @@ export function PlanCheckoutStep({
                   <Trans>Add credits</Trans>
                 )}
               </Button>
+              <LegalLinks
+                links={legalLinks}
+                pages={["terms", "privacy", "refunds"]}
+                className="mt-4"
+              />
             </>
           )}
         </aside>

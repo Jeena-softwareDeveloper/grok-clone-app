@@ -2,7 +2,7 @@ import type { Actor, Bot } from "@rakazo/contracts";
 import {
   AgentImportCreateInput,
   GROK_BOT_EXPORT_PATH,
-  RAKAZO_BOT_EXPORT_PATH,
+  JEENORA_BOT_EXPORT_PATH,
 } from "@rakazo/contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { AgentImportServices } from "./agent-import.js";
@@ -323,7 +323,9 @@ describe("a Jeenora Desk bot's export", () => {
       }),
       actor,
       {
-        agents: [{ importKey: "import-key-1", files: [{ path: RAKAZO_BOT_EXPORT_PATH, content }] }],
+        agents: [
+          { importKey: "import-key-1", files: [{ path: JEENORA_BOT_EXPORT_PATH, content }] },
+        ],
       },
     );
     expect(result).toEqual({ bot });
@@ -347,7 +349,7 @@ describe("a batch of Jeenora Desk exports", () => {
   it("refuses a bot with no name, as a single create would, and creates the others", async () => {
     const exported = (name: string) => [
       {
-        path: RAKAZO_BOT_EXPORT_PATH,
+        path: JEENORA_BOT_EXPORT_PATH,
         content: JSON.stringify({
           version: 1,
           bot: { name, description: "", instructions: "Check the forecast first." },

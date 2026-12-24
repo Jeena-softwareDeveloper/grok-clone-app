@@ -4,7 +4,7 @@ import {
   BOT_COLOR_LIST,
   BOT_DESCRIPTION_MAX_LENGTH,
   GROK_BOT_EXPORT_PATH,
-  RAKAZO_BOT_EXPORT_PATH,
+  JEENORA_BOT_EXPORT_PATH,
 } from "@rakazo/contracts";
 import type { AgentImportAssistant } from "@rakazo/core";
 import {
@@ -442,14 +442,14 @@ export function AgentImportForm({
           {rakazoBots.length > 0 ? (
             <BotExportPicker
               bots={rakazoBots}
-              path={RAKAZO_BOT_EXPORT_PATH}
+              path={JEENORA_BOT_EXPORT_PATH}
               batch={exportBatch}
               setBatch={setExportBatch}
               keys={exportKeys}
               busy={busy}
               onReview={(bot) => {
                 setReviewed(bot.id);
-                void previewExport(bot, RAKAZO_BOT_EXPORT_PATH);
+                void previewExport(bot, JEENORA_BOT_EXPORT_PATH);
               }}
               onCreatingChange={setCreating}
               onImported={onCreated}

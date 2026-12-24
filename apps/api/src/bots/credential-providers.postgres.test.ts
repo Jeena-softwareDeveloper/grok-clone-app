@@ -21,7 +21,7 @@ describe.skipIf(!databaseUrl)("credential providers on PostgreSQL", () => {
   let account = 0;
 
   beforeAll(async () => {
-    vi.stubEnv("RAKAZO_CREDENTIAL_PROVIDER_ORIGINS", provider);
+    vi.stubEnv("JEENORA_CREDENTIAL_PROVIDER_ORIGINS", provider);
     dataDir = await mkdtemp(join(tmpdir(), "rakazo-credential-providers-"));
     handles = await createApp({
       databaseUrl: databaseUrl!,
@@ -41,7 +41,7 @@ describe.skipIf(!databaseUrl)("credential providers on PostgreSQL", () => {
   // The shared vitest config unstubs env before each test (unstubEnvs), and the routes read the
   // providers on every call, so stub them again per test.
   beforeEach(() => {
-    vi.stubEnv("RAKAZO_CREDENTIAL_PROVIDER_ORIGINS", provider);
+    vi.stubEnv("JEENORA_CREDENTIAL_PROVIDER_ORIGINS", provider);
   });
 
   afterAll(async () => {

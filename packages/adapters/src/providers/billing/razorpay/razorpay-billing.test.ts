@@ -235,6 +235,57 @@ describe("RazorpayBillingProvider", () => {
     ).toEqual({ paymentId: "order_1" });
   });
 
+  it("syncs a failed payment and cancels at the cycle end, shown as cancelling", async () => {
+    const secret = "whsec_test_rzp";
+    const failed = JSON.stringify({
+      event: "payment.failed",
+      payload: { payment: { entity: { id: "pay_9", notes: { customerId: "cust_rzp_1" } } } },
+    });
+    expect(
+      parseRazorpayWebhook(
+        secret,
+        failed,
+        new Headers({ "x-razorpay-signature": signBody(secret, failed) }),
+      ),
+    ).toEqual({ customerId: "cust_rzp_1" });
+
+    let scheduled = false;
+    const calls: string[] = [];
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const target = String(url);
+      if (init?.method === "POST" && target.endsWith("/v1/subscriptions/sub_1/cancel")) {
+        calls.push(String(init.body));
+        scheduled = true;
+        return new Response("{}", { status: 200 });
+      }
+      return new Response(
+        JSON.stringify({
+          items: [
+            {
+              id: "sub_1",
+              status: "active",
+              notes: { customerId: "cust_rzp_1" },
+              has_scheduled_changes: scheduled,
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_1",
+      keySecret: "sec_1",
+      webhookSecret: secret,
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+    expect((await provider.getCustomerSubscription("cust_rzp_1"))?.cancelAtPeriodEnd).toBe(false);
+    await provider.endByokPlans("cust_rzp_1");
+    await provider.endByokPlans("cust_rzp_1");
+    expect(calls).toEqual([JSON.stringify({ cancel_at_cycle_end: 1 })]);
+    expect((await provider.getCustomerSubscription("cust_rzp_1"))?.cancelAtPeriodEnd).toBe(true);
+    expect("resumeByokPlans" in provider).toBe(false);
+  });
+
   it("credits a captured order payment from the order notes", async () => {
     const fetchMock = vi.fn(async (url: string | URL | Request) => {
       const target = String(url);

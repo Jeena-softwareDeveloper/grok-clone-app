@@ -103,7 +103,7 @@ async function seed(backend: Awaited<ReturnType<typeof startIosScreenshotBackend
       ...["Alpha", "Bravo", ...numbered("Same")].map((name) => ({ name, headers })),
       ...numbered("Other").map((name) => ({
         name,
-        headers: { ...headers, "x-rakazo-space-id": second.id },
+        headers: { ...headers, "x-jeenora-space-id": second.id },
       })),
     ];
     for (const chat of chats) {

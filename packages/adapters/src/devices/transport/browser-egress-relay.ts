@@ -23,7 +23,7 @@ const AUTHORIZATION_MAX_AGE_MS = 60_000;
 const LEASE_RECHECK_MARGIN_MS = 10_000;
 const LEASE_RECHECK_MIN_DELAY_MS = 1_000;
 const TUNNELS_PER_RUN = 32;
-const BROWSER_EGRESS_HOST_HEADER = "x-rakazo-egress-host";
+const BROWSER_EGRESS_HOST_HEADER = "x-jeenora-egress-host";
 
 type BrowserTicket = Extract<BrowserEgressTicket, { kind: "browser" }>;
 type DesktopTicket = Extract<BrowserEgressTicket, { kind: "desktop" }>;

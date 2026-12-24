@@ -40,6 +40,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { WelcomeHubHero } from "../components/auth/welcome-hub-hero";
+import { LegalLinks } from "../components/legal/legal-links";
 import { NativeActionButton } from "../components/native/native-action-button";
 import { SocialSignInButtons } from "../components/settings/social-sign-in-buttons";
 import { AppMark } from "../components/ui/app-mark";
@@ -876,6 +877,7 @@ export default function SignIn() {
                         </Text>
                       </Pressable>
                     ) : null}
+                    <LegalLinks />
                   </View>
                 </View>
               ) : (

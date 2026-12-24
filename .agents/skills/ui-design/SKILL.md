@@ -1,16 +1,16 @@
 ---
 name: ui-design
-description: How Rakazo UI looks and how to check it. Use whenever you build or change UI on web, desktop or mobile, before calling it done, and whenever you look at a screenshot of your own UI.
+description: How Jeenora Desk UI looks and how to check it. Use whenever you build or change UI on web, desktop or mobile, before calling it done, and whenever you look at a screenshot of your own UI.
 ---
 
-# Rakazo UI design
+# Jeenora Desk UI design
 
 ## Principles
 
 1. **Calm.** Fewest elements that do the job. Progressive disclosure over persistent
    explanation. Read first, edit second.
-2. **Monochrome.** Primary is ink. Colour means status (destructive, success, warning) or
-   identity (a bot). Nothing else gets a hue.
+2. **Calm colour.** The one accent is Jeenora coral (`--primary`). Beyond it, colour means status
+   (destructive, success, warning) or identity (a bot). Nothing else gets a hue.
 3. **One product, three surfaces.** Web and Electron share `packages/ui-web`. Mobile is
    native-first and may diverge when the native pattern is better.
 4. **Tokens, not values.** Every colour is a semantic token, and controls take their height from

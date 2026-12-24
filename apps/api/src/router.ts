@@ -228,6 +228,8 @@ export interface RouterDeps {
     deploymentModelHostCredentials?: boolean;
     webOrigin: string;
     privacyPolicyUrl?: string;
+    termsUrl?: string;
+    refundPolicyUrl?: string;
     screenProxySecret: string;
     /** Keys the hash that names an invited address in the security log, so it can't be guessed. */
     invitationRecipientKey: string;
@@ -318,6 +320,8 @@ export function routerEnv(env: AppEnv): RouterDeps["env"] {
     deploymentModelHostCredentials: env.deploymentModelHostCredentials,
     webOrigin: env.webOrigin,
     privacyPolicyUrl: env.privacyPolicyUrl,
+    termsUrl: env.termsUrl,
+    refundPolicyUrl: env.refundPolicyUrl,
     screenProxySecret: env.screenProxySecret,
     invitationRecipientKey: createHmac("sha256", env.authSecret)
       .update("organization-invitation-recipient")

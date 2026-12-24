@@ -2934,10 +2934,10 @@ describeWithDatabase("API authorization and resource isolation", () => {
 
     // A navigation or an embedded element sends cookies with no Origin and no custom Space header
     // (and browsers omit Fetch Metadata altogether on plain-HTTP LAN installs).
-    const withSpace = { cookie: owner, "x-rakazo-space-id": account.spaceId };
+    const withSpace = { cookie: owner, "x-jeenora-space-id": account.spaceId };
     const refused: Record<string, string>[] = [
       { cookie: owner },
-      { cookie: owner, "x-rakazo-space-id": "   " },
+      { cookie: owner, "x-jeenora-space-id": "   " },
       { ...withSpace, origin: "https://another.example.test" },
       { ...withSpace, "sec-fetch-site": "Cross-Site" },
       { ...withSpace, "sec-fetch-site": " same-site " },
@@ -2994,7 +2994,7 @@ describeWithDatabase("API authorization and resource isolation", () => {
     expect(actions(await rpc<Page>(app, outsider, "audit/events", { spaceId: space.id }))).toEqual(
       [],
     );
-    const ownerExportHeaders = { cookie: owner, "x-rakazo-space-id": account.spaceId };
+    const ownerExportHeaders = { cookie: owner, "x-jeenora-space-id": account.spaceId };
     const exported = await app.request("/api/audit-events/export", {
       headers: ownerExportHeaders,
     });
@@ -3043,7 +3043,7 @@ describeWithDatabase("API authorization and resource isolation", () => {
       db.auditEvent.count({ where: { organizationId, action: "audit_log.exported" } });
 
     const refused = await app.request("/api/audit-events/export?action=a%00b", {
-      headers: { cookie: owner, "x-rakazo-space-id": account.spaceId },
+      headers: { cookie: owner, "x-jeenora-space-id": account.spaceId },
     });
     expect(refused.status).toBe(400);
     expect(await refused.text()).toBe("Invalid filter");
@@ -3209,7 +3209,7 @@ async function raw(
     headers: {
       "content-type": "application/json",
       ...(cookie ? { cookie } : {}),
-      ...(spaceId ? { "x-rakazo-space-id": spaceId } : {}),
+      ...(spaceId ? { "x-jeenora-space-id": spaceId } : {}),
       origin: "http://127.0.0.1:5173",
     },
     body: JSON.stringify({ json: body ?? {} }),

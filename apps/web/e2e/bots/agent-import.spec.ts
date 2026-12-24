@@ -382,7 +382,7 @@ test("an import and its MCP server stay in their tab's Space when another tab sw
   const other = await rpc<{ id: string }>(page, "spaces/create", { name: "Import Other" });
   const inSpace = async <T>(spaceId: string, procedure: string, json: unknown) => {
     const response = await page.request.post(`/rpc/${procedure}`, {
-      headers: { "x-rakazo-space-id": spaceId },
+      headers: { "x-jeenora-space-id": spaceId },
       data: { json },
     });
     expect(response.ok()).toBe(true);

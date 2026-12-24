@@ -117,7 +117,7 @@ describe("mobile speech", () => {
       apiBase: "https://support.example",
       headers: {
         authorization: "Bearer support-token",
-        "x-rakazo-space-id": "space-support",
+        "x-jeenora-space-id": "space-support",
       },
     });
     vi.mocked(rpc).mockImplementation(async (proc) => {
@@ -205,7 +205,7 @@ describe("mobile speech", () => {
       apiBase: "https://support.example",
       headers: {
         authorization: "Bearer support-token",
-        "x-rakazo-space-id": "space-support",
+        "x-jeenora-space-id": "space-support",
       },
     };
     expect(rpc).toHaveBeenCalledWith(
@@ -316,7 +316,7 @@ describe("hosted voice playback controls", () => {
     );
     vi.mocked(captureApiRequestContext).mockResolvedValue({
       apiBase: "https://support.example",
-      headers: { authorization: "Bearer support-token", "x-rakazo-space-id": "space-support" },
+      headers: { authorization: "Bearer support-token", "x-jeenora-space-id": "space-support" },
     });
     vi.mocked(rpc).mockImplementation(async (proc) => {
       if (proc === "aiConsent/status") return { version: "2026-09-14", recipients: [] } as never;

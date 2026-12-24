@@ -176,7 +176,7 @@ export function createBillingService(deps: {
     if (!found.isOwner) throw new ORPCError("FORBIDDEN");
     // Deletion cancels billing once, so nothing may start a charge after it claims the org.
     if (await organizationBeingDeleted(found.organizationId))
-      throw new ORPCError("CONFLICT", { message: "Organization is being deleted" });
+      throw new ClientError("CONFLICT", "Organization is being deleted");
     return found;
   }
 
@@ -301,6 +301,52 @@ export function createBillingService(deps: {
       await provider.endByokPlans(customerId);
   }
 
+  /** Cancel and resume belong to the owner of a live plan; the provider decides what it can do. */
+  function subscriptionControls(
+    isOwner: boolean,
+    account: {
+      status: string | null;
+      cancelAtPeriodEnd: boolean;
+      creditAmountCents: number | null;
+    } | null,
+  ) {
+    if (!isOwner) return {};
+    const live = account !== null && hasBillingAccess(account.status);
+    return {
+      ...(provider.describe().capabilities.portal && { canOpenPortal: true as const }),
+      ...(live &&
+        provider.endByokPlans &&
+        !account.cancelAtPeriodEnd && { canCancel: true as const }),
+      // Monthly credits end the plan again on every sync, so they cannot be resumed.
+      ...(live &&
+        provider.resumeByokPlans &&
+        account.cancelAtPeriodEnd &&
+        !account.creditAmountCents && { canResume: true as const }),
+    };
+  }
+
+  /** What an extra-credit recharge buys. It refuses wherever the checkout would, so no screen offers a dead end. */
+  async function topUpQuote(amountMinor: number) {
+    if (!provider.createCreditCheckout) throw new ORPCError("NOT_FOUND");
+    const creditsPlan = await runAsSystem("read credits plan availability", () =>
+      prisma.saasPlan.findUnique({ where: { id: "credits" }, select: { active: true } }),
+    );
+    if (creditsPlan && !creditsPlan.active) {
+      throw new ClientError("BAD_REQUEST", "This plan is not available");
+    }
+    const settings = await runAsSystem("read billing currency", () =>
+      prisma.deploymentSettings.findUnique({
+        where: { id: "default" },
+        select: { billingCurrency: true },
+      }),
+    );
+    const currency = (settings?.billingCurrency ?? "inr").toLowerCase();
+    assertTopUpAmount(amountMinor, currency);
+    const tokens = quoteTopUpTokens(amountMinor, currency, await currentPlatformTokenRates(prisma));
+    if (tokens <= 0) throw new ClientError("BAD_REQUEST", "This amount does not buy any tokens");
+    return { amountMinor, currency, tokens };
+  }
+
   function ownerUserId(organizationId: string) {
     return organizationOwnerId(prisma, organizationId);
   }
@@ -366,7 +412,7 @@ export function createBillingService(deps: {
         // cancellation holds the same lease: re-check, so no session opens that the
         // cancellation cannot see and the organization cannot outlive.
         if (await organizationBeingDeleted(account.organizationId))
-          throw new ORPCError("CONFLICT", { message: "Organization is being deleted" });
+          throw new ClientError("CONFLICT", "Organization is being deleted");
         return withLiveCustomer(actor, account, (customerId) => call(customerId, underLease));
       },
       // A cancellation that took the lease over may have run before this session existed, so
@@ -465,7 +511,7 @@ export function createBillingService(deps: {
     } catch (error) {
       if (!(error instanceof BillingCheckoutCompletedError)) throw error;
       await sync(account.customerId);
-      throw new ORPCError("CONFLICT", { message: "Manage your existing subscription in Billing" });
+      throw new ClientError("CONFLICT", "Manage your existing subscription in Billing");
     }
   }
 
@@ -502,9 +548,10 @@ export function createBillingService(deps: {
         !subscription.cancelAtPeriodEnd &&
         !["canceled", "incomplete_expired"].includes(subscription.status ?? "")
       )
-        throw new ORPCError("CONFLICT", {
-          message: "Cancel monthly credits in Billing before switching to your API key.",
-        });
+        throw new ClientError(
+          "CONFLICT",
+          "Cancel monthly credits in Billing before switching to your API key.",
+        );
       // An unpaid own-key choice keeps the current funding until checkout completes.
       if (
         funding === "byok" &&
@@ -550,9 +597,7 @@ export function createBillingService(deps: {
         return checkout;
       } catch (error) {
         if (error instanceof BillingCheckoutCompletedError)
-          throw new ORPCError("CONFLICT", {
-            message: "Manage your existing subscription in Billing",
-          });
+          throw new ClientError("CONFLICT", "Manage your existing subscription in Billing");
         throw error;
       }
     },
@@ -702,6 +747,7 @@ export function createBillingService(deps: {
           byokFreeUntil: freeUntil?.toISOString() ?? null,
           canManage: isOwner,
           ...(isOwner && provider.endTrial && { canEndTrial: true as const }),
+          ...subscriptionControls(isOwner, account),
           trialAvailable:
             BYOK_TIERS.standard.monthlyPriceCents !== null &&
             byokTrialAvailable(account, credits, hadTrial),
@@ -754,6 +800,7 @@ export function createBillingService(deps: {
         access: hasBillingAccess(status),
         canManage: isOwner,
         ...(isOwner && provider.endTrial && { canEndTrial: true as const }),
+        ...(isOwner && provider.describe().capabilities.portal && { canOpenPortal: true as const }),
         trialAvailable: !account?.subscribedAt && !hadTrial,
         trialDays: days,
         state: (status ?? "none") as BillingStatus["state"],
@@ -776,11 +823,11 @@ export function createBillingService(deps: {
         account = await billingAccountForOrganization(prisma, organizationId);
       }
       if (hasBillingAccess(account?.status ?? null)) {
-        throw new ORPCError("CONFLICT", { message: "Already subscribed" });
+        throw new ClientError("CONFLICT", "Already subscribed");
       }
       // The existing subscription resumes once paid; a new checkout would bill twice.
       if (needsBillingPortal(account?.status ?? null)) {
-        throw new ORPCError("CONFLICT", { message: "Resume the subscription in billing" });
+        throw new ClientError("CONFLICT", "Resume the subscription in billing");
       }
       account ??= await createBillingAccount(prisma, {
         organizationId,
@@ -804,14 +851,14 @@ export function createBillingService(deps: {
       } catch (error) {
         if (!(error instanceof BillingCheckoutCompletedError)) throw error;
         await sync(account.customerId);
-        throw new ORPCError("CONFLICT", { message: "Already subscribed" });
+        throw new ClientError("CONFLICT", "Already subscribed");
       }
     },
 
     async portal(actor, client) {
       const { organizationId } = await managedOrganization(actor);
       const account = await billingAccountForOrganization(prisma, organizationId);
-      if (!account) throw new ORPCError("NOT_FOUND", { message: "No billing account" });
+      if (!account) throw new ClientError("NOT_FOUND", "No billing account");
       return withLiveCustomer(actor, account, (customerId) =>
         provider.createPortal({
           customerId,
@@ -825,8 +872,30 @@ export function createBillingService(deps: {
       if (!endTrial) throw new ORPCError("NOT_FOUND");
       const { organizationId } = await managedOrganization(actor);
       const account = await billingAccountForOrganization(prisma, organizationId);
-      if (!account) throw new ORPCError("NOT_FOUND", { message: "No billing account" });
+      if (!account) throw new ClientError("NOT_FOUND", "No billing account");
       await endTrial(account.customerId);
+      await sync(account.customerId);
+    },
+
+    async cancelSubscription(actor) {
+      const endPlans = provider.endByokPlans?.bind(provider);
+      if (!endPlans) throw new ORPCError("NOT_FOUND");
+      const { organizationId } = await managedOrganization(actor);
+      const account = await billingAccountForOrganization(prisma, organizationId);
+      if (!account || !hasBillingAccess(account.status))
+        throw new ClientError("CONFLICT", "There is no active subscription to cancel.");
+      await endPlans(account.customerId);
+      await sync(account.customerId);
+    },
+
+    async resumeSubscription(actor) {
+      const resumePlans = provider.resumeByokPlans?.bind(provider);
+      if (!resumePlans) throw new ORPCError("NOT_FOUND");
+      const { organizationId } = await managedOrganization(actor);
+      const account = await billingAccountForOrganization(prisma, organizationId);
+      if (!account || !hasBillingAccess(account.status) || !account.cancelAtPeriodEnd)
+        throw new ClientError("CONFLICT", "This subscription is not set to cancel.");
+      await resumePlans(account.customerId);
       await sync(account.customerId);
     },
 
@@ -915,9 +984,7 @@ export function createBillingService(deps: {
         plan.kind === "credit_pack" &&
         !(await organizationHasActivePlan(prisma, organizationId))
       ) {
-        throw new ORPCError("BAD_REQUEST", {
-          message: "Subscribe to a plan before adding credits",
-        });
+        throw new ClientError("BAD_REQUEST", "Subscribe to a plan before adding credits");
       }
       const priceMinor = resolvePlanPriceMinor(plan, interval);
       const account = await billingAccountFor(actor, organizationId);
@@ -945,50 +1012,15 @@ export function createBillingService(deps: {
 
     async quoteTopUp(actor, amountMinor) {
       await managedOrganization(actor);
-      const settings = await runAsSystem("read billing currency", () =>
-        prisma.deploymentSettings.findUnique({
-          where: { id: "default" },
-          select: { billingCurrency: true },
-        }),
-      );
-      const currency = (settings?.billingCurrency ?? "inr").toLowerCase();
-      assertTopUpAmount(amountMinor, currency);
-      const rates = await currentPlatformTokenRates(prisma);
-      const tokens = quoteTopUpTokens(amountMinor, currency, rates);
-      if (tokens <= 0) {
-        throw new ORPCError("BAD_REQUEST", { message: "This amount does not buy any tokens" });
-      }
-      return { amountMinor, currency, tokens };
+      return topUpQuote(amountMinor);
     },
 
     async startTopUpCheckout(actor, { amountMinor, client }) {
       const { organizationId } = await managedOrganization(actor);
-      const settings = await runAsSystem("read billing currency", () =>
-        prisma.deploymentSettings.findUnique({
-          where: { id: "default" },
-          select: { billingCurrency: true },
-        }),
-      );
-      const currency = (settings?.billingCurrency ?? "inr").toLowerCase();
-      assertTopUpAmount(amountMinor, currency);
-      const rates = await currentPlatformTokenRates(prisma);
-      const tokens = quoteTopUpTokens(amountMinor, currency, rates);
-      if (tokens <= 0) {
-        throw new ORPCError("BAD_REQUEST", { message: "This amount does not buy any tokens" });
-      }
-      const quote = { amountMinor, currency, tokens };
+      const quote = await topUpQuote(amountMinor);
       if (!(await organizationHasActivePlan(prisma, organizationId))) {
-        throw new ORPCError("BAD_REQUEST", {
-          message: "Subscribe to a plan before adding credits",
-        });
+        throw new ClientError("BAD_REQUEST", "Subscribe to a plan before adding credits");
       }
-      const creditsPlan = await runAsSystem("read credits plan availability", () =>
-        prisma.saasPlan.findUnique({ where: { id: "credits" }, select: { active: true } }),
-      );
-      if (creditsPlan && !creditsPlan.active) {
-        throw new ORPCError("BAD_REQUEST", { message: "This plan is not available" });
-      }
-      if (!provider.createCreditCheckout) throw new ORPCError("NOT_FOUND");
       const account = await billingAccountFor(actor, organizationId);
       await creditAccount(prisma, organizationId);
       const successUrl = nativeReturnUrl(client) ?? returnUrl;

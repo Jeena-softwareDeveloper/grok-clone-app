@@ -216,6 +216,12 @@ export const BillingStatusSchema = z.object({
   canChangeByokPlan: z.literal(true).optional(),
   /** The provider can start paid billing before the trial ends. */
   canEndTrial: z.literal(true).optional(),
+  /** The owner can stop renewal; access continues to the end of the paid period. */
+  canCancel: z.literal(true).optional(),
+  /** The owner can undo a scheduled cancellation; Razorpay cannot. */
+  canResume: z.literal(true).optional(),
+  /** The provider has a hosted page for cards and invoices. Razorpay has none. */
+  canOpenPortal: z.literal(true).optional(),
   /** The server checks the chosen renewal terms before keeping a trial. */
   canRenewByokTrial: z.literal(true).optional(),
   /** The tiers on offer, in order; absent when the own-key plan is free. */

@@ -102,10 +102,10 @@ async function supervisor() {
       headers: {
         authorization: `Bearer ${token}`,
         "content-type": "application/json",
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
-        "x-rakazo-screen-id": options.screenId ?? "writer",
-        ...(options.leaseId ? { "x-rakazo-screen-lease-id": options.leaseId } : {}),
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
+        "x-jeenora-screen-id": options.screenId ?? "writer",
+        ...(options.leaseId ? { "x-jeenora-screen-lease-id": options.leaseId } : {}),
       },
       body: JSON.stringify(body),
     });
@@ -114,11 +114,11 @@ async function supervisor() {
       method: "DELETE",
       headers: {
         authorization: `Bearer ${token}`,
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
-        "x-rakazo-screen-id": "writer",
-        "x-rakazo-screen-lease-id": leaseId,
-        "x-rakazo-preserve-screen": "1",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
+        "x-jeenora-screen-id": "writer",
+        "x-jeenora-screen-lease-id": leaseId,
+        "x-jeenora-preserve-screen": "1",
       },
     });
   return { logError, screenMode, releaseWarm };

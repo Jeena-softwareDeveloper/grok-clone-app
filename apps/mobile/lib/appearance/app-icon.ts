@@ -18,16 +18,9 @@ const ICON_SET_PREFIX = "AppIcon-";
 
 export const APP_ICON_IMAGES: Record<AppIcon, ImageSourcePropType> = {
   default: require("../../assets/app-icons/default.png"),
-  sunglasses: require("../../assets/app-icons/sunglasses.png"),
-  headphones: require("../../assets/app-icons/headphones.png"),
-  beanie: require("../../assets/app-icons/beanie.png"),
-  cap: require("../../assets/app-icons/cap.png"),
-  tie: require("../../assets/app-icons/tie.png"),
-  "bow-tie": require("../../assets/app-icons/bow-tie.png"),
-  scarf: require("../../assets/app-icons/scarf.png"),
-  flower: require("../../assets/app-icons/flower.png"),
-  sprout: require("../../assets/app-icons/sprout.png"),
-  feet: require("../../assets/app-icons/feet.png"),
+  light: require("../../assets/app-icons/light.png"),
+  midnight: require("../../assets/app-icons/midnight.png"),
+  coral: require("../../assets/app-icons/coral.png"),
 };
 
 export async function appIconSupported(): Promise<boolean> {

@@ -53,7 +53,7 @@ describe("user device client", () => {
         request.url !== USER_DEVICE_CONNECT_PATH ||
         request.headers.authorization !== `Bearer ${token}`
       ) {
-        const why = refusedBecause ? `x-rakazo-device-revoked: ${refusedBecause}\r\n` : "";
+        const why = refusedBecause ? `x-jeenora-device-revoked: ${refusedBecause}\r\n` : "";
         socket.end(`HTTP/1.1 401 Unauthorized\r\n${why}Content-Length: 0\r\n\r\n`);
         return;
       }

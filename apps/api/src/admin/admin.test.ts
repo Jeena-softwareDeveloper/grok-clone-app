@@ -13,7 +13,7 @@ import { executeAdminRefund, previewAdminRefund } from "./refunds.js";
 const actor = { userId: "admin-1", spaceId: "space-1" };
 
 describe("requireAdmin", () => {
-  it("allows verified emails in RAKAZO_ADMIN_EMAILS and rejects others", async () => {
+  it("allows verified emails in JEENORA_ADMIN_EMAILS and rejects others", async () => {
     const prisma = {
       user: {
         findUnique: vi

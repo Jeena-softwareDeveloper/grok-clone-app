@@ -1,6 +1,6 @@
 import { buildSkillMd } from "@rakazo/core";
 
-const RAKAZO_DOCS: ReadonlyArray<readonly [topics: string, url: string]> = [
+const JEENORA_DOCS: ReadonlyArray<readonly [topics: string, url: string]> = [
   ["Getting started, first bot, what Jeenora Desk does", "https://jeenora.com/docs.md"],
   [
     "Creating bots, chatting, bot settings, sidebar, search",
@@ -39,7 +39,7 @@ const RAKAZO_DOCS: ReadonlyArray<readonly [topics: string, url: string]> = [
 ];
 
 /** Fixed URLs, so fetching one can't carry anything out of a run. */
-export const RAKAZO_DOCS_URLS = RAKAZO_DOCS.map(([, url]) => url);
+export const JEENORA_DOCS_URLS = JEENORA_DOCS.map(([, url]) => url);
 
 /**
  * Built-in Agent Skills (SKILL.md recipes) available to every user.
@@ -61,7 +61,7 @@ If a question can be answered by exploring the codebase or available context, ex
     description: "What Jeenora Desk is and how to use it: chat apps, computers, billing, hosting",
     body: `Answer questions about Jeenora Desk itself from its docs. Fetch the matching page with web_fetch before answering, then answer briefly in your own words and link the page. If fetching fails or is unavailable, answer only what this index says and link the page. Never invent menus, buttons, or steps the page doesn't show. Account-specific facts (credit balance, plan, usage) aren't in the docs: point to the screen that shows them.
 
-${RAKAZO_DOCS.map(([topics, url]) => `- ${topics}: ${url}`).join("\n")}
+${JEENORA_DOCS.map(([topics, url]) => `- ${topics}: ${url}`).join("\n")}
 
 In the release notes, entries under Unreleased are not in a release yet, and a self-hosted server may run an older release than the newest one listed.
 

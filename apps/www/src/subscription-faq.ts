@@ -1,4 +1,4 @@
-/** English subscription answer shared by the homepage and the Grok Bot page. */
+/** English subscription answer shared by the homepage and the marketing pages. */
 export const CLAUDE_CHATGPT_SUBSCRIPTION_FAQ = {
   question: "Can I use my Claude Pro/Max or ChatGPT Plus/Pro subscription?",
   answer:

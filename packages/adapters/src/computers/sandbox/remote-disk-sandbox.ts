@@ -74,7 +74,7 @@ const RUN_FROM_ROOT_FOR_WORKSPACE = [
   'exec bash -eu -c "$script" bash "$workspace"',
 ].join("\n");
 
-const PROFILES_PLACEHOLDER = "RAKAZO_REMOTE_DISK_BROWSER_PROFILES";
+const PROFILES_PLACEHOLDER = "JEENORA_REMOTE_DISK_BROWSER_PROFILES";
 
 /**
  * Stops lingering non-init processes holding open file descriptors or cwd inside `$workspace`

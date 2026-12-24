@@ -10,10 +10,12 @@
 # enable and disable run on the server, from the checkout. restore and drill run on any machine with
 # Docker; the age identity comes on stdin and is only held in memory inside the restore container.
 set -Eeuo pipefail
+# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 umask 077
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_DIR="${RAKAZO_DEPLOY_DIR:-$(cd "${HERE}/../.." && pwd)}"
+PROJECT_DIR="${JEENORA_DEPLOY_DIR:-$(cd "${HERE}/../.." && pwd)}"
 ENV_FILE="${PITR_ENV_FILE:-${PROJECT_DIR}/.env}"
 COMPOSE_FILE="${PROJECT_DIR}/infra/compose/docker-compose.prod.yml"
 ROLE=rakazo_pitr

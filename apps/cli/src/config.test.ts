@@ -24,8 +24,8 @@ it("uses the environment alone, whatever the saved file holds", async () => {
   const base = await mkdtemp(path.join(tmpdir(), "rakazo-cli-"));
   const env = {
     XDG_CONFIG_HOME: base,
-    RAKAZO_URL: "https://rakazo.example.test/",
-    RAKAZO_API_KEY: "rkz_env",
+    JEENORA_URL: "https://rakazo.example.test/",
+    JEENORA_API_KEY: "rkz_env",
   };
   try {
     await mkdir(path.dirname(configPath(env)));
@@ -44,11 +44,35 @@ it("never sends a saved key to a server only the environment names", async () =>
       { XDG_CONFIG_HOME: base },
     );
     expect(
-      await loadConfig({ XDG_CONFIG_HOME: base, RAKAZO_URL: "https://other.example.test" }),
+      await loadConfig({ XDG_CONFIG_HOME: base, JEENORA_URL: "https://other.example.test" }),
     ).toBeNull();
     expect(
-      await loadConfig({ XDG_CONFIG_HOME: base, RAKAZO_URL: "https://rakazo.example.test/" }),
+      await loadConfig({ XDG_CONFIG_HOME: base, JEENORA_URL: "https://rakazo.example.test/" }),
     ).toEqual({ url: "https://rakazo.example.test", key: "rkz_saved" });
+  } finally {
+    await rm(base, { recursive: true, force: true });
+  }
+});
+
+it("still reads a login saved by the old rakazo command and its RAKAZO_ settings", async () => {
+  const base = await mkdtemp(path.join(tmpdir(), "rakazo-cli-"));
+  try {
+    await mkdir(path.join(base, "rakazo"));
+    await writeFile(
+      path.join(base, "rakazo", "config.json"),
+      JSON.stringify({ url: "https://old.example.test", key: "rkz_old" }),
+    );
+    expect(await loadConfig({ XDG_CONFIG_HOME: base })).toEqual({
+      url: "https://old.example.test",
+      key: "rkz_old",
+    });
+    expect(
+      await loadConfig({
+        XDG_CONFIG_HOME: base,
+        RAKAZO_URL: "https://env.example.test",
+        RAKAZO_API_KEY: "rkz_env",
+      }),
+    ).toEqual({ url: "https://env.example.test", key: "rkz_env" });
   } finally {
     await rm(base, { recursive: true, force: true });
   }

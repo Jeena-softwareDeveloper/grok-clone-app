@@ -415,7 +415,7 @@ describe("OIDC callbacks", () => {
         {
           serverContext: { signupAttribution: { surface: "desktop" } },
         },
-        { "x-rakazo-signup-surface": surface },
+        { "x-jeenora-signup-surface": surface },
       );
       // The callback's browser has an unrelated web attribution cookie and no native header.
       cookies += `; rakazo_signup_attribution=${encodeURIComponent(JSON.stringify({ surface: "web", utmSource: "unrelated" }))}`;
@@ -2510,7 +2510,7 @@ it.each([
       },
       undefined,
       {
-        "x-rakazo-signup-surface": surface,
+        "x-jeenora-signup-surface": surface,
         cookie: `rakazo_signup_attribution=${originalAttribution}`,
       },
     );

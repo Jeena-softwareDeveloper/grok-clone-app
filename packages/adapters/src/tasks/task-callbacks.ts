@@ -4,6 +4,8 @@ import { taskCallbackJob } from "@rakazo/adapter-kit";
 import type { PublicTask, TaskCallbackBody } from "@rakazo/contracts";
 import {
   TASK_CALLBACK_DELIVERY_HEADER,
+  TASK_CALLBACK_LEGACY_DELIVERY_HEADER,
+  TASK_CALLBACK_LEGACY_SIGNATURE_HEADER,
   TASK_CALLBACK_SIGNATURE_HEADER,
   taskSettled,
 } from "@rakazo/contracts";
@@ -172,6 +174,8 @@ export async function deliverTaskCallback(
           "content-type": "application/json",
           [TASK_CALLBACK_SIGNATURE_HEADER]: signature,
           [TASK_CALLBACK_DELIVERY_HEADER]: delivery,
+          [TASK_CALLBACK_LEGACY_SIGNATURE_HEADER]: signature,
+          [TASK_CALLBACK_LEGACY_DELIVERY_HEADER]: delivery,
         },
         body,
       },

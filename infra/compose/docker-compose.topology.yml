@@ -40,11 +40,11 @@ services:
       SUPERVISOR_PORT: "7091"
       SANDBOX_SUPERVISOR_TOKEN: topology-only-supervisor-token-at-least-32-characters
       DOCKER_SOCKET: /var/run/docker.sock
-      RAKAZO_COMPUTER_IMAGE: ${TOPOLOGY_COMPUTER_IMAGE:-rakazo/computer:topology}
-      RAKAZO_COMPUTER_MEMORY: ${RAKAZO_COMPUTER_MEMORY:-2g}
-      RAKAZO_COMPUTER_SWAP: ${RAKAZO_COMPUTER_SWAP:-0}
-      RAKAZO_COMPUTER_CPUS: ${RAKAZO_COMPUTER_CPUS:-2}
-      RAKAZO_COMPUTER_PIDS_LIMIT: ${RAKAZO_COMPUTER_PIDS_LIMIT:-2048}
+      JEENORA_COMPUTER_IMAGE: ${TOPOLOGY_COMPUTER_IMAGE:-rakazo/computer:topology}
+      JEENORA_COMPUTER_MEMORY: ${JEENORA_COMPUTER_MEMORY:-2g}
+      JEENORA_COMPUTER_SWAP: ${JEENORA_COMPUTER_SWAP:-0}
+      JEENORA_COMPUTER_CPUS: ${JEENORA_COMPUTER_CPUS:-2}
+      JEENORA_COMPUTER_PIDS_LIMIT: ${JEENORA_COMPUTER_PIDS_LIMIT:-2048}
       SANDBOX_SCREEN_NETWORK: isolated
       # Test stack: CI runners do not install the host egress ruleset.
       SANDBOX_COMPUTER_EGRESS: ${SANDBOX_COMPUTER_EGRESS:-open}
@@ -168,7 +168,7 @@ services:
     environment:
       NODE_ENV: production
       API_PROXY_TARGET: http://api:3100
-      RAKAZO_HOST: localhost
+      JEENORA_HOST: localhost
       SCREEN_PROXY_SECRET: topology-only-screen-proxy-secret-at-least-32-characters
     depends_on:
       api:

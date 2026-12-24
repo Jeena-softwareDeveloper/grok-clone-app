@@ -4,7 +4,7 @@ name: Memory
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
+      JEENORA_ACTIVE_EMAIL: ${JEENORA_SCREENSHOT_EMAIL}
 - openLink: "rakazo:///memory"
 - extendedWaitUntil:
     visible: "team.md"
@@ -19,7 +19,7 @@ name: Memory
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 02-shared-note
-- openLink: "rakazo:///bot-settings?botId=${RAKAZO_SCREENSHOT_BOT_ID}"
+- openLink: "rakazo:///bot-settings?botId=${JEENORA_SCREENSHOT_BOT_ID}"
 - scrollUntilVisible:
     element: "preferences.md"
     direction: DOWN

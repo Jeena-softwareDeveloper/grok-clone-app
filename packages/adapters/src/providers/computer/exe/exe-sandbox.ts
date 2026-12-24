@@ -255,7 +255,7 @@ export class ExeSandboxProvider extends ImageComputerSandbox {
     const output: Buffer[] = [];
     const code = await this.client.run(
       name,
-      `RAKAZO_EXTRA_ENV=${shellQuote(environment)} bash -c ${shellQuote(BOOT_SCRIPT)}`,
+      `JEENORA_EXTRA_ENV=${shellQuote(environment)} bash -c ${shellQuote(BOOT_SCRIPT)}`,
       {
         signal: deadlineSignal(BOOT_TIMEOUT_MS, signal),
         stdout: (data) => {

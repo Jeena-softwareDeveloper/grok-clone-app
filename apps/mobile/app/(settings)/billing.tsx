@@ -63,7 +63,7 @@ export default function BillingScreen() {
   const target: SettingsTarget | undefined = space ? { scope: "space", spaceId: space } : undefined;
   // What is offered here depends on the status as it is now, so each visit reads it afresh.
   const me = useScreenQuery(formRead(rpcQuery("me"))).data;
-  const hostedOnly = me?.saasMode !== "byok";
+  const hostedOnly = me?.saasMode === "hosted_only";
   const statusRead = formRead(
     rpcQuery(
       me?.saasMode === "hosted_only" ? "billing/refresh" : "billing/status",
@@ -404,7 +404,7 @@ export default function BillingScreen() {
               >
                 <SettingsRow title={t`Renew plan`} chevron="down" disabled={pending} />
               </MenuView>
-            ) : cancelledTrial && canBuy && status.hasCustomer ? (
+            ) : cancelledTrial && canBuy && status.hasCustomer && status.canOpenPortal ? (
               <SettingsRow
                 title={t`Renew plan`}
                 disabled={pending}
@@ -635,7 +635,49 @@ export default function BillingScreen() {
             ))}
           </SettingsGroup>
         ) : null}
-        {!hostedOnly && canBuy && status.hasCustomer ? (
+        {canBuy && (status.canCancel || status.canResume) ? (
+          <SettingsGroup
+            footer={
+              status.cancelAtPeriodEnd && status.currentPeriodEndsAt
+                ? t`Ends ${ph({ date: formatDate(status.currentPeriodEndsAt) })}`
+                : status.currentPeriodEndsAt
+                  ? t`Renews ${ph({ date: formatDate(status.currentPeriodEndsAt) })}`
+                  : undefined
+            }
+          >
+            {status.canResume ? (
+              <SettingsRow
+                title={t`Keep subscription`}
+                disabled={pending}
+                onPress={() => action((send) => send("billing/resumeSubscription", undefined))}
+              />
+            ) : (
+              <SettingsRow
+                title={t`Cancel subscription`}
+                destructive
+                disabled={pending}
+                onPress={() =>
+                  Alert.alert(
+                    t`Cancel subscription?`,
+                    status.currentPeriodEndsAt
+                      ? t`You keep access until ${ph({ date: formatDate(status.currentPeriodEndsAt) })}.`
+                      : t`You keep access until the end of the paid period.`,
+                    [
+                      { text: t`Keep subscription`, style: "cancel" },
+                      {
+                        text: t`Cancel subscription`,
+                        style: "destructive",
+                        onPress: () =>
+                          action((send) => send("billing/cancelSubscription", undefined)),
+                      },
+                    ],
+                  )
+                }
+              />
+            )}
+          </SettingsGroup>
+        ) : null}
+        {!hostedOnly && canBuy && status.hasCustomer && status.canOpenPortal ? (
           <SettingsGroup>
             <SettingsRow
               title={t`Manage billing`}

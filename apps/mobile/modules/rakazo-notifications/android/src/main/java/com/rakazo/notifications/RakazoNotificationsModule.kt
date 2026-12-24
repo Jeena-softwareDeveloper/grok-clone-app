@@ -34,7 +34,7 @@ class RakazoNotificationsModule : Module() {
       val storage = NotificationStorage(context())
       storage.endpoint = endpoint
       storage.token = headers["authorization"]?.removePrefix("Bearer ") ?: ""
-      storage.headers = org.json.JSONObject(headers.filterKeys { it.lowercase() != "authorization" && it.lowercase() != "x-rakazo-space-id" }).toString()
+      storage.headers = org.json.JSONObject(headers.filterKeys { it.lowercase() != "authorization" && it.lowercase() != "x-jeenora-space-id" }).toString()
     }
     AsyncFunction("reportIncomingCall") { call: Map<String, String> ->
       IncomingCalls.report(context(), org.json.JSONObject(call), fromApp = true)

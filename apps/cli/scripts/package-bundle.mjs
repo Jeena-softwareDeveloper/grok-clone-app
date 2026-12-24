@@ -13,8 +13,10 @@ const manifest = {
   repository,
   engines,
   publishConfig,
-  bin: { rakazo: bin.rakazo.replace("./dist/", "./") },
-  files: ["rakazo.js"],
+  bin: Object.fromEntries(
+    Object.entries(bin).map(([name, file]) => [name, file.replace("./dist/", "./")]),
+  ),
+  files: ["jeenora.js"],
 };
 writeFileSync(
   new URL("../dist/package.json", import.meta.url),

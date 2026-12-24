@@ -42,6 +42,7 @@ import type { CreditAmount } from "./PlanControls";
 import { ByokIntervalToggle, ByokTierSelect, CreditAmountSelect } from "./PlanControls";
 import { IncludedUsageMeter } from "./PlanUsage";
 import { PlatformTokensCard } from "./PlatformTokens";
+import { SubscriptionControls } from "./SubscriptionControls";
 
 type TierOffer = NonNullable<BillingStatus["byokTiers"]>[number];
 
@@ -385,7 +386,7 @@ export function ModelCreditsSettings({
                     })
                   }
                 />
-              ) : status.canManage && status.hasCustomer ? (
+              ) : status.canManage && status.hasCustomer && status.canOpenPortal ? (
                 <Button
                   className="mt-5"
                   variant="secondary"
@@ -534,7 +535,8 @@ export function ModelCreditsSettings({
               )}
             </Button>
           </div>
-          {status.hasCustomer ? (
+          <SubscriptionControls status={status} refresh={refresh} showDate={false} />
+          {status.hasCustomer && status.canOpenPortal ? (
             <Button
               className="mt-4"
               variant="ghost"

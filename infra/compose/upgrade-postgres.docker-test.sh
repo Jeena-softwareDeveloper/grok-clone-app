@@ -47,7 +47,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-upgrade() { RAKAZO_DEPLOY_DIR="${scratch}" bash "${scratch}/infra/compose/upgrade-postgres.sh"; }
+upgrade() { JEENORA_DEPLOY_DIR="${scratch}" bash "${scratch}/infra/compose/upgrade-postgres.sh"; }
 sql() { "$@" exec -T postgres psql -X -At -v ON_ERROR_STOP=1 -U rakazo -d rakazo; }
 # Over the container's network address: loopback connections skip the password.
 as_app() {

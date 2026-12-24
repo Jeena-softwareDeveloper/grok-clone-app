@@ -10,6 +10,7 @@ import {
   clientUpdateRequired,
   IPAD_HEADER,
   isBuildId,
+  LEGACY_SERVER_BUILD_HEADER,
   MOBILE_APP_HEADER,
   parseClientBuild,
   SERVER_BUILD_HEADER,
@@ -52,12 +53,20 @@ export function clientBuildMiddleware(options: {
         CLIENT_UPDATE_REQUIRED_STATUS,
         {
           "cache-control": "no-store",
-          ...(options.webBuild ? { [SERVER_BUILD_HEADER]: options.webBuild } : {}),
+          ...(options.webBuild
+            ? {
+                [SERVER_BUILD_HEADER]: options.webBuild,
+                [LEGACY_SERVER_BUILD_HEADER]: options.webBuild,
+              }
+            : {}),
         },
       );
     }
     await next();
-    if (options.webBuild) c.header(SERVER_BUILD_HEADER, options.webBuild);
+    if (options.webBuild) {
+      c.header(SERVER_BUILD_HEADER, options.webBuild);
+      c.header(LEGACY_SERVER_BUILD_HEADER, options.webBuild);
+    }
   };
 }
 

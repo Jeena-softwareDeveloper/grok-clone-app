@@ -11,6 +11,7 @@ import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { SettingsCard, SettingsGroup, SettingsRow } from "../settings/SettingsRows";
 import { formatSaasPrice, PlanCheckoutStep } from "./PlanCheckoutStep";
+import { SubscriptionControls } from "./SubscriptionControls";
 
 export function HostedBillingSettings({
   status,
@@ -159,6 +160,7 @@ export function HostedBillingSettings({
           })}
         </SettingsGroup>
       ) : null}
+      {hasActiveSubscription ? <SubscriptionControls status={status} refresh={refresh} /> : null}
       {status.canManage && status.access && creditsPlan ? (
         <SettingsCard>
           <div className="flex flex-wrap items-baseline justify-between gap-2">

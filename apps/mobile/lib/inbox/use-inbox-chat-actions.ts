@@ -103,8 +103,8 @@ export function useInboxChatActions({
             const context = await captureApiRequestContext();
             if (context.sessionGeneration !== session) return false;
             const headers = { ...context.headers };
-            if (spaceId) headers["x-rakazo-space-id"] = spaceId;
-            else delete headers["x-rakazo-space-id"];
+            if (spaceId) headers["x-jeenora-space-id"] = spaceId;
+            else delete headers["x-jeenora-space-id"];
             await rpc(
               unread ? "threads/markUnread" : "threads/markRead",
               chatTarget(kind, chat.id),

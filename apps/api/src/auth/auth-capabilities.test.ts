@@ -5,7 +5,11 @@ import { describe, expect, it } from "vitest";
 import type { AppEnv } from "../env.js";
 import { mountAuthCapabilities } from "./auth-capabilities.js";
 
-function testApp(options: { emailCodeSignIn: boolean; adminEmails?: string[]; passwordAuth?: boolean }) {
+function testApp(options: {
+  emailCodeSignIn: boolean;
+  adminEmails?: string[];
+  passwordAuth?: boolean;
+}) {
   const app = new Hono();
   mountAuthCapabilities(app, {
     env: {

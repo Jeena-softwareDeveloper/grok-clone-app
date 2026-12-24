@@ -4,7 +4,7 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Hand work to your Rakazo bots from a terminal or script.",
+  "description": "Hand work to your Jeenora Desk bots from a terminal or script.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/elie222/rakazo.git",
@@ -17,10 +17,11 @@
     "access": "public"
   },
   "bin": {
-    "rakazo": "./dist/rakazo.js"
+    "jeenora": "./dist/jeenora.js",
+    "rakazo": "./dist/jeenora.js"
   },
   "scripts": {
-    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node24 \"--banner:js=#!/usr/bin/env node\" --outfile=dist/rakazo.js && node scripts/package-bundle.mjs",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node24 \"--banner:js=#!/usr/bin/env node\" --outfile=dist/jeenora.js && node scripts/package-bundle.mjs",
     "check": "tsrs --noEmit -p tsconfig.json",
     "test": "vitest run --root ../.. apps/cli/src"
   },

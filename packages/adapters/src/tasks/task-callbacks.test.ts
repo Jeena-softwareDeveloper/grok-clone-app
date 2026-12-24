@@ -102,11 +102,11 @@ describe("task callbacks", () => {
       task: { id: "task-1", status: "completed", output: "Done" },
       truncated: false,
     });
-    expect(request!.headers.get("x-rakazo-delivery")).toBe("task-1:run-1:completed");
+    expect(request!.headers.get("x-jeenora-delivery")).toBe("task-1:run-1:completed");
     const secret = taskCallbackSecret("root-key", "key-1", url);
     const timestamp = Math.floor(now.getTime() / 1000);
     const expected = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
-    expect(request!.headers.get("x-rakazo-signature")).toBe(`t=${timestamp},v1=${expected}`);
+    expect(request!.headers.get("x-jeenora-signature")).toBe(`t=${timestamp},v1=${expected}`);
     expect(update).toHaveBeenCalledWith({
       where: { id: "callback-1", url, issuerKeyId: "key-1" },
       data: { deliveredAt: now, deliveredRunId: "run-1", deliveredStatus: "completed" },

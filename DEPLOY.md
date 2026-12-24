@@ -64,8 +64,8 @@ ENCRYPTION_KEY=<openssl-rand-hex-32>
 SCREEN_PROXY_SECRET=<openssl-rand-hex-32>
 
 # Public HTTPS domain
-RAKAZO_HOST=desk.jeenora.com
-RAKAZO_ALLOWED_HOSTS=desk.jeenora.com
+JEENORA_HOST=desk.jeenora.com
+JEENORA_ALLOWED_HOSTS=desk.jeenora.com
 WEB_ORIGIN=https://desk.jeenora.com
 BETTER_AUTH_URL=https://desk.jeenora.com
 API_URL=https://desk.jeenora.com
@@ -104,7 +104,7 @@ RAZORPAY_KEY_SECRET=<your-razorpay-key-secret>
 RAZORPAY_WEBHOOK_SECRET=<your-razorpay-webhook-secret>
 
 # Admin users (comma-separated, requires verified email)
-RAKAZO_ADMIN_EMAILS=admin@example.com
+JEENORA_ADMIN_EMAILS=admin@example.com
 ```
 
 > Never commit `.env` to Git. Keep `EMAIL_PROVIDER` / `EMAIL_FROM` configured before opening public signups if email verification is required.

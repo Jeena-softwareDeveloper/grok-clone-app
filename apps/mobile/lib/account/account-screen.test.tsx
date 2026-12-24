@@ -322,7 +322,7 @@ vi.mock("../api/api", async (importOriginal) => ({
   captureApiRequestContext: async (spaceId: string | null = "space-1") => ({
     apiBase: "http://127.0.0.1:3100",
     sessionGeneration: currentSessionGeneration(),
-    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
+    headers: spaceId ? { "x-jeenora-space-id": spaceId } : {},
   }),
 }));
 vi.mock("../platform/app-foreground", () => ({ useAppForeground: () => true }));

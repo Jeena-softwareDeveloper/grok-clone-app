@@ -12,7 +12,7 @@ Rakazo 从环境变量读取配置。使用 Compose 时，这些变量通常保�
 
 ## 名称由你决定的配置
 
-Compose 文件会按名称把每个服务需要的配置传给 API 和 worker，而不是把整个 `.env` 传进去。因此，名称由你决定的配置（例如 `TELEGRAM_BOT_TOKEN_<NAME>` 或 `PHOTON_PROJECT_ID_<NAME>`）需要单独列出：在叠加于基础文件的 override 文件中，把该变量加到 `api` 和 `worker` 的 `environment` 下（启用更新器时也要加入 `RAKAZO_COMPOSE_FILE`），值留空，让 Compose 从 `.env` 填充。`install-images.sh` 会提示没有任何容器接收的 `.env` 配置。
+Compose 文件会按名称把每个服务需要的配置传给 API 和 worker，而不是把整个 `.env` 传进去。因此，名称由你决定的配置（例如 `TELEGRAM_BOT_TOKEN_<NAME>` 或 `PHOTON_PROJECT_ID_<NAME>`）需要单独列出：在叠加于基础文件的 override 文件中，把该变量加到 `api` 和 `worker` 的 `environment` 下（启用更新器时也要加入 `JEENORA_COMPOSE_FILE`），值留空，让 Compose 从 `.env` 填充。`install-images.sh` 会提示没有任何容器接收的 `.env` 配置。
 
 ```yaml
 # docker-compose.override.yml
@@ -34,7 +34,7 @@ services:
 以下配置均为可选：
 
 ```env
-RAKAZO_EXTRA_AUTH_ORIGINS=   # 额外允许登录和调用 API 的来源；见下文
+JEENORA_EXTRA_AUTH_ORIGINS=   # 额外允许登录和调用 API 的来源；见下文
 SIGNUPS_ENABLED=true
 SIGNUP_ALLOWLIST=you@example.com,@company.com
 SCIM_BEARER_TOKEN=        # 允许身份提供商增删账号；见“登录与账号”
@@ -48,8 +48,8 @@ COMPUTER_MAX_ACTIVE_MS=7200000 # 按运行时长计费的提供商的运行上�
 COMPUTER_MAX_ACTIVE_UNBILLED_MS=0 # 不按运行时长计费的提供商（Docker、Kubernetes、Incus）的运行上限；最小 60000；默认 0 表示禁用；需开启 SANDBOX_IDLE_MS
 SANDBOX_COMMAND_TIMEOUT_MS=300000 # 5 分钟后停止 shell 命令；超过 3600000（1 小时）的值按 3600000 处理
 MAX_TOOL_CALLS_PER_TURN=  # 可选的 Pi 单轮工具调用熔断值；未设置或为 0 表示不限；非整数值会导致启动失败
-RAKAZO_MESSAGE_USER_MAX_CHARS=500 # message_user 的长度上限；旁白仍为 500
-RAKAZO_BOT_MEMORY_MAX_KB=4 # 机器人可在 MEMORY.md 中保存的上限；每个回合最多携带 32 KB 记忆，或当该值更大时为其 4 倍
+JEENORA_MESSAGE_USER_MAX_CHARS=500 # message_user 的长度上限；旁白仍为 500
+JEENORA_BOT_MEMORY_MAX_KB=4 # 机器人可在 MEMORY.md 中保存的上限；每个回合最多携带 32 KB 记忆，或当该值更大时为其 4 倍
 E2B_API_KEY=              # SANDBOX_PROVIDER=e2b 时使用
 NOVITA_API_KEY=           # SANDBOX_PROVIDER=novita 时使用；需先构建其模板
 DAYTONA_API_KEY=          # SANDBOX_PROVIDER=daytona 时使用
@@ -61,18 +61,18 @@ BOAT_API_KEY=             # SANDBOX_PROVIDER=boat 时使用
 
 `MODEL_STREAM_MAX_RETRIES`（0 到 5，默认 `1`）会在模型流中途失败时重试。更多重试可以让长回合在提供商短暂故障后继续。
 
-模型超时以毫秒配置。无效或超出范围的值会保留默认值。多个机器人共享一个会排队请求的本地推理服务器时，延长超时可能有帮助。对于 `RAKAZO_LOCAL_MODELS` 服务器和应用中添加的兼容模型连接，这些设置是 Rakazo 施加的唯一限制；流被切断时，运行错误详情会说明原因，例如 `terminated (other side closed)`。内置提供商仍会在 5 分钟无数据后丢弃响应，中间的代理或负载均衡器也可能更早切断静默流。
+模型超时以毫秒配置。无效或超出范围的值会保留默认值。多个机器人共享一个会排队请求的本地推理服务器时，延长超时可能有帮助。对于 `JEENORA_LOCAL_MODELS` 服务器和应用中添加的兼容模型连接，这些设置是 Rakazo 施加的唯一限制；流被切断时，运行错误详情会说明原因，例如 `terminated (other side closed)`。内置提供商仍会在 5 分钟无数据后丢弃响应，中间的代理或负载均衡器也可能更早切断静默流。
 
 - `MODEL_STREAM_TIMEOUT_MS`（默认 `120000`，范围 `1000`–`2147483647`）是重试同一个模型的时间预算，也控制 OpenAI Chat Completions、Responses、Codex、Anthropic Messages、Mistral 或 Azure OpenAI 等待响应头的时间。Google、Vertex AI、Bedrock 和部分路由模型等其他 API 使用各自客户端的超时。
 - `MODEL_STREAM_IDLE_TIMEOUT_MS`（默认 `180000`，范围 `0`–`2147483647`）限制已开始的响应可以静默多久。设为 `0` 可关闭 Rakazo 的不活动看门狗。显式取消请求仍然可用。如果提供商和调用方都不终止请求，关闭该保护会让停滞请求无限等待。
-- `MODEL_CONNECT_TIMEOUT_MS`（默认 `30000`，范围 `1000`–`300000`）限制连接应用中添加的 OpenAI 兼容模型或语音连接的时间。`RAKAZO_LOCAL_MODELS` 服务器和内置提供商保留 Node 自身的连接超时。
+- `MODEL_CONNECT_TIMEOUT_MS`（默认 `30000`，范围 `1000`–`300000`）限制连接应用中添加的 OpenAI 兼容模型或语音连接的时间。`JEENORA_LOCAL_MODELS` 服务器和内置提供商保留 Node 自身的连接超时。
 
 ### 从第二个地址访问 Rakazo
 
-只有 `WEB_ORIGIN`、`API_URL`、`BETTER_AUTH_URL` 和移动应用可以登录和调用 API。如果同一个部署还会通过其他地址访问，例如 Tailscale 名称或局域网 IP，浏览器或桌面应用会收到 `403 INVALID_ORIGIN`。把这些地址加入 `RAKAZO_EXTRA_AUTH_ORIGINS`，用逗号分隔：
+只有 `WEB_ORIGIN`、`API_URL`、`BETTER_AUTH_URL` 和移动应用可以登录和调用 API。如果同一个部署还会通过其他地址访问，例如 Tailscale 名称或局域网 IP，浏览器或桌面应用会收到 `403 INVALID_ORIGIN`。把这些地址加入 `JEENORA_EXTRA_AUTH_ORIGINS`，用逗号分隔：
 
 ```env
-RAKAZO_EXTRA_AUTH_ORIGINS=https://rakazo.your-tailnet.ts.net,http://192.168.1.20:5173
+JEENORA_EXTRA_AUTH_ORIGINS=https://rakazo.your-tailnet.ts.net,http://192.168.1.20:5173
 ```
 
 每项必须是纯 origin（协议、主机、可选端口；不能有路径）。任何主机都可以使用 `https://`。`http://` 只允许回环地址、`.local` 和私网 IP（RFC 1918 以及 Tailscale 的 `100.64.0.0/10`）。其他值会被忽略并记录警告。只有明确列出的 origin 会被信任；默认没有额外 origin。`WEB_ORIGIN` 仍是链接、通行密钥和 OAuth 回调使用的地址。
@@ -126,11 +126,11 @@ API 和 worker 默认各维护 8 个 Postgres 连接。`DB_POOL_MAX` 会同时�
 
 ## API 和 worker 内存
 
-聊天运行在收到消息的 API 容器中执行，例程和其他后台运行在 worker 中执行，因此两边都会持有活跃智能体回合。生产 Compose 文件用 `RAKAZO_API_MEMORY_LIMIT` 和 `RAKAZO_WORKER_MEMORY_LIMIT` 限制它们（支持 `2g`、`3072m` 等 Compose 格式，默认各为 `2g`）。较大的主机可以提高上限。部署时会短暂同时运行新旧容器，请为两边都留出内存。
+聊天运行在收到消息的 API 容器中执行，例程和其他后台运行在 worker 中执行，因此两边都会持有活跃智能体回合。生产 Compose 文件用 `JEENORA_API_MEMORY_LIMIT` 和 `JEENORA_WORKER_MEMORY_LIMIT` 限制它们（支持 `2g`、`3072m` 等 Compose 格式，默认各为 `2g`）。较大的主机可以提高上限。部署时会短暂同时运行新旧容器，请为两边都留出内存。
 
 ## 更多 API 和 worker 容器
 
-每个 API 和 worker 容器大约使用一个 CPU 核。主机核数更多时，`RAKAZO_API_REPLICAS` 和 `RAKAZO_WORKER_REPLICAS`（默认各 `1`）可以运行多个副本；它们通过 Postgres 分担工作，Caddy 会把请求分发到多个 API 容器。部署脚本下次运行时会应用新的副本数，先启动新数量的容器，再停止旧容器，因此部署期间请为两倍数量留出内存。API 容器多于一个时，请为 Telegram 机器人和 iMessage 项目设置 webhook secret；否则每个 API 都会轮询同一批消息。
+每个 API 和 worker 容器大约使用一个 CPU 核。主机核数更多时，`JEENORA_API_REPLICAS` 和 `JEENORA_WORKER_REPLICAS`（默认各 `1`）可以运行多个副本；它们通过 Postgres 分担工作，Caddy 会把请求分发到多个 API 容器。部署脚本下次运行时会应用新的副本数，先启动新数量的容器，再停止旧容器，因此部署期间请为两倍数量留出内存。API 容器多于一个时，请为 Telegram 机器人和 iMessage 项目设置 webhook secret；否则每个 API 都会轮询同一批消息。
 
 部署还会短暂需要两倍数据库连接。每个 API 和 worker 容器最多持有 `DB_POOL_MAX` 个连接，再加上几个实时更新连接；Postgres 默认总共允许 100 个。当两倍容器总数接近该值时，请以所有者（`POSTGRES_USER`）运行 `ALTER SYSTEM SET max_connections = 200;` 并重启 Postgres。否则部署会因 "too many clients" 让部分请求失败。
 
@@ -142,7 +142,7 @@ API 和 worker 默认各维护 8 个 Postgres 连接。`DB_POOL_MAX` 会同时�
 
 API 监听 `API_HOST`（默认 `127.0.0.1`）和 `API_PORT`（默认 `3100`）。除非容器或可信反向代理必须访问，否则保持回环地址；Compose 文件已为你设置。当另一个 API 实例或 worker 需要通过独立私有监听器访问持有 WebSocket 的 API 时，在该 API 上把 `USER_DEVICE_FORWARD_ORIGIN` 设为该监听器的 HTTP(S) origin。请在对应实例的进程环境中设置（例如专用 API 服务的 Compose 覆盖文件）。每个配置地址必须仅指向唯一一个持有 WebSocket 的 API 实例。
 
-已发布镜像栈把网页应用发布到 `127.0.0.1:5173`，API 发布到 `127.0.0.1:3100`；如需其他宿主端口，设置 `RAKAZO_WEB_PORT` 或 `RAKAZO_API_PORT`。局域网访问请按[同一网络连接手机](../self-host-clients.md#connecting-a-phone-on-the-same-network)设置 `RAKAZO_WEB_BIND`。
+已发布镜像栈把网页应用发布到 `127.0.0.1:5173`，API 发布到 `127.0.0.1:3100`；如需其他宿主端口，设置 `JEENORA_WEB_PORT` 或 `JEENORA_API_PORT`。局域网访问请按[同一网络连接手机](../self-host-clients.md#connecting-a-phone-on-the-same-network)设置 `JEENORA_WEB_BIND`。
 
 ## 出站代理
 
@@ -153,10 +153,10 @@ HTTPS_PROXY=http://proxy.example.com:3128
 NO_PROXY=localhost,127.0.0.1,postgres,supervisor,api,worker,web
 ```
 
-受保护的抓取会通过隧道连接到已通过公网地址检查的地址，因此代理不会解析主机名。按 CONNECT 目标对流量分类的代理会丢弃纯地址。对于代理按名称放行的 HTTPS 主机，请把 `RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS` 设为这些主机的逗号分隔列表。`*.example.com` 这样的条目只匹配子域名。单独的 `*` 和 `*.com` 这类公共后缀会被拒绝。列出的主机仍会按本地 DNS 和证书检查，纯 HTTP 仍固定使用已检查的地址。不设置时，所有隧道都使用已检查的地址。
+受保护的抓取会通过隧道连接到已通过公网地址检查的地址，因此代理不会解析主机名。按 CONNECT 目标对流量分类的代理会丢弃纯地址。对于代理按名称放行的 HTTPS 主机，请把 `JEENORA_PROXY_CONNECT_BY_HOSTNAME_HOSTS` 设为这些主机的逗号分隔列表。`*.example.com` 这样的条目只匹配子域名。单独的 `*` 和 `*.com` 这类公共后缀会被拒绝。列出的主机仍会按本地 DNS 和证书检查，纯 HTTP 仍固定使用已检查的地址。不设置时，所有隧道都使用已检查的地址。
 
 ```env
-RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS=api.example.com,*.downloads.example.com
+JEENORA_PROXY_CONNECT_BY_HOSTNAME_HOSTS=api.example.com,*.downloads.example.com
 ```
 
 安装器和镜像的镜像源见[受限网络](./self-host-restricted-network.md)。

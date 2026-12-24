@@ -119,8 +119,8 @@ bash install-images.sh
 デフォルトのイメージタグは `edge`（main ブランチのビルド、`linux/amd64` と `linux/arm64`）です。詳細とタグは
 [セルフホストガイド](./docs/self-host.md#published-images-no-checkout)を参照してください。
 
-制限のあるネットワークでは、インストーラーのダウンロード元（`RAKAZO_DOWNLOAD_BASE`）を上書きする、
-既存の Compose ファイルをスキップする（`--local` / `RAKAZO_DOWNLOAD_SKIP_EXISTING`）、またはブートストラップ
+制限のあるネットワークでは、インストーラーのダウンロード元（`JEENORA_DOWNLOAD_BASE`）を上書きする、
+既存の Compose ファイルをスキップする（`--local` / `JEENORA_DOWNLOAD_SKIP_EXISTING`）、またはブートストラップ
 スクリプトの URL をミラーする方法があります。詳しくは
 [制限のあるネットワーク / ミラーからのダウンロード](./docs/self-host.md#restricted-networks--mirror-downloads)を参照してください。
 
@@ -139,7 +139,7 @@ bash install-images.sh
 
 ```bash
 bash install-images.sh --prepare-only
-# edit .env: SANDBOX_PROVIDER=boat (or e2b / daytona / createos) with its API key, RAKAZO_HOST=your.domain
+# edit .env: SANDBOX_PROVIDER=boat (or e2b / daytona / createos) with its API key, JEENORA_HOST=your.domain
 bash install-images.sh
 ```
 
@@ -271,11 +271,11 @@ chmod +x Rakazo-*.AppImage
 ```
 
 **This computer** の Docker 方式は `docker` CLI を探し、Podman は検出しません。`compose` コマンドに対応した別の
-Docker 互換 CLI を試すには、アプリを起動する前に `RAKAZO_DOCKER_BINARY` にそのパスを設定してください。
+Docker 互換 CLI を試すには、アプリを起動する前に `JEENORA_DOCKER_BINARY` にそのパスを設定してください。
 
 接続先を変えるには、アプリケーションメニューの **Change Rakazo Server…**（Rakazo サーバーを変更）を使います。保存せずに
-そのウィンドウを閉じると、以前のインスタンスに戻ります。開発の自動化では、`RAKAZO_WEB_URL` を設定すると
-保存済みのインスタンスを変えずにシェルの接続先を変更でき、`RAKAZO_FORCE_SETUP=1` を設定するとセットアップを
+そのウィンドウを閉じると、以前のインスタンスに戻ります。開発の自動化では、`JEENORA_WEB_URL` を設定すると
+保存済みのインスタンスを変えずにシェルの接続先を変更でき、`JEENORA_FORCE_SETUP=1` を設定するとセットアップを
 再実行できます。
 
 モバイルのビルドとリリースの手順は [docs/mobile-release.md](./docs/mobile-release.md) にあります。

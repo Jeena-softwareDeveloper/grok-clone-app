@@ -420,7 +420,7 @@ function formatPrivateChatNote(quotedRequester: string | undefined, ownComputer:
 }
 
 /** Bots otherwise learn only their own name, and ask the user what Rakazo is. */
-export const RAKAZO_PLATFORM_INSTRUCTION =
+export const JEENORA_PLATFORM_INSTRUCTION =
   "You run on Jeenora Desk, the platform where the user creates and chats with bots like you. You know Jeenora Desk, so never ask the user to explain it; read the Jeenora Desk skill when you need details.";
 
 const CURRENT_TURN_DATA_LABEL = "Current turn data from Jeenora Desk";
@@ -468,7 +468,7 @@ export function userTurnInstructions(parts: {
   userComputer?: UserComputerState;
 }): (string | undefined)[] {
   return [
-    RAKAZO_PLATFORM_INSTRUCTION,
+    JEENORA_PLATFORM_INSTRUCTION,
     parts.botInstructions,
     parts.historyRetrievalEnabled &&
     builtinOffered(parts.disabledBuiltinTools, "search_history") &&

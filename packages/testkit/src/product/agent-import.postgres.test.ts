@@ -8,7 +8,7 @@ import {
   resolveBotWorkspacePath,
 } from "@rakazo/adapters";
 import type { AgentImportPlan, Bot, ExportManifest, MemoryDocument } from "@rakazo/contracts";
-import { RAKAZO_BOT_EXPORT_PATH } from "@rakazo/contracts";
+import { JEENORA_BOT_EXPORT_PATH } from "@rakazo/contracts";
 import {
   agentImportSelection,
   agentImportUncheckedByDefault,
@@ -640,8 +640,8 @@ describeIntegration("agent import", () => {
   });
 
   it("honors a deployment model provider allowlist on connect and import", async () => {
-    const savedAllowlist = process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST;
-    process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST = "google";
+    const savedAllowlist = process.env.JEENORA_MODEL_PROVIDER_ALLOWLIST;
+    process.env.JEENORA_MODEL_PROVIDER_ALLOWLIST = "google";
     try {
       const cookie = await signup(app, `import-allowlist-${stamp}@rakazo.test`, "Allowlist User");
       const user = await db.user.findUniqueOrThrow({
@@ -698,8 +698,8 @@ describeIntegration("agent import", () => {
       expect(create.status).toBe(400);
       expect(await db.bot.count()).toBe(botsBefore);
     } finally {
-      if (savedAllowlist === undefined) delete process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST;
-      else process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST = savedAllowlist;
+      if (savedAllowlist === undefined) delete process.env.JEENORA_MODEL_PROVIDER_ALLOWLIST;
+      else process.env.JEENORA_MODEL_PROVIDER_ALLOWLIST = savedAllowlist;
     }
   });
 
@@ -1001,7 +1001,7 @@ describeIntegration("agent import", () => {
     });
     const sent = (name: string) => [
       {
-        path: RAKAZO_BOT_EXPORT_PATH,
+        path: JEENORA_BOT_EXPORT_PATH,
         content: JSON.stringify(readRakazoBotExport(JSON.stringify(exported(name)))),
       },
     ];
@@ -1483,7 +1483,7 @@ async function raw(app: App, cookie: string, proc: string, body: unknown, spaceI
       "content-type": "application/json",
       cookie,
       origin: "http://127.0.0.1:5173",
-      ...(spaceId ? { "x-rakazo-space-id": spaceId } : {}),
+      ...(spaceId ? { "x-jeenora-space-id": spaceId } : {}),
     },
     body: JSON.stringify({ json: body }),
   });

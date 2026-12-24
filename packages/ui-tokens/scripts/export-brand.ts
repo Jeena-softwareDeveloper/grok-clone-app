@@ -1,21 +1,14 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { darkTokens } from "../src/index.ts";
+import { mascotSvg } from "./jeenora-mascot.ts";
 
 const root = new URL("../../../", import.meta.url);
 const path = (name: string) => fileURLToPath(new URL(name, root));
-const source = path("packages/ui-tokens/assets/Rakazo.icon/Assets/orange-bot.png");
+const source = path("packages/ui-tokens/assets/Jeenora.icon/Assets/jeenora-bot.png");
 
-// Match the Icon Composer portrait: the character sits 90 points below center.
-const portrait = await sharp(source).resize(1024, 1024).png().toBuffer();
-async function framed(background: string) {
-  return sharp({ create: { width: 1024, height: 1114, channels: 4, background } })
-    .composite([{ input: portrait, top: 90, left: 0 }])
-    .extract({ left: 0, top: 0, width: 1024, height: 1024 })
-    .png()
-    .toBuffer();
-}
+// The source is a full-bleed square: the coral mascot on its own dark plate.
+const square = await sharp(source).resize(1024, 1024).png().toBuffer();
 const mask = Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" rx="200" fill="white"/></svg>',
 );
@@ -25,11 +18,14 @@ async function roundedCorners(input: Buffer) {
     .png()
     .toBuffer();
 }
-const square = await framed(darkTokens.background);
 const rounded = await roundedCorners(square);
 
 async function png(input: Buffer, name: string, size: number) {
   await sharp(input).resize(size, size).png().toFile(path(name));
+}
+
+async function webp(input: Buffer, name: string, width: number) {
+  await sharp(input).resize({ width }).webp({ quality: 90 }).toFile(path(name));
 }
 
 // PNG frames in ICO are supported by modern Windows and browser favicon loaders.
@@ -62,24 +58,80 @@ for (const app of ["web", "www"]) {
   await png(square, `${publicDir}/icon-512.png`, 512);
   await ico(rounded, `${publicDir}/favicon.ico`, [16, 32, 48]);
 }
-await mkdir(path("apps/www/public/brand"), { recursive: true });
-await png(rounded, "apps/www/public/brand/rakazo-mark.png", 256);
+
+const brand = "apps/www/public/brand";
+await mkdir(path(`${brand}/kit`), { recursive: true });
+for (const old of [
+  "rakazo-mark.png",
+  "rakazo-mark-72.webp",
+  "kit/rakazo-icon.png",
+  "kit/rakazo-icon-preview.webp",
+  "kit/rakazo-logo.png",
+  "kit/rakazo-logo-preview.webp",
+  "kit/rakazo-mascot.png",
+  "kit/rakazo-mascot-preview.webp",
+  "kit/rakazo-wordmark.svg",
+]) {
+  await rm(path(`${brand}/${old}`), { force: true });
+}
+await png(rounded, `${brand}/jeenora-mark.png`, 256);
 // The site header shows the mark at 36px; 72px covers 2x screens.
-await sharp(rounded)
-  .resize(72, 72)
-  .webp({ quality: 90 })
-  .toFile(path("apps/www/public/brand/rakazo-mark-72.webp"));
+await webp(rounded, `${brand}/jeenora-mark-72.webp`, 72);
+
+// The kit: app icon, mascot alone, wordmark, and the logo (icon beside the wordmark).
+await png(rounded, `${brand}/kit/jeenora-icon.png`, 1024);
+await webp(rounded, `${brand}/kit/jeenora-icon-preview.webp`, 480);
+const mascot = await sharp(Buffer.from(mascotSvg(700)))
+  .png()
+  .toBuffer();
+await sharp(mascot).toFile(path(`${brand}/kit/jeenora-mascot.png`));
+await webp(mascot, `${brand}/kit/jeenora-mascot-preview.webp`, 480);
+
+const WORDMARK_FONT = "Inter, 'Segoe UI', Helvetica, Arial, sans-serif";
+const wordmark = (fill: string, width: number, height: number, fontSize: number) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><title>Jeenora Desk</title><text x="0" y="${Math.round(height * 0.76)}" font-family="${WORDMARK_FONT}" font-size="${fontSize}" font-weight="600" letter-spacing="-1" fill="${fill}">Jeenora Desk</text></svg>`;
+await writeFile(
+  path(`${brand}/kit/jeenora-wordmark.svg`),
+  `${wordmark("#23100C", 760, 120, 100)}\n`,
+);
+
+const LOGO_HEIGHT = 576;
+const logoIcon = await sharp(rounded).resize(LOGO_HEIGHT, LOGO_HEIGHT).png().toBuffer();
+const logoText = await sharp(Buffer.from(wordmark("#23100C", 1900, 300, 260)))
+  .png()
+  .toBuffer();
+const logo = await sharp({
+  create: { width: 2560, height: LOGO_HEIGHT, channels: 4, background: "transparent" },
+})
+  .composite([
+    { input: logoIcon, top: 0, left: 0 },
+    { input: logoText, top: Math.round((LOGO_HEIGHT - 300) / 2), left: LOGO_HEIGHT + 80 },
+  ])
+  .png()
+  .toBuffer();
+await sharp(logo).toFile(path(`${brand}/kit/jeenora-logo.png`));
+await webp(logo, `${brand}/kit/jeenora-logo-preview.webp`, 640);
+
 await png(rounded, "apps/mobile/assets/favicon.png", 128);
-await png(square, "apps/desktop/assets/icon.png", 1024);
+await png(square, "apps/mobile/assets/icon.png", 1024);
+await png(rounded, "apps/desktop/assets/icon.png", 1024);
 await ico(rounded, "apps/desktop/assets/icon.ico", [16, 32, 48, 64, 128, 256]);
 
-// The splash shows the character alone, with no plate, so it sits on either splash colour.
-// Keep the existing transparent padding so its visual size stays stable.
-await sharp(await roundedCorners(await framed("transparent")))
-  .resize(620, 620)
-  .extend({ top: 202, bottom: 202, left: 202, right: 202, background: "transparent" })
+// The macOS development icon: the rounded plate inset for Dock margins.
+const MAC_PLATE = 824;
+const MAC_MARGIN = (1024 - MAC_PLATE) / 2;
+const macMask = Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${MAC_PLATE}" height="${MAC_PLATE}"><rect width="${MAC_PLATE}" height="${MAC_PLATE}" rx="185" fill="white"/></svg>`,
+);
+const macPlate = await sharp(square)
+  .resize(MAC_PLATE, MAC_PLATE)
+  .composite([{ input: macMask, blend: "dest-in" }])
   .png()
-  .toFile(path("apps/mobile/assets/splash-icon.png"));
+  .toBuffer();
+await sharp({ create: { width: 1024, height: 1024, channels: 4, background: "transparent" } })
+  .composite([{ input: macPlate, top: MAC_MARGIN, left: MAC_MARGIN }])
+  .png()
+  .toFile(path("apps/desktop/assets/icon-macos.png"));
 
 // Android notification icons must be white alpha silhouettes, with transparent eyes.
 const silhouette = await sharp(path("apps/mobile/assets/monochrome-icon.png"))

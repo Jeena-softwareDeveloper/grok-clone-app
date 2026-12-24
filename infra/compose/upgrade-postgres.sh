@@ -3,20 +3,22 @@
 #
 #   sudo infra/compose/upgrade-postgres.sh [COMPOSE_FILE...]
 #
-# Compose files are relative to RAKAZO_DEPLOY_DIR (default /srv/rakazo) and default to the
+# Compose files are relative to JEENORA_DEPLOY_DIR (default /srv/rakazo) and default to the
 # production file. The stack is stopped while it runs. It dumps every role and database from the
 # 16 cluster, restores them into a new 18 cluster on the `postgres` volume, checks that roles,
 # grants, row-level security and row counts match, and only then moves the new cluster to where
 # Compose starts it. The 16 volume is only ever opened by a Postgres 16 server, so rolling back
 # is starting the previous release. Running it again after it succeeded changes nothing.
 set -Eeuo pipefail
+# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 umask 077
 
-PROJECT_DIR="${RAKAZO_DEPLOY_DIR:-/srv/rakazo}"
-[[ "${PROJECT_DIR}" == /* ]] || { echo "RAKAZO_DEPLOY_DIR must be an absolute path" >&2; exit 1; }
+PROJECT_DIR="${JEENORA_DEPLOY_DIR:-/srv/rakazo}"
+[[ "${PROJECT_DIR}" == /* ]] || { echo "JEENORA_DEPLOY_DIR must be an absolute path" >&2; exit 1; }
 ENV_FILE="${PROJECT_DIR}/.env"
 # The image the 16 cluster ran on. Override it only with a mirror of the same image.
-OLD_IMAGE="${RAKAZO_POSTGRES_16_IMAGE:-postgres:16@sha256:e17e86066e5ef83e0952a9347f5c792b7ece00972e2aa787a6986f471b3dd3d5}"
+OLD_IMAGE="${JEENORA_POSTGRES_16_IMAGE:-postgres:16@sha256:e17e86066e5ef83e0952a9347f5c792b7ece00972e2aa787a6986f471b3dd3d5}"
 LEGACY_DIR=/var/lib/postgresql/16/docker
 STAGING_DIR=/var/lib/postgresql/18/upgrade
 RUNTIME_LOGIN=rakazo_app

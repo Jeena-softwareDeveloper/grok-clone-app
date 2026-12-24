@@ -118,8 +118,8 @@ bash install-images.sh
 新安装默认使用 `latest`（稳定发布版本，`linux/amd64` + `linux/arm64`）。安装前必须已有稳定发布版本，安装器不会回退到主分支构建。
 镜像详情与标签见[自托管指南](./docs/zh-CN/self-host.md#已发布镜像无需检出源码)。
 
-在受限网络中，可以覆盖安装器的下载地址前缀（`RAKAZO_DOWNLOAD_BASE`），跳过已有的 Compose 文件
-（`--local` / `RAKAZO_DOWNLOAD_SKIP_EXISTING`），或使用引导脚本的镜像地址。
+在受限网络中，可以覆盖安装器的下载地址前缀（`JEENORA_DOWNLOAD_BASE`），跳过已有的 Compose 文件
+（`--local` / `JEENORA_DOWNLOAD_SKIP_EXISTING`），或使用引导脚本的镜像地址。
 参见[受限网络与镜像下载](./docs/zh-CN/self-host-restricted-network.md)。
 
 如需让智能体协助安装，请使用 [SETUP_PROMPT.md](./SETUP_PROMPT.md)。
@@ -137,7 +137,7 @@ bash install-images.sh
 
 ```bash
 bash install-images.sh --prepare-only
-# edit .env: SANDBOX_PROVIDER=boat (or e2b / daytona / createos) with its API key, RAKAZO_HOST=your.domain
+# edit .env: SANDBOX_PROVIDER=boat (or e2b / daytona / createos) with its API key, JEENORA_HOST=your.domain
 bash install-images.sh
 ```
 
@@ -189,11 +189,11 @@ pnpm dev
 会选择下一个空闲端口组并打印访问地址。也可以设置 `WEB_PORT` 和 `API_PORT` 自行指定端口。
 
 要从手机或另一台电脑访问当前检出目录，请在每台设备上安装 [Tailscale](https://tailscale.com)，
-并在 `.env` 中设置 `RAKAZO_DEV_TAILNET=1`。`pnpm dev` 随后会通过 HTTPS 提供网页，地址为
+并在 `.env` 中设置 `JEENORA_DEV_TAILNET=1`。`pnpm dev` 随后会通过 HTTPS 提供网页，地址为
 `https://<machine>.<tailnet>.ts.net:<web port>`，只有 tailnet 中的设备可以访问；退出 `pnpm dev` 后停止提供。
 每台设备都用这个地址登录，包括运行服务的那台。首次运行时，Tailscale 可能要求你为 tailnet 开启 HTTPS 证书。
 
-如果要把密钥放在 secrets manager 而不是 `.env` 中，可将 `RAKAZO_DEV_RUN_WITH` 设为先注入密钥再运行命令的
+如果要把密钥放在 secrets manager 而不是 `.env` 中，可将 `JEENORA_DEV_RUN_WITH` 设为先注入密钥再运行命令的
 命令，例如 `op run --env-file=dev.env --` 或 `infisical run --env=dev --projectId=<project> --`。
 `pnpm dev` 会在其中启动，注入的值优先于 `.env`。
 
@@ -274,12 +274,12 @@ chmod +x Rakazo-*.AppImage
 ```
 
 **This computer** 的 Docker 路径会查找 `docker` CLI，但不会自动识别 Podman。若要尝试另一个支持 `compose` 命令的
-Docker 兼容 CLI，请在启动应用前把 `RAKAZO_DOCKER_BINARY` 设为该 CLI 的路径。
+Docker 兼容 CLI，请在启动应用前把 `JEENORA_DOCKER_BINARY` 设为该 CLI 的路径。
 
 使用应用菜单中的 **Change Rakazo Server…**（更换 Rakazo 服务器）重新选择服务器。
 关闭该窗口且不保存时，会返回之前的实例。
-开发自动化中，可以设置 `RAKAZO_WEB_URL`，让桌面应用连接其他地址而不改变已保存的实例；
-也可以设置 `RAKAZO_FORCE_SETUP=1`，再次运行设置流程。
+开发自动化中，可以设置 `JEENORA_WEB_URL`，让桌面应用连接其他地址而不改变已保存的实例；
+也可以设置 `JEENORA_FORCE_SETUP=1`，再次运行设置流程。
 
 移动端构建和发布说明见 [docs/mobile-release.md](./docs/mobile-release.md)。
 

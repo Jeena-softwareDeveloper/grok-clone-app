@@ -1397,7 +1397,7 @@ describeIntegration("reusable credential lifecycle", () => {
         "content-type": "application/json",
         origin: "http://127.0.0.1:5173",
         cookie,
-        ...(space ? { "x-rakazo-space-id": space } : {}),
+        ...(space ? { "x-jeenora-space-id": space } : {}),
       },
       body: JSON.stringify({ json: body }),
     });

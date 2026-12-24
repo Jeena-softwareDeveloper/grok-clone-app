@@ -86,7 +86,7 @@ describe("personalCliCatalogEntries", () => {
       }),
     ).toEqual([]);
 
-    vi.stubEnv("RAKAZO_MODEL_PROVIDER_ALLOWLIST", "openrouter,google");
+    vi.stubEnv("JEENORA_MODEL_PROVIDER_ALLOWLIST", "openrouter,google");
     expect(
       await personalCliCatalogEntries({
         prisma: fakePrisma(1),

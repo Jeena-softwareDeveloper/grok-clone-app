@@ -387,7 +387,7 @@ test("delete an unpaid organization from the plan choice", async ({ page }, test
   await page.route("**/rpc/bootstrap", (route) => enableBilling(route, "bootstrap"));
   // Only the new organization is unpaid.
   await page.route("**/rpc/billing/status", async (route) => {
-    const unpaid = route.request().headers()["x-rakazo-space-id"] === work.defaultSpaceId;
+    const unpaid = route.request().headers()["x-jeenora-space-id"] === work.defaultSpaceId;
     await route.fulfill({
       json: { json: billingStatus(unpaid ? {} : { access: true, state: "active" }) },
     });

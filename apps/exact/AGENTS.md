@@ -49,7 +49,7 @@ Setup:
 
 - Exact runs from a checkout (`EXACT=<path>`), with Bun 1.4.2 and the Apple Silicon Rust toolchain. `EXACT_IDENTITY=-` signs the Mac build ad hoc.
 - `bun run shared` first, and again after changing `packages/contracts` or `packages/core`: `shared/` is generated and not committed. `bun run tokens` regenerates `app.forma`.
-- `tools/dev-backend.sh [port]` is a throwaway API with scripted bots and a demo account. `.env.local` holds `RAKAZO_API_URL`. The web build is trusted by it only on port 8765 (`bun exact.mjs agent web --port 8765 …`). `tools/dev-backend.sh --connectors [port] [postgres-port] [container]` adds offline app connectors, so Connect apps has a catalog.
+- `tools/dev-backend.sh [port]` is a throwaway API with scripted bots and a demo account. `.env.local` holds `JEENORA_API_URL`. The web build is trusted by it only on port 8765 (`bun exact.mjs agent web --port 8765 …`). `tools/dev-backend.sh --connectors [port] [postgres-port] [container]` adds offline app connectors, so Connect apps has a catalog.
 - An Exact package (`@exact/in-app-browser`) is not a `package.json` dependency: `exact add` writes a `file:` path into the checkout, which fails every install where no checkout exists. Name it in `tools/link-packages.mjs` instead; `bun run shared` links it into `node_modules`.
 
 The loop:

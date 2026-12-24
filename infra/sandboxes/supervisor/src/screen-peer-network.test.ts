@@ -124,9 +124,9 @@ async function observe() {
     method: "POST",
     headers: {
       authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
-      "x-rakazo-bot-id": "bot",
-      "x-rakazo-space-id": "space",
-      "x-rakazo-screen-id": "writer",
+      "x-jeenora-bot-id": "bot",
+      "x-jeenora-space-id": "space",
+      "x-jeenora-screen-id": "writer",
     },
   });
 }
@@ -138,9 +138,9 @@ async function openScreen() {
     headers: {
       authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
       "content-type": "application/json",
-      "x-rakazo-bot-id": "bot",
-      "x-rakazo-space-id": "space",
-      "x-rakazo-screen-id": "writer",
+      "x-jeenora-bot-id": "bot",
+      "x-jeenora-space-id": "space",
+      "x-jeenora-screen-id": "writer",
     },
     body: JSON.stringify({ interactive: false }),
   });

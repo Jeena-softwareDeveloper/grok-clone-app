@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 umask 077
 
-PROJECT_DIR="${RAKAZO_DEPLOY_DIR:-/srv/rakazo}"
-[[ "${PROJECT_DIR}" == /* ]] || { echo "RAKAZO_DEPLOY_DIR must be an absolute path" >&2; exit 1; }
+PROJECT_DIR="${JEENORA_DEPLOY_DIR:-/srv/rakazo}"
+[[ "${PROJECT_DIR}" == /* ]] || { echo "JEENORA_DEPLOY_DIR must be an absolute path" >&2; exit 1; }
 ENV_FILE="${PROJECT_DIR}/.env"
 trim() {
   local value="$1"
@@ -68,11 +70,11 @@ setting() {
 # in order, separated like Compose's own COMPOSE_FILE.
 COMPOSE_SEPARATOR="$(setting COMPOSE_PATH_SEPARATOR)"
 COMPOSE_SEPARATOR="${COMPOSE_SEPARATOR:-:}"
-COMPOSE_FILES="$(setting RAKAZO_COMPOSE_FILE)"
+COMPOSE_FILES="$(setting JEENORA_COMPOSE_FILE)"
 # Compose would expand a reference before the updater sees the list; this script does not, and
 # guessing would back up some other stack.
 [[ "${COMPOSE_FILES}${COMPOSE_SEPARATOR}" != *'$'* ]] || {
-  echo "RAKAZO_COMPOSE_FILE or COMPOSE_PATH_SEPARATOR uses a \$ reference; set the plain value in /etc/rakazo/backup.env" >&2
+  echo "JEENORA_COMPOSE_FILE or COMPOSE_PATH_SEPARATOR uses a \$ reference; set the plain value in /etc/rakazo/backup.env" >&2
   exit 1
 }
 if [[ -z "${COMPOSE_FILES}" ]]; then
@@ -96,24 +98,24 @@ while [[ -n "${COMPOSE_FILES}" ]]; do
   entry="$(trim "${entry}")"
   [[ -n "${entry}" ]] || continue
   [[ "${entry}" != /* && "/${entry}/" != */../* ]] || {
-    echo "RAKAZO_COMPOSE_FILE must list paths inside the deployment directory" >&2; exit 1;
+    echo "JEENORA_COMPOSE_FILE must list paths inside the deployment directory" >&2; exit 1;
   }
   compose_file_args+=(-f "${PROJECT_DIR}/${entry}")
 done
-((${#compose_file_args[@]})) || { echo "RAKAZO_COMPOSE_FILE must name at least one Compose file" >&2; exit 1; }
+((${#compose_file_args[@]})) || { echo "JEENORA_COMPOSE_FILE must name at least one Compose file" >&2; exit 1; }
 BACKUP_ROOT="/var/backups/rakazo"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 SNAPSHOT_DIR="${BACKUP_ROOT}/${STAMP}"
 # Verified snapshots kept on this host.
-KEEP="${RAKAZO_BACKUP_KEEP:-3}"
-[[ "${KEEP}" =~ ^[1-9][0-9]*$ ]] || { echo "RAKAZO_BACKUP_KEEP must be a positive whole number" >&2; exit 1; }
-OFFSITE="${RAKAZO_BACKUP_OFFSITE_REMOTE:-}"
+KEEP="${JEENORA_BACKUP_KEEP:-3}"
+[[ "${KEEP}" =~ ^[1-9][0-9]*$ ]] || { echo "JEENORA_BACKUP_KEEP must be a positive whole number" >&2; exit 1; }
+OFFSITE="${JEENORA_BACKUP_OFFSITE_REMOTE:-}"
 # Off-site snapshots to keep; 0 leaves pruning to the destination's own lifecycle rules.
-OFFSITE_KEEP="${RAKAZO_BACKUP_OFFSITE_KEEP:-14}"
-[[ "${OFFSITE_KEEP}" =~ ^(0|[1-9][0-9]*)$ ]] || { echo "RAKAZO_BACKUP_OFFSITE_KEEP must be a whole number" >&2; exit 1; }
+OFFSITE_KEEP="${JEENORA_BACKUP_OFFSITE_KEEP:-14}"
+[[ "${OFFSITE_KEEP}" =~ ^(0|[1-9][0-9]*)$ ]] || { echo "JEENORA_BACKUP_OFFSITE_KEEP must be a whole number" >&2; exit 1; }
 
-MIN_FREE_GB="${RAKAZO_BACKUP_MIN_FREE_GB:-5}"
-MAX_GB="${RAKAZO_BACKUP_MAX_GB:-50}"
+MIN_FREE_GB="${JEENORA_BACKUP_MIN_FREE_GB:-5}"
+MAX_GB="${JEENORA_BACKUP_MAX_GB:-50}"
 for value in "${MIN_FREE_GB}" "${MAX_GB}"; do
   [[ "${value}" =~ ^[1-9][0-9]*$ ]] || { echo "Backup space limits must be positive whole GiB" >&2; exit 1; }
 done
@@ -121,12 +123,12 @@ done
 # Encrypt every artifact to public age recipients. The private key never lives on this host,
 # and plaintext is streamed straight into age, so it never touches disk.
 age_args=()
-read -r -a recipients <<<"${RAKAZO_BACKUP_AGE_RECIPIENTS:-}"
+read -r -a recipients <<<"${JEENORA_BACKUP_AGE_RECIPIENTS:-}"
 for recipient in "${recipients[@]}"; do age_args+=(-r "${recipient}"); done
-RECIPIENTS_FILE="${RAKAZO_BACKUP_AGE_RECIPIENTS_FILE:-}"
+RECIPIENTS_FILE="${JEENORA_BACKUP_AGE_RECIPIENTS_FILE:-}"
 if [[ -n "${RECIPIENTS_FILE}" ]]; then
   [[ -r "${RECIPIENTS_FILE}" && -s "${RECIPIENTS_FILE}" ]] || {
-    echo "RAKAZO_BACKUP_AGE_RECIPIENTS_FILE is not a readable, non-empty file" >&2; exit 1;
+    echo "JEENORA_BACKUP_AGE_RECIPIENTS_FILE is not a readable, non-empty file" >&2; exit 1;
   }
   age_args+=(-R "${RECIPIENTS_FILE}")
 fi
@@ -140,16 +142,16 @@ fi
 # instead of quietly falling back to plaintext.
 ENCRYPTED_MARKER="${BACKUP_ROOT}/.encrypted"
 if [[ -z "${suffix}" ]]; then
-  if [[ -e "${ENCRYPTED_MARKER}" && "${RAKAZO_BACKUP_ALLOW_PLAINTEXT:-0}" != 1 ]]; then
-    echo "Backups on this host are encrypted; refusing to write plaintext. Set RAKAZO_BACKUP_AGE_RECIPIENTS, or RAKAZO_BACKUP_ALLOW_PLAINTEXT=1 to accept plaintext." >&2
+  if [[ -e "${ENCRYPTED_MARKER}" && "${JEENORA_BACKUP_ALLOW_PLAINTEXT:-0}" != 1 ]]; then
+    echo "Backups on this host are encrypted; refusing to write plaintext. Set JEENORA_BACKUP_AGE_RECIPIENTS, or JEENORA_BACKUP_ALLOW_PLAINTEXT=1 to accept plaintext." >&2
     exit 1
   fi
-  echo "WARNING: this backup is not encrypted. Set RAKAZO_BACKUP_AGE_RECIPIENTS to encrypt it." >&2
+  echo "WARNING: this backup is not encrypted. Set JEENORA_BACKUP_AGE_RECIPIENTS to encrypt it." >&2
 fi
 
 reserve_kb=$((MIN_FREE_GB * 1024 * 1024))
 budget_kb=$((MAX_GB * 1024 * 1024))
-if [[ "${RAKAZO_BACKUP_REQUIRE_VOLUME:-0}" == 1 ]]; then
+if [[ "${JEENORA_BACKUP_REQUIRE_VOLUME:-0}" == 1 ]]; then
   mountpoint -q /var/backups || { echo "/var/backups must be a mounted backup volume" >&2; exit 1; }
   [[ "$(stat -c %d /var/backups)" != "$(stat -c %d /)" ]] || {
     echo "/var/backups must be on a separate filesystem" >&2; exit 1;
@@ -339,7 +341,7 @@ echo "Verified Rakazo backup written to ${SNAPSHOT_DIR}"
 # with rclone's own settings. A failure here keeps the verified local snapshot but fails the run.
 [[ -n "${OFFSITE}" ]] || exit 0
 offsite_failed() { echo "Off-site copy failed: $1" >&2; exit 1; }
-[[ -n "${suffix}" ]] || offsite_failed "off-site copies require RAKAZO_BACKUP_AGE_RECIPIENTS"
+[[ -n "${suffix}" ]] || offsite_failed "off-site copies require JEENORA_BACKUP_AGE_RECIPIENTS"
 command -v rclone >/dev/null || offsite_failed "rclone is not installed"
 # Accept "remote:", "remote:path" and "remote:path/".
 remote="${OFFSITE%/}"

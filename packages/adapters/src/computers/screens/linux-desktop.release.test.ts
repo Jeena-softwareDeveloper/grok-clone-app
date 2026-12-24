@@ -47,12 +47,12 @@ function host(result: Result | ((command: string) => Result), commands: string[]
   };
 }
 
-const releasesBrowser = (command: string) => command.includes("RAKAZO_DESKTOP_RELEASED");
+const releasesBrowser = (command: string) => command.includes("JEENORA_DESKTOP_RELEASED");
 
 describe("LinuxDesktop.releaseScreen", () => {
   it("reports the browser stopped when slot cleanup fails after the release marker", async () => {
     const desktop = new LinuxDesktop(
-      host({ code: 1, stdout: "RAKAZO_DESKTOP_RELEASED=0\n", stderr: "slot lock failed" }),
+      host({ code: 1, stdout: "JEENORA_DESKTOP_RELEASED=0\n", stderr: "slot lock failed" }),
     );
 
     await expect(desktop.releaseScreen(computer, context)).rejects.toBeInstanceOf(
@@ -97,7 +97,7 @@ describe("LinuxDesktop.releaseScreen", () => {
     expect(commands[0]).toContain("browser-egress-");
     expect(commands[0]).toContain("control-token-");
     expect(commands[0]).not.toContain("view-target");
-    expect(commands[0]).not.toContain("RAKAZO_DESKTOP_RELEASED");
+    expect(commands[0]).not.toContain("JEENORA_DESKTOP_RELEASED");
   });
 
   it("tears the screen down when control revocation fails", async () => {

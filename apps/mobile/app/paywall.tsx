@@ -2,7 +2,7 @@ import { MenuView } from "@expo/ui/community/menu";
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { BillingStatus } from "@rakazo/contracts";
-import { AI_PRIVACY_URL, paymentOverdue, SELF_HOST_URL } from "@rakazo/contracts";
+import { paymentOverdue, SELF_HOST_URL } from "@rakazo/contracts";
 import { canDeleteOrganization } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
 import { formatBillingAmount } from "@rakazo/i18n/billing";
@@ -14,6 +14,7 @@ import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } fro
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BotAvatar } from "../components/bots/bot-avatar";
 import { useOrganizationMenuAction } from "../components/inbox/organization-menu";
+import { LegalLinks } from "../components/legal/legal-links";
 import { GlassIconButton } from "../components/native/glass-icon-button";
 import { NativeActionButton } from "../components/native/native-action-button";
 import { NativeSymbol } from "../components/native/native-symbol";
@@ -50,8 +51,6 @@ import {
 import { confirmUnsentSendLoss } from "../lib/thread/send/unsent-send-warning";
 
 type SymbolName = ComponentProps<typeof NativeSymbol>["android"];
-
-const TERMS_URL = "https://jeenora.com/terms/";
 
 // Bots carry the app's only colour, so the paywall's colour is a small crew of them.
 const CREW = [
@@ -585,10 +584,7 @@ export default function Paywall() {
               {t`Only the owner of this account can choose a plan.`}
             </Text>
           )}
-          <View style={styles.legal}>
-            <LegalLink label={t`Terms`} url={TERMS_URL} />
-            <LegalLink label={t`Privacy`} url={AI_PRIVACY_URL} />
-          </View>
+          <LegalLinks pages={["terms", "privacy", "refunds"]} />
         </View>
       </View>
       {inPageCheckout.modal}
@@ -741,7 +737,6 @@ const styles = StyleSheet.create({
   },
   stickyFooter: { paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
   terms: { ...typeScale.caption, textAlign: "center" },
-  legal: { flexDirection: "row", justifyContent: "center", gap: 24 },
   legalLabel: { ...typeScale.footnote, textDecorationLine: "underline" },
   done: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14, paddingHorizontal: 32 },
 });

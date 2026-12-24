@@ -784,6 +784,8 @@ export interface BillingProvider {
   ): Promise<boolean>;
   /** Ends every live own-key plan at its period end. */
   endByokPlans?(customerId: string): Promise<void>;
+  /** Undoes `endByokPlans` on every live plan still before its period end. Absent when the provider cannot. */
+  resumeByokPlans?(customerId: string): Promise<void>;
   /**
    * Credits the customer's account; future invoices draw it down before charging. Idempotent per
    * `referenceId`, so a retry after an unknown outcome never credits twice.

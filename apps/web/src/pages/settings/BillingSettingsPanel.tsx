@@ -106,7 +106,7 @@ export function BillingSettingsPanel({ client }: { client: RpcClient }) {
             <p className="mt-2 text-body-sm text-muted-foreground/80">{dateLabel}</p>
           ) : null}
         </div>
-        {status?.canManage && status.hasCustomer ? (
+        {status?.canManage && status.hasCustomer && status.canOpenPortal ? (
           <Button
             variant="secondary"
             size="sm"

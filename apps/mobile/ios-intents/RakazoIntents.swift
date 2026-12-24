@@ -526,7 +526,7 @@ struct RakazoSession {
     request.setValue("application/json", forHTTPHeaderField: "content-type")
     request.setValue("jeenora://", forHTTPHeaderField: "origin")
     request.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
-    if let spaceId { request.setValue(spaceId, forHTTPHeaderField: "x-rakazo-space-id") }
+    if let spaceId { request.setValue(spaceId, forHTTPHeaderField: "x-jeenora-space-id") }
     request.httpBody = try JSONSerialization.data(withJSONObject: body)
     return request
   }

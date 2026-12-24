@@ -4,7 +4,7 @@ import {
   AGENT_IMPORT_MAX_BATCH,
   AGENT_IMPORT_MAX_TOTAL_LENGTH,
   GROK_BOT_EXPORT_MAX_LENGTH,
-  RAKAZO_BOT_EXPORT_PATH,
+  JEENORA_BOT_EXPORT_PATH,
 } from "@rakazo/contracts";
 import type { GrokBotGroup, ResolvedGrokBotGroup } from "@rakazo/core";
 import {
@@ -46,7 +46,7 @@ export function BotExportPicker({
 }: {
   bots: readonly ExportedBot[];
   groups?: readonly GrokBotGroup[];
-  path: typeof GROK_BOT_EXPORT_PATH | typeof RAKAZO_BOT_EXPORT_PATH;
+  path: typeof GROK_BOT_EXPORT_PATH | typeof JEENORA_BOT_EXPORT_PATH;
   batch: ExportBatch;
   setBatch: Dispatch<SetStateAction<ExportBatch>>;
   /** One import key per Bot, so a retried import returns the bot it made. */
@@ -59,7 +59,7 @@ export function BotExportPicker({
   onError: (err: unknown) => void;
 }) {
   const { t } = useLingui();
-  const rakazo = path === RAKAZO_BOT_EXPORT_PATH;
+  const rakazo = path === JEENORA_BOT_EXPORT_PATH;
   const importable = bots.filter((bot) => bot.refusal === undefined);
   const picked = importable.filter(({ id }) => !batch.unpicked.has(id) && !batch.created.has(id));
   const first = bots.map(({ id }) => batch.created.get(id)).find(Boolean);

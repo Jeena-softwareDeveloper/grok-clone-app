@@ -1,15 +1,21 @@
-import { mkdir, readdir } from "node:fs/promises";
+import { mkdir, readdir, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { APP_ICON_VARIANTS } from "./jeenora-mascot.ts";
 
 const root = new URL("../../../", import.meta.url);
 const path = (name: string) => fileURLToPath(new URL(name, root));
-const sources = "packages/ui-tokens/assets/app-icons";
 
-const variants = (await readdir(path(sources)))
-  .filter((file) => file.endsWith(".png"))
-  .map((file) => ({ id: file.slice(0, -4), square: path(`${sources}/${file}`) }));
-const icons = [{ id: "default", square: path("apps/mobile/assets/icon.png") }, ...variants];
+const variants = await Promise.all(
+  Object.entries(APP_ICON_VARIANTS).map(async ([id, svg]) => ({
+    id,
+    square: await sharp(Buffer.from(svg())).png().toBuffer(),
+  })),
+);
+const icons = [
+  { id: "default", square: await sharp(path("apps/mobile/assets/icon.png")).png().toBuffer() },
+  ...variants,
+];
 
 // The pre-Tahoe Dock shape: a rounded plate inset from the canvas, with a soft shadow below it.
 const MAC_SIZE = 512;
@@ -27,7 +33,7 @@ const shadow = await sharp(
   .png()
   .toBuffer();
 
-async function macIcon(square: string) {
+async function macIcon(square: Buffer) {
   const plate = await sharp(square)
     .resize(MAC_PLATE, MAC_PLATE)
     .composite([{ input: plateMask, blend: "dest-in" }])
@@ -39,13 +45,19 @@ async function macIcon(square: string) {
     .toBuffer();
 }
 
-for (const dir of [
+const outputs = [
   "apps/desktop/assets/app-icons",
   "apps/exact/assets/app-icons",
   "apps/mobile/assets/app-icons",
   "apps/web/public/app-icons",
-]) {
+];
+// Start clean so an icon dropped from the list leaves no file behind for a build to pick up.
+// The desktop folder also holds the tray's QuickAsk template images, which stay.
+for (const dir of outputs) {
   await mkdir(path(dir), { recursive: true });
+  for (const file of await readdir(path(dir))) {
+    if (!file.startsWith("QuickAsk")) await rm(path(`${dir}/${file}`), { force: true });
+  }
 }
 for (const { id, square } of icons) {
   // The default Dock icon comes from the packaged app; these restore or replace it at runtime.

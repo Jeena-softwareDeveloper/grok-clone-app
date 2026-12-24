@@ -63,7 +63,7 @@ export function assertSpaceScope(queryKey: QueryKey): void {
  */
 function requestScope(context: ApiRequestContext, account: boolean): string {
   const session = [`server:${context.apiBase}`, `session:${context.sessionGeneration}`];
-  const space = `space:${context.headers["x-rakazo-space-id"] ?? ""}`;
+  const space = `space:${context.headers["x-jeenora-space-id"] ?? ""}`;
   return (account ? session : [...session, space]).join("\n");
 }
 

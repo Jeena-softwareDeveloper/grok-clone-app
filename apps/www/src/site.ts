@@ -1,7 +1,7 @@
 export const SITE_NAME = "Jeenora Desk";
 export const SITE_URL = "https://jeenora.com";
 export const SITE_DESCRIPTION =
-  "Jeenora Desk is the open source Grok Bot alternative. Give each AI bot a job. It works on its own computer, remembers what it learns, and runs on the model you choose.";
+  "Jeenora Desk is an open source workspace for AI bots. Give each bot a job. It works on its own computer, remembers what it learns, and runs on the model you choose.";
 
 export const APP_URL = "https://desk.jeenora.com";
 export const PLUGIN_SUBMISSIONS_URL = `${APP_URL}/api/v1/plugin-submissions`;

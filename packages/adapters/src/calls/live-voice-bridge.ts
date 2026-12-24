@@ -64,7 +64,7 @@ function toFetchRequest(request: IncomingMessage, spaceId?: string): Request {
       headers.set(key, value);
     }
   }
-  if (spaceId) headers.set("x-rakazo-space-id", spaceId);
+  if (spaceId) headers.set("x-jeenora-space-id", spaceId);
   const host = request.headers.host ?? "localhost";
   const url = `http://${host}${request.url ?? "/"}`;
   return new Request(url, { method: "GET", headers });

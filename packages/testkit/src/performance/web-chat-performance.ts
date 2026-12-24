@@ -299,7 +299,7 @@ async function prepareAccount(bench: Bench, sizes: number[]): Promise<Account> {
         page,
         "bots/create",
         benchmarkBot(name),
-        spaceId ? { "x-rakazo-space-id": spaceId } : undefined,
+        spaceId ? { "x-jeenora-space-id": spaceId } : undefined,
       );
       return seedBenchmarkThread(bench.prisma, created.id, name, size);
     };

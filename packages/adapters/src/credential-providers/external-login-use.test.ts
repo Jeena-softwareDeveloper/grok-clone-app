@@ -134,7 +134,7 @@ async function world(options: WorldOptions = {}) {
     code: CODE,
   });
   closers.push(provider.close);
-  vi.stubEnv("RAKAZO_CREDENTIAL_PROVIDER_ORIGINS", `${provider.origin}@${USER}`);
+  vi.stubEnv("JEENORA_CREDENTIAL_PROVIDER_ORIGINS", `${provider.origin}@${USER}`);
   const store = { prisma: db.prisma, secretStore };
   await createConnection(
     store,
@@ -562,7 +562,7 @@ describe("a vault whose values are under its own key", () => {
 
   it("reads no vault value before the gate where the deployment names no provider", async () => {
     const w = await sealedWorld();
-    vi.stubEnv("RAKAZO_CREDENTIAL_PROVIDER_ORIGINS", "");
+    vi.stubEnv("JEENORA_CREDENTIAL_PROVIDER_ORIGINS", "");
     const findUnique = vi.mocked(w.db.prisma.vaultCredential.findUnique);
     findUnique.mockClear();
     expect((await prepare(w, { actions: signIn() })).refusal).toBeUndefined();
@@ -679,7 +679,7 @@ describe("the fill", () => {
       PROVIDER_FILL_FAILED,
     );
     const removed = await world();
-    const unlist = () => vi.stubEnv("RAKAZO_CREDENTIAL_PROVIDER_ORIGINS", "");
+    const unlist = () => vi.stubEnv("JEENORA_CREDENTIAL_PROVIDER_ORIGINS", "");
     expect(seen((await signInCall(removed, signIn(), unlist)).result)).toContain(
       PROVIDER_FILL_FAILED,
     );

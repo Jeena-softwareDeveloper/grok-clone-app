@@ -41,7 +41,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async (spaceId: string | null = "space-fixture") => ({
     apiBase: "https://app.example.test",
     sessionGeneration: 1,
-    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
+    headers: spaceId ? { "x-jeenora-space-id": spaceId } : {},
   }),
   rpc: (...call: unknown[]) => state.rpc(...call),
 }));
@@ -262,7 +262,7 @@ const pinned = {
   requestContext: {
     apiBase: "https://app.example.test",
     sessionGeneration: 1,
-    headers: { "x-rakazo-space-id": "space-fixture" },
+    headers: { "x-jeenora-space-id": "space-fixture" },
   },
 };
 

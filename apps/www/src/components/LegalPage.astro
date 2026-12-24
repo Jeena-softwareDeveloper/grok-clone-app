@@ -1,0 +1,45 @@
+---
+import { githubStarsLabel } from "../github";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { LegalPage } from "../legal";
+import { legalHtml } from "../legal";
+import Footer from "./Footer.astro";
+import Header from "./Header.astro";
+
+interface Props {
+  page: LegalPage;
+}
+
+const { page } = Astro.props;
+const starsLabel = await githubStarsLabel();
+---
+
+<BaseLayout
+  title={`${page.title} | Jeenora Desk`}
+  description={page.description}
+  markdownAlternate={`/${page.slug}.md`}
+>
+  <div class="container">
+    <Header starsLabel={starsLabel} />
+    <main id="main" class="privacy-copy">
+      <h1>{page.title}</h1>
+      <p>Last updated {page.updated}</p>
+      {
+        page.sections.map((section) => (
+          <>
+            <h2>{section.heading}</h2>
+            {section.paragraphs?.map((text) => <p set:html={legalHtml(text)} />)}
+            {section.items && (
+              <ul>
+                {section.items.map((text) => (
+                  <li set:html={legalHtml(text)} />
+                ))}
+              </ul>
+            )}
+          </>
+        ))
+      }
+    </main>
+    <Footer />
+  </div>
+</BaseLayout>

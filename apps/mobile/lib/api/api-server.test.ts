@@ -74,7 +74,7 @@ describe("mobile API server and Space selection", () => {
 
     await expect(authHeaders()).resolves.toEqual({
       authorization: "Bearer session-token",
-      "x-rakazo-space-id": "space-support",
+      "x-jeenora-space-id": "space-support",
     });
   });
 
@@ -135,7 +135,7 @@ describe("mobile API server and Space selection", () => {
 
     expect(await authHeaders()).toMatchObject({
       authorization: "Bearer session-token",
-      "x-rakazo-space-id": "space-home",
+      "x-jeenora-space-id": "space-home",
     });
     await expect(loadServerSession(home)).resolves.toEqual({ ok: true, value: null });
     await expect(loadServerSession("https://second-server.example")).resolves.toMatchObject({
@@ -939,7 +939,7 @@ describe("mobile API server and Space selection", () => {
     });
     await expect(authHeaders()).resolves.toEqual({
       authorization: "Bearer session-token",
-      "x-rakazo-space-id": "space-support",
+      "x-jeenora-space-id": "space-support",
     });
     expect(SecureStore.setItemAsync).not.toHaveBeenCalledWith(
       "rakazo.api_base",
@@ -981,7 +981,7 @@ describe("mobile API server and Space selection", () => {
     expect(currentApiBase()).toBe(previous);
     await expect(authHeaders()).resolves.toEqual({
       authorization: "Bearer session-token",
-      "x-rakazo-space-id": "space-support",
+      "x-jeenora-space-id": "space-support",
     });
     expect(SecureStore.deleteItemAsync).not.toHaveBeenCalledWith("rakazo.org_spaces");
   });
@@ -1008,7 +1008,7 @@ describe("mobile API server and Space selection", () => {
     });
     expect(currentApiBase()).toBe(previous);
     await expect(authHeaders()).resolves.toEqual({
-      "x-rakazo-space-id": "space-support",
+      "x-jeenora-space-id": "space-support",
     });
     expect(SecureStore.setItemAsync).toHaveBeenCalledWith("rakazo.space_id", "space-support");
   });
@@ -1053,7 +1053,7 @@ describe("mobile API server and Space selection", () => {
     );
     await expect(authHeaders()).resolves.toEqual({
       authorization: "Bearer session-token",
-      "x-rakazo-space-id": "space-support",
+      "x-jeenora-space-id": "space-support",
     });
   });
 
@@ -1107,7 +1107,7 @@ describe("mobile API server and Space selection", () => {
 
     await expect(authHeaders()).resolves.toEqual({
       authorization: "Bearer session-token",
-      "x-rakazo-space-id": "space-support",
+      "x-jeenora-space-id": "space-support",
     });
     expect(SecureStore.setItemAsync).not.toHaveBeenCalledWith(
       "rakazo.api_base",
@@ -1134,7 +1134,7 @@ describe("mobile API server and Space selection", () => {
     expect(currentApiBase()).toBe(previous);
     await expect(authHeaders()).resolves.toEqual({
       authorization: "Bearer session-token",
-      "x-rakazo-space-id": "space-support",
+      "x-jeenora-space-id": "space-support",
     });
 
     vi.mocked(SecureStore.getItemAsync).mockReset();
@@ -1265,8 +1265,8 @@ describe("mobile API server and Space selection", () => {
     await expect(restartedApi.rpc("spaces/list")).resolves.toEqual({ spaces: [] });
     expect(restartedApi.selectedSpaceId()).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0]![1].headers["x-rakazo-space-id"]).toBe("space-deleted");
-    expect(fetchMock.mock.calls[1]![1].headers["x-rakazo-space-id"]).toBeUndefined();
+    expect(fetchMock.mock.calls[0]![1].headers["x-jeenora-space-id"]).toBe("space-deleted");
+    expect(fetchMock.mock.calls[1]![1].headers["x-jeenora-space-id"]).toBeUndefined();
   });
 
   it("does not let a stale rollback override a saved deleted-space fallback", async () => {
@@ -1741,7 +1741,7 @@ describe("mobile API server and Space selection", () => {
       error: "Could not save the server URL",
     });
     await expect(authHeaders()).resolves.toEqual({
-      "x-rakazo-space-id": "space-support",
+      "x-jeenora-space-id": "space-support",
     });
     expect(storage.get("rakazo.space_rollback")).toBe(
       JSON.stringify({ apiBase: "http://127.0.0.1:3100", spaceId: "space-support" }),

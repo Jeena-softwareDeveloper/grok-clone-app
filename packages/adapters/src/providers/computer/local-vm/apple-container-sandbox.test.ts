@@ -71,7 +71,7 @@ describe("AppleContainerSandboxProvider", () => {
     expect(helper?.argv).toContain("--interactive");
     expect(helper?.argv).not.toContain("--tty");
     expect(helper?.argv.at(-1)).toContain(
-      "DISPLAY=:20 RAKAZO_CDP_PORT=9241 HOME='/home/rakazo' RAKAZO_BROWSER_ARGS_STDIN=1",
+      "DISPLAY=:20 JEENORA_CDP_PORT=9241 HOME='/home/rakazo' JEENORA_BROWSER_ARGS_STDIN=1",
     );
     expect(helper?.argv.at(-1)).not.toContain(password);
     expect(helper?.stdin).toBe(`${JSON.stringify({ command: "act", actions })}\n`);

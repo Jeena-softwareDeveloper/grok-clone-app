@@ -920,16 +920,6 @@ const PL_ROSTER: RosterBot[] = [
 const TESTIMONIALS: HomeCopy["testimonials"]["items"] = [
   {
     quote:
-      "landed here after a first experience with Grok Bot … then found this alternative, and i can confirm that your work rocks. it replaced totally grok bot for me. mobile app is very smooth too",
-    attribution: "@dilog1114",
-  },
-  {
-    quote:
-      "Im a co-founder and cto, loving rakazo, we have it running against private on qwen 3.8 with strong hw/gpus - all private.",
-    attribution: "@bc101101",
-  },
-  {
-    quote:
       "I use it to find cheap servers and computer parts on ebay and all other marketplaces and send me everything he decided is a good deal.",
     attribution: "@michaelortnerit",
   },
@@ -938,22 +928,13 @@ const TESTIMONIALS: HomeCopy["testimonials"]["items"] = [
       "Hermes is good but more complicated setup. Jeenora Desk has better multi agent workflow and simpler to setup",
     attribution: "@notabot_92732",
   },
-  {
-    quote: "ive been using rakazo for 1 month in claude oauth no problems yet",
-    attribution: "@hey_cabron",
-  },
-  {
-    quote:
-      "I set up the mobile app today with expo, first time using expo but was easy with rakazo walking me through",
-    attribution: "@mithril0x",
-  },
 ];
 
 const HOME_COPY: Record<Locale, HomeCopy> = {
   pl: {
-    title: "Jeenora Desk | Otwarta alternatywa dla Grok Bot",
+    title: "Jeenora Desk | Otwarte boty AI, które należą do Ciebie",
     description:
-      "Jeenora Desk to otwarta alternatywa dla Grok Bot. Daj każdemu botowi AI zadanie. Pracuje na własnym komputerze, pamięta, czego się nauczył, i działa na wybranym przez Ciebie modelu.",
+      "Jeenora Desk to otwarta przestrzeń robocza dla botów AI. Daj każdemu botowi zadanie. Pracuje na własnym komputerze, pamięta, czego się nauczył, i działa na wybranym przez Ciebie modelu.",
     ogImageAlt: "Jeenora Desk. Twój zespół AI na Twoim komputerze, z Twoimi kluczami i modelem.",
     availableLanguage: "Polish",
     skipToContent: "Przejdź do treści",
@@ -972,7 +953,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "Otwarty kod źródłowy",
-      heading: "Otwarta alternatywa dla Grok Bot pod Twoją kontrolą",
+      heading: "Otwarte boty AI, które naprawdę należą do Ciebie",
       lead: "Twój zespół botów AI. Pracują na własnych komputerach, uczą się, jak pracujesz, i działają dalej, gdy Cię nie ma.",
       getStarted: "Zacznij",
       download: {
@@ -1136,7 +1117,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   en: {
-    title: "Jeenora Desk | Open source Grok Bot alternative",
+    title: "Jeenora Desk | Open source AI bots you own",
     description: SITE_DESCRIPTION,
     ogImageAlt: "Jeenora Desk. AI teammates you actually own. Your keys, your model, your machine.",
     availableLanguage: "English",
@@ -1156,7 +1137,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "Open source",
-      heading: "The open source Grok Bot alternative you actually own",
+      heading: "Open source AI bots you actually own",
       lead: "Your team of AI bots. They work on their own computers, learn how you work, and keep going while you're away.",
       getStarted: "Get started",
       download: {
@@ -1316,9 +1297,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   de: {
-    title: "Jeenora Desk | Open-Source-Alternative zu Grok Bot",
+    title: "Jeenora Desk | Open-Source-KI-Bots, die dir gehören",
     description:
-      "Jeenora Desk ist die Open-Source-Alternative zu Grok Bot. Gib jedem KI-Bot eine Aufgabe. Er arbeitet auf seinem eigenen Computer, merkt sich, was er lernt, und läuft mit dem Modell deiner Wahl.",
+      "Jeenora Desk ist ein Open-Source-Arbeitsplatz für KI-Bots. Gib jedem Bot eine Aufgabe. Er arbeitet auf seinem eigenen Computer, merkt sich, was er lernt, und läuft mit dem Modell deiner Wahl.",
     ogImageAlt:
       "Jeenora Desk. KI-Teamkollegen, die dir wirklich gehören. Deine Keys, dein Modell, deine Maschine.",
     availableLanguage: "German",
@@ -1338,7 +1319,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "Open Source",
-      heading: "Die Open-Source-Alternative zu Grok Bot, die dir wirklich gehört",
+      heading: "Open-Source-KI-Bots, die dir wirklich gehören",
       lead: "Dein Team aus KI-Bots. Sie arbeiten auf eigenen Computern, lernen, wie du arbeitest, und machen weiter, während du weg bist.",
       getStarted: "Loslegen",
       download: {
@@ -1502,9 +1483,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   ko: {
-    title: "Jeenora Desk | 오픈소스 Grok Bot 대안",
+    title: "Jeenora Desk | 내 것이 되는 오픈소스 AI 봇",
     description:
-      "Jeenora Desk는 오픈소스 Grok Bot 대안입니다. AI 봇마다 일을 맡기세요. 봇은 자기 컴퓨터에서 일하고, 배운 것을 기억하며, 원하는 모델로 실행됩니다.",
+      "Jeenora Desk는 AI 봇을 위한 오픈소스 작업 공간입니다. AI 봇마다 일을 맡기세요. 봇은 자기 컴퓨터에서 일하고, 배운 것을 기억하며, 원하는 모델로 실행됩니다.",
     ogImageAlt: "Jeenora Desk. 진짜로 내 것인 AI 팀원. 키, 모델, 머신, 모두 당신 것.",
     availableLanguage: "Korean",
     skipToContent: "본문으로 건너뛰기",
@@ -1523,7 +1504,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "오픈 소스",
-      heading: "진짜로 내 것인 오픈소스 Grok Bot 대안",
+      heading: "진짜로 내 것인 오픈소스 AI 봇",
       lead: "내 AI 봇 팀. 봇은 각자의 컴퓨터에서 일하고, 내 일하는 방식을 배우며, 내가 자리를 비워도 계속 일합니다.",
       getStarted: "시작하기",
       download: {
@@ -1687,9 +1668,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   zh: {
-    title: "Jeenora Desk | 开源 Grok Bot 替代品",
+    title: "Jeenora Desk | 属于你的开源 AI Bot",
     description:
-      "Jeenora Desk 是开源的 Grok Bot 替代品。给每个 AI Bot 分配一份工作。它在自己的电脑上干活，记住学到的东西，模型由你选。",
+      "Jeenora Desk 是开源的 AI Bot 工作台。给每个 AI Bot 分配一份工作。它在自己的电脑上干活，记住学到的东西，模型由你选。",
     ogImageAlt: "Jeenora Desk：真正属于你的 AI 队友。密钥、模型、机器，都归你所有。",
     availableLanguage: "Chinese",
     skipToContent: "跳到主要内容",
@@ -1708,7 +1689,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "开源",
-      heading: "真正属于你的开源 Grok Bot 替代品",
+      heading: "真正属于你的开源 AI Bot",
       lead: "你的 AI Bot 团队。它们在各自的电脑上干活，了解你的工作方式，你不在时也会继续工作。",
       getStarted: "开始使用",
       download: {
@@ -1862,9 +1843,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   ja: {
-    title: "Jeenora Desk | オープンソースの Grok Bot 代替ツール",
+    title: "Jeenora Desk | 自分のものにできるオープンソースの AI ボット",
     description:
-      "Jeenora Desk はオープンソースの Grok Bot 代替ツールです。AI ボットごとに仕事を任せましょう。ボットは自分のコンピューターで作業し、学んだことを覚え、好きなモデルで動きます。",
+      "Jeenora Desk は AI ボットのためのオープンソースのワークスペースです。AI ボットごとに仕事を任せましょう。ボットは自分のコンピューターで作業し、学んだことを覚え、好きなモデルで動きます。",
     ogImageAlt:
       "Jeenora Desk。本当に自分のものにできる AI チームメイト。キーもモデルもマシンも、すべてあなたのもの。",
     availableLanguage: "Japanese",
@@ -1884,7 +1865,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "オープンソース",
-      heading: "本当に自分のものにできる、オープンソースの Grok Bot 代替ツール",
+      heading: "本当に自分のものにできる、オープンソースの AI ボット",
       lead: "あなたの AI ボットチーム。それぞれが自分のコンピューターで働き、あなたの仕事のやり方を覚え、あなたが離れている間も作業を続けます。",
       getStarted: "はじめる",
       download: {
@@ -2048,9 +2029,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   es: {
-    title: "Jeenora Desk | Alternativa de código abierto a Grok Bot",
+    title: "Jeenora Desk | Bots de IA de código abierto que son tuyos",
     description:
-      "Jeenora Desk es la alternativa de código abierto a Grok Bot. Dale un trabajo a cada bot de IA. Trabaja en su propio ordenador, recuerda lo que aprende y usa el modelo que elijas.",
+      "Jeenora Desk es un espacio de trabajo de código abierto para bots de IA. Dale un trabajo a cada bot. Trabaja en su propio ordenador, recuerda lo que aprende y usa el modelo que elijas.",
     ogImageAlt:
       "Jeenora Desk. Compañeros de IA que de verdad son tuyos. Tus claves, tu modelo, tu máquina.",
     availableLanguage: "Spanish",
@@ -2070,7 +2051,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "Código abierto",
-      heading: "La alternativa de código abierto a Grok Bot que de verdad es tuya",
+      heading: "Bots de IA de código abierto que de verdad son tuyos",
       lead: "Tu equipo de bots de IA. Trabajan en sus propios ordenadores, aprenden cómo trabajas y siguen adelante mientras no estás.",
       getStarted: "Empezar",
       download: {
@@ -2234,9 +2215,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   fr: {
-    title: "Jeenora Desk | Alternative open source à Grok Bot",
+    title: "Jeenora Desk | Des bots IA open source qui vous appartiennent",
     description:
-      "Jeenora Desk est l’alternative open source à Grok Bot. Confiez une mission à chaque bot IA. Il travaille sur son propre ordinateur, retient ce qu’il apprend et fonctionne avec le modèle de votre choix.",
+      "Jeenora Desk est un espace de travail open source pour bots IA. Confiez une mission à chaque bot. Il travaille sur son propre ordinateur, retient ce qu’il apprend et fonctionne avec le modèle de votre choix.",
     ogImageAlt:
       "Jeenora Desk. Des coéquipiers IA qui vous appartiennent vraiment. Vos clés, votre modèle, votre machine.",
     availableLanguage: "French",
@@ -2256,7 +2237,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "Open source",
-      heading: "L’alternative open source à Grok Bot qui vous appartient vraiment",
+      heading: "Des bots IA open source qui vous appartiennent vraiment",
       lead: "Votre équipe de bots IA. Ils travaillent sur leurs propres ordinateurs, apprennent votre façon de travailler et continuent pendant votre absence.",
       getStarted: "Commencer",
       download: {
@@ -2420,9 +2401,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   "pt-br": {
-    title: "Jeenora Desk | Alternativa de código aberto ao Grok Bot",
+    title: "Jeenora Desk | Bots de IA de código aberto que são seus",
     description:
-      "Jeenora Desk é a alternativa de código aberto ao Grok Bot. Dê um trabalho a cada bot de IA. Ele trabalha no próprio computador, lembra do que aprende e roda com o modelo que você escolher.",
+      "Jeenora Desk é um espaço de trabalho de código aberto para bots de IA. Dê um trabalho a cada bot. Ele trabalha no próprio computador, lembra do que aprende e roda com o modelo que você escolher.",
     ogImageAlt:
       "Jeenora Desk. Colegas de IA que são realmente seus. Suas chaves, seu modelo, sua máquina.",
     availableLanguage: "Portuguese",
@@ -2442,7 +2423,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "Código aberto",
-      heading: "A alternativa de código aberto ao Grok Bot que é realmente sua",
+      heading: "Bots de IA de código aberto que são realmente seus",
       lead: "Sua equipe de bots de IA. Eles trabalham nos próprios computadores, aprendem como você trabalha e continuam enquanto você está fora.",
       getStarted: "Começar",
       download: {
@@ -2606,9 +2587,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   nl: {
-    title: "Jeenora Desk | Open source alternatief voor Grok Bot",
+    title: "Jeenora Desk | Open source AI-bots die van jou zijn",
     description:
-      "Jeenora Desk is het open source alternatief voor Grok Bot. Geef elke AI-bot een taak. Hij werkt op zijn eigen computer, onthoudt wat hij leert en draait op het model dat jij kiest.",
+      "Jeenora Desk is een open source werkplek voor AI-bots. Geef elke bot een taak. Hij werkt op zijn eigen computer, onthoudt wat hij leert en draait op het model dat jij kiest.",
     ogImageAlt:
       "Jeenora Desk. AI-teamgenoten die echt van jou zijn. Jouw keys, jouw model, jouw machine.",
     availableLanguage: "Dutch",
@@ -2628,7 +2609,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "Open source",
-      heading: "Het open source alternatief voor Grok Bot dat echt van jou is",
+      heading: "Open source AI-bots die echt van jou zijn",
       lead: "Je team van AI-bots. Ze werken op hun eigen computers, leren hoe jij werkt en gaan door terwijl je weg bent.",
       getStarted: "Aan de slag",
       download: {
@@ -2792,9 +2773,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   ru: {
-    title: "Jeenora Desk | Альтернатива Grok Bot с открытым исходным кодом",
+    title: "Jeenora Desk | ИИ-боты с открытым исходным кодом, которые принадлежат вам",
     description:
-      "Jeenora Desk: альтернатива Grok Bot с открытым исходным кодом. Дайте каждому ИИ-боту работу. Он работает на своём компьютере, запоминает то, чему научился, и использует выбранную вами модель.",
+      "Jeenora Desk: рабочее пространство для ИИ-ботов с открытым исходным кодом. Дайте каждому боту работу. Он работает на своём компьютере, запоминает то, чему научился, и использует выбранную вами модель.",
     ogImageAlt:
       "Jeenora Desk. ИИ-коллеги, которые действительно принадлежат вам. Ваши ключи, ваша модель, ваш компьютер.",
     availableLanguage: "Russian",
@@ -2814,7 +2795,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "Открытый исходный код",
-      heading: "Альтернатива Grok Bot с открытым исходным кодом, которая действительно ваша",
+      heading: "ИИ-боты с открытым исходным кодом, которые действительно ваши",
       lead: "Ваша команда ИИ-ботов. Они работают на своих компьютерах, учатся тому, как работаете вы, и продолжают, пока вас нет.",
       getStarted: "Начать",
       download: {
@@ -2978,9 +2959,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   tr: {
-    title: "Jeenora Desk | Açık kaynaklı Grok Bot alternatifi",
+    title: "Jeenora Desk | Size ait açık kaynaklı yapay zekâ botları",
     description:
-      "Jeenora Desk, açık kaynaklı Grok Bot alternatifidir. Her yapay zekâ botuna bir iş verin. Kendi bilgisayarında çalışır, öğrendiklerini hatırlar ve seçtiğiniz modeli kullanır.",
+      "Jeenora Desk, yapay zekâ botları için açık kaynaklı bir çalışma alanıdır. Her bota bir iş verin. Kendi bilgisayarında çalışır, öğrendiklerini hatırlar ve seçtiğiniz modeli kullanır.",
     ogImageAlt:
       "Jeenora Desk. Gerçekten size ait yapay zekâ ekip arkadaşları. Sizin anahtarlarınız, sizin modeliniz, sizin makineniz.",
     availableLanguage: "Turkish",
@@ -3000,7 +2981,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "Açık kaynak",
-      heading: "Gerçekten size ait, açık kaynaklı Grok Bot alternatifi",
+      heading: "Gerçekten size ait, açık kaynaklı yapay zekâ botları",
       lead: "Yapay zekâ bot ekibiniz. Kendi bilgisayarlarında çalışır, nasıl çalıştığınızı öğrenir ve siz yokken de devam ederler.",
       getStarted: "Başlayın",
       download: {
@@ -3165,9 +3146,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   he: {
-    title: "Jeenora Desk | חלופת קוד פתוח ל-Grok Bot",
+    title: "Jeenora Desk | בוטי AI בקוד פתוח שבבעלותך",
     description:
-      "Jeenora Desk היא חלופת קוד פתוח ל-Grok Bot. נותנים לכל בוט AI משימה. הוא עובד על מחשב משלו, זוכר מה שלמד ורץ על המודל שבחרת.",
+      "Jeenora Desk היא סביבת עבודה בקוד פתוח לבוטי AI. נותנים לכל בוט משימה. הוא עובד על מחשב משלו, זוכר מה שלמד ורץ על המודל שבחרת.",
     ogImageAlt: "Jeenora Desk. עמיתי AI ששייכים לך באמת. המפתחות שלך, המודל שלך, המכונה שלך.",
     availableLanguage: "Hebrew",
     skipToContent: "דילוג לתוכן",
@@ -3186,7 +3167,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "קוד פתוח",
-      heading: "חלופת הקוד הפתוח ל-Grok Bot ששייכת לך באמת",
+      heading: "בוטי AI בקוד פתוח ששייכים לך באמת",
       lead: "צוות בוטי ה-AI שלך. הם עובדים על מחשבים משלהם, לומדים איך אתה עובד וממשיכים גם כשאתה לא שם.",
       getStarted: "להתחיל",
       download: {
@@ -3347,9 +3328,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   hi: {
-    title: "Jeenora Desk | Grok Bot का ओपन सोर्स विकल्प",
+    title: "Jeenora Desk | ओपन सोर्स AI बॉट जो आपके अपने हैं",
     description:
-      "Jeenora Desk, Grok Bot का ओपन सोर्स विकल्प है। हर AI बॉट को एक काम दें। वह अपने कंप्यूटर पर काम करता है, जो सीखता है उसे याद रखता है, और आपके चुने हुए मॉडल पर चलता है।",
+      "Jeenora Desk, AI बॉट के लिए एक ओपन सोर्स वर्कस्पेस है। हर AI बॉट को एक काम दें। वह अपने कंप्यूटर पर काम करता है, जो सीखता है उसे याद रखता है, और आपके चुने हुए मॉडल पर चलता है।",
     ogImageAlt: "Jeenora Desk. ऐसे AI साथी जो सच में आपके अपने हैं। आपकी कुंजियाँ, आपका मॉडल, आपकी मशीन।",
     availableLanguage: "Hindi",
     skipToContent: "सामग्री पर जाएं",
@@ -3368,7 +3349,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "ओपन सोर्स",
-      heading: "Grok Bot का ओपन सोर्स विकल्प, जो सच में आपका अपना है",
+      heading: "ओपन सोर्स AI बॉट, जो सच में आपके अपने हैं",
       lead: "AI बॉट्स की आपकी टीम। वे अपने कंप्यूटर पर काम करते हैं, सीखते हैं कि आप कैसे काम करते हैं, और आपके न होने पर भी काम जारी रखते हैं।",
       getStarted: "शुरू करें",
       download: {
@@ -3529,9 +3510,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   "zh-tw": {
-    title: "Jeenora Desk | 開源 Grok Bot 替代方案",
+    title: "Jeenora Desk | 屬於你的開源 AI 機器人",
     description:
-      "Jeenora Desk 是開源的 Grok Bot 替代方案。給每個 AI 機器人一份工作。它在自己的電腦上工作，記住學到的東西，並使用你選擇的模型。",
+      "Jeenora Desk 是開源的 AI 機器人工作空間。給每個 AI 機器人一份工作。它在自己的電腦上工作，記住學到的東西，並使用你選擇的模型。",
     ogImageAlt: "Jeenora Desk：真正屬於你的 AI 隊友。金鑰、模型、機器，全都屬於你。",
     availableLanguage: "Chinese (Traditional)",
     skipToContent: "跳至主要內容",
@@ -3550,7 +3531,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     hero: {
       eyebrow: "開源",
-      heading: "真正屬於你的開源 Grok Bot 替代方案",
+      heading: "真正屬於你的開源 AI 機器人",
       lead: "你的 AI 機器人團隊。它們在各自的電腦上工作，學會你的工作方式，你不在時也會繼續進行。",
       getStarted: "開始使用",
       download: {

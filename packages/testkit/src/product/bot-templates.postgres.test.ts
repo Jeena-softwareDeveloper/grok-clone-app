@@ -25,7 +25,7 @@ const describeIntegration = hasDb ? describe : describe.skip;
 
 // Reviews shared bots; set before the app reads its environment.
 const adminEmail = `template-admin-${Date.now()}@rakazo.test`;
-process.env.RAKAZO_ADMIN_EMAILS = adminEmail;
+process.env.JEENORA_ADMIN_EMAILS = adminEmail;
 
 const briefing = findBotTemplate("morning-briefing")!;
 const triage = findBotTemplate("inbox-triage")!;

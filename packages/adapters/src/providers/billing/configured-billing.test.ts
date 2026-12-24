@@ -2,10 +2,7 @@ import { createHmac } from "node:crypto";
 import type { BillingProvider, SecretStore } from "@rakazo/adapter-kit";
 import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
-import {
-  createConfiguredBillingProvider,
-  refreshBillingProvider,
-} from "./configured-billing.js";
+import { createConfiguredBillingProvider, refreshBillingProvider } from "./configured-billing.js";
 
 function makeSecrets(map: Record<string, string>): Pick<SecretStore, "load"> {
   return {
@@ -105,9 +102,9 @@ describe("createConfiguredBillingProvider", () => {
       payload: { subscription: { entity: { id: "sub_1", customer_id: "cust_1" } } },
     });
     const signature = createHmac("sha256", "whsec_789").update(body).digest("hex");
-    expect(
-      provider.parseWebhook(body, new Headers({ "x-razorpay-signature": signature })),
-    ).toEqual({ customerId: "cust_1" });
+    expect(provider.parseWebhook(body, new Headers({ "x-razorpay-signature": signature }))).toEqual(
+      { customerId: "cust_1" },
+    );
     expect(
       provider.parseWebhook(body, new Headers({ "x-razorpay-signature": "wrong" })),
     ).toBeNull();
@@ -119,7 +116,9 @@ describe("createConfiguredBillingProvider", () => {
         findUnique: vi.fn(async () => ({ billingProvider: "razorpay", billingCurrency: "inr" })),
       },
       deploymentCredential: {
-        findMany: vi.fn(async () => [{ id: "cred-1", provider: "razorpay", ciphertext: "cipher-rzp-swapped" }]),
+        findMany: vi.fn(async () => [
+          { id: "cred-1", provider: "razorpay", ciphertext: "cipher-rzp-swapped" },
+        ]),
       },
     } as unknown as Pick<PrismaClient, "deploymentCredential" | "deploymentSettings">;
     const secrets = makeSecrets({
@@ -133,7 +132,9 @@ describe("createConfiguredBillingProvider", () => {
 
     const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
       const authHeader = new Headers(init?.headers).get("authorization");
-      const decoded = Buffer.from(authHeader?.replace("Basic ", "") ?? "", "base64").toString("utf8");
+      const decoded = Buffer.from(authHeader?.replace("Basic ", "") ?? "", "base64").toString(
+        "utf8",
+      );
       expect(decoded).toBe("rzp_live_123:razorpay_key_secret_abc");
       return new Response(JSON.stringify({ id: "cust_swapped" }), {
         status: 200,

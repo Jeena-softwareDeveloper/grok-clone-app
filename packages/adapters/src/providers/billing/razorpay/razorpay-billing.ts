@@ -60,6 +60,8 @@ const subscriptionSchema = z.object({
   current_end: z.number().int().nullish(),
   charge_at: z.number().int().nullish(),
   ended_at: z.number().int().nullish(),
+  // A pending change at the cycle end; this adapter only schedules cancellations.
+  has_scheduled_changes: z.boolean().nullish(),
   created_at: z.number().int().optional(),
   short_url: z.string().nullish(),
   notes: notesSchema,
@@ -430,7 +432,9 @@ export class RazorpayBillingProvider implements BillingProvider {
         trialEndsAt: null,
         currentPeriodStartsAt: sub.current_start ? new Date(sub.current_start * 1000) : null,
         currentPeriodEndsAt: sub.current_end ? new Date(sub.current_end * 1000) : null,
-        cancelAtPeriodEnd: false,
+        cancelAtPeriodEnd:
+          sub.has_scheduled_changes === true &&
+          mapRazorpaySubscriptionStatus(sub.status) === "active",
         endedAt: sub.ended_at ? new Date(sub.ended_at * 1000) : null,
         byokPlan: true,
         byokTier,
@@ -631,6 +635,20 @@ export class RazorpayBillingProvider implements BillingProvider {
     }
   }
 
+  /** Stops renewal at the end of the paid cycle; Razorpay cannot undo it, so there is no resume. */
+  async endByokPlans(customerId: string): Promise<void> {
+    for (const sub of await this.listMatchingSubscriptions(customerId)) {
+      if (mapRazorpaySubscriptionStatus(sub.status) !== "active" || sub.has_scheduled_changes)
+        continue;
+      await this.request("POST", `/v1/subscriptions/${encodeURIComponent(sub.id)}/cancel`, {
+        cancel_at_cycle_end: 1,
+      }).catch((err) => {
+        if (isMissingRazorpayRecord(err)) return;
+        throw err;
+      });
+    }
+  }
+
   parseWebhook(
     rawBody: string,
     headers: Headers,
@@ -789,6 +807,7 @@ export class RazorpayBillingProvider implements BillingProvider {
 const syncEventPrefixes = [
   "subscription.",
   "payment.captured",
+  "payment.failed",
   "payment_link.paid",
   "qr_code.credited",
   "order.paid",

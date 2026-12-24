@@ -12,7 +12,7 @@ import {
   parseStoredServers,
   parseStoredSetup,
   probeFailureMessage,
-  RAKAZO_CLOUD_URL,
+  JEENORA_CLOUD_URL,
   readProbeJson,
   resolveStartupTarget,
   safeExternalUrl,
@@ -192,13 +192,13 @@ describe("saved setup", () => {
 
   it("saves Jeenora Desk Cloud as an existing server under the exact origin setup matches", () => {
     // The setup window recognizes a saved Cloud choice by comparing against this constant.
-    expect(normalizeServerUrl(RAKAZO_CLOUD_URL)).toBe(RAKAZO_CLOUD_URL);
-    expect(parseSetupInput({ mode: "existing", serverUrl: RAKAZO_CLOUD_URL })).toEqual({
+    expect(normalizeServerUrl(JEENORA_CLOUD_URL)).toBe(JEENORA_CLOUD_URL);
+    expect(parseSetupInput({ mode: "existing", serverUrl: JEENORA_CLOUD_URL })).toEqual({
       mode: "existing",
-      serverUrl: RAKAZO_CLOUD_URL,
+      serverUrl: JEENORA_CLOUD_URL,
     });
-    expect(parseSetupInput({ mode: "new", serverUrl: RAKAZO_CLOUD_URL })).toBeNull();
-    expect(servesBundledRenderer(RAKAZO_CLOUD_URL, false)).toBe(false);
+    expect(parseSetupInput({ mode: "new", serverUrl: JEENORA_CLOUD_URL })).toBeNull();
+    expect(servesBundledRenderer(JEENORA_CLOUD_URL, false)).toBe(false);
   });
 });
 
@@ -242,7 +242,7 @@ describe("startup target", () => {
   it("opens Jeenora Desk Cloud on a first launch", () => {
     expect(resolveStartupTarget({})).toEqual({
       kind: "app",
-      url: RAKAZO_CLOUD_URL,
+      url: JEENORA_CLOUD_URL,
       source: "cloud",
     });
     expect(resolveStartupTarget({ saved: null })).toMatchObject({ source: "cloud" });
@@ -256,7 +256,7 @@ describe("startup target", () => {
     });
   });
 
-  it("lets RAKAZO_WEB_URL point the shell anywhere without touching saved setup", () => {
+  it("lets JEENORA_WEB_URL point the shell anywhere without touching saved setup", () => {
     expect(resolveStartupTarget({ envUrl: "http://127.0.0.1:4321", saved })).toEqual({
       kind: "app",
       url: "http://127.0.0.1:4321",
@@ -264,7 +264,7 @@ describe("startup target", () => {
     });
   });
 
-  it("ignores an empty RAKAZO_WEB_URL", () => {
+  it("ignores an empty JEENORA_WEB_URL", () => {
     expect(resolveStartupTarget({ envUrl: "   ", saved }).kind).toBe("app");
     expect(resolveStartupTarget({ envUrl: "   ", saved })).toMatchObject({ source: "saved" });
   });
@@ -395,7 +395,7 @@ describe("probe failures", () => {
 });
 
 describe("saved servers", () => {
-  const cloud = { mode: "existing" as const, serverUrl: RAKAZO_CLOUD_URL };
+  const cloud = { mode: "existing" as const, serverUrl: JEENORA_CLOUD_URL };
   const team = {
     mode: "existing" as const,
     serverUrl: "https://rakazo.example.com",

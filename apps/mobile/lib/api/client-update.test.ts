@@ -79,15 +79,15 @@ describe("mobile client build", () => {
   it("names the running bundle by when its update was created", () => {
     expect(mobileClientBuild()).toBe("20261022093015");
     expect(clientBuildHeaders()).toEqual({
-      "x-rakazo-client-build": "mobile/20261022093015",
-      "x-rakazo-mobile-app": "ios",
+      "x-jeenora-client-build": "mobile/20261022093015",
+      "x-jeenora-mobile-app": "ios",
     });
   });
 
   it("names no build where expo-updates is off", () => {
     updates.isEnabled = false;
-    expect(clientBuildHeaders()).toEqual({ "x-rakazo-mobile-app": "ios" });
-    expect(clientBuildHeaders("1.2.3")).toEqual({ "x-rakazo-mobile-app": "ios/1.2.3" });
+    expect(clientBuildHeaders()).toEqual({ "x-jeenora-mobile-app": "ios" });
+    expect(clientBuildHeaders("1.2.3")).toEqual({ "x-jeenora-mobile-app": "ios/1.2.3" });
     updates.isEnabled = true;
     updates.createdAt = null;
     expect(mobileClientBuild()).toBeNull();

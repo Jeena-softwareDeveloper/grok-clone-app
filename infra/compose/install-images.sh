@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
+# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 
 # A pinned release gets its own Compose files. Like Compose, prefer the shell's tag over .env.
-image_tag="${RAKAZO_IMAGE_TAG-}"
-if [[ -z "${RAKAZO_IMAGE_TAG+x}" && -f .env ]]; then
-  image_tag=$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?RAKAZO_IMAGE_TAG[[:space:]]*=[[:space:]]*[\"']?([^\"'#[:space:]]*).*/\2/p" .env | tail -n 1)
+image_tag="${JEENORA_IMAGE_TAG-}"
+if [[ -z "${JEENORA_IMAGE_TAG+x}" && -f .env ]]; then
+  image_tag=$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?JEENORA_IMAGE_TAG[[:space:]]*=[[:space:]]*[\"']?([^\"'#[:space:]]*).*/\2/p" .env | tail -n 1)
 fi
 download_ref=main
 if [[ "$image_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   download_ref="$image_tag"
 fi
-DOWNLOAD_BASE="${RAKAZO_DOWNLOAD_BASE:-https://raw.githubusercontent.com/elie222/rakazo/${download_ref}/infra/compose}"
+DOWNLOAD_BASE="${JEENORA_DOWNLOAD_BASE:-https://raw.githubusercontent.com/elie222/rakazo/${download_ref}/infra/compose}"
 while [[ "$DOWNLOAD_BASE" == */ ]]; do
   DOWNLOAD_BASE="${DOWNLOAD_BASE%/}"
 done
 case "$DOWNLOAD_BASE" in
   https://*) ;;
   *)
-    echo "Rakazo setup failed: RAKAZO_DOWNLOAD_BASE must use https." >&2
+    echo "Rakazo setup failed: JEENORA_DOWNLOAD_BASE must use https." >&2
     exit 1
     ;;
 esac
@@ -43,10 +45,10 @@ prepare_only=false
 skip_existing=false
 pull_never=false
 offline=false
-if [[ "${RAKAZO_DOWNLOAD_SKIP_EXISTING:-}" == "1" ]]; then
+if [[ "${JEENORA_DOWNLOAD_SKIP_EXISTING:-}" == "1" ]]; then
   skip_existing=true
 fi
-if [[ "${RAKAZO_PULL_NEVER:-}" == "1" ]]; then
+if [[ "${JEENORA_PULL_NEVER:-}" == "1" ]]; then
   pull_never=true
 fi
 
@@ -292,7 +294,7 @@ create_env() {
       "SCREEN_PROXY_SECRET=")
         printf 'SCREEN_PROXY_SECRET=%s\n' "$(openssl rand -hex 32)"
         ;;
-      "SANDBOX_SUPERVISOR_TOKEN="|"RAKAZO_UPDATER_TOKEN=")
+      "SANDBOX_SUPERVISOR_TOKEN="|"JEENORA_UPDATER_TOKEN=")
         printf '%s=%s\n' "${line%%=*}" "$(openssl rand -hex 32)"
         ;;
       "# COMPOSE_PROFILES=updater")
@@ -302,11 +304,11 @@ create_env() {
           printf '%s\n' "$line"
         fi
         ;;
-      "# RAKAZO_DEPLOY_DIR=/srv/rakazo")
+      "# JEENORA_DEPLOY_DIR=/srv/rakazo")
         if [[ "$enable_updater" == true ]]; then
-          printf 'RAKAZO_DEPLOY_DIR=%s\n' "$PWD"
+          printf 'JEENORA_DEPLOY_DIR=%s\n' "$PWD"
           if [[ -n "$override_present" ]]; then
-            printf 'RAKAZO_COMPOSE_FILE=%s:%s\n' "$COMPOSE_FILE" "$OVERRIDE_FILE"
+            printf 'JEENORA_COMPOSE_FILE=%s:%s\n' "$COMPOSE_FILE" "$OVERRIDE_FILE"
           fi
         else
           printf '%s\n' "$line"
@@ -387,7 +389,7 @@ warn_unpassed_settings() {
   while IFS= read -r key; do
     # Deployment tooling consumes these; they are deliberately absent from container environments.
     case "$key" in
-      COMPOSE_*|RAKAZO_IMAGE_TAG_PREVIOUS|RAKAZO_COMPUTER_IMAGE_TAG_PREVIOUS) continue ;;
+      COMPOSE_*|JEENORA_IMAGE_TAG_PREVIOUS|JEENORA_COMPUTER_IMAGE_TAG_PREVIOUS) continue ;;
     esac
     grep -qw -e "$key" "$COMPOSE_FILE" ${override_present:+"$OVERRIDE_FILE"} || unpassed+=" $key"
   done < <(sed -nE 's/^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=.*/\2/p' "$ENV_FILE" | sort -u)

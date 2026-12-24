@@ -187,12 +187,12 @@ kubectl -n rakazo wait --for=condition=complete job/rakazo-bootstrap --timeout=3
 
 | 값                        | 의미                                                    |
 | ------------------------- | ------------------------------------------------------- |
-| `RAKAZO_PUBLIC_HOST`      | `app.example.com` 같은 공개 도메인                      |
-| `RAKAZO_PRIVATE_UPSTREAM` | 외부 입구만 접근 가능한 ingress 주소와 포트             |
-| `RAKAZO_AUTH_UPSTREAM`    | 같은 ingress로 전달하는 비공개 oauth2-proxy 주소와 포트 |
+| `JEENORA_PUBLIC_HOST`      | `app.example.com` 같은 공개 도메인                      |
+| `JEENORA_PRIVATE_UPSTREAM` | 외부 입구만 접근 가능한 ingress 주소와 포트             |
+| `JEENORA_AUTH_UPSTREAM`    | 같은 ingress로 전달하는 비공개 oauth2-proxy 주소와 포트 |
 
 서로 배타적인 세 `handle` 경로(화면, 선택적 네이티브 키, 기본 로그인)가 요청을 받습니다.
-선택적 `RAKAZO_NATIVE_ACCESS_KEY` 설정은 아래 네이티브 클라이언트 절을 참고하세요. 화면 경로도 전체 URL을
+선택적 `JEENORA_NATIVE_ACCESS_KEY` 설정은 아래 네이티브 클라이언트 절을 참고하세요. 화면 경로도 전체 URL을
 유지하며 WebSocket을 전달합니다. 예외를 `/novnc/*`, `/api/*`, 도메인 전체로
 넓히지 마세요. 생략하는 것은 외부 쿠키 검사뿐이며 Rakazo 화면 권한 검사는 남습니다.
 
@@ -243,7 +243,7 @@ Google 인증 입구가 필요하다면
 비밀 관리 도구로 무작위 32바이트를 소문자 16진수 64자로 생성하세요.
 비공개 터미널에서는 `python3 -c 'import secrets; print(secrets.token_hex(32))'`로도
 만들 수 있습니다. 값을 안전하게 보관하고 **Caddy 프로세스 환경변수**
-`RAKAZO_NATIVE_ACCESS_KEY`에 넣은 뒤 설정을 검증·적용합니다.
+`JEENORA_NATIVE_ACCESS_KEY`에 넣은 뒤 설정을 검증·적용합니다.
 컨테이너의 env-file을 바꾼 경우에는 보통 Caddy 컨테이너를 재생성해야 프로세스
 환경이 바뀝니다. 설정 reload만으로 외부 env-file 변경까지 반영되지는 않습니다.
 연결 중단을 고려해 적용하세요. 화면·앱 인증·비공개 원본용 키와 재사용하지 마세요.
@@ -253,7 +253,7 @@ Google 인증 입구가 필요하다면
 로그인합니다. 앱은 헤더를 안전한 저장소에 보관하고 해당 서버에만 전송하며,
 헤더를 실은 요청의 리다이렉트를 거부합니다. 외부 입구는 키를 검사한 뒤 제거해서
 전달하고, Rakazo는 별도의 앱 세션과 접근 권한을 확인합니다.
-`X-Rakazo-*`는 앱이 예약한 이름이므로 사용자 헤더 이름으로 쓰지 마세요.
+`X-Jeenora-*`는 앱이 예약한 이름이므로 사용자 헤더 이름으로 쓰지 마세요.
 
 네 가지 결과를 구분해 확인하세요. 키 없음→Google, 틀린 키→Google,
 올바른 키→JSON 상태 응답, 올바른 키만 있고 앱 세션 없음→보호된 RPC 거절입니다.
@@ -330,7 +330,7 @@ ConfigMap과 Secret 이름은 고정되어 있습니다. 값을 적용해도 실
 릴리스의 마이그레이션 목록**을 전달해야 합니다.
 
 예제 Job은 `migration.env`에서 만든 `rakazo-migration-state` ConfigMap의
-`RAKAZO_DEPLOYED_MIGRATIONS`를 반드시 읽습니다. 초기 빈 값도 명시적인 값입니다.
+`JEENORA_DEPLOYED_MIGRATIONS`를 반드시 읽습니다. 초기 빈 값도 명시적인 값입니다.
 이미 데이터가 있는 DB에서는 지연된 삭제를 보수적으로 계속 보류합니다.
 ConfigMap이나 키가 없으면 보호장치 없이 진행하는 대신 Job이 시작되지 않습니다.
 매 업그레이드마다 예제 파일로 덮어쓰지 마세요.

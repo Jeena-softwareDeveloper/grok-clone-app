@@ -24,7 +24,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async (spaceId: string | null = scope.spaceId) => ({
     apiBase: "https://rakazo.test",
     sessionGeneration: 1,
-    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
+    headers: spaceId ? { "x-jeenora-space-id": spaceId } : {},
   }),
 }));
 vi.mock("../api/session", () => ({
@@ -77,7 +77,7 @@ const pinned = {
   requestContext: {
     apiBase: "https://rakazo.test",
     sessionGeneration: 1,
-    headers: { "x-rakazo-space-id": "space-1" },
+    headers: { "x-jeenora-space-id": "space-1" },
   },
 };
 let container: HTMLDivElement;

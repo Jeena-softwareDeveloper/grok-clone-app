@@ -77,7 +77,7 @@ describe("mobile API requests", () => {
       const result = await fetchAuthenticatedAccountJson("/api/devices", {}, {});
       expect(result.response.status).toBe(401);
       expect(result.body).toEqual({});
-      expect(fetchMock.mock.calls[0]?.[1]?.headers).not.toHaveProperty("x-rakazo-space-id");
+      expect(fetchMock.mock.calls[0]?.[1]?.headers).not.toHaveProperty("x-jeenora-space-id");
       expect(rejected).toHaveBeenCalledOnce();
       expect(store.has("rakazo.session_token")).toBe(false);
     } finally {
@@ -840,8 +840,8 @@ describe("mobile API requests", () => {
     expect(selectedSpaceId()).toBe("space-support");
     expect(storage.get("rakazo.space_id")).toBe("space-support");
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0]![1].headers["x-rakazo-space-id"]).toBe("space-support");
-    expect(fetchMock.mock.calls[1]![1].headers["x-rakazo-space-id"]).toBeUndefined();
+    expect(fetchMock.mock.calls[0]![1].headers["x-jeenora-space-id"]).toBe("space-support");
+    expect(fetchMock.mock.calls[1]![1].headers["x-jeenora-space-id"]).toBeUndefined();
   });
 
   it("keeps a Space selected during unauthorized recovery when the retry succeeds", async () => {
@@ -927,7 +927,7 @@ describe("mobile API requests", () => {
 
     const stale = rpc("bots/list");
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(fetchMock.mock.calls[0]![1].headers["x-rakazo-space-id"]).toBe("space-a");
+    expect(fetchMock.mock.calls[0]![1].headers["x-jeenora-space-id"]).toBe("space-a");
     await expect(selectSpace("space-b")).resolves.toBe(true);
     resolveStale.resolve(rpcErrorResponse(401, "UNAUTHORIZED", "Unauthorized"));
 
@@ -960,7 +960,7 @@ describe("mobile API requests", () => {
 
     const stale = rpc("bots/list");
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(fetchMock.mock.calls[0]![1].headers["x-rakazo-space-id"]).toBe("space-a");
+    expect(fetchMock.mock.calls[0]![1].headers["x-jeenora-space-id"]).toBe("space-a");
     await expect(selectSpace("space-b")).resolves.toBe(true);
     await expect(selectSpace("space-a")).resolves.toBe(true);
     resolveStale.resolve(rpcErrorResponse(401, "UNAUTHORIZED", "Unauthorized"));
@@ -1063,7 +1063,7 @@ describe("mobile API requests", () => {
         .mockResolvedValueOnce(rpcErrorResponse(401, "UNAUTHORIZED", "Unauthorized"))
         .mockResolvedValueOnce(rpcErrorResponse(401, "UNAUTHORIZED", "Unauthorized"));
       await expect(rpc("bots/list")).rejects.toThrow("Unauthorized");
-      expect(fetchMock.mock.calls[3]![1].headers["x-rakazo-space-id"]).toBeUndefined();
+      expect(fetchMock.mock.calls[3]![1].headers["x-jeenora-space-id"]).toBeUndefined();
       expect(rejected).toHaveBeenCalledOnce();
       expect(store.has("rakazo.session_token")).toBe(false);
       expect(selectedSpaceId()).toBe("space-support");
@@ -1203,9 +1203,9 @@ describe("mobile API requests", () => {
     expect(storage.has("rakazo.space_id")).toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(String(fetchMock.mock.calls[0]![0])).toContain("/rpc/bots/create");
-    expect(fetchMock.mock.calls[0]![1].headers["x-rakazo-space-id"]).toBe("space-deleted");
+    expect(fetchMock.mock.calls[0]![1].headers["x-jeenora-space-id"]).toBe("space-deleted");
     expect(String(fetchMock.mock.calls[1]![0])).toContain("/rpc/spaces/list");
-    expect(fetchMock.mock.calls[1]![1].headers["x-rakazo-space-id"]).toBeUndefined();
+    expect(fetchMock.mock.calls[1]![1].headers["x-jeenora-space-id"]).toBeUndefined();
   });
 
   it("keeps the Space selection when a mutating RPC unauthorized is a session failure", async () => {
@@ -1233,8 +1233,8 @@ describe("mobile API requests", () => {
     expect(storage.get("rakazo.space_id")).toBe("space-support");
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(String(fetchMock.mock.calls[0]![0])).toContain("/rpc/bots/create");
-    expect(fetchMock.mock.calls[0]![1].headers["x-rakazo-space-id"]).toBe("space-support");
+    expect(fetchMock.mock.calls[0]![1].headers["x-jeenora-space-id"]).toBe("space-support");
     expect(String(fetchMock.mock.calls[1]![0])).toContain("/rpc/spaces/list");
-    expect(fetchMock.mock.calls[1]![1].headers["x-rakazo-space-id"]).toBeUndefined();
+    expect(fetchMock.mock.calls[1]![1].headers["x-jeenora-space-id"]).toBeUndefined();
   });
 });

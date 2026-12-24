@@ -4,7 +4,7 @@ name: Models
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
+      JEENORA_ACTIVE_EMAIL: ${JEENORA_SCREENSHOT_EMAIL}
 - openLink: "rakazo:///models"
 - extendedWaitUntil:
     visible: ".*Claude Fable 5.1.*"

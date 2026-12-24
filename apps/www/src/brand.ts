@@ -1,12 +1,12 @@
 export const BRAND_KIT_PATH = "/brand/";
-export const WORDMARK_SVG_PATH = "/brand/kit/rakazo-wordmark.svg";
+export const WORDMARK_SVG_PATH = "/brand/kit/jeenora-wordmark.svg";
 
 export const BRAND_LOGOS = [
   {
     name: "Logo",
-    file: "/brand/kit/rakazo-logo.png",
-    preview: "/brand/kit/rakazo-logo-preview.webp",
-    format: "PNG · 1712 × 576",
+    file: "/brand/kit/jeenora-logo.png",
+    preview: "/brand/kit/jeenora-logo-preview.webp",
+    format: "PNG · 2560 × 576",
   },
   {
     name: "Wordmark",
@@ -16,20 +16,20 @@ export const BRAND_LOGOS = [
   },
   {
     name: "App icon",
-    file: "/brand/kit/rakazo-icon.png",
-    preview: "/brand/kit/rakazo-icon-preview.webp",
+    file: "/brand/kit/jeenora-icon.png",
+    preview: "/brand/kit/jeenora-icon-preview.webp",
     format: "PNG · 1024 × 1024",
   },
   {
     name: "Mascot",
-    file: "/brand/kit/rakazo-mascot.png",
-    preview: "/brand/kit/rakazo-mascot-preview.webp",
+    file: "/brand/kit/jeenora-mascot.png",
+    preview: "/brand/kit/jeenora-mascot-preview.webp",
     format: "PNG · 700 × 700",
   },
 ] as const;
 
 export const BRAND_COLORS = [
-  { name: "Orange", hex: "#F97D16" },
-  { name: "Black", hex: "#141414" },
+  { name: "Coral", hex: "#FF7A5F" },
+  { name: "Ink", hex: "#23100C" },
   { name: "White", hex: "#FFFFFF" },
 ] as const;

@@ -14,7 +14,7 @@ import {
 import { BROWSER_EGRESS_SETUP_MS, browserEgressTickets } from "./browser-egress-ticket.js";
 
 const secret = "test-browser-relay-key";
-const BROWSER_EGRESS_HOST_HEADER = "x-rakazo-egress-host";
+const BROWSER_EGRESS_HOST_HEADER = "x-jeenora-egress-host";
 const host = "www.example.com";
 const grant = {
   kind: "browser",

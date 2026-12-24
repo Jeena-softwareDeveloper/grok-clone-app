@@ -33,11 +33,13 @@
 #   sudo bash restrict-computer-egress.sh --remove # uninstall
 
 set -Eeuo pipefail
+# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 
-IPTABLES="${RAKAZO_IPTABLES:-iptables}"
-IP6TABLES="${RAKAZO_IP6TABLES:-ip6tables}"
-SYSTEMCTL="${RAKAZO_SYSTEMCTL:-systemctl}"
-IF_INET6="${RAKAZO_IF_INET6:-/proc/net/if_inet6}"
+IPTABLES="${JEENORA_IPTABLES:-iptables}"
+IP6TABLES="${JEENORA_IP6TABLES:-ip6tables}"
+SYSTEMCTL="${JEENORA_SYSTEMCTL:-systemctl}"
+IF_INET6="${JEENORA_IF_INET6:-/proc/net/if_inet6}"
 BRIDGE_PREFIX="rakazo-c"
 INSTALLED_PATH=/usr/local/sbin/rakazo-computer-egress
 UNIT_PATH=/etc/systemd/system/rakazo-computer-egress.service
@@ -318,12 +320,12 @@ print_family() {
 
 require_root() {
   if ((EUID == 0)); then return 0; fi
-  if [[ "${RAKAZO_EGRESS_SUDOED:-}" == "1" ]]; then
+  if [[ "${JEENORA_EGRESS_SUDOED:-}" == "1" ]]; then
     echo "root privileges required" >&2
     exit 1
   fi
-  export RAKAZO_EGRESS_SUDOED=1
-  exec sudo --preserve-env=RAKAZO_EGRESS_SUDOED bash "$0" "$@"
+  export JEENORA_EGRESS_SUDOED=1
+  exec sudo --preserve-env=JEENORA_EGRESS_SUDOED bash "$0" "$@"
 }
 
 install_persistence() {

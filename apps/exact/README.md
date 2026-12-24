@@ -174,7 +174,7 @@ In a second terminal, from the Rakazo repository root:
 cd apps/exact
 export EXACT=/absolute/path/to/exact
 bun run shared
-printf '%s\n' 'RAKAZO_API_URL=http://127.0.0.1:3140' > .env.local
+printf '%s\n' 'JEENORA_API_URL=http://127.0.0.1:3140' > .env.local
 EXACT_IDENTITY=- bun exact.mjs mac --run
 ```
 

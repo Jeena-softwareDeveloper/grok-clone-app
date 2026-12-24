@@ -29,10 +29,10 @@ x-start: &start |
   case $${DATABASE_MIGRATION_URL-} in
     *://*:@*) export DATABASE_MIGRATION_URL="$${DATABASE_MIGRATION_URL%%:@*}:$$POSTGRES_PASSWORD@$${DATABASE_MIGRATION_URL#*:@}" ;;
   esac
-  if [ -n "$${RAKAZO_PUBLIC_URL-}" ]; then
-    host=$${RAKAZO_PUBLIC_URL#*://}
+  if [ -n "$${JEENORA_PUBLIC_URL-}" ]; then
+    host=$${JEENORA_PUBLIC_URL#*://}
     host=$${host%%[/?#]*}
-    export RAKAZO_ALLOWED_HOSTS="$${RAKAZO_ALLOWED_HOSTS:+$$RAKAZO_ALLOWED_HOSTS,}$${host%%:*}"
+    export JEENORA_ALLOWED_HOSTS="$${JEENORA_ALLOWED_HOSTS:+$$JEENORA_ALLOWED_HOSTS,}$${host%%:*}"
   fi
   exec "$$@"
 
@@ -52,7 +52,7 @@ services:
       - |
         set -eu
         umask 077
-        for entry in $$RAKAZO_GENERATED_SECRETS; do
+        for entry in $$JEENORA_GENERATED_SECRETS; do
           name=$${entry%%:*}
           rest=$${entry#*:}
           bytes=$${rest%%:*}
@@ -64,20 +64,20 @@ services:
         done
         sync
         find /services -mindepth 2 -delete
-        for entry in $$RAKAZO_GENERATED_SECRETS; do
+        for entry in $$JEENORA_GENERATED_SECRETS; do
           name=$${entry%%:*}
           for service in $$(echo "$${entry##*:}" | tr , ' '); do
             cp "/secrets/$$name" "/services/$$service/$$name"
           done
         done
         for dir in /services/*; do
-          printf '%s' "$$RAKAZO_START" > "$$dir/start"
+          printf '%s' "$$JEENORA_START" > "$$dir/start"
         done
         chown -R 1000:1000 /services
         chmod -R u=rX,go= /services
     environment:
-      RAKAZO_GENERATED_SECRETS: *generated-secrets
-      RAKAZO_START: *start
+      JEENORA_GENERATED_SECRETS: *generated-secrets
+      JEENORA_START: *start
     network_mode: none
     restart: "no"
     security_opt:
@@ -130,9 +130,9 @@ services:
       DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-rakazo}
       SANDBOX_SUPERVISOR_TOKEN: ${SANDBOX_SUPERVISOR_TOKEN:-}
       SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET:-}
-      API_URL: ${API_URL:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
-      WEB_ORIGIN: ${WEB_ORIGIN:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
+      API_URL: ${API_URL:-${JEENORA_PUBLIC_URL:-http://127.0.0.1:5173}}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-${JEENORA_PUBLIC_URL:-http://127.0.0.1:5173}}
+      WEB_ORIGIN: ${WEB_ORIGIN:-${JEENORA_PUBLIC_URL:-http://127.0.0.1:5173}}
     volumes:
       - secrets-api:/run/rakazo-secrets:ro
     depends_on: *after-secrets
@@ -142,8 +142,8 @@ services:
     environment:
       DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-rakazo}
       SANDBOX_SUPERVISOR_TOKEN: ${SANDBOX_SUPERVISOR_TOKEN:-}
-      API_URL: ${API_URL:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
-      WEB_ORIGIN: ${WEB_ORIGIN:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
+      API_URL: ${API_URL:-${JEENORA_PUBLIC_URL:-http://127.0.0.1:5173}}
+      WEB_ORIGIN: ${WEB_ORIGIN:-${JEENORA_PUBLIC_URL:-http://127.0.0.1:5173}}
     volumes:
       - secrets-worker:/run/rakazo-secrets:ro
     depends_on: *after-secrets
@@ -152,7 +152,7 @@ services:
     entrypoint: ["sh", "/run/rakazo-secrets/start", "docker-entrypoint.sh"]
     environment:
       SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET:-}
-      RAKAZO_PUBLIC_URL: ${RAKAZO_PUBLIC_URL:-}
+      JEENORA_PUBLIC_URL: ${JEENORA_PUBLIC_URL:-}
     volumes:
       - secrets-web:/run/rakazo-secrets:ro
     depends_on: *after-secrets

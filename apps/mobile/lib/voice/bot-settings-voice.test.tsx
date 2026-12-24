@@ -72,7 +72,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async () => ({
     apiBase: "https://api.example.test",
     sessionGeneration: 1,
-    headers: { "x-rakazo-space-id": "space-a" },
+    headers: { "x-jeenora-space-id": "space-a" },
   }),
   rpc: async (procedure: string, input?: unknown) => {
     if (procedure === "bots/update") {

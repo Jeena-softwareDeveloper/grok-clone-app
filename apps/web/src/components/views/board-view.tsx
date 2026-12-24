@@ -12,7 +12,7 @@ import { SquareKanban } from "lucide-react";
 import { useId } from "react";
 import { collectionRecordTitle, formatFieldValue } from "./record-format";
 
-const RECORD_DRAG_TYPE = "application/x-rakazo-collection-record";
+const RECORD_DRAG_TYPE = "application/x-jeenora-collection-record";
 const UNASSIGNED_COLUMN = "__none__";
 
 export function CollectionBoardView({

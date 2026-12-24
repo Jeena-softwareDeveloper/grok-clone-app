@@ -156,8 +156,8 @@ describe("starting a background helper", () => {
     ["-1", 4],
     ["2.5", 4],
     ["lots", 4],
-  ])("with RAKAZO_MAX_PARALLEL_SUBAGENTS=%j allows %i working helpers", async (value, limit) => {
-    vi.stubEnv("RAKAZO_MAX_PARALLEL_SUBAGENTS", value);
+  ])("with JEENORA_MAX_PARALLEL_SUBAGENTS=%j allows %i working helpers", async (value, limit) => {
+    vi.stubEnv("JEENORA_MAX_PARALLEL_SUBAGENTS", value);
     const full = harness({ activeHelpers: limit });
     await expect(startBackgroundHelper(full.ctx, START)).resolves.toEqual({
       error: expect.stringContaining(`${limit} subagents are already working`),

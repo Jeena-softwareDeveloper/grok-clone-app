@@ -15,7 +15,7 @@ Rakazo 需要持续运行的后端服务，不是静态网站；`apps/www` 中�
 
 ## 准备条件
 
-- 一台 2 vCPU、4 GB 内存的服务器。Rakazo 本身约占 1 GB；每台运行中的机器人计算机最多可用 2 GB（`RAKAZO_COMPUTER_MEMORY`），因此有多个繁忙机器人时请增加内存，或使用远程计算机提供商。
+- 一台 2 vCPU、4 GB 内存的服务器。Rakazo 本身约占 1 GB；每台运行中的机器人计算机最多可用 2 GB（`JEENORA_COMPUTER_MEMORY`），因此有多个繁忙机器人时请增加内存，或使用远程计算机提供商。
 - Docker Engine 26 或更新版本（API 1.45+）、Compose 插件、curl 和 OpenSSL。在 Linux 上以 root 运行安装器时会自动安装 Docker。使用已发布镜像时不需要 Node.js。
 - 可用的模型：注册后在应用中连接提供商，或使用自己运行的模型服务器，见[模型接入](./self-host-models.md)。
 - 对公网提供服务时，需要域名和 TLS，见[生产部署（英文）](../self-host-production.md)。
@@ -41,7 +41,7 @@ bash install-images.sh --prepare-only
 bash install-images.sh
 ```
 
-当 `RAKAZO_IMAGE_TAG` 为 `v0.8.0` 这样的发布版本时，安装脚本会从该版本而不是 `main` 下载 Compose 文件。
+当 `JEENORA_IMAGE_TAG` 为 `v0.8.0` 这样的发布版本时，安装脚本会从该版本而不是 `main` 下载 Compose 文件。
 
 `SANDBOX_PROVIDER` 默认为 `docker`，无需远程计算机服务账号即可使用本地 Docker 计算机。
 镜像版 Compose 会在内部网络运行沙箱监督服务，并拉取计算机镜像。
@@ -71,11 +71,11 @@ app.example.com {
 ```
 
 在 `.env` 中将 `BETTER_AUTH_URL`、`WEB_ORIGIN` 和 `API_URL` 都设为同一个 HTTPS 来源地址，
-并将 `RAKAZO_HOST` 设为其主机名，例如 `app.example.com`。Cookie 和跨域检查使用这些地址。
+并将 `JEENORA_HOST` 设为其主机名，例如 `app.example.com`。Cookie 和跨域检查使用这些地址。
 网页服务会将 `/api` 和 `/rpc` 代理到后端，不要将 `3100` 端口暴露到公网。
 
 如果还要通过其他主机名访问（例如局域网 IP 或 tailnet 名称），请用逗号分隔写入
-`RAKAZO_ALLOWED_HOSTS`。否则网页服务会拒绝其他 `Host` 请求头，计算机屏幕可能保持空白。
+`JEENORA_ALLOWED_HOSTS`。否则网页服务会拒绝其他 `Host` 请求头，计算机屏幕可能保持空白。
 如需 Compose 内置 Caddy 或完整的主机加固流程，使用[生产部署指南（英文）](../self-host-production.md#public-single-vm-deployment)。
 
 在应用前再加一层 Cookie 登录门（例如 Google / oauth2-proxy）时，必须把计算机屏幕路径 `/novnc/session/*` 单独转发到 Rakazo，由应用校验屏幕能力 URL，否则画面会一直被外层登录重定向挡住。见[登录门与计算机屏幕](./self-host-login-gate.md)。
@@ -90,10 +90,10 @@ https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/docker-compo
 
 它就是镜像版 Compose 文件，只多一项：首次启动时，一次性的 `secrets` 服务会把安装器会生成的所有密钥（见[密钥清单](./self-host-secrets.md)）生成到 `secrets` 卷中。之后的启动会复用它们，绝不替换。每个服务只拿到自己用到的密钥副本。你在面板中设为环境变量的值总是优先于生成值，因此要么在首次启动前设置，要么不设置：修改数据库密码或 `ENCRYPTION_KEY` 会破坏已有安装。
 
-只要用户不是通过 `127.0.0.1` 访问 Rakazo，就要把 `RAKAZO_PUBLIC_URL` 设为用户打开的地址，例如 `https://app.example.com`：它会设置 `BETTER_AUTH_URL`、`WEB_ORIGIN` 和 `API_URL` 并允许该主机；不设置时应用会拒绝该地址。可选变量：
+只要用户不是通过 `127.0.0.1` 访问 Rakazo，就要把 `JEENORA_PUBLIC_URL` 设为用户打开的地址，例如 `https://app.example.com`：它会设置 `BETTER_AUTH_URL`、`WEB_ORIGIN` 和 `API_URL` 并允许该主机；不设置时应用会拒绝该地址。可选变量：
 
 - `OPENROUTER_API_KEY`，或注册后在应用中添加模型。
-- `RAKAZO_WEB_BIND`：网页端口保持在 `127.0.0.1:5173`，在你决定之前不会公开。如果面板的代理通过 Docker 网络访问 `web` 服务的 5173 端口，保持不变即可。要直接通过服务器地址打开应用，请设置 `RAKAZO_WEB_BIND=0.0.0.0` 和 `RAKAZO_PUBLIC_URL=http://<server-address>:5173`。这样会通过明文 HTTP 提供登录，因此只用于试用 Rakazo，正式使用前请在前面加上 TLS。
+- `JEENORA_WEB_BIND`：网页端口保持在 `127.0.0.1:5173`，在你决定之前不会公开。如果面板的代理通过 Docker 网络访问 `web` 服务的 5173 端口，保持不变即可。要直接通过服务器地址打开应用，请设置 `JEENORA_WEB_BIND=0.0.0.0` 和 `JEENORA_PUBLIC_URL=http://<server-address>:5173`。这样会通过明文 HTTP 提供登录，因此只用于试用 Rakazo，正式使用前请在前面加上 TLS。
 
 `secrets` 卷保存 `ENCRYPTION_KEY`，因此要和数据库一起备份：没有它就无法读取加密内容。删除该栈的卷会同时删除两者。
 
@@ -108,7 +108,7 @@ https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/docker-compo
 
 DigitalOcean、Vultr、Akamai（Linode）、Hetzner 和 Hostinger 等主机商在创建服务器时可以接收 cloud-init “user data” 脚本。创建一台 Ubuntu 22.04 或更新版本、[满足上述配置](#准备条件)的服务器，把 [`infra/cloud-init/user-data.yaml`](../../infra/cloud-init/user-data.yaml) 粘贴到该字段中，Rakazo 会在首次启动时自行安装到 `/opt/rakazo`，无需 SSH。`/var/log/cloud-init-output.log` 显示进度。
 
-它的两个设置都是可选的。`OPENROUTER_API_KEY` 为所有人提供模型；user data 始终可以从主机的元数据服务读取，因此你也可以改为在应用中连接模型。不设置 `RAKAZO_DOMAIN` 时，Rakazo 只监听服务器的回环地址：用 `ssh -N -L 5173:127.0.0.1:5173 root@SERVER_IP` 打开 SSH 隧道，然后访问 `http://127.0.0.1:5173`。
+它的两个设置都是可选的。`OPENROUTER_API_KEY` 为所有人提供模型；user data 始终可以从主机的元数据服务读取，因此你也可以改为在应用中连接模型。不设置 `JEENORA_DOMAIN` 时，Rakazo 只监听服务器的回环地址：用 `ssh -N -L 5173:127.0.0.1:5173 root@SERVER_IP` 打开 SSH 隧道，然后访问 `http://127.0.0.1:5173`。
 
 要公开提供服务，把域名的 DNS 指向该服务器并运行：
 
@@ -116,7 +116,7 @@ DigitalOcean、Vultr、Akamai（Linode）、Hetzner 和 Hostinger 等主机商�
 sudo bash /opt/rakazo/setup-server.sh --domain app.example.com
 ```
 
-它会在 `.env` 中设置公开地址、重启服务栈并启动 Caddy，由 Caddy 为该域名自动申请 HTTPS 证书。在 user data 中设置 `RAKAZO_DOMAIN` 会在首次启动时完成同样的操作。注册默认开放，因此创建好自己的账号后请关闭注册：
+它会在 `.env` 中设置公开地址、重启服务栈并启动 Caddy，由 Caddy 为该域名自动申请 HTTPS 证书。在 user data 中设置 `JEENORA_DOMAIN` 会在首次启动时完成同样的操作。注册默认开放，因此创建好自己的账号后请关闭注册：
 
 ```bash
 sudo bash /opt/rakazo/setup-server.sh --close-signup

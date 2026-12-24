@@ -91,8 +91,8 @@ describe("computer loopback provision lifecycle", () => {
       method: "POST",
       headers: {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
       },
     });
     expect(response.status).toBe(status);
@@ -116,8 +116,8 @@ describe("computer loopback provision lifecycle", () => {
       method: "POST",
       headers: {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
       },
     });
     expect(response.status).toBe(403);
@@ -153,8 +153,8 @@ describe("computer loopback provision lifecycle", () => {
         method: "POST",
         headers: {
           authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
-          "x-rakazo-bot-id": "bot",
-          "x-rakazo-space-id": "space",
+          "x-jeenora-bot-id": "bot",
+          "x-jeenora-space-id": "space",
         },
       });
     const first = stop();
@@ -188,8 +188,8 @@ describe("computer loopback provision lifecycle", () => {
       method: "POST",
       headers: {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
       },
     });
     expect(response.status).toBe(500);
@@ -213,9 +213,9 @@ describe("computer loopback provision lifecycle", () => {
       method: "POST",
       headers: {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
-        "x-rakazo-discard-unsaved": "1",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
+        "x-jeenora-discard-unsaved": "1",
       },
     });
     expect(response.status).toBe(200);
@@ -244,9 +244,9 @@ describe("computer loopback provision lifecycle", () => {
         method: "POST",
         headers: {
           authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
-          "x-rakazo-bot-id": "bot",
-          "x-rakazo-space-id": "space",
-          "x-rakazo-discard-unsaved": "1",
+          "x-jeenora-bot-id": "bot",
+          "x-jeenora-space-id": "space",
+          "x-jeenora-discard-unsaved": "1",
         },
       });
       expect(response.status).toBe(200);
@@ -280,9 +280,9 @@ describe("computer loopback provision lifecycle", () => {
       method: "POST",
       headers: {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
-        "x-rakazo-discard-unsaved": "1",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
+        "x-jeenora-discard-unsaved": "1",
       },
     });
     expect(response.status).toBe(200);
@@ -309,8 +309,8 @@ describe("computer loopback provision lifecycle", () => {
       method: "POST",
       headers: {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
       },
     });
     expect(response.status).toBe(200);
@@ -379,8 +379,8 @@ describe("computer loopback provision lifecycle", () => {
       headers: {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
         "content-type": "application/json",
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
       },
       body: JSON.stringify({ botId: "bot", spaceId: "space", homePath }),
     });
@@ -404,7 +404,7 @@ describe("computer loopback provision lifecycle", () => {
       );
       expect(options.HostConfig.Binds).toEqual([`${homePath}:/home/rakazo`]);
       expect(options.Env).toContainEqual(
-        expect.stringMatching(/^RAKAZO_COMPUTER_CONTROL_TOKEN=.+/),
+        expect.stringMatching(/^JEENORA_COMPUTER_CONTROL_TOKEN=.+/),
       );
     }
   });
@@ -432,8 +432,8 @@ describe("provisioning network rollback", () => {
       headers: {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
         "content-type": "application/json",
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
       },
       body: JSON.stringify({ botId: "bot", spaceId: "space", homePath }),
     });
@@ -698,8 +698,8 @@ describe("restricted egress rekeying", () => {
       headers: {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
         "content-type": "application/json",
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
       },
       body: JSON.stringify({ botId: "bot", spaceId: "space", homePath }),
     });
@@ -938,8 +938,8 @@ describe("space computer limit enforcement", () => {
       headers: {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
         "content-type": "application/json",
-        "x-rakazo-bot-id": botId,
-        "x-rakazo-space-id": spaceId,
+        "x-jeenora-bot-id": botId,
+        "x-jeenora-space-id": spaceId,
       },
       body: JSON.stringify({ botId, spaceId, homePath }),
     });
@@ -1266,9 +1266,9 @@ describe("screen release status", () => {
   const headers = {
     authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
     "content-type": "application/json",
-    "x-rakazo-bot-id": "bot",
-    "x-rakazo-space-id": "space",
-    "x-rakazo-screen-id": "writer",
+    "x-jeenora-bot-id": "bot",
+    "x-jeenora-space-id": "space",
+    "x-jeenora-screen-id": "writer",
   };
 
   function managedContainer(exec?: ReturnType<typeof vi.fn>) {
@@ -1309,7 +1309,7 @@ describe("screen release status", () => {
         };
       }),
     );
-    const withLease = (leaseId: string) => ({ ...headers, "x-rakazo-screen-lease-id": leaseId });
+    const withLease = (leaseId: string) => ({ ...headers, "x-jeenora-screen-lease-id": leaseId });
     return {
       commands,
       container,
@@ -1323,7 +1323,7 @@ describe("screen release status", () => {
       cancel: (leaseId: string) =>
         app.request(`/computers/${id}/screen`, {
           method: "DELETE",
-          headers: { ...withLease(leaseId), "x-rakazo-cancel-run-work": "1" },
+          headers: { ...withLease(leaseId), "x-jeenora-cancel-run-work": "1" },
         }),
     };
   }
@@ -1357,7 +1357,7 @@ describe("screen release status", () => {
     mocks.docker.getContainer.mockReturnValue(container);
     const response = await supervisorApp.request("/computers/identity-screen/screen", {
       method: "DELETE",
-      headers: { ...headers, "x-rakazo-preserve-screen": "1" },
+      headers: { ...headers, "x-jeenora-preserve-screen": "1" },
     });
     expect(response.status).toBe(403);
     await expect(response.json()).resolves.toEqual({ error: "invalid computer identity" });
@@ -1373,7 +1373,7 @@ describe("screen release status", () => {
       const open = (lease: string) =>
         supervisorApp.request("/computers/persistent/screen-mode", {
           method: "POST",
-          headers: { ...headers, "x-rakazo-screen-lease-id": lease },
+          headers: { ...headers, "x-jeenora-screen-lease-id": lease },
           body: JSON.stringify({ interactive: false, revokeControl: false }),
         });
       const first = await open(leaseId);
@@ -1383,7 +1383,7 @@ describe("screen release status", () => {
 
       const released = await supervisorApp.request("/computers/persistent/screen", {
         method: "DELETE",
-        headers: { ...headers, "x-rakazo-screen-lease-id": leaseId },
+        headers: { ...headers, "x-jeenora-screen-lease-id": leaseId },
       });
       expect(released.status).toBe(200);
       const releaseCommand = container.exec.mock.calls
@@ -1500,8 +1500,8 @@ describe("screen release status", () => {
       method: "DELETE",
       headers: {
         ...headers,
-        "x-rakazo-screen-lease-id": "run-1:1",
-        "x-rakazo-cancel-run-work": "1",
+        "x-jeenora-screen-lease-id": "run-1:1",
+        "x-jeenora-cancel-run-work": "1",
       },
     });
     expect(released.status).toBe(500);
@@ -1586,8 +1586,8 @@ describe("screen release status", () => {
       method: "DELETE",
       headers: {
         ...headers,
-        "x-rakazo-screen-lease-id": "run-1:1",
-        "x-rakazo-preserve-screen": "1",
+        "x-jeenora-screen-lease-id": "run-1:1",
+        "x-jeenora-preserve-screen": "1",
       },
     });
     expect(released.status).toBe(200);
@@ -1619,7 +1619,7 @@ describe("screen release status", () => {
     failStart = true;
     const released = await supervisorApp.request("/computers/exec-start-404/screen", {
       method: "DELETE",
-      headers: { ...headers, "x-rakazo-screen-lease-id": "run-1:1" },
+      headers: { ...headers, "x-jeenora-screen-lease-id": "run-1:1" },
     });
     expect(released.status).toBe(500);
     await expect(released.json()).resolves.toEqual({ error: "no such exec" });
@@ -1630,9 +1630,9 @@ describe("computer deletion", () => {
   const headers = {
     authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
     "content-type": "application/json",
-    "x-rakazo-bot-id": "bot",
-    "x-rakazo-space-id": "space",
-    "x-rakazo-screen-id": "writer",
+    "x-jeenora-bot-id": "bot",
+    "x-jeenora-space-id": "space",
+    "x-jeenora-screen-id": "writer",
   };
   const dockerError = (statusCode: number) =>
     Object.assign(new Error(`docker ${statusCode}`), { statusCode });
@@ -1762,9 +1762,9 @@ describe("screen registry across run boundaries", () => {
         headers: {
           authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
           "content-type": "application/json",
-          "x-rakazo-bot-id": "bot",
-          "x-rakazo-space-id": "space",
-          "x-rakazo-screen-id": "writer",
+          "x-jeenora-bot-id": "bot",
+          "x-jeenora-space-id": "space",
+          "x-jeenora-screen-id": "writer",
         },
         body: JSON.stringify({ interactive: false, revokeControl: false }),
       });
@@ -1844,9 +1844,9 @@ describe("screen registry across run boundaries", () => {
           headers: {
             authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
             "content-type": "application/json",
-            "x-rakazo-bot-id": "bot",
-            "x-rakazo-space-id": "space",
-            "x-rakazo-screen-id": "writer",
+            "x-jeenora-bot-id": "bot",
+            "x-jeenora-space-id": "space",
+            "x-jeenora-screen-id": "writer",
           },
           body: JSON.stringify({ interactive: false, revokeControl: false }),
         });
@@ -1919,8 +1919,8 @@ describe("screen registry across run boundaries", () => {
     const headers = {
       authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
       "content-type": "application/json",
-      "x-rakazo-bot-id": "bot",
-      "x-rakazo-space-id": "space",
+      "x-jeenora-bot-id": "bot",
+      "x-jeenora-space-id": "space",
     };
     const view = () =>
       supervisorApp.request("/computers/existing-screen/screen-mode", {
@@ -2006,14 +2006,14 @@ describe("screen registry across run boundaries", () => {
       const headers = {
         authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
         "content-type": "application/json",
-        "x-rakazo-bot-id": "bot",
-        "x-rakazo-space-id": "space",
-        "x-rakazo-screen-id": "writer",
+        "x-jeenora-bot-id": "bot",
+        "x-jeenora-space-id": "space",
+        "x-jeenora-screen-id": "writer",
       };
       const view = (leaseId = "run-2:2") =>
         supervisorApp.request("/computers/restarted/screen-mode", {
           method: "POST",
-          headers: { ...headers, "x-rakazo-screen-lease-id": leaseId },
+          headers: { ...headers, "x-jeenora-screen-lease-id": leaseId },
           body: JSON.stringify({ interactive: false, revokeControl: false }),
         });
       const resets = () =>
@@ -2030,7 +2030,7 @@ describe("screen registry across run boundaries", () => {
           ? view()
           : supervisorApp.request("/computers/restarted/screen", {
               method: "DELETE",
-              headers: { ...headers, "x-rakazo-screen-lease-id": "run-1:1" },
+              headers: { ...headers, "x-jeenora-screen-lease-id": "run-1:1" },
             });
       await queuedInspection.promise;
       startedAt = "boot-2";
@@ -2083,9 +2083,9 @@ describe("screen registry across run boundaries", () => {
     const headers = {
       authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
       "content-type": "application/json",
-      "x-rakazo-bot-id": "bot",
-      "x-rakazo-space-id": "space",
-      "x-rakazo-screen-id": "writer",
+      "x-jeenora-bot-id": "bot",
+      "x-jeenora-space-id": "space",
+      "x-jeenora-screen-id": "writer",
     };
     const view = () =>
       supervisorApp.request("/computers/registry/screen-mode", {
@@ -2101,7 +2101,7 @@ describe("screen registry across run boundaries", () => {
     expect(resets()).toBe(1);
     const released = await supervisorApp.request("/computers/registry/screen", {
       method: "DELETE",
-      headers: { ...headers, "x-rakazo-screen-lease-id": "run-1:1" },
+      headers: { ...headers, "x-jeenora-screen-lease-id": "run-1:1" },
     });
     expect(released.status).toBe(200);
     expect((await view()).status).toBe(200);
@@ -2137,10 +2137,10 @@ describe("screen registry across run boundaries", () => {
     const headersFor = (screenId: string, leaseId: string) => ({
       authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
       "content-type": "application/json",
-      "x-rakazo-bot-id": "bot",
-      "x-rakazo-space-id": "space",
-      "x-rakazo-screen-id": screenId,
-      "x-rakazo-screen-lease-id": leaseId,
+      "x-jeenora-bot-id": "bot",
+      "x-jeenora-space-id": "space",
+      "x-jeenora-screen-id": screenId,
+      "x-jeenora-screen-lease-id": leaseId,
     });
     const view = (screenId: string, leaseId: string) =>
       supervisorApp.request("/computers/registry/screen-mode", {
@@ -2161,7 +2161,7 @@ describe("screen registry across run boundaries", () => {
       method: "DELETE",
       headers: {
         ...headersFor("writer", "run-1:1"),
-        "x-rakazo-preserve-screen": "1",
+        "x-jeenora-preserve-screen": "1",
       },
     });
     expect(released.status).toBe(200);
@@ -2179,7 +2179,7 @@ describe("screen registry across run boundaries", () => {
       method: "DELETE",
       headers: {
         ...headersFor("writer", "run-1:1"),
-        "x-rakazo-preserve-screen": "1",
+        "x-jeenora-preserve-screen": "1",
       },
     });
     expect(staleRelease.status).toBe(200);
@@ -2189,8 +2189,8 @@ describe("screen registry across run boundaries", () => {
       method: "DELETE",
       headers: {
         ...headersFor("writer", "run-2:2"),
-        "x-rakazo-preserve-screen": "1",
-        "x-rakazo-cancel-run-work": "1",
+        "x-jeenora-preserve-screen": "1",
+        "x-jeenora-cancel-run-work": "1",
       },
     });
     expect(cancelled.status).toBe(200);
@@ -2234,10 +2234,10 @@ describe("screen registry across run boundaries", () => {
     const headersFor = (screenId: string, leaseId: string) => ({
       authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
       "content-type": "application/json",
-      "x-rakazo-bot-id": "bot",
-      "x-rakazo-space-id": "space",
-      "x-rakazo-screen-id": screenId,
-      "x-rakazo-screen-lease-id": leaseId,
+      "x-jeenora-bot-id": "bot",
+      "x-jeenora-space-id": "space",
+      "x-jeenora-screen-id": screenId,
+      "x-jeenora-screen-lease-id": leaseId,
     });
     const view = (screenId: string, leaseId: string) =>
       supervisorApp.request("/computers/registry/screen-mode", {
@@ -2254,7 +2254,7 @@ describe("screen registry across run boundaries", () => {
       method: "DELETE",
       headers: {
         ...headersFor("writer", "run-1:1"),
-        "x-rakazo-preserve-screen": "1",
+        "x-jeenora-preserve-screen": "1",
       },
     });
     expect(release.status).toBe(200);
@@ -2276,8 +2276,8 @@ describe("computer network reclaim", () => {
   const homePath = () => path.join(process.env.DATA_DIR!, "homes", "bot");
   const headers = {
     authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
-    "x-rakazo-bot-id": "bot",
-    "x-rakazo-space-id": "space",
+    "x-jeenora-bot-id": "bot",
+    "x-jeenora-space-id": "space",
   };
 
   function botNetwork(attached: string[] = []) {

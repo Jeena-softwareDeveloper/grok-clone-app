@@ -27,6 +27,7 @@ const OPTIONAL_BILLING_METHODS = new Set<keyof BillingProvider>([
   "endTrial",
   "changeByokPlan",
   "endByokPlans",
+  "resumeByokPlans",
   "grantBalanceCredit",
   "firstPaymentAt",
 ]);

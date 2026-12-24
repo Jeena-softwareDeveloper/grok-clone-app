@@ -87,7 +87,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async () => ({
     apiBase: "https://rakazo.example",
     sessionGeneration: 0,
-    headers: { "x-rakazo-space-id": "space-1" },
+    headers: { "x-jeenora-space-id": "space-1" },
   }),
   rpc: vi.fn(async (proc: string, input: { visibility?: "private" | "link"; link?: true }) => {
     if (proc === "pages/get") {

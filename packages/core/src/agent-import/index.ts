@@ -9,7 +9,7 @@ import {
   AGENT_IMPORT_MAX_FILES,
   AGENT_IMPORT_MAX_TOTAL_LENGTH,
   GROK_BOT_EXPORT_PATH,
-  RAKAZO_BOT_EXPORT_PATH,
+  JEENORA_BOT_EXPORT_PATH,
 } from "@rakazo/contracts";
 import { AgentImportArchiveError } from "./archive.js";
 import {
@@ -96,7 +96,7 @@ export {
 export { bundledSkillNames } from "./hermes.js";
 export type { RakazoBotArchiveEntry } from "./rakazo-bot.js";
 export {
-  RAKAZO_BOTS_EXPORT_MAX,
+  JEENORA_BOTS_EXPORT_MAX,
   rakazoBotExportPaths,
   rakazoRoutineName,
   rakazoRoutineSchedulable,
@@ -377,7 +377,7 @@ export function parseAgentImport(
       return { error: AGENT_IMPORT_NOT_FOUND };
     return plan("grok_bot", parsed);
   }
-  if (only?.path === RAKAZO_BOT_EXPORT_PATH) {
+  if (only?.path === JEENORA_BOT_EXPORT_PATH) {
     const exported = readRakazoBotImportJson(only.content);
     return exported ? plan("rakazo", parseRakazoBot(exported)) : { error: AGENT_IMPORT_NOT_FOUND };
   }

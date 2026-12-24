@@ -48,7 +48,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async (spaceId?: string) => ({
     apiBase: "https://app.example.test",
     sessionGeneration: 1,
-    headers: { "x-rakazo-space-id": spaceId ?? state.space },
+    headers: { "x-jeenora-space-id": spaceId ?? state.space },
   }),
   rpc: (proc: string, ...args: unknown[]) =>
     proc === "marketplace/catalog" ? state.marketplace() : state.rpc(proc, ...args),

@@ -7,10 +7,10 @@ beforeEach(() => {
   vi.stubEnv("CONFIGURATION", undefined);
   vi.stubEnv("PLATFORM_NAME", undefined);
   vi.stubEnv("EXPO_PUBLIC_API_URL", "https://app.example.com");
-  vi.stubEnv("RAKAZO_IOS_BUNDLE_ID", undefined);
-  vi.stubEnv("RAKAZO_APPLE_TEAM_ID", undefined);
-  vi.stubEnv("RAKAZO_EXPO_PROJECT_ID", undefined);
-  vi.stubEnv("RAKAZO_EXPO_OWNER", undefined);
+  vi.stubEnv("JEENORA_IOS_BUNDLE_ID", undefined);
+  vi.stubEnv("JEENORA_APPLE_TEAM_ID", undefined);
+  vi.stubEnv("JEENORA_EXPO_PROJECT_ID", undefined);
+  vi.stubEnv("JEENORA_EXPO_OWNER", undefined);
 });
 
 afterEach(() => {
@@ -86,7 +86,7 @@ describe("mobile app config", () => {
 
   it("asks a development build to fetch the association itself in developer mode", () => {
     vi.stubEnv("EAS_BUILD_PROFILE", "development");
-    vi.stubEnv("RAKAZO_PASSKEY_DEVELOPER_MODE", "1");
+    vi.stubEnv("JEENORA_PASSKEY_DEVELOPER_MODE", "1");
 
     expect(appConfig(context(config))).toEqual({
       ...config,
@@ -110,8 +110,8 @@ describe("mobile app config", () => {
   });
 
   it("moves iOS bundle ID, team ID, share app group, and EAS extensions, and detaches upstream Expo defaults when no project ID is given", () => {
-    vi.stubEnv("RAKAZO_IOS_BUNDLE_ID", "com.example.rakazo");
-    vi.stubEnv("RAKAZO_APPLE_TEAM_ID", "TEAM123456");
+    vi.stubEnv("JEENORA_IOS_BUNDLE_ID", "com.example.rakazo");
+    vi.stubEnv("JEENORA_APPLE_TEAM_ID", "TEAM123456");
     const upstream: ExpoConfig = {
       ...config,
       owner: "upstream",
@@ -221,8 +221,8 @@ describe("mobile app config", () => {
   });
 
   it("points push tokens and OTA updates at a self-built app's own Expo project", () => {
-    vi.stubEnv("RAKAZO_EXPO_PROJECT_ID", "own-project");
-    vi.stubEnv("RAKAZO_EXPO_OWNER", "own-owner");
+    vi.stubEnv("JEENORA_EXPO_PROJECT_ID", "own-project");
+    vi.stubEnv("JEENORA_EXPO_OWNER", "own-owner");
     const upstream: ExpoConfig = {
       ...config,
       owner: "upstream",
@@ -242,8 +242,8 @@ describe("mobile app config", () => {
     });
   });
 
-  it("drops upstream owner when RAKAZO_EXPO_PROJECT_ID is set without RAKAZO_EXPO_OWNER", () => {
-    vi.stubEnv("RAKAZO_EXPO_PROJECT_ID", "own-project");
+  it("drops upstream owner when JEENORA_EXPO_PROJECT_ID is set without JEENORA_EXPO_OWNER", () => {
+    vi.stubEnv("JEENORA_EXPO_PROJECT_ID", "own-project");
     const upstream: ExpoConfig = {
       ...config,
       owner: "upstream",
@@ -267,8 +267,8 @@ describe("mobile app config", () => {
   });
 
   it("combines self-signed iOS bundle and Expo project overrides without clobbering EAS config", () => {
-    vi.stubEnv("RAKAZO_IOS_BUNDLE_ID", "com.example.rakazo");
-    vi.stubEnv("RAKAZO_EXPO_PROJECT_ID", "own-project");
+    vi.stubEnv("JEENORA_IOS_BUNDLE_ID", "com.example.rakazo");
+    vi.stubEnv("JEENORA_EXPO_PROJECT_ID", "own-project");
     const upstream: ExpoConfig = {
       ...config,
       owner: "upstream",
@@ -328,21 +328,21 @@ describe("mobile app config", () => {
   });
 
   it("rejects malformed bundle IDs, team IDs, and Expo project IDs", () => {
-    vi.stubEnv("RAKAZO_IOS_BUNDLE_ID", "not a bundle id");
+    vi.stubEnv("JEENORA_IOS_BUNDLE_ID", "not a bundle id");
     expect(() => appConfig(context(config))).toThrow(
-      "RAKAZO_IOS_BUNDLE_ID must be a reverse-DNS bundle identifier.",
+      "JEENORA_IOS_BUNDLE_ID must be a reverse-DNS bundle identifier.",
     );
 
-    vi.stubEnv("RAKAZO_IOS_BUNDLE_ID", undefined);
-    vi.stubEnv("RAKAZO_APPLE_TEAM_ID", "Team (ABC123)");
+    vi.stubEnv("JEENORA_IOS_BUNDLE_ID", undefined);
+    vi.stubEnv("JEENORA_APPLE_TEAM_ID", "Team (ABC123)");
     expect(() => appConfig(context(config))).toThrow(
-      "RAKAZO_APPLE_TEAM_ID must be a 10-character Apple Developer Team ID.",
+      "JEENORA_APPLE_TEAM_ID must be a 10-character Apple Developer Team ID.",
     );
 
-    vi.stubEnv("RAKAZO_APPLE_TEAM_ID", undefined);
-    vi.stubEnv("RAKAZO_EXPO_PROJECT_ID", "https://u.expo.dev/abc");
+    vi.stubEnv("JEENORA_APPLE_TEAM_ID", undefined);
+    vi.stubEnv("JEENORA_EXPO_PROJECT_ID", "https://u.expo.dev/abc");
     expect(() => appConfig(context(config))).toThrow(
-      "RAKAZO_EXPO_PROJECT_ID must be an Expo project ID.",
+      "JEENORA_EXPO_PROJECT_ID must be an Expo project ID.",
     );
   });
 

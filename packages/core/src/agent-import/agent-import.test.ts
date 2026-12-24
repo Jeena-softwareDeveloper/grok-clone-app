@@ -2,8 +2,8 @@ import type { AgentImportFile } from "@rakazo/contracts";
 import {
   AGENT_IMPORT_MAX_FILES,
   BOT_INSTRUCTIONS_MAX_LENGTH,
-  RAKAZO_BOT_EXPORT_PATH,
-  RAKAZO_EXPORT_MAX_BYTES,
+  JEENORA_BOT_EXPORT_PATH,
+  JEENORA_EXPORT_MAX_BYTES,
   ROUTINE_NAME_MAX_LENGTH,
 } from "@rakazo/contracts";
 import { expectLinearTime } from "@rakazo/contracts/test-timing";
@@ -25,7 +25,7 @@ import {
   mcpServerImportable,
   parseAgentImport,
   parseDotEnv,
-  RAKAZO_BOTS_EXPORT_MAX,
+  JEENORA_BOTS_EXPORT_MAX,
   rakazoBotExportPaths,
   rakazoRoutineName,
   readAgentImportConfig,
@@ -1309,7 +1309,7 @@ describe("a Jeenora Desk bot's export", () => {
   it("refuses a .zip with more exports than one export holds, before reading any", async () => {
     const json = strToU8(JSON.stringify(exported));
     const files = Object.fromEntries(
-      Array.from({ length: RAKAZO_BOTS_EXPORT_MAX + 1 }, (_, i) => [`bot-${i}-export.json`, json]),
+      Array.from({ length: JEENORA_BOTS_EXPORT_MAX + 1 }, (_, i) => [`bot-${i}-export.json`, json]),
     );
     const shared = budget();
     await expect(readRakazoBotArchive(zipSync(files), shared)).rejects.toMatchObject({
@@ -1321,7 +1321,7 @@ describe("a Jeenora Desk bot's export", () => {
 
   it("does not count other JSON against how many exports one .zip may hold", async () => {
     const files: Record<string, Uint8Array> = Object.fromEntries(
-      Array.from({ length: RAKAZO_BOTS_EXPORT_MAX + 1 }, (_, i) => [
+      Array.from({ length: JEENORA_BOTS_EXPORT_MAX + 1 }, (_, i) => [
         `notes/${i}.json`,
         strToU8("{}"),
       ]),
@@ -1345,7 +1345,7 @@ describe("a Jeenora Desk bot's export", () => {
   it("refuses an export too large to read without spending what its neighbours need", async () => {
     const json = JSON.stringify(exported);
     const zipped = zipSync({
-      "bramble-export.json": strToU8("x".repeat(RAKAZO_EXPORT_MAX_BYTES + 1)),
+      "bramble-export.json": strToU8("x".repeat(JEENORA_EXPORT_MAX_BYTES + 1)),
       "juniper-export.json": strToU8(json),
     });
     const shared = { bytes: json.length };
@@ -1514,7 +1514,7 @@ describe("a Jeenora Desk bot's export", () => {
   it("imports the instructions verbatim and hands schedules a save refuses to the chat", () => {
     const parsed = plan([
       {
-        path: RAKAZO_BOT_EXPORT_PATH,
+        path: JEENORA_BOT_EXPORT_PATH,
         content: JSON.stringify(readRakazoBotExport(JSON.stringify(exported))),
       },
     ]);
@@ -1536,7 +1536,7 @@ describe("a Jeenora Desk bot's export", () => {
     const memory = [{ path: "Plans.MD", content: "Sow in March.\n" }];
     const parsed = plan([
       {
-        path: RAKAZO_BOT_EXPORT_PATH,
+        path: JEENORA_BOT_EXPORT_PATH,
         content: JSON.stringify(readRakazoBotExport(JSON.stringify({ ...exported, memory }))),
       },
     ]);
@@ -1547,7 +1547,7 @@ describe("a Jeenora Desk bot's export", () => {
     const memory = [{ path: "notes.md", content: " \n" }];
     const parsed = plan([
       {
-        path: RAKAZO_BOT_EXPORT_PATH,
+        path: JEENORA_BOT_EXPORT_PATH,
         content: JSON.stringify(readRakazoBotExport(JSON.stringify({ ...exported, memory }))),
       },
     ]);
@@ -1561,7 +1561,7 @@ describe("a Jeenora Desk bot's export", () => {
     ];
     const parsed = plan([
       {
-        path: RAKAZO_BOT_EXPORT_PATH,
+        path: JEENORA_BOT_EXPORT_PATH,
         content: JSON.stringify(readRakazoBotExport(JSON.stringify({ ...exported, memory }))),
       },
     ]);
@@ -1577,7 +1577,7 @@ describe("a Jeenora Desk bot's export", () => {
     ];
     const parsed = plan([
       {
-        path: RAKAZO_BOT_EXPORT_PATH,
+        path: JEENORA_BOT_EXPORT_PATH,
         content: JSON.stringify(readRakazoBotExport(JSON.stringify({ ...exported, routines }))),
       },
     ]);

@@ -4,7 +4,7 @@ name: Settings
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
+      JEENORA_ACTIVE_EMAIL: ${JEENORA_SCREENSHOT_EMAIL}
 - openLink: "rakazo:///account"
 - extendedWaitUntil:
     visible: "General"
@@ -145,21 +145,21 @@ name: Settings
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 10b-labs
-- openLink: "rakazo:///routine?botId=${RAKAZO_SCREENSHOT_BOT_ID}&botName=Researcher&routineId=${RAKAZO_SCREENSHOT_ROUTINE_ID}"
+- openLink: "rakazo:///routine?botId=${JEENORA_SCREENSHOT_BOT_ID}&botName=Researcher&routineId=${JEENORA_SCREENSHOT_ROUTINE_ID}"
 - extendedWaitUntil:
     visible: ".*Weekly fixture review.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 11-routine
-- openLink: "rakazo:///routine-runs?routineId=${RAKAZO_SCREENSHOT_ROUTINE_ID}&botName=Researcher"
+- openLink: "rakazo:///routine-runs?routineId=${JEENORA_SCREENSHOT_ROUTINE_ID}&botName=Researcher"
 - extendedWaitUntil:
     visible: ".*Run history.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 11b-routine-runs
-- openLink: "rakazo:///bot-settings?botId=${RAKAZO_SCREENSHOT_BOT_ID}"
+- openLink: "rakazo:///bot-settings?botId=${JEENORA_SCREENSHOT_BOT_ID}"
 - scrollUntilVisible:
     element: "Advanced"
     direction: DOWN
@@ -168,7 +168,7 @@ name: Settings
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 12-bot-settings
-- openLink: "rakazo:///bot-profile?botId=${RAKAZO_SCREENSHOT_BOT_ID}&name=Researcher"
+- openLink: "rakazo:///bot-profile?botId=${JEENORA_SCREENSHOT_BOT_ID}&name=Researcher"
 - extendedWaitUntil:
     visible: ".*Routines.*"
     timeout: 15000
@@ -190,14 +190,14 @@ name: Settings
     timeout: 3000
 - takeScreenshot: 14-bot-delete-warning
 - tapOn: "Cancel"
-- openLink: "rakazo:///group-settings?groupId=${RAKAZO_SCREENSHOT_GROUP_ID}"
+- openLink: "rakazo:///group-settings?groupId=${JEENORA_SCREENSHOT_GROUP_ID}"
 - extendedWaitUntil:
     visible: ".*Delete group.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 15-group-settings
-- openLink: "rakazo:///computer?botId=${RAKAZO_SCREENSHOT_BOT_ID}&name=Researcher"
+- openLink: "rakazo:///computer?botId=${JEENORA_SCREENSHOT_BOT_ID}&name=Researcher"
 - extendedWaitUntil:
     visible: ".*Take control.*|.*Open computer.*"
     timeout: 20000

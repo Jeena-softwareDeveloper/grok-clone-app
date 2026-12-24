@@ -47,12 +47,12 @@ Treat any other error as temporary and retry.
 Cloudflare receives mail for every name only on a domain's apex, such as `example-bots.com`, not
 on a subdomain, so set `INBOUND_EMAIL_DOMAIN=example-bots.com` too. Add the domain to Cloudflare,
 turn on **Email Routing**, then deploy this Worker
-with `RAKAZO_URL` set to your public URL and `INBOUND_EMAIL_SECRET` stored as a secret:
+with `JEENORA_URL` set to your public URL and `INBOUND_EMAIL_SECRET` stored as a secret:
 
 ```js
 export default {
   async email(message, env) {
-    const url = new URL("/api/v1/email/inbound", env.RAKAZO_URL);
+    const url = new URL("/api/v1/email/inbound", env.JEENORA_URL);
     url.searchParams.set("to", message.to);
     const response = await fetch(url, {
       method: "POST",

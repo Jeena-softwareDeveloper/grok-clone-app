@@ -11,8 +11,8 @@ import type {
 import {
   AGENT_IMPORT_MAX_FILE_LENGTH,
   isValidTimeZone,
+  JEENORA_BOT_EXPORT_PATH,
   McpServerConfigInput as McpServerConfigSchema,
-  RAKAZO_BOT_EXPORT_PATH,
 } from "@rakazo/contracts";
 import type { GrokBot, RoutineTriggersAvailable } from "@rakazo/core";
 import {
@@ -201,7 +201,7 @@ export function readBotExportImportSettings(
   file: AgentImportFile,
   triggers: RoutineTriggersAvailable,
 ): (AgentImportSettings & { keyValues: Map<string, string> }) | null {
-  if (file.path === RAKAZO_BOT_EXPORT_PATH) {
+  if (file.path === JEENORA_BOT_EXPORT_PATH) {
     const exported = readRakazoBotImportJson(file.content);
     return exported ? readRakazoBotImportSettings(exported) : null;
   }

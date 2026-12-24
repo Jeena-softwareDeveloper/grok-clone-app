@@ -25,8 +25,8 @@ export const OFFICIAL_SERVER_IMAGE = `ghcr.io/${PUBLISHED_IMAGE_REPO}/app`;
  */
 export const LOCAL_IMAGE_TAG = "local";
 export const DEFAULT_IMAGE_TAG = LOCAL_IMAGE_TAG;
-export const IMAGE_TAG_ENV = "RAKAZO_IMAGE_TAG";
-export const PREVIOUS_IMAGE_TAG_ENV = "RAKAZO_IMAGE_TAG_PREVIOUS";
+export const IMAGE_TAG_ENV = "JEENORA_IMAGE_TAG";
+export const PREVIOUS_IMAGE_TAG_ENV = "JEENORA_IMAGE_TAG_PREVIOUS";
 
 /**
  * The `name:` pinned in `infra/compose/docker-compose.prod.yml`. Used when Compose has not
@@ -34,7 +34,7 @@ export const PREVIOUS_IMAGE_TAG_ENV = "RAKAZO_IMAGE_TAG_PREVIOUS";
  */
 export const DEFAULT_COMPOSE_PROJECT_NAME = "rakazo-prod";
 export const COMPOSE_PROJECT_NAME_ENV = "COMPOSE_PROJECT_NAME";
-export const COMPOSE_PROJECT_NAME_OVERRIDE_ENV = "RAKAZO_COMPOSE_PROJECT_NAME";
+export const COMPOSE_PROJECT_NAME_OVERRIDE_ENV = "JEENORA_COMPOSE_PROJECT_NAME";
 
 /**
  * The services a recreate replaces. `updater` is deliberately absent: it is the process running
@@ -548,27 +548,42 @@ export function rollbackTarget(input: {
  * interpolation input, and it is the last place a repository URL or ref could leak into a build
  * argument or a service definition.
  */
+// Whole assignments, so quoted multiline values cannot expose apparent keys.
+const ENV_ASSIGNMENT =
+  /^(\uFEFF?)[^\S\r\n]*(?:export[^\S\r\n]+)?([\w.-]+)[^\S\r\n]*(?:=[^\S\r\n]*|:[^\S\r\n]+)(?:'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|`(?:\\[\s\S]|[^`\\])*`|[^\r\n]*)[^\r\n]*/gm;
+
+/**
+ * compat-shim(after v1.0.0): settings used to be named `RAKAZO_*`. Renames each old key to its
+ * `JEENORA_*` name so Docker Compose passes it on; an old key whose new name is also set stays
+ * as it is and is ignored.
+ */
+export function renameLegacyEnvKeys(contents: string): string {
+  const defined = new Set<string>();
+  for (const match of contents.matchAll(ENV_ASSIGNMENT)) defined.add(match[2] as string);
+  return contents.replace(ENV_ASSIGNMENT, (line, _bom: string, key: string) => {
+    if (!key.startsWith("RAKAZO_") || defined.has(`JEENORA_${key.slice(7)}`)) return line;
+    return line.replace(key, `JEENORA_${key.slice(7)}`);
+  });
+}
+
 export function upsertEnvAssignments(
-  contents: string,
+  original: string,
   assignments: Readonly<Record<string, string>>,
 ): string {
   for (const [key, value] of Object.entries(assignments)) {
     if (!ENV_KEY.test(key)) throw new Error(`Refusing to write the env key ${key}.`);
     if (!ENV_VALUE.test(value)) throw new Error(`Refusing to write the value of ${key}.`);
   }
+  const contents = renameLegacyEnvKeys(original);
   const newline = contents.includes("\r\n") ? "\r\n" : "\n";
   const pending = new Map(Object.entries(assignments));
-  // Match whole assignments so quoted multiline values cannot expose apparent managed keys.
   const next = contents
-    .replace(
-      /^(\uFEFF?)[^\S\r\n]*(?:export[^\S\r\n]+)?([\w.-]+)[^\S\r\n]*(?:=[^\S\r\n]*|:[^\S\r\n]+)(?:'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|`(?:\\[\s\S]|[^`\\])*`|[^\r\n]*)[^\r\n]*/gm,
-      (line, bom: string, key: string) => {
-        if (!Object.hasOwn(assignments, key)) return line;
-        const value = assignments[key] as string;
-        pending.delete(key);
-        return `${bom}${key}=${value}`;
-      },
-    )
+    .replace(ENV_ASSIGNMENT, (line, bom: string, key: string) => {
+      if (!Object.hasOwn(assignments, key)) return line;
+      const value = assignments[key] as string;
+      pending.delete(key);
+      return `${bom}${key}=${value}`;
+    })
     .split(/\r?\n/);
   if (pending.size > 0) {
     while (next.length > 0 && next[next.length - 1] === "") next.pop();

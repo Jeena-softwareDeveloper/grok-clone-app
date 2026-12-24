@@ -17,7 +17,7 @@ SIGNUP_ALLOWLIST=you@example.com,@company.com
 
 第一个注册的账号没有任何特殊权限。管理员分两种，都不能修改服务器配置：
 
-- **服务器管理员**是 `RAKAZO_ADMIN_EMAILS` 中用逗号分隔列出的账号，邮箱验证后才生效。他们审核插件提交、添加 stdio MCP 服务器（见[工具与集成](./self-host-integrations.md)）、为所有人选择模型（见[模型](./self-host-models.md#所有人的默认模型)），并在出售模型额度的部署上通过 `/admin/access` 发放免费额度。除此之外没有其他权限。
+- **服务器管理员**是 `JEENORA_ADMIN_EMAILS` 中用逗号分隔列出的账号，邮箱验证后才生效。他们审核插件提交、添加 stdio MCP 服务器（见[工具与集成](./self-host-integrations.md)）、为所有人选择模型（见[模型](./self-host-models.md#所有人的默认模型)），并在出售模型额度的部署上通过 `/admin/access` 发放免费额度。除此之外没有其他权限。
 - **组织管理员**管理自己组织的成员（见[设置团队](#设置团队)）。他们对服务器和其他组织没有任何权限。
 
 免费额度指定一个邮箱，最多提供 $1,000 模型额度、最多 12 个月的自带密钥免费使用，或两者兼有。拥有该已验证邮箱对应组织的用户，无论在发放前后注册，都会在下次打开应用时收到额度。额度在领取前可以撤销。
@@ -237,7 +237,7 @@ docker compose --env-file .env -f docker-compose.images.yml exec api \
 
 当 `WEB_ORIGIN` 是 HTTPS 域名（或开发环境的 `localhost`）时，通行密钥自动开启；依赖方是该 origin 的主机，因此 `WEB_ORIGIN` 必须保持同一域名，已有通行密钥才能继续使用。SSO-only 部署关闭密码登录时，通行密钥也关闭。网页上，拥有平台认证器的浏览器会提示使用。macOS 桌面应用使用系统通行密钥面板，它只服务发布版本关联的域名（`desk.jeenora.com`），因此对其他服务器会隐藏通行密钥。
 
-原生应用只有在域名为它背书且应用为该域名构建时，才能使用该域名的通行密钥。iOS 应用的关联域名来自构建时的 `EXPO_PUBLIC_API_URL`。macOS 桌面构建来自 `RAKAZO_PASSKEY_RP_ID`（默认 `desk.jeenora.com`）：`pnpm build` 和 `apps/desktop/scripts/passkey-entitlements.ts` 都要设置为同一域名，然后用该脚本输出作为 electron-builder 的 `-c.mac.entitlements`，并用带 Associated Domains 能力的 App ID profile 作为 `-c.mac.provisioningProfile`，与发布流程相同。缺少任一项，macOS 都会忽略关联，应用会隐藏通行密钥。当 Apple CDN 无法访问服务器（私网或 Tailscale 等 VPN）时，任一构建还要设置 `RAKAZO_PASSKEY_DEVELOPER_MODE=1`：开发签名应用会自行获取关联文件，前提是开启关联域名开发者模式（iOS 在 Settings > Developer，macOS 运行 `sudo swcutil developer-mode -e true`，且应用必须位于 `/Applications`）。要让构建使用这个服务器的通行密钥，请设置：
+原生应用只有在域名为它背书且应用为该域名构建时，才能使用该域名的通行密钥。iOS 应用的关联域名来自构建时的 `EXPO_PUBLIC_API_URL`。macOS 桌面构建来自 `JEENORA_PASSKEY_RP_ID`（默认 `desk.jeenora.com`）：`pnpm build` 和 `apps/desktop/scripts/passkey-entitlements.ts` 都要设置为同一域名，然后用该脚本输出作为 electron-builder 的 `-c.mac.entitlements`，并用带 Associated Domains 能力的 App ID profile 作为 `-c.mac.provisioningProfile`，与发布流程相同。缺少任一项，macOS 都会忽略关联，应用会隐藏通行密钥。当 Apple CDN 无法访问服务器（私网或 Tailscale 等 VPN）时，任一构建还要设置 `JEENORA_PASSKEY_DEVELOPER_MODE=1`：开发签名应用会自行获取关联文件，前提是开启关联域名开发者模式（iOS 在 Settings > Developer，macOS 运行 `sudo swcutil developer-mode -e true`，且应用必须位于 `/Applications`）。要让构建使用这个服务器的通行密钥，请设置：
 
 ```bash
 # iOS 和 macOS 桌面应用（dev.rakazo.desktop）：<Apple Team ID>.<bundle id>，逗号分隔。

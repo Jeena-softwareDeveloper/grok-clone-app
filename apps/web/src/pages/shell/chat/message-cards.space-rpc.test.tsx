@@ -20,7 +20,7 @@ beforeEach(() => {
       const procedure = new URL(request.url).pathname.slice("/rpc/".length);
       sent.push([
         procedure,
-        new Headers(init?.headers ?? request.headers).get("x-rakazo-space-id"),
+        new Headers(init?.headers ?? request.headers).get("x-jeenora-space-id"),
       ]);
       return Response.json({
         json: {

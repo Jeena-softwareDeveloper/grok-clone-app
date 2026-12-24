@@ -75,7 +75,11 @@ import {
 } from "@rakazo/adapters";
 import { createAuth, emailCopyAvailable, isBlockedAuthPath } from "@rakazo/auth";
 import type { ModelCredential } from "@rakazo/contracts";
-import { isLocalhostOrLoopbackIp, SERVER_BUILD_HEADER } from "@rakazo/contracts";
+import {
+  isLocalhostOrLoopbackIp,
+  LEGACY_SERVER_BUILD_HEADER,
+  SERVER_BUILD_HEADER,
+} from "@rakazo/contracts";
 import { encryptionKeyWarning } from "@rakazo/core/node/secrets-guard";
 import type { Pool, PrismaClient } from "@rakazo/db";
 import {
@@ -147,6 +151,7 @@ import {
 import { databaseProbe, healthRoutes } from "./http/health.js";
 import { startHourlySweep } from "./http/hourly-sweep.js";
 import { trackInFlightRequests } from "./http/in-flight-requests.js";
+import { legacyHeaders } from "./http/legacy-headers.js";
 import { mountApiRequestBodyLimits } from "./http/request-body-limit.js";
 import { mountRpcRoute } from "./http/rpc-route.js";
 import { mountScriptAssets } from "./http/script-assets.js";
@@ -766,6 +771,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   app.onError(handleHttpError);
   const inFlight = trackInFlightRequests();
   app.use("*", inFlight.middleware);
+  app.use("*", legacyHeaders());
   app.use("*", requestLogging(logger));
   app.use("*", clientSurfaceLogging());
   app.use("*", clientIpMiddleware(clientIp, env.clientIpHeader));
@@ -778,7 +784,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
         return isTrustedOrigin(origin, env) ? origin : "";
       },
       credentials: true,
-      exposeHeaders: [SERVER_BUILD_HEADER, "x-voice-id"],
+      exposeHeaders: [SERVER_BUILD_HEADER, LEGACY_SERVER_BUILD_HEADER, "x-voice-id"],
     }),
   );
   const { readSession, sendRenewedCookies, requestSession, sessionActor } = requestSessions({

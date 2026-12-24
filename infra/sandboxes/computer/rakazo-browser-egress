@@ -55,7 +55,7 @@ async def serve(config):
                 relay,
                 additional_headers={
                     "Authorization": "Bearer " + config["ticket"],
-                    "X-Rakazo-Egress-Host": host,
+                    "X-Jeenora-Egress-Host": host,
                 },
                 proxy=None,
                 compression=None,

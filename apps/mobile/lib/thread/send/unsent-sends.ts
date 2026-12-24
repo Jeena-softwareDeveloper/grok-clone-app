@@ -121,8 +121,8 @@ configureUnsentSends({
     const context = await captureApiRequestContext();
     if (generation !== currentSessionGeneration()) throw new Error("Session changed");
     const headers = { ...context.headers };
-    if (spaceId) headers["x-rakazo-space-id"] = spaceId;
-    else delete headers["x-rakazo-space-id"];
+    if (spaceId) headers["x-jeenora-space-id"] = spaceId;
+    else delete headers["x-jeenora-space-id"];
     return rpc(
       proc,
       ...([body, { ...options, requestContext: { ...context, headers } }] as RpcArgs<typeof proc>),

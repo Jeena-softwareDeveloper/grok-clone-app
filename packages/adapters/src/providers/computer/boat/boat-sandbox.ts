@@ -356,8 +356,8 @@ export class BoatSandboxProvider extends LinuxDesktopSandbox implements SandboxP
             ttlSeconds: BOAT_TTL_SECONDS,
             noEnv: true,
             env: {
-              RAKAZO_BOT_ID: request.botId,
-              RAKAZO_SANDBOX: "computer",
+              JEENORA_BOT_ID: request.botId,
+              JEENORA_SANDBOX: "computer",
             },
             ...(from ? { from } : {}),
             ...(type ? { type } : {}),
@@ -906,8 +906,8 @@ export class BoatSandboxProvider extends LinuxDesktopSandbox implements SandboxP
             ttlSeconds: request.ttlSeconds,
             noEnv: true,
             env: {
-              RAKAZO_BOT_ID: request.botId,
-              RAKAZO_SANDBOX: "dev",
+              JEENORA_BOT_ID: request.botId,
+              JEENORA_SANDBOX: "dev",
             },
             type,
             ...(request.templateRef ? { from: request.templateRef } : {}),

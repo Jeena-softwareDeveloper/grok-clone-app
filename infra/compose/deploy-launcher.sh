@@ -4,12 +4,14 @@
 # this launcher is installed, and it rarely changes.
 set -Eeuo pipefail
 
-if [[ -z "${RAKAZO_DEPLOY_DIR:-}" && -r /etc/rakazo/deploy.env ]]; then
+if [[ -z "${JEENORA_DEPLOY_DIR:-}" && -r /etc/rakazo/deploy.env ]]; then
   # shellcheck disable=SC1091
   source /etc/rakazo/deploy.env
 fi
-APP_DIR="${RAKAZO_DEPLOY_DIR:-/srv/rakazo}"
-[[ "${APP_DIR}" == /* ]] || { echo "RAKAZO_DEPLOY_DIR must be an absolute path" >&2; exit 1; }
+# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
+APP_DIR="${JEENORA_DEPLOY_DIR:-/srv/rakazo}"
+[[ "${APP_DIR}" == /* ]] || { echo "JEENORA_DEPLOY_DIR must be an absolute path" >&2; exit 1; }
 
 cd "${APP_DIR}"
 git fetch --quiet --prune origin main
@@ -38,4 +40,4 @@ else
   revision="$(git rev-parse origin/main)"
 fi
 script="$(git show "${revision}:infra/compose/deploy-main.sh")"
-RAKAZO_DEPLOY_REVISION="${revision}" exec bash -c "${script}" rakazo-deploy-main "$@"
+JEENORA_DEPLOY_REVISION="${revision}" exec bash -c "${script}" rakazo-deploy-main "$@"

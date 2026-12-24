@@ -143,7 +143,7 @@ describe.skipIf(!databaseUrl)("bot access with an API key, through the composed 
       object: "chat.completion",
       choices: [{ message: { role: "assistant" }, finish_reason: "stop" }],
     });
-    const taskId = completion.headers.get("x-rakazo-task-id")!;
+    const taskId = completion.headers.get("x-jeenora-task-id")!;
     expect(await (await api(`/tasks/${taskId}`)).json()).toMatchObject({ status: "completed" });
   });
 

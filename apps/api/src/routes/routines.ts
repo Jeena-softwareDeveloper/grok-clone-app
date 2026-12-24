@@ -54,8 +54,8 @@ import {
   visibleBotWhere,
   withTransactionRetry,
 } from "@rakazo/db";
-import { assertRoutineModel } from "../bots/model-pins.js";
 import { assertSpaceOrganizationNotSuspended } from "../billing/saas-plans.js";
+import { assertRoutineModel } from "../bots/model-pins.js";
 import {
   lockPageRoutineAction,
   pageRoutineRevision,

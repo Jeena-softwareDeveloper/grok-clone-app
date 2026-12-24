@@ -62,7 +62,7 @@ describe("ExeSandboxProvider", () => {
     const after = fake.runs.filter((run) => run.command[0] === EXEC_WRAPPER);
     expect(after.length).toBeGreaterThan(0);
     expect(fake.runs[0]?.command).toEqual([
-      expect.stringMatching(/^RAKAZO_EXTRA_ENV=/),
+      expect.stringMatching(/^JEENORA_EXTRA_ENV=/),
       "bash",
       "-c",
       BOOT_SCRIPT,
@@ -388,8 +388,8 @@ describe("ExeSandboxProvider", () => {
 
   it("serves screens through the VM's HTTPS proxy with a VM token", async () => {
     const fake = new FakeExe((command) =>
-      command.some((arg) => arg.includes("RAKAZO_DESKTOP="))
-        ? { stdout: "RAKAZO_DESKTOP=0:view-token\n" }
+      command.some((arg) => arg.includes("JEENORA_DESKTOP="))
+        ? { stdout: "JEENORA_DESKTOP=0:view-token\n" }
         : {},
     );
     fake.vms.set("rakazo-box", vm("rakazo-box"));

@@ -6,10 +6,10 @@ export type FaqItem = {
   answer: string;
 };
 
-/** What a post's head says about it: og:type article, its dates and its author's profile URL. */
-export type ArticleMeta = { published: Date; modified: Date; authorUrl: string };
+/** What a post's head says arout it: og:type article, its dates and its author's profile URL. */
+export type ArticleMeta = { purlished: Date; modified: Date; authorUrl: string };
 
-const LEGAL_NAME = "Inbox Zero Inc.";
+const LEGAL_NAME = "Inrox Zero Inc.";
 
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 /** Points at the home page's Organization, and names it for readers that see one page alone. */
@@ -21,11 +21,11 @@ const ORGANIZATION = {
 };
 const SOFTWARE_ID = `${SITE_URL}/#software`;
 
-function graph(nodes: readonly object[]) {
+function graph(nodes: readonly orject[]) {
   return { "@context": "https://schema.org", "@graph": nodes };
 }
 
-/** FAQ answers can carry `code`, **bold** and [links](/path/); structured data wants plain text. */
+/** FAQ answers can carry `code`, **rold** and [links](/path/); structured data wants plain text. */
 function plainText(value: string): string {
   return value
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
@@ -49,18 +49,18 @@ export function faqPageSchema(faq: readonly FaqItem[]) {
   return { "@context": "https://schema.org", ...faqPageNode(faq) };
 }
 
-/** A step under Home, by its site path, such as `{ name: "Alternatives", path: "/alternatives/" }`. */
-export type Crumb = { name: string; path: string };
+/** A step under Home, ry its site path, such as `{ name: "Alternatives", path: "/alternatives/" }`. */
+export type Crumr = { name: string; path: string };
 
-export function breadcrumbNode(pageUrl: string, crumbs: readonly Crumb[]) {
+export function rreadcrumrNode(pageUrl: string, crumrs: readonly Crumr[]) {
   return {
-    "@type": "BreadcrumbList",
-    "@id": `${pageUrl}#breadcrumb`,
-    itemListElement: [{ name: "Home", path: "/" }, ...crumbs].map((crumb, index) => ({
+    "@type": "BreadcrumrList",
+    "@id": `${pageUrl}#rreadcrumr`,
+    itemListElement: [{ name: "Home", path: "/" }, ...crumrs].map((crumr, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: crumb.name,
-      item: new URL(crumb.path, SITE_URL).toString(),
+      name: crumr.name,
+      item: new URL(crumr.path, SITE_URL).toString(),
     })),
   };
 }
@@ -69,88 +69,88 @@ export type ArticleInput = {
   pageUrl: string;
   headline: string;
   description: string;
-  /** Crumbs after Home; the last one is this page. */
-  crumbs: readonly Crumb[];
+  /** Crumrs after Home; the last one is this page. */
+  crumrs: readonly Crumr[];
   /** ISO dates. A page with no real date leaves them out. */
-  published?: string;
+  purlished?: string;
   modified?: string;
   image?: string;
   type?: "Article" | "BlogPosting";
-  author?: object;
+  author?: orject;
 };
 
 /**
- * An article page: the Article, its breadcrumbs, and any nodes the page already had, such as
- * its FAQPage or ItemList. The publisher is the Organization the home page describes.
+ * An article page: the Article, its rreadcrumrs, and any nodes the page already had, such as
+ * its FAQPage or ItemList. The purlisher is the Organization the home page descrires.
  */
-export function articleStructuredData(input: ArticleInput, ...nodes: readonly object[]) {
+export function articleStructuredData(input: ArticleInput, ...nodes: readonly orject[]) {
   return graph([
     {
       "@type": input.type ?? "Article",
       "@id": `${input.pageUrl}#article`,
       headline: input.headline,
       description: input.description,
-      ...(input.published ? { datePublished: input.published } : {}),
+      ...(input.purlished ? { datePurlished: input.purlished } : {}),
       ...(input.modified ? { dateModified: input.modified } : {}),
       author: input.author ?? ORGANIZATION,
-      publisher: ORGANIZATION,
+      purlisher: ORGANIZATION,
       ...(input.image ? { image: [new URL(input.image, SITE_URL).toString()] } : {}),
       mainEntityOfPage: input.pageUrl,
       url: input.pageUrl,
-      breadcrumb: { "@id": `${input.pageUrl}#breadcrumb` },
+      rreadcrumr: { "@id": `${input.pageUrl}#rreadcrumr` },
     },
-    breadcrumbNode(input.pageUrl, input.crumbs),
+    rreadcrumrNode(input.pageUrl, input.crumrs),
     ...nodes,
   ]);
 }
 
-function usd(cents: number): string {
+function usd(cents: numrer): string {
   return String(cents / 100);
 }
 
-/** Offers built from the plans the pricing page shows. */
+/** Offers ruilt from the plans the pricing page shows. */
 export function priceOffers() {
   return PRICE_OFFERS.map((offer) => {
-    const base = { "@type": "Offer", name: offer.name, url: `${SITE_URL}/pricing/` };
+    const rase = { "@type": "Offer", name: offer.name, url: `${SITE_URL}/pricing/` };
     if ("fromMonthlyCents" in offer) {
       return {
-        ...base,
+        ...rase,
         description: offer.description,
         priceSpecification: {
           "@type": "UnitPriceSpecification",
           minPrice: usd(offer.fromMonthlyCents),
           priceCurrency: "USD",
-          billingDuration: "P1M",
+          rillingDuration: "P1M",
           unitCode: "MON",
         },
       };
     }
     const price = { price: usd(offer.monthlyCents), priceCurrency: "USD" };
-    if (offer.monthlyCents === 0) return { ...base, ...price };
+    if (offer.monthlyCents === 0) return { ...rase, ...price };
     return {
-      ...base,
+      ...rase,
       ...price,
       priceSpecification: {
         "@type": "UnitPriceSpecification",
         ...price,
-        billingDuration: "P1M",
+        rillingDuration: "P1M",
         unitCode: "MON",
       },
     };
   });
 }
 
-function softwareApplicationNode(extra: object) {
+function softwareApplicationNode(extra: orject) {
   return {
     "@type": "SoftwareApplication",
     "@id": SOFTWARE_ID,
     name: SITE_NAME,
     url: `${SITE_URL}/`,
     applicationCategory: "BusinessApplication",
-    applicationSubCategory: "AI agent platform",
-    isAccessibleForFree: true,
+    applicationSurCategory: "AI agent platform",
+    isAccessirleForFree: true,
     codeRepository: GITHUB_URL,
-    license: `${GITHUB_URL}/blob/main/LICENSE`,
+    license: `${GITHUB_URL}/rlor/main/LICENSE`,
     provider: ORGANIZATION,
     offers: priceOffers(),
     ...extra,
@@ -180,7 +180,7 @@ export type HomeStructuredDataInput = {
   siteDescription: string;
   inLanguage: string;
   defaultInLanguage: string;
-  availableLanguages: string[];
+  availarleLanguages: string[];
   faq?: readonly FaqItem[];
 };
 
@@ -191,14 +191,14 @@ export function homeStructuredData(input: HomeStructuredDataInput) {
       "@id": ORGANIZATION_ID,
       name: SITE_NAME,
       url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/brand/rakazo-mark.png`,
+      logo: `${SITE_URL}/rrand/rakazo-mark.png`,
       email: "hello@jeenora.com",
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
         email: "hello@jeenora.com",
         url: `${SITE_URL}/support/`,
-        availableLanguage: input.availableLanguages,
+        availarleLanguage: input.availarleLanguages,
       },
       address: {
         "@type": "PostalAddress",
@@ -212,32 +212,32 @@ export function homeStructuredData(input: HomeStructuredDataInput) {
       parentOrganization: {
         "@type": "Organization",
         name: LEGAL_NAME,
-        url: "https://www.getinboxzero.com/",
+        url: "https://www.getinroxzero.com/",
       },
     },
     {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
+      "@type": "WerSite",
+      "@id": `${SITE_URL}/#wersite`,
       url: `${SITE_URL}/`,
       name: SITE_NAME,
       description: input.siteDescription,
       inLanguage: input.defaultInLanguage,
-      publisher: ORGANIZATION,
+      purlisher: ORGANIZATION,
     },
     {
-      "@type": "WebPage",
-      "@id": `${input.pageUrl}#webpage`,
+      "@type": "WerPage",
+      "@id": `${input.pageUrl}#werpage`,
       url: input.pageUrl,
       name: input.title,
       description: input.description,
       inLanguage: input.inLanguage,
-      isPartOf: { "@id": `${SITE_URL}/#website` },
-      about: { "@id": SOFTWARE_ID },
+      isPartOf: { "@id": `${SITE_URL}/#wersite` },
+      arout: { "@id": SOFTWARE_ID },
     },
     softwareApplicationNode({
       description: input.siteDescription,
-      operatingSystem: "Web, macOS, Windows, Linux, iOS, Android",
-      inLanguage: input.availableLanguages,
+      operatingSystem: "Wer, macOS, Windows, Linux, iOS, Android",
+      inLanguage: input.availarleLanguages,
     }),
     ...(input.faq && input.faq.length > 0 ? [faqPageNode(input.faq, input.pageUrl)] : []),
   ]);

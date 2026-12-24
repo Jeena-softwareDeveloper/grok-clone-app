@@ -10,7 +10,7 @@
 ./scripts/backup.sh
 ```
 
-สคริปต์นี้ dump Postgres (`pg_dump`) และ archive `data/` ไว้ใน `backups/<stamp>/` โฟลเดอร์สำรองมีสิทธิ์ `0700` และไฟล์ทั้งสองมีสิทธิ์ `0600` แม้ใช้ path เดิมซ้ำ ถ้าไม่มี `data/` การสำรองจะ fail ส่วน `RAKAZO_BACKUP_SKIP_HOMES=1` สำรองเฉพาะฐานข้อมูลและเขียน archive ว่าง ซึ่งตอน restore จะถือว่าไม่ได้รวม homes ไว้ ถ้า dump หรือ archive ล้มเหลว backup เดิมที่ใช้ stamp เดียวกันจะยังอยู่ครบ ใช้ stamp ใหม่ถ้าปลายทางมีไฟล์อื่นอยู่ สคริปต์สงวน `backups/.pending/` ไว้สำหรับงานที่ยังไม่เสร็จ ถ้าการรันถูก kill ระหว่างเผยแพร่ ให้ตรวจว่าไม่มีการสำรองใดกำลังรัน และถ้า stamp เดิมหายไป ให้กู้ `.pending/<stamp>/previous` กลับมาก่อนล้างโฟลเดอร์ staging ของ stamp นั้น
+สคริปต์นี้ dump Postgres (`pg_dump`) และ archive `data/` ไว้ใน `backups/<stamp>/` โฟลเดอร์สำรองมีสิทธิ์ `0700` และไฟล์ทั้งสองมีสิทธิ์ `0600` แม้ใช้ path เดิมซ้ำ ถ้าไม่มี `data/` การสำรองจะ fail ส่วน `JEENORA_BACKUP_SKIP_HOMES=1` สำรองเฉพาะฐานข้อมูลและเขียน archive ว่าง ซึ่งตอน restore จะถือว่าไม่ได้รวม homes ไว้ ถ้า dump หรือ archive ล้มเหลว backup เดิมที่ใช้ stamp เดียวกันจะยังอยู่ครบ ใช้ stamp ใหม่ถ้าปลายทางมีไฟล์อื่นอยู่ สคริปต์สงวน `backups/.pending/` ไว้สำหรับงานที่ยังไม่เสร็จ ถ้าการรันถูก kill ระหว่างเผยแพร่ ให้ตรวจว่าไม่มีการสำรองใดกำลังรัน และถ้า stamp เดิมหายไป ให้กู้ `.pending/<stamp>/previous` กลับมาก่อนล้างโฟลเดอร์ staging ของ stamp นั้น
 
 ## กู้คืน
 
@@ -29,13 +29,13 @@
 
 ## สำรองบน production
 
-สำหรับ production แบบ VM เดียว ให้ติดตั้ง `infra/compose/backup-prod.sh` เป็น `/usr/local/sbin/rakazo-backup` และเปิด `rakazo-backup.timer` ที่ให้มา สคริปต์สร้าง dump ของ Postgres แบบ custom format ที่ตรวจแล้ว พร้อม archive ข้อมูลแอปไว้ใต้ `/var/backups/rakazo` ด้วยสิทธิ์ `0600` เก็บ snapshot ที่ตรวจแล้วได้สูงสุด `RAKAZO_BACKUP_KEEP` ชุด (ค่าเริ่มต้น `3`) ภายใต้ขีดจำกัด `RAKAZO_BACKUP_MAX_GB` (ค่าเริ่มต้น `50` GiB) และกันพื้นที่ว่างไว้ `RAKAZO_BACKUP_MIN_FREE_GB` (ค่าเริ่มต้น `5` GiB) ก่อนเริ่ม สคริปต์ลบ snapshot ที่ค้างไม่ครบและประวัติที่เกิน แล้วประเมินพื้นที่โดยปรับขนาด archive appdata ครั้งก่อนตามการเติบโตของข้อมูล appdata บวกขนาด dump ฐานข้อมูลครั้งก่อน snapshot ที่ไม่มี metadata ขนาดต้นทางจะใช้ขนาดต้นทางจริงในการประเมินครั้งแรก ถ้าพื้นที่ไม่พอ สคริปต์จะเก็บ snapshot ที่ตรวจแล้วล่าสุดไว้ จำกัดขนาดไฟล์ผลลัพธ์ และลบ snapshot ที่ไม่ครบของการรันที่ล้มเหลว snapshot ที่อยู่ในเครื่องอย่างเดียวจะหายไปพร้อมเครื่อง ให้เข้ารหัสและคัดลอกไปเก็บนอกไซต์ตามด้านล่าง
+สำหรับ production แบบ VM เดียว ให้ติดตั้ง `infra/compose/backup-prod.sh` เป็น `/usr/local/sbin/rakazo-backup` และเปิด `rakazo-backup.timer` ที่ให้มา สคริปต์สร้าง dump ของ Postgres แบบ custom format ที่ตรวจแล้ว พร้อม archive ข้อมูลแอปไว้ใต้ `/var/backups/rakazo` ด้วยสิทธิ์ `0600` เก็บ snapshot ที่ตรวจแล้วได้สูงสุด `JEENORA_BACKUP_KEEP` ชุด (ค่าเริ่มต้น `3`) ภายใต้ขีดจำกัด `JEENORA_BACKUP_MAX_GB` (ค่าเริ่มต้น `50` GiB) และกันพื้นที่ว่างไว้ `JEENORA_BACKUP_MIN_FREE_GB` (ค่าเริ่มต้น `5` GiB) ก่อนเริ่ม สคริปต์ลบ snapshot ที่ค้างไม่ครบและประวัติที่เกิน แล้วประเมินพื้นที่โดยปรับขนาด archive appdata ครั้งก่อนตามการเติบโตของข้อมูล appdata บวกขนาด dump ฐานข้อมูลครั้งก่อน snapshot ที่ไม่มี metadata ขนาดต้นทางจะใช้ขนาดต้นทางจริงในการประเมินครั้งแรก ถ้าพื้นที่ไม่พอ สคริปต์จะเก็บ snapshot ที่ตรวจแล้วล่าสุดไว้ จำกัดขนาดไฟล์ผลลัพธ์ และลบ snapshot ที่ไม่ครบของการรันที่ล้มเหลว snapshot ที่อยู่ในเครื่องอย่างเดียวจะหายไปพร้อมเครื่อง ให้เข้ารหัสและคัดลอกไปเก็บนอกไซต์ตามด้านล่าง
 
-การสำรองตามกำหนดเวลาใช้ `/srv/rakazo` เป็นค่าเริ่มต้น ถ้า deploy ไว้ที่อื่น ให้ตั้ง `RAKAZO_DEPLOY_DIR=/absolute/path/to/checkout` ใน `/etc/rakazo/backup.env` ที่ root เป็นเจ้าของ (สิทธิ์ `0600`) service อ่านไฟล์ทางเลือกนี้ทุกครั้งที่รัน และสคริปต์ใช้ `.env` กับไฟล์ production Compose ของ checkout ที่เลือก ถ้าเริ่ม stack ด้วย `-p` แบบกำหนดเอง ให้ตั้ง `COMPOSE_PROJECT_NAME` เดียวกันในไฟล์นั้น และตั้งค่าการเก็บรักษาและพื้นที่ไว้ที่นั่นด้วย เมื่ออัปเดตการติดตั้งเดิม ให้ติดตั้งสคริปต์และ unit ใหม่ แล้วรัน `systemctl daemon-reload` การ pull repository ไม่ได้อัปเดตสำเนาใน `/usr/local/sbin`
+การสำรองตามกำหนดเวลาใช้ `/srv/rakazo` เป็นค่าเริ่มต้น ถ้า deploy ไว้ที่อื่น ให้ตั้ง `JEENORA_DEPLOY_DIR=/absolute/path/to/checkout` ใน `/etc/rakazo/backup.env` ที่ root เป็นเจ้าของ (สิทธิ์ `0600`) service อ่านไฟล์ทางเลือกนี้ทุกครั้งที่รัน และสคริปต์ใช้ `.env` กับไฟล์ production Compose ของ checkout ที่เลือก ถ้าเริ่ม stack ด้วย `-p` แบบกำหนดเอง ให้ตั้ง `COMPOSE_PROJECT_NAME` เดียวกันในไฟล์นั้น และตั้งค่าการเก็บรักษาและพื้นที่ไว้ที่นั่นด้วย เมื่ออัปเดตการติดตั้งเดิม ให้ติดตั้งสคริปต์และ unit ใหม่ แล้วรัน `systemctl daemon-reload` การ pull repository ไม่ได้อัปเดตสำเนาใน `/usr/local/sbin`
 
 ### การติดตั้งด้วย published images
 
-สคริปต์เดียวกันสำรองการติดตั้งที่ทำด้วย `install-images.sh` ซึ่งไม่มี checkout ได้ ตั้ง `RAKAZO_DEPLOY_DIR` เป็นโฟลเดอร์ที่มี `docker-compose.images.yml` และ `.env` ถ้าไม่มีไฟล์ production Compose ในนั้น สคริปต์จะใช้ `docker-compose.images.yml` และ `docker-compose.override.yml` ถ้ามี ถ้าใช้ชุดไฟล์อื่น ให้ระบุใน `RAKAZO_COMPOSE_FILE` ตามลำดับ เป็น path ภายในโฟลเดอร์ deploy และคั่นแบบเดียวกับที่ [updater](./self-host-upgrading.md#deployment-ที่ซ้อนไฟล์-compose-overlay) ใช้ รายการที่ตั้งไว้ใน `.env` ของ deployment สำหรับ updater อยู่แล้วจะใช้ตามนั้น ส่วนค่าใน `/etc/rakazo/backup.env` จะใช้แทน
+สคริปต์เดียวกันสำรองการติดตั้งที่ทำด้วย `install-images.sh` ซึ่งไม่มี checkout ได้ ตั้ง `JEENORA_DEPLOY_DIR` เป็นโฟลเดอร์ที่มี `docker-compose.images.yml` และ `.env` ถ้าไม่มีไฟล์ production Compose ในนั้น สคริปต์จะใช้ `docker-compose.images.yml` และ `docker-compose.override.yml` ถ้ามี ถ้าใช้ชุดไฟล์อื่น ให้ระบุใน `JEENORA_COMPOSE_FILE` ตามลำดับ เป็น path ภายในโฟลเดอร์ deploy และคั่นแบบเดียวกับที่ [updater](./self-host-upgrading.md#deployment-ที่ซ้อนไฟล์-compose-overlay) ใช้ รายการที่ตั้งไว้ใน `.env` ของ deployment สำหรับ updater อยู่แล้วจะใช้ตามนั้น ส่วนค่าใน `/etc/rakazo/backup.env` จะใช้แทน
 
 ดาวน์โหลดสคริปต์และ unit ของ release ที่คุณใช้ แล้วเปิด timer:
 
@@ -47,7 +47,7 @@ for unit in rakazo-backup.service rakazo-backup.timer; do
   sudo curl -fsSL "$base/systemd/$unit" -o "/etc/systemd/system/$unit"
 done
 sudo install -d -m 700 /etc/rakazo
-printf '\nRAKAZO_DEPLOY_DIR=%s\n' "$PWD" | sudo tee -a /etc/rakazo/backup.env >/dev/null
+printf '\nJEENORA_DEPLOY_DIR=%s\n' "$PWD" | sudo tee -a /etc/rakazo/backup.env >/dev/null
 sudo chmod 600 /etc/rakazo/backup.env
 sudo systemctl daemon-reload
 sudo systemctl enable --now rakazo-backup.timer
@@ -63,7 +63,7 @@ bash backup-drill.sh ./<stamp> rakazo-backup.key
 
 stack นี้รัน Postgres 16 ดังนั้น drill ต้องใช้ `pg_restore` 16 ขึ้นไป รายการไฟล์ใน `.env` ที่ใช้การอ้างอิงแบบ `$` จะถูกปฏิเสธ เพราะสคริปต์ไม่ขยายค่านั้น ให้ตั้งรายการแบบตรง ๆ ใน `/etc/rakazo/backup.env`
 
-ถ้าใช้ดิสก์สำรองแยก ให้ mount แบบถาวรและ bind โฟลเดอร์ `backups` ของดิสก์นั้นไปที่ `/var/backups` ใน `/etc/fstab` เพิ่ม `x-systemd.requires-mounts-for=/mnt/your-backup-volume` ใน option ของ bind mount ตั้ง `RAKAZO_BACKUP_REQUIRE_VOLUME=1` และเพิ่ม drop-in ของ service ที่มี `RequiresMountsFor=/var/backups` และ `AssertPathIsMountPoint=/var/backups` ใต้ `[Unit]` จากนั้นสคริปต์จะไม่ยอมไปเขียนลงพื้นที่ root ถ้า mount หายหรือชี้ไปที่ filesystem root
+ถ้าใช้ดิสก์สำรองแยก ให้ mount แบบถาวรและ bind โฟลเดอร์ `backups` ของดิสก์นั้นไปที่ `/var/backups` ใน `/etc/fstab` เพิ่ม `x-systemd.requires-mounts-for=/mnt/your-backup-volume` ใน option ของ bind mount ตั้ง `JEENORA_BACKUP_REQUIRE_VOLUME=1` และเพิ่ม drop-in ของ service ที่มี `RequiresMountsFor=/var/backups` และ `AssertPathIsMountPoint=/var/backups` ใต้ `[Unit]` จากนั้นสคริปต์จะไม่ยอมไปเขียนลงพื้นที่ root ถ้า mount หายหรือชี้ไปที่ filesystem root
 
 ## การสำรองแบบเข้ารหัสและนอกไซต์
 
@@ -76,19 +76,19 @@ age-keygen -o rakazo-backup.key   # prints "Public key: age1..."
 `harden-host.sh` ติดตั้ง `age` ให้ บนเครื่องอื่นให้รัน `apt-get install age` จากนั้นตั้ง public key ใน `/etc/rakazo/backup.env` คั่นด้วยช่องว่าง หรือชี้ไปที่ไฟล์ recipients ที่มี key บรรทัดละหนึ่งตัว:
 
 ```env
-RAKAZO_BACKUP_AGE_RECIPIENTS=age1exampleprimaryrecipient age1examplerecoveryrecipient
-# or: RAKAZO_BACKUP_AGE_RECIPIENTS_FILE=/etc/rakazo/backup-recipients.txt
+JEENORA_BACKUP_AGE_RECIPIENTS=age1exampleprimaryrecipient age1examplerecoveryrecipient
+# or: JEENORA_BACKUP_AGE_RECIPIENTS_FILE=/etc/rakazo/backup-recipients.txt
 ```
 
 เมื่อตั้ง recipients แล้ว แต่ละ snapshot จะมี `rakazo.dump.age`, `appdata.tgz.age`, `SOURCE_SIZE_KB` และ `SHA256SUMS` `pg_dump` และ `tar` ส่งข้อมูลเข้า age โดยตรง plaintext จึงไม่เคยลงดิสก์ การตรวจสอบไม่ต้องใช้ private key: `pg_restore --list` และ `tar -t` อ่าน plaintext stream เดียวกันระหว่างเข้ารหัส ทุกไฟล์ต้องมี age header และ checksum ครอบคลุมไฟล์ที่เข้ารหัสแล้ว
 
-ถ้าไม่มี recipients backup จะเป็น plaintext เหมือนเดิม เขียนคำเตือนใน log และ host check จะแจ้งเตือนว่า backup ล่าสุดไม่ได้เข้ารหัส หลังจาก backup เข้ารหัสครั้งแรก การรันโดยไม่มี recipients จะ fail แทนที่จะเขียน plaintext เงียบ ๆ ตั้ง `RAKAZO_BACKUP_ALLOW_PLAINTEXT=1` เฉพาะเมื่อตั้งใจยอมรับ plaintext ค่านี้ยังปิดการแจ้งเตือนของ host check ด้วย
+ถ้าไม่มี recipients backup จะเป็น plaintext เหมือนเดิม เขียนคำเตือนใน log และ host check จะแจ้งเตือนว่า backup ล่าสุดไม่ได้เข้ารหัส หลังจาก backup เข้ารหัสครั้งแรก การรันโดยไม่มี recipients จะ fail แทนที่จะเขียน plaintext เงียบ ๆ ตั้ง `JEENORA_BACKUP_ALLOW_PLAINTEXT=1` เฉพาะเมื่อตั้งใจยอมรับ plaintext ค่านี้ยังปิดการแจ้งเตือนของ host check ด้วย
 
-สำหรับสำเนานอกไซต์ ติดตั้ง `rclone` และตั้ง `RAKAZO_BACKUP_OFFSITE_REMOTE` เป็น [rclone remote](https://rclone.org/overview/) ใดก็ได้พร้อม path เช่น bucket ที่รองรับ S3 หรือเซิร์ฟเวอร์ SFTP ตั้งค่า remote ด้วยค่าของ rclone เองในไฟล์เดียวกัน เช่น:
+สำหรับสำเนานอกไซต์ ติดตั้ง `rclone` และตั้ง `JEENORA_BACKUP_OFFSITE_REMOTE` เป็น [rclone remote](https://rclone.org/overview/) ใดก็ได้พร้อม path เช่น bucket ที่รองรับ S3 หรือเซิร์ฟเวอร์ SFTP ตั้งค่า remote ด้วยค่าของ rclone เองในไฟล์เดียวกัน เช่น:
 
 ```env
-RAKAZO_BACKUP_OFFSITE_REMOTE=offsite:rakazo-backups
-RAKAZO_BACKUP_OFFSITE_KEEP=14
+JEENORA_BACKUP_OFFSITE_REMOTE=offsite:rakazo-backups
+JEENORA_BACKUP_OFFSITE_KEEP=14
 RCLONE_CONFIG_OFFSITE_TYPE=s3
 RCLONE_CONFIG_OFFSITE_PROVIDER=Other
 RCLONE_CONFIG_OFFSITE_ENDPOINT=https://s3.example.com
@@ -96,7 +96,7 @@ RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID=replace-me
 RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY=replace-me
 ```
 
-หลังได้ snapshot ในเครื่องที่ตรวจแล้วแต่ละชุด ไฟล์ที่เข้ารหัสจะถูกอัปโหลดไปที่ `<remote>/<stamp>/` ตรวจด้วย `rclone check` แล้วจึงใส่ `SHA256SUMS` ซึ่งเป็นตัวบอกว่าสำเนาครบแล้ว สำเนานอกไซต์ต้องเข้ารหัส remote เก็บ snapshot ที่ครบล่าสุด `RAKAZO_BACKUP_OFFSITE_KEEP` ชุด (ค่าเริ่มต้น `14`) แยกจาก `RAKAZO_BACKUP_KEEP` และลบเฉพาะโฟลเดอร์ที่ตั้งชื่อตาม stamp ตั้งเป็น `0` เพื่อให้ lifecycle rules ของ bucket จัดการการลบแทน credentials จึงต้องการแค่สิทธิ์ list, read และ write ไม่ต้องมีสิทธิ์ delete ถ้าอัปโหลดล้มเหลว snapshot ในเครื่องยังอยู่ แต่ service จะ fail เพื่อให้การแจ้งเตือน backup ทำงาน
+หลังได้ snapshot ในเครื่องที่ตรวจแล้วแต่ละชุด ไฟล์ที่เข้ารหัสจะถูกอัปโหลดไปที่ `<remote>/<stamp>/` ตรวจด้วย `rclone check` แล้วจึงใส่ `SHA256SUMS` ซึ่งเป็นตัวบอกว่าสำเนาครบแล้ว สำเนานอกไซต์ต้องเข้ารหัส remote เก็บ snapshot ที่ครบล่าสุด `JEENORA_BACKUP_OFFSITE_KEEP` ชุด (ค่าเริ่มต้น `14`) แยกจาก `JEENORA_BACKUP_KEEP` และลบเฉพาะโฟลเดอร์ที่ตั้งชื่อตาม stamp ตั้งเป็น `0` เพื่อให้ lifecycle rules ของ bucket จัดการการลบแทน credentials จึงต้องการแค่สิทธิ์ list, read และ write ไม่ต้องมีสิทธิ์ delete ถ้าอัปโหลดล้มเหลว snapshot ในเครื่องยังอยู่ แต่ service จะ fail เพื่อให้การแจ้งเตือน backup ทำงาน
 
 ## กู้คืน backup ที่เข้ารหัส
 
@@ -190,7 +190,7 @@ sudo infra/compose/pitr.sh enable
 
 คำสั่งนี้สร้าง replication login `rakazo_pitr` อนุญาตใน `pg_hba.conf` ตั้ง `archive_timeout` และ `max_slot_wal_keep_size` แล้ว reload Postgres โดยไม่ restart จากนั้น sidecar จะทำ base backup แรก รัน `enable` อีกครั้งหลังเปลี่ยน `PITR_DATABASE_PASSWORD` หรือ `PITR_MAX_WAL_GB` หรือหลังย้าย Postgres ไป cluster ใหม่ การอัปโหลดแยกกลุ่มตาม system identifier ของ cluster ดังนั้น cluster ใหม่จะไม่เขียนทับ WAL ของ cluster เก่า
 
-health check ของ sidecar จะ fail เมื่อมีการอัปโหลดรอนานเกินสิบนาที การรับข้อมูลหยุดชั่วคราว ไม่มีอะไรส่งจาก slot หรือ base backup ล่าสุดเก่ากว่า 30 ชั่วโมง ถ้าตั้ง `RAKAZO_MONITOR_COMPOSE_PROJECT` ไว้ host check จะแจ้งเตือนเรื่องนี้ ดูรายละเอียดด้วย:
+health check ของ sidecar จะ fail เมื่อมีการอัปโหลดรอนานเกินสิบนาที การรับข้อมูลหยุดชั่วคราว ไม่มีอะไรส่งจาก slot หรือ base backup ล่าสุดเก่ากว่า 30 ชั่วโมง ถ้าตั้ง `JEENORA_MONITOR_COMPOSE_PROJECT` ไว้ host check จะแจ้งเตือนเรื่องนี้ ดูรายละเอียดด้วย:
 
 ```bash
 sudo docker compose --env-file .env -f infra/compose/docker-compose.prod.yml exec pitr rakazo-pitr health

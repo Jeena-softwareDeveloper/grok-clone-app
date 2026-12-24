@@ -12,8 +12,8 @@ import {
   AgentImportPlanSchema,
   GROK_BOT_EXPORT_MAX_LENGTH,
   GROK_BOT_EXPORT_PATH,
-  RAKAZO_BOT_EXPORT_PATH,
-  RAKAZO_EXPORT_MAX_BYTES,
+  JEENORA_BOT_EXPORT_PATH,
+  JEENORA_EXPORT_MAX_BYTES,
 } from "@rakazo/contracts/agent-import";
 import { BOT_DESCRIPTION_MAX_LENGTH } from "@rakazo/contracts/bot";
 import type { AgentImportReader, GrokBot, GrokBotExportErrorCode } from "@rakazo/core/agent-import";
@@ -126,11 +126,11 @@ const CREATE_ERRORS: Record<string, string> = {
 };
 
 function createError(message: string, reason: string, path: string | undefined): string {
-  if (reason === "instructions_too_long" && path === RAKAZO_BOT_EXPORT_PATH)
+  if (reason === "instructions_too_long" && path === JEENORA_BOT_EXPORT_PATH)
     return "Its instructions are longer than a bot can have.";
   if (
     reason === "import_reused" &&
-    (path === RAKAZO_BOT_EXPORT_PATH || path === GROK_BOT_EXPORT_PATH)
+    (path === JEENORA_BOT_EXPORT_PATH || path === GROK_BOT_EXPORT_PATH)
   )
     return "This export already created a bot that can't be opened here.";
   return CREATE_ERRORS[reason] ?? message;
@@ -161,7 +161,7 @@ async function exportFingerprint(bytes: Uint8Array<ArrayBuffer>, filename = ""):
 async function rememberExports(source: Read, receipts: Map<string, ExportReceipt>) {
   const occurrences = new Map<string, number>();
   for (const { id, file, fingerprint } of source.candidates) {
-    if (file?.path !== RAKAZO_BOT_EXPORT_PATH && file?.path !== GROK_BOT_EXPORT_PATH) continue;
+    if (file?.path !== JEENORA_BOT_EXPORT_PATH && file?.path !== GROK_BOT_EXPORT_PATH) continue;
     const exportId =
       fingerprint ?? (await exportFingerprint(new TextEncoder().encode(file.content)));
     const group = `${file.path}:${exportId}`;
@@ -276,7 +276,7 @@ async function rakazoCandidate(
   const id = String(index);
   try {
     // Larger files hold workspace and history the import leaves behind; their parse stays bounded.
-    const bytes = await readBytes(storage, path, RAKAZO_EXPORT_MAX_BYTES);
+    const bytes = await readBytes(storage, path, JEENORA_EXPORT_MAX_BYTES);
     let text: string;
     try {
       text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -290,7 +290,7 @@ async function rakazoCandidate(
       id,
       name: exported.bot.name.trim() || name,
       fingerprint: await exportFingerprint(bytes, name),
-      file: { path: RAKAZO_BOT_EXPORT_PATH, content },
+      file: { path: JEENORA_BOT_EXPORT_PATH, content },
       refusal: "",
     };
   } catch (error) {
@@ -390,7 +390,7 @@ async function read(
       storage,
       paths,
       AGENT_IMPORT_ARCHIVE_LIMITS.archiveBytes,
-      RAKAZO_EXPORT_MAX_BYTES,
+      JEENORA_EXPORT_MAX_BYTES,
     );
     try {
       const candidates: Candidate[] = [];
@@ -734,7 +734,7 @@ function previewError(error: unknown, source: Read | undefined): string {
     error instanceof ApiError &&
     error.message === AGENT_IMPORT_NOT_FOUND &&
     source &&
-    (path === GROK_BOT_EXPORT_PATH || path === RAKAZO_BOT_EXPORT_PATH)
+    (path === GROK_BOT_EXPORT_PATH || path === JEENORA_BOT_EXPORT_PATH)
   )
     return exportError("not_export", source.origin);
   if (error instanceof ApiError || error instanceof Refusal) return error.message;

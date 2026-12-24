@@ -65,7 +65,7 @@ let root: ReturnType<typeof createQueryRoot>;
 let queryClient: QueryClient;
 beforeEach(() => {
   vi.stubGlobal("fetch", async (request: Request, init: RequestInit) => {
-    const id = new Headers(init.headers).get("x-rakazo-space-id");
+    const id = new Headers(init.headers).get("x-jeenora-space-id");
     if (id !== "a" && id !== "b") throw new Error("Missing Space");
     const path = new URL(request.url).pathname.slice("/rpc/".length);
     const routes: Record<string, (input?: unknown) => unknown> = clients[id];

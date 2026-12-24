@@ -9,6 +9,7 @@ import { GroupSchema } from "../spaces/groups.js";
 import { PlanCapabilitiesSchema } from "../spaces/organization.js";
 import { SpaceSchema } from "../spaces/space.js";
 import { ThreadSnapshotSchema } from "../threads/thread.js";
+import { LegalLinksSchema } from "./legal.js";
 import { AccountChatPreferencesSchema, AvatarStyleSchema } from "./preferences.js";
 
 export * from "./signup-survey.js";
@@ -28,13 +29,15 @@ export const MeSchema = z.object({
   phoneCallsEnabled: z.boolean().default(false),
   /** Operator-configured menu links. Absent from older servers. */
   navLinks: z.array(NavLinkSchema).default([]),
+  /** Privacy, terms and refund pages to link from sign-up, checkout and About. Absent from older servers. */
+  legalLinks: LegalLinksSchema.optional(),
   userId: Id,
   email: z.string().email(),
   name: z.string(),
   spaceId: Id,
   /** Deprecated: app accounts never have server administrator privileges. Always false. */
   isDeploymentOwner: z.boolean(),
-  /** Listed in RAKAZO_ADMIN_EMAILS with a verified email: reviews plugins, adds stdio MCP servers, grants access. */
+  /** Listed in JEENORA_ADMIN_EMAILS with a verified email: reviews plugins, adds stdio MCP servers, grants access. */
   isAdmin: z.boolean().default(false),
   needsModel: z.boolean(),
   defaultProvider: z.string().nullable(),

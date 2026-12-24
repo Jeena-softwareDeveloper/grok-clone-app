@@ -21,6 +21,15 @@ const billing = vi.hoisted(() => ({
 const me = vi.hoisted(() => vi.fn());
 const accountMenuDisabled: Array<boolean> = vi.hoisted(() => []);
 
+vi.mock("../legal/LegalLinks", () => ({
+  useLegalLinks: () => ({
+    privacy: "https://example.test/privacy",
+    terms: "https://example.test/terms",
+    refunds: "https://example.test/refunds",
+  }),
+  LegalLinks: () => null,
+}));
+
 vi.mock("../../lib/query/rpc", () => ({
   rpc: { billing, me },
   rpcForSpace: () => ({ billing }),
@@ -51,7 +60,16 @@ vi.mock("@rakazo/ui-web", () => {
     FieldLabel: Container,
     FieldError: ({ children }: { children?: ReactNode }) => <div role="alert">{children}</div>,
     Input: (props: ComponentProps<"input">) => <input {...props} />,
-    Checkbox: (props: ComponentProps<"input">) => <input type="checkbox" {...props} />,
+    Checkbox: ({
+      onCheckedChange,
+      ...props
+    }: ComponentProps<"input"> & { onCheckedChange?: (checked: boolean) => void }) => (
+      <input
+        type="checkbox"
+        onChange={(event) => onCheckedChange?.(event.target.checked)}
+        {...props}
+      />
+    ),
     OptionSelect: ({
       id,
       value,
@@ -167,6 +185,7 @@ function fillCheckout(container: HTMLElement) {
     setter?.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }
+  container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
 }
 
 beforeEach(() => {

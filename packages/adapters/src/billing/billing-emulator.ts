@@ -175,6 +175,11 @@ export class BillingEmulator implements BillingProvider {
       if (subscription.priceId === BYOK_PRICE_ID) subscription.cancelAtPeriodEnd = true;
   }
 
+  async resumeByokPlans(customerId: string) {
+    for (const subscription of this.forCustomer(customerId))
+      if (subscription.priceId === BYOK_PRICE_ID) subscription.cancelAtPeriodEnd = false;
+  }
+
   private readonly balanceReferences = new Set<string>();
 
   async grantBalanceCredit(customerId: string, amountCents: number, referenceId: string) {

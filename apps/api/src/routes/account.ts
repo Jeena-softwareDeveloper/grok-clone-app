@@ -246,6 +246,16 @@ export function accountRoutes(ctx: RouterContext) {
         await billing.endTrial(context.actor);
         return billing.status(context.actor);
       }),
+      cancelSubscription: authed.billing.cancelSubscription.handler(async ({ context }) => {
+        const billing = requireBilling(deps);
+        await billing.cancelSubscription(context.actor);
+        return billing.status(context.actor);
+      }),
+      resumeSubscription: authed.billing.resumeSubscription.handler(async ({ context }) => {
+        const billing = requireBilling(deps);
+        await billing.resumeSubscription(context.actor);
+        return billing.status(context.actor);
+      }),
       switchToYearly: authed.billing.switchToYearly.handler(async ({ context, input }) => {
         const billing = requireBilling(deps);
         await billing.switchToYearly(context.actor, input?.quote);

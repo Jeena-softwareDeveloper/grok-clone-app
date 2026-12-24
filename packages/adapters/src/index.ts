@@ -184,9 +184,9 @@ export {
   availableModelCreditOfferings,
 } from "./model-credits/routing.js";
 export * from "./models/ai-consent.js";
+export * from "./models/catalog-model-price.js";
 export { hostedModelCreditObserver } from "./models/credits/model-credit-observer.js";
 export * from "./models/credits/model-credit-reconciler.js";
-export * from "./models/catalog-model-price.js";
 export * from "./models/deployment-model.js";
 export { dataRetentionForConnect } from "./models/endpoints/data-retention.js";
 export * from "./models/endpoints/openai-compatible-url.js";
@@ -225,7 +225,6 @@ export {
 } from "./phone-calls/phone-call-service.js";
 export { configuredPhoneCalls } from "./phone-calls/telephony-provider.js";
 export * from "./providers/billing/billing-catalog.js";
-export { readConnectedProviderPrices } from "./providers/pricing/provider-prices.js";
 export * from "./providers/billing/configured-billing.js";
 export * from "./providers/billing/razorpay/razorpay-billing.js";
 export * from "./providers/billing/stripe/stripe-billing.js";
@@ -260,6 +259,7 @@ export { SupermemoryMemoryProvider } from "./providers/memory/supermemory/superm
 export * from "./providers/messaging/sendblue/sendblue-emulator.js";
 export * from "./providers/messaging/slack/slack-install-provider.js";
 export * from "./providers/partner-program/dub/dub-partner-program.js";
+export { readConnectedProviderPrices } from "./providers/pricing/provider-prices.js";
 export * from "./providers/secret-store/infisical/infisical-secret-store.js";
 export * from "./providers/voice/cartesia/cartesia-voice.js";
 export * from "./providers/voice/elevenlabs/elevenlabs-voice.js";

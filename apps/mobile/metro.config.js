@@ -7,7 +7,7 @@ const communityMenuShim = path.resolve(projectRoot, "components/native/community
 const config = getSentryExpoConfig(projectRoot);
 // Translation catalogs are `.po` files that Lingui compiles as they load; every other file goes
 // through Sentry's transformer as before.
-process.env.RAKAZO_UPSTREAM_BABEL_TRANSFORMER = config.transformer.babelTransformerPath;
+process.env.JEENORA_UPSTREAM_BABEL_TRANSFORMER = config.transformer.babelTransformerPath;
 config.transformer.babelTransformerPath = require.resolve("./metro-transformer");
 config.transformer.getTransformOptions = async () => ({
   transform: {

@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
 import { useTicketPriorityLabels } from "./ticket-priority";
 import { useTicketStatusLabels } from "./ticket-status";
 
-const TICKET_DRAG_TYPE = "application/x-rakazo-ticket";
+const TICKET_DRAG_TYPE = "application/x-jeenora-ticket";
 
 const badgeColors = {
   success: { surface: "bg-success/10", dot: "bg-success" },

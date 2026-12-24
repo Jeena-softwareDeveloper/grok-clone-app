@@ -59,7 +59,7 @@ afterEach(() => vi.restoreAllMocks());
 it("uses the Expo proxy, validates the session, and saves the existing session store", async () => {
   await expect(continueWithSso()).resolves.toBe(true);
   expect(vi.mocked(fetchMobileJson).mock.calls[0]?.[1]?.headers).toMatchObject({
-    "x-rakazo-signup-surface": "ios",
+    "x-jeenora-signup-surface": "ios",
   });
   const [url, callback] = vi.mocked(openAuthSessionAsync).mock.calls[0]!;
   expect(callback).toBe("jeenora://sign-in");

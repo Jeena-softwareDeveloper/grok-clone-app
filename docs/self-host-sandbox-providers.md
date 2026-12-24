@@ -101,7 +101,7 @@ Native file reads and workspace exports are limited to 8 MiB per file. A larger 
 
 Compose starts a **sandbox supervisor** (from the app image) on the internal
 network (port `7091` in published-images). It creates sibling **computer**
-containers from `RAKAZO_COMPUTER_IMAGE` + `RAKAZO_COMPUTER_IMAGE_TAG`.
+containers from `JEENORA_COMPUTER_IMAGE` + `JEENORA_COMPUTER_IMAGE_TAG`.
 
 Requirements:
 
@@ -135,8 +135,8 @@ docker build --build-arg BROWSER=brave -t rakazo-computer-brave infra/sandboxes/
 ```
 
 ```env
-RAKAZO_COMPUTER_IMAGE=rakazo-computer-brave
-RAKAZO_COMPUTER_IMAGE_TAG=latest
+JEENORA_COMPUTER_IMAGE=rakazo-computer-brave
+JEENORA_COMPUTER_IMAGE_TAG=latest
 ```
 
 The image holds one browser, and `rakazo-browser` launches whichever is installed. A locally built
@@ -760,7 +760,7 @@ provisioning and desktop access.
 
 ## Browser proxy on Railway computers
 
-Set `RAKAZO_COMPUTER_PROXY` on the API and worker to send the browser on every Railway computer
+Set `JEENORA_COMPUTER_PROXY` on the API and worker to send the browser on every Railway computer
 through an upstream proxy, for example `http://user:pass@proxy.example.com:8080` or
 `socks5://user:pass@proxy.example.com:1080`. Chrome cannot send proxy credentials from policy, so
 when a computer is prepared Rakazo installs `tinyproxy`, writes its config (credentials included)

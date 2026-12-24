@@ -19,7 +19,7 @@ import { createWebServer } from "./standalone-server.js";
  * question to the stack must not obtain a proof for an address that is not the stack's own.
  */
 const PROBE_PATH = "/.well-known/rakazo-desktop-stack";
-const TOKEN_HEADER = "x-rakazo-desktop-stack-token";
+const TOKEN_HEADER = "x-jeenora-desktop-stack-token";
 const token = "ab".repeat(32);
 const challenge = "cd".repeat(32);
 const IMAGE_TAG = "v1.0.0";
@@ -49,9 +49,9 @@ async function startOn(host: string, stackToken?: string): Promise<number | null
   await writeFile(path.join(root, "dist", "build-id"), "test\n");
   const server = createWebServer(root, {
     API_PROXY_TARGET: "http://127.0.0.1:9",
-    RAKAZO_HOST: "app.example.test",
-    RAKAZO_IMAGE_TAG: IMAGE_TAG,
-    ...(stackToken === undefined ? {} : { RAKAZO_DESKTOP_STACK_TOKEN: stackToken }),
+    JEENORA_HOST: "app.example.test",
+    JEENORA_IMAGE_TAG: IMAGE_TAG,
+    ...(stackToken === undefined ? {} : { JEENORA_DESKTOP_STACK_TOKEN: stackToken }),
   });
   const listening = await new Promise<boolean>((resolve) => {
     server.once("error", () => resolve(false));

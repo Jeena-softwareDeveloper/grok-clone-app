@@ -12,7 +12,7 @@ Rakazo อ่านการตั้งค่าจากตัวแปรส�
 
 ## ค่าที่คุณตั้งชื่อเอง
 
-ไฟล์ Compose ส่งให้ API และ worker เฉพาะค่าที่แต่ละตัวอ่าน โดยระบุทีละชื่อ ไม่ได้ส่งทั้ง `.env` ค่าที่คุณตั้งชื่อเอง เช่น `TELEGRAM_BOT_TOKEN_<NAME>` หรือ `PHOTON_PROJECT_ID_<NAME>` จึงต้องมีบรรทัดของตัวเอง: เพิ่มไว้ใต้ `environment` ของ `api` และ `worker` ในไฟล์ override ที่ซ้อนหลังไฟล์หลัก (และใน `RAKAZO_COMPOSE_FILE` ถ้าเปิด updater) โดยไม่ใส่ค่า เพื่อให้ Compose ดึงค่าจาก `.env` `install-images.sh` จะบอกชื่อค่าใน `.env` ที่ไม่มีคอนเทนเนอร์ใดได้รับ
+ไฟล์ Compose ส่งให้ API และ worker เฉพาะค่าที่แต่ละตัวอ่าน โดยระบุทีละชื่อ ไม่ได้ส่งทั้ง `.env` ค่าที่คุณตั้งชื่อเอง เช่น `TELEGRAM_BOT_TOKEN_<NAME>` หรือ `PHOTON_PROJECT_ID_<NAME>` จึงต้องมีบรรทัดของตัวเอง: เพิ่มไว้ใต้ `environment` ของ `api` และ `worker` ในไฟล์ override ที่ซ้อนหลังไฟล์หลัก (และใน `JEENORA_COMPOSE_FILE` ถ้าเปิด updater) โดยไม่ใส่ค่า เพื่อให้ Compose ดึงค่าจาก `.env` `install-images.sh` จะบอกชื่อค่าใน `.env` ที่ไม่มีคอนเทนเนอร์ใดได้รับ
 
 ```yaml
 # docker-compose.override.yml
@@ -34,7 +34,7 @@ services:
 ค่าทั้งหมดนี้เป็นทางเลือก:
 
 ```env
-RAKAZO_EXTRA_AUTH_ORIGINS=   # extra origins allowed to sign in and call the API; see below
+JEENORA_EXTRA_AUTH_ORIGINS=   # extra origins allowed to sign in and call the API; see below
 SIGNUPS_ENABLED=true
 SIGNUP_ALLOWLIST=you@example.com,@company.com
 SCIM_BEARER_TOKEN=        # lets your identity provider add and remove accounts; see self-host-accounts.md
@@ -48,7 +48,7 @@ COMPUTER_MAX_ACTIVE_MS=7200000 # uptime cap for providers that bill while runnin
 COMPUTER_MAX_ACTIVE_UNBILLED_MS=0 # uptime cap for providers that do not bill while running (Docker, Kubernetes, Incus); minimum 60000; 0 (default) disables; needs SANDBOX_IDLE_MS on
 SANDBOX_COMMAND_TIMEOUT_MS=300000 # stop a shell command after 5 minutes; values above 3600000 (1 hour) use 3600000
 MAX_TOOL_CALLS_PER_TURN=  # optional Pi turn tool-call fuse; unset/0 = unlimited; any non-integer fails at startup
-RAKAZO_MESSAGE_USER_MAX_CHARS=500 # message_user length cap; narration stays at 500
+JEENORA_MESSAGE_USER_MAX_CHARS=500 # message_user length cap; narration stays at 500
 E2B_API_KEY=              # when SANDBOX_PROVIDER=e2b
 NOVITA_API_KEY=           # when SANDBOX_PROVIDER=novita; build its template first
 DAYTONA_API_KEY=          # when SANDBOX_PROVIDER=daytona
@@ -60,18 +60,18 @@ BOAT_API_KEY=             # when SANDBOX_PROVIDER=boat
 
 `MODEL_STREAM_MAX_RETRIES` (0 ถึง 5 ค่าเริ่มต้น `1`) ลองใหม่เมื่อ stream ของโมเดลล้มเหลวกลางทาง การลองใหม่มากขึ้นช่วยให้ turn ที่ยาวรอดจากความขัดข้องสั้น ๆ ของผู้ให้บริการ
 
-ตั้งระยะหมดเวลาของโมเดลได้ในหน่วยมิลลิวินาที ค่าที่ไม่ถูกต้องหรืออยู่นอกช่วงจะใช้ค่าเริ่มต้น ระยะที่ยาวขึ้นช่วยได้เมื่อหลาย bot ใช้ inference server ในเครื่องร่วมกันและ server ต่อคิวคำขอ สำหรับ server ใน `RAKAZO_LOCAL_MODELS` และการเชื่อมต่อโมเดลแบบ compatible ที่เพิ่มในแอป ค่าเหล่านี้เป็นขีดจำกัดเดียวที่ Rakazo ใช้ และ stream ที่ถูกตัดจะบอกเหตุผลไว้ในรายละเอียด error ของ run เช่น `terminated (other side closed)` ผู้ให้บริการในตัวยังตัด response ที่ไม่มีข้อมูลนาน 5 นาที และ proxy หรือ load balancer ที่อยู่ระหว่างทางอาจตัด stream ที่เงียบเร็วกว่านั้น
+ตั้งระยะหมดเวลาของโมเดลได้ในหน่วยมิลลิวินาที ค่าที่ไม่ถูกต้องหรืออยู่นอกช่วงจะใช้ค่าเริ่มต้น ระยะที่ยาวขึ้นช่วยได้เมื่อหลาย bot ใช้ inference server ในเครื่องร่วมกันและ server ต่อคิวคำขอ สำหรับ server ใน `JEENORA_LOCAL_MODELS` และการเชื่อมต่อโมเดลแบบ compatible ที่เพิ่มในแอป ค่าเหล่านี้เป็นขีดจำกัดเดียวที่ Rakazo ใช้ และ stream ที่ถูกตัดจะบอกเหตุผลไว้ในรายละเอียด error ของ run เช่น `terminated (other side closed)` ผู้ให้บริการในตัวยังตัด response ที่ไม่มีข้อมูลนาน 5 นาที และ proxy หรือ load balancer ที่อยู่ระหว่างทางอาจตัด stream ที่เงียบเร็วกว่านั้น
 
 - `MODEL_STREAM_TIMEOUT_MS` (ค่าเริ่มต้น `120000` ช่วง `1000`–`2147483647`) คือเวลารวมสำหรับการลองใหม่กับโมเดลเดิม และยังคุมเวลารอ response header เมื่อใช้ OpenAI Chat Completions, Responses หรือ Codex API, Anthropic Messages, Mistral หรือ Azure OpenAI API อื่น เช่น Google, Vertex AI, Bedrock และโมเดลที่ route ผ่านบางตัว ใช้ timeout ของ client ตัวเอง
 - `MODEL_STREAM_IDLE_TIMEOUT_MS` (ค่าเริ่มต้น `180000` ช่วง `0`–`2147483647`) จำกัดเวลาที่ response ที่เริ่มแล้วเงียบได้ ตั้งเป็น `0` เพื่อปิดตัวเฝ้าความเงียบของ Rakazo ยังยกเลิกคำขอเองได้ การปิดการป้องกันนี้อาจทำให้คำขอที่ค้างรอไปเรื่อย ๆ ถ้าทั้งผู้ให้บริการและผู้เรียกไม่ยุติคำขอ
-- `MODEL_CONNECT_TIMEOUT_MS` (ค่าเริ่มต้น `30000` ช่วง `1000`–`300000`) จำกัดเวลาเชื่อมต่อกับโมเดลหรือ speech connection แบบ OpenAI-compatible ที่เพิ่มในแอป server ใน `RAKAZO_LOCAL_MODELS` และผู้ให้บริการในตัวยังใช้ connection timeout ของ Node
+- `MODEL_CONNECT_TIMEOUT_MS` (ค่าเริ่มต้น `30000` ช่วง `1000`–`300000`) จำกัดเวลาเชื่อมต่อกับโมเดลหรือ speech connection แบบ OpenAI-compatible ที่เพิ่มในแอป server ใน `JEENORA_LOCAL_MODELS` และผู้ให้บริการในตัวยังใช้ connection timeout ของ Node
 
 ### เข้าถึง Rakazo จากที่อยู่ที่สอง
 
-การ sign-in และการเรียก API รับเฉพาะจาก `WEB_ORIGIN`, `API_URL`, `BETTER_AUTH_URL` และแอปมือถือ ถ้าคุณเปิดการติดตั้งเดียวกันจากที่อยู่อื่นด้วย เช่น ชื่อ Tailscale หรือ IP ใน LAN เบราว์เซอร์หรือแอป desktop จะได้ `403 INVALID_ORIGIN` ให้ใส่ที่อยู่นั้นใน `RAKAZO_EXTRA_AUTH_ORIGINS` คั่นด้วยจุลภาค:
+การ sign-in และการเรียก API รับเฉพาะจาก `WEB_ORIGIN`, `API_URL`, `BETTER_AUTH_URL` และแอปมือถือ ถ้าคุณเปิดการติดตั้งเดียวกันจากที่อยู่อื่นด้วย เช่น ชื่อ Tailscale หรือ IP ใน LAN เบราว์เซอร์หรือแอป desktop จะได้ `403 INVALID_ORIGIN` ให้ใส่ที่อยู่นั้นใน `JEENORA_EXTRA_AUTH_ORIGINS` คั่นด้วยจุลภาค:
 
 ```env
-RAKAZO_EXTRA_AUTH_ORIGINS=https://rakazo.your-tailnet.ts.net,http://192.168.1.20:5173
+JEENORA_EXTRA_AUTH_ORIGINS=https://rakazo.your-tailnet.ts.net,http://192.168.1.20:5173
 ```
 
 แต่ละรายการต้องเป็น origin เปล่า (scheme, host และ port ถ้ามี ไม่มี path) `https://` ใช้ได้กับทุก host ส่วน `http://` ใช้ได้เฉพาะ loopback, `.local` และ IP ในเครือข่ายส่วนตัว (RFC 1918 และ 100.64.0.0/10 ของ Tailscale) ค่าอื่นจะถูกข้ามและเขียนคำเตือนใน log เชื่อถือเฉพาะ origin ที่คุณระบุ ค่าเริ่มต้นคือไม่มี `WEB_ORIGIN` ยังเป็นที่อยู่ที่ใช้ในลิงก์ passkey และ OAuth callback
@@ -125,11 +125,11 @@ API และ worker ต่างมี pool การเชื่อมต่�
 
 ## หน่วยความจำของ API และ worker
 
-chat run ทำงานในคอนเทนเนอร์ API ที่รับข้อความ ส่วน routine และ run เบื้องหลังอื่นทำงานใน worker ทั้งสองจึงถือ agent turn ที่กำลังทำงาน ในไฟล์ production Compose `RAKAZO_API_MEMORY_LIMIT` และ `RAKAZO_WORKER_MEMORY_LIMIT` จำกัดหน่วยความจำ (ขนาดแบบ Compose เช่น `2g` หรือ `3072m` ค่าเริ่มต้น `2g` ทั้งคู่) เพิ่มค่าบนเครื่องที่ใหญ่ขึ้น ระหว่าง deploy จะรันคอนเทนเนอร์เก่าและใหม่ของแต่ละฝั่งพร้อมกันชั่วครู่ จึงต้องเผื่อพื้นที่ให้ทั้งสอง
+chat run ทำงานในคอนเทนเนอร์ API ที่รับข้อความ ส่วน routine และ run เบื้องหลังอื่นทำงานใน worker ทั้งสองจึงถือ agent turn ที่กำลังทำงาน ในไฟล์ production Compose `JEENORA_API_MEMORY_LIMIT` และ `JEENORA_WORKER_MEMORY_LIMIT` จำกัดหน่วยความจำ (ขนาดแบบ Compose เช่น `2g` หรือ `3072m` ค่าเริ่มต้น `2g` ทั้งคู่) เพิ่มค่าบนเครื่องที่ใหญ่ขึ้น ระหว่าง deploy จะรันคอนเทนเนอร์เก่าและใหม่ของแต่ละฝั่งพร้อมกันชั่วครู่ จึงต้องเผื่อพื้นที่ให้ทั้งสอง
 
 ## เพิ่มคอนเทนเนอร์ API และ worker
 
-คอนเทนเนอร์ API และ worker แต่ละตัวใช้ประมาณหนึ่ง CPU core บนเครื่องที่มี core มากกว่านั้น `RAKAZO_API_REPLICAS` และ `RAKAZO_WORKER_REPLICAS` (ค่าเริ่มต้น `1` ทั้งคู่) รันได้หลายตัว ทั้งหมดแบ่งงานกันผ่าน Postgres และ Caddy กระจายคำขอไปยังคอนเทนเนอร์ API สคริปต์ deploy ใช้จำนวนใหม่ในการรันครั้งถัดไป โดยเริ่มคอนเทนเนอร์ใหม่ตามจำนวนนั้นก่อนหยุดตัวเก่า จึงต้องเผื่อหน่วยความจำไว้สองเท่าระหว่าง deploy ถ้ามีคอนเทนเนอร์ API มากกว่าหนึ่งตัว ให้ตั้ง webhook secret ให้ Telegram bot และ iMessage project ถ้าไม่มี API แต่ละตัวจะ poll ข้อความเดียวกัน
+คอนเทนเนอร์ API และ worker แต่ละตัวใช้ประมาณหนึ่ง CPU core บนเครื่องที่มี core มากกว่านั้น `JEENORA_API_REPLICAS` และ `JEENORA_WORKER_REPLICAS` (ค่าเริ่มต้น `1` ทั้งคู่) รันได้หลายตัว ทั้งหมดแบ่งงานกันผ่าน Postgres และ Caddy กระจายคำขอไปยังคอนเทนเนอร์ API สคริปต์ deploy ใช้จำนวนใหม่ในการรันครั้งถัดไป โดยเริ่มคอนเทนเนอร์ใหม่ตามจำนวนนั้นก่อนหยุดตัวเก่า จึงต้องเผื่อหน่วยความจำไว้สองเท่าระหว่าง deploy ถ้ามีคอนเทนเนอร์ API มากกว่าหนึ่งตัว ให้ตั้ง webhook secret ให้ Telegram bot และ iMessage project ถ้าไม่มี API แต่ละตัวจะ poll ข้อความเดียวกัน
 
 ระหว่าง deploy ยังต้องใช้การเชื่อมต่อฐานข้อมูลสองเท่าชั่วครู่ คอนเทนเนอร์ API และ worker แต่ละตัวถือการเชื่อมต่อได้ถึง `DB_POOL_MAX` บวกอีกไม่กี่ตัวสำหรับการอัปเดตแบบสด และ Postgres อนุญาตรวม 100 ตามค่าเริ่มต้น เมื่อสองเท่าของผลรวมจากทุกคอนเทนเนอร์ใกล้ค่านั้น ให้รัน `ALTER SYSTEM SET max_connections = 200;` ในนามของ owner (`POSTGRES_USER`) แล้ว restart Postgres ไม่อย่างนั้นระหว่าง deploy บางคำขอจะล้มเหลวด้วย "too many clients"
 
@@ -139,7 +139,7 @@ chat run ทำงานในคอนเทนเนอร์ API ที่ร
 
 ## ที่อยู่ที่ listen
 
-API listen ที่ `API_HOST` (ค่าเริ่มต้น `127.0.0.1`) และ `API_PORT` (ค่าเริ่มต้น `3100`) ให้คง loopback ไว้ เว้นแต่คอนเทนเนอร์หรือ reverse proxy ที่เชื่อถือได้ต้องเข้าถึง ไฟล์ Compose ตั้งค่านี้ให้แล้ว stack แบบ published images เปิดเว็บแอปที่ `127.0.0.1:5173` และ API ที่ `127.0.0.1:3100` ตั้ง `RAKAZO_WEB_PORT` หรือ `RAKAZO_API_PORT` เพื่อใช้ port อื่นบนเครื่อง ถ้าต้องการเข้าถึงจาก LAN ให้ตั้ง `RAKAZO_WEB_BIND` ตาม[เชื่อมโทรศัพท์ในเครือข่ายเดียวกัน](../self-host-clients.md#connecting-a-phone-on-the-same-network)
+API listen ที่ `API_HOST` (ค่าเริ่มต้น `127.0.0.1`) และ `API_PORT` (ค่าเริ่มต้น `3100`) ให้คง loopback ไว้ เว้นแต่คอนเทนเนอร์หรือ reverse proxy ที่เชื่อถือได้ต้องเข้าถึง ไฟล์ Compose ตั้งค่านี้ให้แล้ว stack แบบ published images เปิดเว็บแอปที่ `127.0.0.1:5173` และ API ที่ `127.0.0.1:3100` ตั้ง `JEENORA_WEB_PORT` หรือ `JEENORA_API_PORT` เพื่อใช้ port อื่นบนเครื่อง ถ้าต้องการเข้าถึงจาก LAN ให้ตั้ง `JEENORA_WEB_BIND` ตาม[เชื่อมโทรศัพท์ในเครือข่ายเดียวกัน](../self-host-clients.md#connecting-a-phone-on-the-same-network)
 
 ## Proxy ขาออก
 
@@ -150,10 +150,10 @@ HTTPS_PROXY=http://proxy.example.com:3128
 NO_PROXY=localhost,127.0.0.1,postgres,supervisor,api,worker,web
 ```
 
-guarded fetch จะ tunnel ไปยังที่อยู่ที่ผ่านการตรวจว่าเป็นที่อยู่สาธารณะ proxy จึงไม่ได้ resolve ชื่อเอง proxy ที่แยกประเภท traffic ตามเป้าหมาย CONNECT จะทิ้งที่อยู่เปล่า สำหรับ HTTPS host ที่ proxy อนุญาตตามชื่อ ให้ตั้ง `RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS` เป็นรายการ host เหล่านั้นคั่นด้วยจุลภาค รายการแบบ `*.example.com` ตรงกับ subdomain เท่านั้น `*` เปล่าและ public suffix เช่น `*.com` จะถูกปฏิเสธ host ในรายการยังถูกตรวจกับ DNS ในเครื่องและ certificate และ HTTP ธรรมดายังผูกกับที่อยู่ที่ตรวจแล้ว ไม่ตั้งค่านี้ถ้าต้องการให้ทุก tunnel ใช้ที่อยู่ที่ตรวจแล้ว
+guarded fetch จะ tunnel ไปยังที่อยู่ที่ผ่านการตรวจว่าเป็นที่อยู่สาธารณะ proxy จึงไม่ได้ resolve ชื่อเอง proxy ที่แยกประเภท traffic ตามเป้าหมาย CONNECT จะทิ้งที่อยู่เปล่า สำหรับ HTTPS host ที่ proxy อนุญาตตามชื่อ ให้ตั้ง `JEENORA_PROXY_CONNECT_BY_HOSTNAME_HOSTS` เป็นรายการ host เหล่านั้นคั่นด้วยจุลภาค รายการแบบ `*.example.com` ตรงกับ subdomain เท่านั้น `*` เปล่าและ public suffix เช่น `*.com` จะถูกปฏิเสธ host ในรายการยังถูกตรวจกับ DNS ในเครื่องและ certificate และ HTTP ธรรมดายังผูกกับที่อยู่ที่ตรวจแล้ว ไม่ตั้งค่านี้ถ้าต้องการให้ทุก tunnel ใช้ที่อยู่ที่ตรวจแล้ว
 
 ```env
-RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS=api.example.com,*.downloads.example.com
+JEENORA_PROXY_CONNECT_BY_HOSTNAME_HOSTS=api.example.com,*.downloads.example.com
 ```
 
 สำหรับ mirror ของตัวติดตั้งและ image ดู[เครือข่ายที่จำกัด](../self-host-restricted-network.md)

@@ -67,7 +67,7 @@ if (args[0] === "compose" && args.includes("run")) {
         input: "",
         env: {
           PATH: `${bin}:${path.dirname(process.execPath)}:${process.env.PATH}`,
-          RAKAZO_DEPLOY_DIR: root,
+          JEENORA_DEPLOY_DIR: root,
           PASSWORD_FILE: passwordFile,
         },
       });

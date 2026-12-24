@@ -37,6 +37,7 @@ import {
   TalkingMascot,
 } from "../../components/account/TalkingMascot";
 import { WelcomeHubHero } from "../../components/account/WelcomeHubHero";
+import { LegalLinks } from "../../components/legal/LegalLinks";
 import { WindowChrome } from "../../components/WindowChrome";
 import { cancelAddingAccount } from "../../lib/auth/account-switching";
 import { authClient } from "../../lib/auth/auth";
@@ -638,6 +639,7 @@ export function AuthPage({
               <ShieldCheck className="size-3.5 text-success" aria-hidden="true" />
               <Trans>Secured by Jeenora Desk</Trans>
             </p>
+            {mode === "up" ? <LegalLinks /> : null}
             {addingAccount ? (
               <Button
                 type="button"

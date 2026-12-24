@@ -83,13 +83,16 @@ export interface AppEnv extends MessagingEnvironmentValues {
   authSecret: string;
   authUrl: string;
   webOrigin: string;
-  /** Extra browser origins trusted for sign-in and CORS, from `RAKAZO_EXTRA_AUTH_ORIGINS`. */
+  /** Extra browser origins trusted for sign-in and CORS, from `JEENORA_EXTRA_AUTH_ORIGINS`. */
   extraAuthOrigins: string[];
   /** `<TEAM_ID>.<bundle id>` of iOS apps that may use this domain's passkeys. */
   passkeyAppleAppIds: string[];
   /** SHA-256 signing certificate fingerprints of Android apps that may use this domain's passkeys. */
   passkeyAndroidCertFingerprints: string[];
   privacyPolicyUrl?: string;
+  /** The deployment's own terms and refund pages, from TERMS_URL and REFUND_POLICY_URL. */
+  termsUrl?: string;
+  refundPolicyUrl?: string;
   apiUrl: string;
   /** The public origin outside services post webhooks to, when an ingress provider publishes one. */
   publishedInboundOrigin?: string;
@@ -113,10 +116,10 @@ export interface AppEnv extends MessagingEnvironmentValues {
   userDeviceForwardOrigin?: string;
   /** COMPUTER_SETTINGS_ENABLED=true lets Settings choose where computers run. Default off. */
   computerSettingsEnabled: boolean;
-  /** Operator menu links that frame a same-origin page (RAKAZO_NAV_LINKS). */
+  /** Operator menu links that frame a same-origin page (JEENORA_NAV_LINKS). */
   navLinks?: NavLink[];
   /** Verified accounts that review plugin submissions, add stdio MCP servers, and grant access
-   * (RAKAZO_ADMIN_EMAILS), lowercased. */
+   * (JEENORA_ADMIN_EMAILS), lowercased. */
   adminEmails: string[];
   /** Codes an account owner redeems once for free credits (CREDIT_CODES), keyed by code. */
   creditCodes: Map<string, CreditCode>;
@@ -135,9 +138,9 @@ export interface AppEnv extends MessagingEnvironmentValues {
   voiceSummaryMinChars: number | undefined;
   sandboxSupervisorUrl: string;
   sandboxSupervisorToken: string | undefined;
-  /** Opt-in private URL of the Compose updater sidecar (RAKAZO_UPDATER_URL). */
+  /** Opt-in private URL of the Compose updater sidecar (JEENORA_UPDATER_URL). */
   updaterUrl: string | undefined;
-  /** Shared bearer token for the updater sidecar (RAKAZO_UPDATER_TOKEN). */
+  /** Shared bearer token for the updater sidecar (JEENORA_UPDATER_TOKEN). */
   updaterToken: string | undefined;
   screenProxySecret: string;
   sandboxProvider: string;
@@ -210,7 +213,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   mcpOAuthDefaultClients: McpOAuthDefaultClients;
   port: number;
   gitSha: string | undefined;
-  /** Oldest client build per kind the API still serves (RAKAZO_MIN_CLIENT_BUILD). */
+  /** Oldest client build per kind the API still serves (JEENORA_MIN_CLIENT_BUILD). */
   minimumClientBuilds?: MinimumClientBuilds;
   /** Browser error reporting, served to the web app at runtime. The DSN is public by design. */
   browserMonitoring:
@@ -291,7 +294,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
       );
   }
   for (const key of [
-    "RAKAZO_FIRST_ACCOUNT_SETUP",
+    "JEENORA_FIRST_ACCOUNT_SETUP",
     "AUTH_PASSWORD_ENABLED",
     "AUTH_BREACHED_PASSWORD_CHECK_ENABLED",
     "BLOCK_DISPOSABLE_EMAILS",
@@ -312,17 +315,17 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   autoReviewMinConfidence(source);
   liveModelCatalogEnabled(source);
   const passwordAuth = source.AUTH_PASSWORD_ENABLED !== "false";
-  const firstAccountSetup = source.RAKAZO_FIRST_ACCOUNT_SETUP === "true";
+  const firstAccountSetup = source.JEENORA_FIRST_ACCOUNT_SETUP === "true";
   if (
     firstAccountSetup &&
-    (signupsOpen(signupsEnabled) || !passwordAuth || source.RAKAZO_DESKTOP_STACK_TOKEN)
+    (signupsOpen(signupsEnabled) || !passwordAuth || source.JEENORA_DESKTOP_STACK_TOKEN)
   ) {
     throw new Error(
-      "RAKAZO_FIRST_ACCOUNT_SETUP requires password sign-in and closed signups on a self-hosted server",
+      "JEENORA_FIRST_ACCOUNT_SETUP requires password sign-in and closed signups on a self-hosted server",
     );
   }
   if (firstAccountSetup && !secureHttpOrigin(webOriginFromEnv(source))) {
-    throw new Error("RAKAZO_FIRST_ACCOUNT_SETUP requires HTTPS or a loopback web origin");
+    throw new Error("JEENORA_FIRST_ACCOUNT_SETUP requires HTTPS or a loopback web origin");
   }
   if (!passwordAuth && !issuer)
     throw new Error("AUTH_PASSWORD_ENABLED=false requires OIDC configuration");
@@ -368,15 +371,17 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     nodeEnv: source.NODE_ENV ?? "",
     databaseUrl: required(source, "DATABASE_URL"),
     realtimeDatabaseUrl: source.REALTIME_DATABASE_URL ?? required(source, "DATABASE_URL"),
-    desktopStackToken: optional(source.RAKAZO_DESKTOP_STACK_TOKEN),
-    desktopPhonePairing: source.RAKAZO_DESKTOP_PHONE_PAIRING === "true",
+    desktopStackToken: optional(source.JEENORA_DESKTOP_STACK_TOKEN),
+    desktopPhonePairing: source.JEENORA_DESKTOP_PHONE_PAIRING === "true",
     authSecret,
     authUrl: absoluteHttpOrigin(source.BETTER_AUTH_URL, webOrigin, "BETTER_AUTH_URL"),
     webOrigin,
-    extraAuthOrigins: parseExtraAuthOrigins(source.RAKAZO_EXTRA_AUTH_ORIGINS),
+    extraAuthOrigins: parseExtraAuthOrigins(source.JEENORA_EXTRA_AUTH_ORIGINS),
     passkeyAppleAppIds: list(source.PASSKEY_APPLE_APP_IDS),
     passkeyAndroidCertFingerprints: androidCertFingerprints(source.PASSKEY_ANDROID_CERT_SHA256),
     privacyPolicyUrl: optional(source.PRIVACY_POLICY_URL),
+    termsUrl: optional(source.TERMS_URL),
+    refundPolicyUrl: optional(source.REFUND_POLICY_URL),
     ...messagingEnvFromProcess(source),
     apiUrl: source.API_URL ?? "http://127.0.0.1:3100",
     publishedInboundOrigin: inboundOrigin(source),
@@ -398,8 +403,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     userDevicesEnabled: parseEnvFlag("USER_DEVICES_ENABLED", source.USER_DEVICES_ENABLED, true),
     userDeviceForwardOrigin: userDeviceForwardOrigin(source.USER_DEVICE_FORWARD_ORIGIN),
     computerSettingsEnabled: source.COMPUTER_SETTINGS_ENABLED === "true",
-    navLinks: parseNavLinks(source.RAKAZO_NAV_LINKS),
-    adminEmails: list(source.RAKAZO_ADMIN_EMAILS).map((email) => email.toLowerCase()),
+    navLinks: parseNavLinks(source.JEENORA_NAV_LINKS),
+    adminEmails: list(source.JEENORA_ADMIN_EMAILS).map((email) => email.toLowerCase()),
     creditCodes: parseCreditCodes(source.CREDIT_CODES),
     ...phoneCallSettings(source),
     maxUploadSizeBytes: uploadSizeFromEnv(source),
@@ -425,8 +430,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     sandboxSupervisorUrl: source.SANDBOX_SUPERVISOR_URL ?? "http://127.0.0.1:7091",
     sandboxSupervisorToken:
       sandboxProvider === "docker" ? resolveSupervisorToken(source) : undefined,
-    updaterUrl: updaterUrlFromEnv(source.RAKAZO_UPDATER_URL),
-    updaterToken: optional(source.RAKAZO_UPDATER_TOKEN),
+    updaterUrl: updaterUrlFromEnv(source.JEENORA_UPDATER_URL),
+    updaterToken: optional(source.JEENORA_UPDATER_TOKEN),
     screenProxySecret: resolveScreenProxySecret(source),
     sandboxProvider,
     cloudAgentProvider,
@@ -492,8 +497,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     mcpAllowPrivateEndpoint: source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
     mcpOAuthDefaultClients: parseMcpOAuthDefaultClients(source.MCP_OAUTH_DEFAULT_CLIENTS),
     port: Number(source.API_PORT ?? 3100),
-    gitSha: optional(source.GIT_SHA) ?? optional(source.RAKAZO_GIT_SHA),
-    minimumClientBuilds: parseMinimumClientBuilds(source.RAKAZO_MIN_CLIENT_BUILD),
+    gitSha: optional(source.GIT_SHA) ?? optional(source.JEENORA_GIT_SHA),
+    minimumClientBuilds: parseMinimumClientBuilds(source.JEENORA_MIN_CLIENT_BUILD),
     browserMonitoring: browserMonitoringFromEnv(source),
     crispWebsiteId: parseCrispWebsiteId(source.CRISP_WEBSITE_ID),
     demoAccount: demoAccountFromEnv(source),
@@ -519,7 +524,7 @@ export function parseExtraAuthOrigins(value: string | undefined): string[] {
       origins.add(url.origin);
     } catch {
       // The entry is not logged: it may carry credentials.
-      getLogger().warn("ignoring invalid RAKAZO_EXTRA_AUTH_ORIGINS entry");
+      getLogger().warn("ignoring invalid JEENORA_EXTRA_AUTH_ORIGINS entry");
     }
   }
   return [...origins];
@@ -590,10 +595,10 @@ function updaterUrlFromEnv(raw: string | undefined): string | undefined {
   try {
     parsed = new URL(value);
   } catch {
-    throw new Error("RAKAZO_UPDATER_URL must be an http:// or https:// URL.");
+    throw new Error("JEENORA_UPDATER_URL must be an http:// or https:// URL.");
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("RAKAZO_UPDATER_URL must be an http:// or https:// URL.");
+    throw new Error("JEENORA_UPDATER_URL must be an http:// or https:// URL.");
   }
   return value.replace(/\/+$/, "");
 }

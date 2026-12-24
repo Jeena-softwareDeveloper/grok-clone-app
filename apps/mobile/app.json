@@ -145,7 +145,7 @@
       "bundleIdentifier": "com.jeenora.desk",
       "buildNumber": "1",
       "supportsTablet": true,
-      "icon": "../../packages/ui-tokens/assets/Rakazo.icon",
+      "icon": "../../packages/ui-tokens/assets/Jeenora.icon",
       "config": {
         "usesNonExemptEncryption": false
       },

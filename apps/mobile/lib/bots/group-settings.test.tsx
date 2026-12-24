@@ -29,7 +29,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async (spaceId: string | null = selection.spaceId) => ({
     apiBase: "http://api.test",
     sessionGeneration: 1,
-    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
+    headers: spaceId ? { "x-jeenora-space-id": spaceId } : {},
   }),
 }));
 vi.mock("../api/session", () => ({ currentSessionGeneration: () => 1 }));
@@ -154,7 +154,7 @@ it("saves once on a double tap to the group's Space, holds the form, then goes b
     [
       "groups/update",
       { groupId: "group-1", name: "Crew" },
-      { requestContext: expect.objectContaining({ headers: { "x-rakazo-space-id": "space-1" } }) },
+      { requestContext: expect.objectContaining({ headers: { "x-jeenora-space-id": "space-1" } }) },
     ],
   ]);
   expect(headerButton("Save")!.disabled).toBe(true);

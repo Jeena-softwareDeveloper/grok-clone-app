@@ -17,6 +17,15 @@ const selected = vi.hoisted(() => ({
 }));
 
 // The global client follows the space another tab selected last.
+vi.mock("../../components/legal/LegalLinks", () => ({
+  useLegalLinks: () => ({
+    privacy: "https://example.test/privacy",
+    terms: "https://example.test/terms",
+    refunds: "https://example.test/refunds",
+  }),
+  LegalLinks: () => null,
+}));
+
 vi.mock("../../lib/query/rpc", () => ({
   rpc: { billing: selected },
   clearSpaceSelection: () => undefined,
@@ -47,7 +56,16 @@ vi.mock("@rakazo/ui-web", () => {
     FieldLabel: Container,
     FieldError: ({ children }: { children?: ReactNode }) => <div role="alert">{children}</div>,
     Input: (props: ComponentProps<"input">) => <input {...props} />,
-    Checkbox: (props: ComponentProps<"input">) => <input type="checkbox" {...props} />,
+    Checkbox: ({
+      onCheckedChange,
+      ...props
+    }: ComponentProps<"input"> & { onCheckedChange?: (checked: boolean) => void }) => (
+      <input
+        type="checkbox"
+        onChange={(event) => onCheckedChange?.(event.target.checked)}
+        {...props}
+      />
+    ),
     OptionSelect: ({
       id,
       value,
@@ -187,6 +205,7 @@ it("sends the admin plan choice to the space whose prices it shows", async () =>
     setter?.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }
+  page.container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
   const confirm = [...page.container.querySelectorAll("button")].find(
     (button) => button.textContent === "Subscribe",
   );
@@ -302,6 +321,7 @@ it("shows the admin plan and checks out that plan", async () => {
     setter?.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }
+  container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
   const confirmBtn = [...container.querySelectorAll("button")].find((btn) =>
     btn.textContent?.includes("Subscribe"),
   );

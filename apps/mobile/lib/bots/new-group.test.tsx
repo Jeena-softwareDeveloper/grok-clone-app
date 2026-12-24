@@ -46,7 +46,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async (spaceId: string | null = session.selectedSpace) => ({
     apiBase: "http://api.test",
     sessionGeneration: 1,
-    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
+    headers: spaceId ? { "x-jeenora-space-id": spaceId } : {},
   }),
 }));
 vi.mock("../api/session", () => ({ currentSessionGeneration: () => 1 }));
@@ -233,7 +233,7 @@ const sentFor = (spaceId: string) =>
     requestContext: {
       apiBase: "http://api.test",
       sessionGeneration: 1,
-      headers: { "x-rakazo-space-id": spaceId },
+      headers: { "x-jeenora-space-id": spaceId },
     },
   });
 const creations = () => rpc.mock.calls.filter(([procedure]) => procedure === "groups/create");

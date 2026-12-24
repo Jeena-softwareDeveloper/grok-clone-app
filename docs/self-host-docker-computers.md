@@ -17,10 +17,10 @@ Docker computer topology:
 
 | Variable                     | Default | Accepts                                                                                          |
 | ---------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
-| `RAKAZO_COMPUTER_MEMORY`     | `2g`    | `2g`, `1536m`, a byte count. Minimum `6m`, Docker's own floor.                                   |
-| `RAKAZO_COMPUTER_SWAP`       | `0`     | Swap on top of memory: `0` or `none` (no swap, a hard ceiling), a size like `4g`, or `unlimited` |
-| `RAKAZO_COMPUTER_CPUS`       | `2`     | Whole or fractional cores, e.g. `1.5`                                                            |
-| `RAKAZO_COMPUTER_PIDS_LIMIT` | `2048`  | A positive integer                                                                               |
+| `JEENORA_COMPUTER_MEMORY`     | `2g`    | `2g`, `1536m`, a byte count. Minimum `6m`, Docker's own floor.                                   |
+| `JEENORA_COMPUTER_SWAP`       | `0`     | Swap on top of memory: `0` or `none` (no swap, a hard ceiling), a size like `4g`, or `unlimited` |
+| `JEENORA_COMPUTER_CPUS`       | `2`     | Whole or fractional cores, e.g. `1.5`                                                            |
+| `JEENORA_COMPUTER_PIDS_LIMIT` | `2048`  | A positive integer                                                                               |
 
 Set memory, CPUs or pids to `0`, `none` or `unlimited` to remove that ceiling. A malformed value
 fails the supervisor at startup naming the variable, rather than surfacing later as a failed bot.

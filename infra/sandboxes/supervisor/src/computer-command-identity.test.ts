@@ -52,8 +52,8 @@ function post(path: string, body: unknown) {
     headers: {
       authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
       "content-type": "application/json",
-      "x-rakazo-bot-id": "bot",
-      "x-rakazo-space-id": "space",
+      "x-jeenora-bot-id": "bot",
+      "x-jeenora-space-id": "space",
     },
     body: JSON.stringify(body),
   });
@@ -156,7 +156,7 @@ describe("computer command identity", () => {
       options.Cmd.join(" ").includes("terminal-fixture-token"),
     );
     expect(terminal?.Env).toEqual(computerCommandEnv({ display: ":1", debugPort: 9222 }));
-    expect(terminal?.Env?.[terminal.Env.indexOf("DISPLAY=:1") + 1]).toBe("RAKAZO_CDP_PORT=9222");
+    expect(terminal?.Env?.[terminal.Env.indexOf("DISPLAY=:1") + 1]).toBe("JEENORA_CDP_PORT=9222");
     expectContainerUser();
   });
 
@@ -188,14 +188,14 @@ describe("computer command identity", () => {
       };
     });
     const computer = "computer-cdp";
-    // One Team Computer. The container owner stays on x-rakazo-bot-id; each bot is a screen.
+    // One Team Computer. The container owner stays on x-jeenora-bot-id; each bot is a screen.
     const headers = (screenId: string) => ({
       authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
       "content-type": "application/json",
-      "x-rakazo-bot-id": "bot",
-      "x-rakazo-space-id": "space",
-      "x-rakazo-screen-id": screenId,
-      "x-rakazo-screen-lease-id": `${screenId}:1`,
+      "x-jeenora-bot-id": "bot",
+      "x-jeenora-space-id": "space",
+      "x-jeenora-screen-id": screenId,
+      "x-jeenora-screen-lease-id": `${screenId}:1`,
     });
     const open = (screenId: string) =>
       supervisorApp.request(`/computers/${computer}/browser`, {
@@ -223,8 +223,8 @@ describe("computer command identity", () => {
       "NPM_CONFIG_PREFIX=/home/rakazo/.local",
       "PIP_USER=1",
     ];
-    expect(await shell("bot-b")).toEqual(["DISPLAY=:2", "RAKAZO_CDP_PORT=9223", ...workspace]);
-    expect(await shell("bot-a")).toEqual(["DISPLAY=:1", "RAKAZO_CDP_PORT=9222", ...workspace]);
+    expect(await shell("bot-b")).toEqual(["DISPLAY=:2", "JEENORA_CDP_PORT=9223", ...workspace]);
+    expect(await shell("bot-a")).toEqual(["DISPLAY=:1", "JEENORA_CDP_PORT=9222", ...workspace]);
     // A bot with no screen yet gets none, never the first bot's.
     expect(await shell("bot-c")).toEqual(["DISPLAY=", ...workspace]);
   });

@@ -4,8 +4,8 @@ name: Pages
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
-- openLink: "rakazo:///thread?botId=${RAKAZO_SCREENSHOT_BOT_ID}&name=Researcher"
+      JEENORA_ACTIVE_EMAIL: ${JEENORA_SCREENSHOT_EMAIL}
+- openLink: "rakazo:///thread?botId=${JEENORA_SCREENSHOT_BOT_ID}&name=Researcher"
 - extendedWaitUntil:
     visible: "Open Launch dashboard"
     timeout: 20000
@@ -52,7 +52,7 @@ name: Pages
     timeout: 10000
 - takeScreenshot: 04-page-review-sections
 - tapOn: "Launch dashboard"
-- openLink: "rakazo:///pages?botId=${RAKAZO_SCREENSHOT_BOT_ID}"
+- openLink: "rakazo:///pages?botId=${JEENORA_SCREENSHOT_BOT_ID}"
 - extendedWaitUntil:
     visible: "Launch dashboard"
     timeout: 20000

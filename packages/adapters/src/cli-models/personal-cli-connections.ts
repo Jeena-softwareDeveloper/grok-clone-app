@@ -45,7 +45,7 @@ export function isPersonalCliHostEligible(): boolean {
   return (
     !existsSync("/.dockerenv") &&
     !existsSync("/run/.containerenv") &&
-    process.env.RAKAZO_LOOPBACK_HOST !== "host.docker.internal"
+    process.env.JEENORA_LOOPBACK_HOST !== "host.docker.internal"
   );
 }
 

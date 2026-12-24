@@ -20,9 +20,9 @@ export const GROK_BOT_EXPORT_PATH = "grok-bot-export.json";
 /** A Bot with many full-text skills writes more than one Markdown file may hold. */
 export const GROK_BOT_EXPORT_MAX_LENGTH = 1_000_000;
 /** The one path a Rakazo bot import sends: the chosen export, without what stays behind. */
-export const RAKAZO_BOT_EXPORT_PATH = "rakazo-bot-export.json";
-export const RAKAZO_EXPORT_MAX_BYTES = 16 * 1024 * 1024;
-const EXPORT_PATHS: ReadonlySet<string> = new Set([GROK_BOT_EXPORT_PATH, RAKAZO_BOT_EXPORT_PATH]);
+export const JEENORA_BOT_EXPORT_PATH = "rakazo-bot-export.json";
+export const JEENORA_EXPORT_MAX_BYTES = 16 * 1024 * 1024;
+const EXPORT_PATHS: ReadonlySet<string> = new Set([GROK_BOT_EXPORT_PATH, JEENORA_BOT_EXPORT_PATH]);
 
 /**
  * A bot's Export as an import sends it. Its workspace files and chat history never leave the

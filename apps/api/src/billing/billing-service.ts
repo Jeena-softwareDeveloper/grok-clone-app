@@ -77,6 +77,9 @@ export interface BillingService extends ComputerSizes {
   portal(actor: Actor, client?: BillingClient): Promise<{ url: string }>;
   /** Ends the organization's trial and bills the first period now. */
   endTrial(actor: Actor): Promise<void>;
+  /** Stops renewal; access continues until the paid period ends. */
+  cancelSubscription(actor: Actor): Promise<void>;
+  resumeSubscription(actor: Actor): Promise<void>;
   switchToYearly(actor: Actor, quote?: ByokPlanQuote): Promise<void>;
   /** Moves the own-key plan to another tier at the same interval, billing the difference now. */
   changeTier(actor: Actor, tier: ByokTier, quote?: ByokPlanQuote): Promise<void>;

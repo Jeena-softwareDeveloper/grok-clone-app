@@ -11,7 +11,7 @@ import {
 
 async function inSpace<T>(page: Page, spaceId: string, path: string, json: unknown): Promise<T> {
   const response = await page.request.post(`/rpc/${path}`, {
-    headers: { "x-rakazo-space-id": spaceId },
+    headers: { "x-jeenora-space-id": spaceId },
     data: { json },
   });
   const body = (await response.json()) as { json: T };

@@ -194,19 +194,19 @@ export async function resolveNativePhoneAccessEnv(
   const lanIp = (deps.detectLanIp ?? detectLanIpv4)();
   const phoneNet = phoneAccessStackEnv(config, localWebUrl, lanIp);
   const extraAuthOrigins = mergeCommaList(
-    stackEnv.get("RAKAZO_EXTRA_AUTH_ORIGINS"),
+    stackEnv.get("JEENORA_EXTRA_AUTH_ORIGINS"),
     phoneNet.extraAuthOrigins,
   );
-  const allowedHosts = mergeCommaList(stackEnv.get("RAKAZO_ALLOWED_HOSTS"), phoneNet.allowedHosts);
+  const allowedHosts = mergeCommaList(stackEnv.get("JEENORA_ALLOWED_HOSTS"), phoneNet.allowedHosts);
   recordAppliedLanBind(deps.stackDir, phoneNet.webBind === "0.0.0.0");
   return {
     apiEnv: {
-      RAKAZO_DESKTOP_PHONE_PAIRING: phoneNet.pairingEnabled ? "true" : "false",
-      ...(extraAuthOrigins ? { RAKAZO_EXTRA_AUTH_ORIGINS: extraAuthOrigins } : {}),
+      JEENORA_DESKTOP_PHONE_PAIRING: phoneNet.pairingEnabled ? "true" : "false",
+      ...(extraAuthOrigins ? { JEENORA_EXTRA_AUTH_ORIGINS: extraAuthOrigins } : {}),
     },
     webEnv: {
       WEB_HOST: phoneNet.webBind,
-      ...(allowedHosts ? { RAKAZO_ALLOWED_HOSTS: allowedHosts } : {}),
+      ...(allowedHosts ? { JEENORA_ALLOWED_HOSTS: allowedHosts } : {}),
     },
     identity: phoneAccessStackIdentity(config),
   };

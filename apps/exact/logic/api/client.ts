@@ -22,7 +22,7 @@ export const KEPT = {
   calendarSignIn: "session.calendar-sign-in",
 } as const;
 
-const DEFAULT_SERVER: string = import.meta.env.RAKAZO_API_URL ?? "http://127.0.0.1:3100";
+const DEFAULT_SERVER: string = import.meta.env.JEENORA_API_URL ?? "http://127.0.0.1:3100";
 const RPC_TIMEOUT_MS = 8_000;
 // The server trusts this origin for native clients, as the mobile app sends it.
 const NATIVE_ORIGIN = "rakazo://";
@@ -113,7 +113,7 @@ function requestHeaders(store: Store, options: RequestOptions): Record<string, s
   const token = options.token === undefined ? store.get(KEPT.token) : options.token;
   if (token) headers.authorization = `Bearer ${token}`;
   const space = options.space === undefined ? store.get(KEPT.space) : options.space;
-  if (space) headers["x-rakazo-space-id"] = space;
+  if (space) headers["x-jeenora-space-id"] = space;
   return { ...headers, ...options.headers };
 }
 

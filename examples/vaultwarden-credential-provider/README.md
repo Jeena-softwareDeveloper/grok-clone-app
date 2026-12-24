@@ -88,7 +88,7 @@ account changes are refused until you restart the gateway, so it can check them 
 
 ## 3. Pair and connect Rakazo
 
-1. Set `RAKAZO_CREDENTIAL_PROVIDER_ORIGINS` on the Rakazo API and worker and restart them (for
+1. Set `JEENORA_CREDENTIAL_PROVIDER_ORIGINS` on the Rakazo API and worker and restart them (for
    example `http://127.0.0.1:8787`, or `http://host.docker.internal:8787` from Docker).
 2. In Rakazo, open **Settings → Vault → Credential providers**, connect that origin, and choose
    **Pair**.

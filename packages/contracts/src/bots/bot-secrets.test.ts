@@ -569,7 +569,7 @@ describe("command variables", () => {
     "LD_ANYTHING",
     "DYLD_INSERT_LIBRARIES",
     "DYLD_ANYTHING",
-    "RAKAZO_TOKEN",
+    "JEENORA_TOKEN",
   ])("reserves $%s", (variable) => {
     expect(commandVariableProblem(variable)).toBe("reserved");
   });
@@ -616,6 +616,7 @@ describe("command variables", () => {
     ["ld_preload", "$LD_PRELOAD"],
     ["dyld-insert-libraries", "$DYLD_INSERT_LIBRARIES"],
     ["path", "$PATH"],
+    ["jeenora-token", "$JEENORA_TOKEN"],
     ["rakazo-token", "$RAKAZO_TOKEN"],
   ])("rejects %s because %s is reserved", (name, variable) => {
     const result = BotSecretDestination.safeParse({ name, auth: command });

@@ -33,7 +33,7 @@ vi.mock("../api/api", () => ({
   selectedSpaceId: () => "space-a",
   captureApiRequestContext: async (spaceId?: string) => ({
     apiBase: "https://api.example",
-    headers: { "x-rakazo-space-id": spaceId ?? "space-a" },
+    headers: { "x-jeenora-space-id": spaceId ?? "space-a" },
     sessionGeneration: 1,
   }),
 }));

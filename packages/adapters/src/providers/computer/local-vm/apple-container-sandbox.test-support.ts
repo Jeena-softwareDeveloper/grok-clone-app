@@ -51,8 +51,8 @@ if (command === "exec") {
   const requested = execAt >= 0 ? rest.slice(rest.indexOf("timeout", execAt) + 4) : [];
   if (requested[0] === "echo") { process.stdout.write(requested.slice(1).join(" ") + "\\n"); process.exit(0); }
   const script = rest.join(" ");
-  if (script.includes('printf "RAKAZO_DESKTOP=')) {
-    process.stdout.write("RAKAZO_DESKTOP=0:view-token\\n");
+  if (script.includes('printf "JEENORA_DESKTOP=')) {
+    process.stdout.write("JEENORA_DESKTOP=0:view-token\\n");
     process.exit(0);
   }
   if (script.includes("/usr/local/bin/rakazo-page-browser")) {

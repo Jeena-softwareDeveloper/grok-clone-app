@@ -141,8 +141,8 @@ describe("running Docker computer reuse", () => {
             expect.objectContaining({
               method: "GET",
               headers: expect.objectContaining({
-                "x-rakazo-bot-id": "bot",
-                "x-rakazo-space-id": "space",
+                "x-jeenora-bot-id": "bot",
+                "x-jeenora-space-id": "space",
               }),
             }),
           );

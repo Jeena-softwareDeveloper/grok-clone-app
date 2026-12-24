@@ -185,7 +185,7 @@ final class WatchRelay: NSObject, WCSessionDelegate {
     }
     return RakazoSession(
       apiBase: session.apiBase, token: session.token, selectedSpaceId: spaceId,
-      headers: session.headers.merging(["x-rakazo-client-surface": "watch"]) { _, surface in surface })
+      headers: session.headers.merging(["x-jeenora-client-surface": "watch"]) { _, surface in surface })
   }
 
   private func verify(_ session: RakazoSession, revision: UUID) throws {

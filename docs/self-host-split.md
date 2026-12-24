@@ -32,10 +32,10 @@ migrate, bootstrap: one-off jobs
 | bootstrap | `/app/apps/api`     | `node dist/cli/bootstrap-owner.js`                          | none | runs once, last  |
 
 Web is the only public entry point. Keep API, web and screen paths on one HTTPS origin: set
-`BETTER_AUTH_URL`, `WEB_ORIGIN`, `API_URL` and `RAKAZO_HOST` to the name people type, and give web
+`BETTER_AUTH_URL`, `WEB_ORIGIN`, `API_URL` and `JEENORA_HOST` to the name people type, and give web
 `API_PROXY_TARGET`, the address of the api. Sign-in is refused with `Invalid origin` from any other
 name, and web refuses a host it does not know. To accept more names, list them in
-`RAKAZO_ALLOWED_HOSTS` (web) and `RAKAZO_EXTRA_AUTH_ORIGINS` (api), comma-separated. The edge must
+`JEENORA_ALLOWED_HOSTS` (web) and `JEENORA_EXTRA_AUTH_ORIGINS` (api), comma-separated. The edge must
 pass WebSocket upgrades and the Host header, and must not inject scripts: the content security
 policy allows only the page's own origin, so a tag manager or similar injection is blocked and can
 stop the page loading. See
@@ -187,7 +187,7 @@ because delivery is at least once (see [run execution](./run-execution.md)).
 
 A migration must work with the release that is still running, and one that drops a column is held
 back one release (`-- deferred`). On a database that has data, tell the migrate job which migrations
-the running release has: set `RAKAZO_DEPLOYED_MIGRATIONS` to that release's migration folder names,
+the running release has: set `JEENORA_DEPLOYED_MIGRATIONS` to that release's migration folder names,
 joined with commas (about 14,000 characters for 370 migrations, which Azure accepts as an
 environment variable). It is empty on the first install.
 

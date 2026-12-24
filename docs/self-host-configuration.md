@@ -13,7 +13,7 @@ Do not commit `.env`. Never put `COMPOSIO_API_KEY`, OpenRouter keys, or provider
 
 ## Settings with names you choose
 
-The Compose files pass the API and worker only the settings each one reads, listed by name, rather than the whole `.env`. A setting whose name you choose, such as `TELEGRAM_BOT_TOKEN_<NAME>` or `PHOTON_PROJECT_ID_<NAME>`, therefore needs its own line: add it under `api` and `worker` `environment` in an override file layered after the base file (and in `RAKAZO_COMPOSE_FILE` when the updater is enabled), with no value so Compose fills it from `.env`. `install-images.sh` names any `.env` setting that no container receives.
+The Compose files pass the API and worker only the settings each one reads, listed by name, rather than the whole `.env`. A setting whose name you choose, such as `TELEGRAM_BOT_TOKEN_<NAME>` or `PHOTON_PROJECT_ID_<NAME>`, therefore needs its own line: add it under `api` and `worker` `environment` in an override file layered after the base file (and in `JEENORA_COMPOSE_FILE` when the updater is enabled), with no value so Compose fills it from `.env`. `install-images.sh` names any `.env` setting that no container receives.
 
 ```yaml
 # docker-compose.override.yml
@@ -36,7 +36,7 @@ commands, add `-f docker-compose.override.yml` after the base file.
 All of these are optional:
 
 ```env
-RAKAZO_EXTRA_AUTH_ORIGINS=   # extra origins allowed to sign in and call the API; see below
+JEENORA_EXTRA_AUTH_ORIGINS=   # extra origins allowed to sign in and call the API; see below
 SIGNUPS_ENABLED=true
 SIGNUP_ALLOWLIST=you@example.com,@company.com
 SCIM_BEARER_TOKEN=        # lets your identity provider add and remove accounts; see self-host-accounts.md
@@ -50,9 +50,9 @@ COMPUTER_MAX_ACTIVE_MS=7200000 # uptime cap for providers that bill while runnin
 COMPUTER_MAX_ACTIVE_UNBILLED_MS=0 # uptime cap for providers that do not bill while running (Docker, Kubernetes, Incus); minimum 60000; 0 (default) disables; needs SANDBOX_IDLE_MS on
 SANDBOX_COMMAND_TIMEOUT_MS=300000 # stop a shell command after 5 minutes; values above 3600000 (1 hour) use 3600000
 MAX_TOOL_CALLS_PER_TURN=  # optional Pi turn tool-call fuse; unset/0 = unlimited; any non-integer fails at startup
-RAKAZO_MESSAGE_USER_MAX_CHARS=500 # message_user length cap; narration stays at 500
-RAKAZO_BOT_MEMORY_MAX_KB=4 # what a bot may save in its MEMORY.md; each turn carries up to 32 KB of memory, or 4x this when larger
-RAKAZO_MAX_PARALLEL_SUBAGENTS=4 # subagents one bot may have working at once, any positive whole number; more can raise model use and cost
+JEENORA_MESSAGE_USER_MAX_CHARS=500 # message_user length cap; narration stays at 500
+JEENORA_BOT_MEMORY_MAX_KB=4 # what a bot may save in its MEMORY.md; each turn carries up to 32 KB of memory, or 4x this when larger
+JEENORA_MAX_PARALLEL_SUBAGENTS=4 # subagents one bot may have working at once, any positive whole number; more can raise model use and cost
 E2B_API_KEY=              # when SANDBOX_PROVIDER=e2b
 NOVITA_API_KEY=           # when SANDBOX_PROVIDER=novita; build its template first
 DAYTONA_API_KEY=          # when SANDBOX_PROVIDER=daytona
@@ -76,7 +76,7 @@ retries let long turns survive brief provider failures.
 
 Model timeouts are configurable in milliseconds. Invalid or out-of-range values retain their
 defaults. Longer timeouts can help when several bots share a local inference server that queues
-requests. For `RAKAZO_LOCAL_MODELS` servers and compatible model connections added in the app,
+requests. For `JEENORA_LOCAL_MODELS` servers and compatible model connections added in the app,
 these settings are the only limits Rakazo applies, and a stream that is cut off names why in the
 run's error details, such as `terminated (other side closed)`. Built-in providers still drop a
 response after 5 minutes without data, and a proxy or load balancer in between may cut off a
@@ -92,7 +92,7 @@ silent stream sooner.
   Explicit request cancellation remains available. Disabling this protection can leave stalled
   requests waiting indefinitely if neither the provider nor the caller terminates them.
 - `MODEL_CONNECT_TIMEOUT_MS` (default `30000`, range `1000`–`300000`) bounds connecting to an
-  OpenAI-compatible model or speech connection added in the app. `RAKAZO_LOCAL_MODELS` servers
+  OpenAI-compatible model or speech connection added in the app. `JEENORA_LOCAL_MODELS` servers
   and built-in providers retain Node's own connection timeout.
 
 ### Reaching Rakazo from a second address
@@ -100,10 +100,10 @@ silent stream sooner.
 Sign-in and API calls are accepted only from `WEB_ORIGIN`, `API_URL`, `BETTER_AUTH_URL` and the
 mobile app. If you also open the same install from another address, such as a Tailscale name or a
 LAN IP, the browser or desktop app gets `403 INVALID_ORIGIN`. List that address in
-`RAKAZO_EXTRA_AUTH_ORIGINS`, comma-separated:
+`JEENORA_EXTRA_AUTH_ORIGINS`, comma-separated:
 
 ```env
-RAKAZO_EXTRA_AUTH_ORIGINS=https://rakazo.your-tailnet.ts.net,http://192.168.1.20:5173
+JEENORA_EXTRA_AUTH_ORIGINS=https://rakazo.your-tailnet.ts.net,http://192.168.1.20:5173
 ```
 
 Each entry must be a bare origin (scheme, host, optional port; no path). `https://` is accepted for
@@ -119,7 +119,9 @@ callbacks.
 | `TICKET_BOARD_ENABLED`        | `false`          | Turns Tasks on for every account. Otherwise each person turns it on in **Settings → Labs**. Set it on the API and worker.                                                            |
 | `USER_DEVICES_ENABLED`        | on               | `false` stops signed-in desktop apps from letting bots run commands on the user's own computer. Set it on the API and worker.                                                        |
 | `PI_SESSION_RECORDING`        | off              | `true` records agent sessions as JSONL under `DATA_DIR/pi-sessions`. The files are not encrypted, so do not use it on a shared or multi-tenant install.                              |
-| `PRIVACY_POLICY_URL`          | Rakazo's policy  | The privacy policy linked from the AI data-sharing notice. Set it on the API.                                                                                                        |
+| `PRIVACY_POLICY_URL`          | Jeenora Desk's policy | The privacy policy linked from sign-up, checkout, About and the AI data-sharing notice. Set it on the API.                                                                      |
+| `TERMS_URL`                   | Jeenora Desk's terms  | The terms of service linked from sign-up, checkout and About. Set it on the API.                                                                                                |
+| `REFUND_POLICY_URL`           | Jeenora Desk's refund policy | The refund policy linked from checkout, the paywall and About. Set it on the API.                                                                                        |
 | `AUTH_RATE_LIMIT_ENABLED`     | on in production | Rate-limits sign-in and other credential routes. `true` turns it on for an install that runs without `NODE_ENV=production`. Set it on the API.                                       |
 | `MAX_API_KEYS_PER_ACCOUNT`    | `50`             | Maximum number of API keys one account may hold (positive integer). Set it on the API.                                                                                               |
 | `API_KEY_REQUESTS_PER_MINUTE` | `60`             | Requests each API key or MCP OAuth client may make per minute (positive integer). Reported in `/api/v1/openapi.json` and applied to existing keys on API restart. Set it on the API. |
@@ -211,9 +213,9 @@ a worker killed sooner leaves a run mid-turn waiting for its lease to expire.
 
 Chat runs execute in the API container that receives the message, and routines and other
 background runs execute in the worker, so both hold live agent turns. In the production Compose
-file, `RAKAZO_API_MEMORY_LIMIT` and `RAKAZO_WORKER_MEMORY_LIMIT` cap them (Compose sizes such as
+file, `JEENORA_API_MEMORY_LIMIT` and `JEENORA_WORKER_MEMORY_LIMIT` cap them (Compose sizes such as
 `2g` or `3072m`, default `2g` each); `CADDY_MEMORY_LIMIT` caps the Caddy proxy (default `512m`).
-The published images Compose file reads `RAKAZO_API_MEMORY_LIMIT` and `RAKAZO_WORKER_MEMORY_LIMIT`
+The published images Compose file reads `JEENORA_API_MEMORY_LIMIT` and `JEENORA_WORKER_MEMORY_LIMIT`
 (defaults `1536m` and `2g`). Raise them on a larger host. Deploys briefly run the old and
 new container of each side by side, so leave room for both. The production Compose file disables swap for both containers: a process
 that outgrows its cap restarts instead of stalling every request, so give it room above its
@@ -222,7 +224,7 @@ usual peak.
 ## More API and worker containers
 
 Each API and worker container runs on about one CPU core. On a host with more cores,
-`RAKAZO_API_REPLICAS` and `RAKAZO_WORKER_REPLICAS` (default `1` each) run several; they share work
+`JEENORA_API_REPLICAS` and `JEENORA_WORKER_REPLICAS` (default `1` each) run several; they share work
 through Postgres and Caddy spreads requests across the API containers. The deploy script applies a
 new count on its next run, starting that many new containers before it stops the old ones, so
 leave memory for twice the count during a deploy. With more than one API container, give Telegram
@@ -258,8 +260,8 @@ Forwarding sends a server credential and desktop command data. Use HTTPS across 
 listener is reached entirely through an authenticated, encrypted tunnel such as Tailscale.
 
 The published-images stack publishes the web app on `127.0.0.1:5173` and the API on
-`127.0.0.1:3100`; set `RAKAZO_WEB_PORT` or `RAKAZO_API_PORT` to use other host ports.
-For LAN access, set `RAKAZO_WEB_BIND` as described in
+`127.0.0.1:3100`; set `JEENORA_WEB_PORT` or `JEENORA_API_PORT` to use other host ports.
+For LAN access, set `JEENORA_WEB_BIND` as described in
 [Connecting a phone on the same network](./self-host-clients.md#connecting-a-phone-on-the-same-network).
 
 ## Outbound proxy
@@ -275,14 +277,14 @@ NO_PROXY=localhost,127.0.0.1,postgres,supervisor,api,worker,web
 
 Guarded fetches tunnel to the address that passed the public-address check, so the proxy never
 resolves the name. A proxy that classifies traffic by the CONNECT target drops a bare address. For
-the HTTPS hosts it allows by name, set `RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS` to a
+the HTTPS hosts it allows by name, set `JEENORA_PROXY_CONNECT_BY_HOSTNAME_HOSTS` to a
 comma-separated list of those hosts. A `*.example.com` entry matches subdomains only. A bare `*`
 and a public suffix such as `*.com` are rejected. Listed hosts are still checked against local DNS
 and their certificate, and plain HTTP stays pinned to the checked address. Leave it unset to keep
 every tunnel on the checked address.
 
 ```env
-RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS=api.example.com,*.downloads.example.com
+JEENORA_PROXY_CONNECT_BY_HOSTNAME_HOSTS=api.example.com,*.downloads.example.com
 ```
 
 For mirrors of the installer and images, see [restricted networks](./self-host-restricted-network.md).

@@ -1048,7 +1048,7 @@ test "the app icon link leads to General on the web" on web
   expect tree has "general-pane"
 
 test "a person can change the installed app icon and restore the original" on ios
-  prefer extension app-icon.icons=["sunglasses","bowtie"]
+  prefer extension app-icon.icons=["light","coral"]
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
@@ -1061,12 +1061,12 @@ test "a person can change the installed app icon and restore the original" on io
   clock data
   clock settle
   expect text "settings-title" == "App icon"
-  expect text "app-icon-bowtie" == "Bow tie"
+  expect text "app-icon-coral" == "Coral"
   expect tree has "app-icon-selected-original"
-  tap "app-icon-sunglasses"
+  tap "app-icon-light"
   tap "@app-icon" ok
   clock data
-  expect tree has "app-icon-selected-sunglasses"
+  expect tree has "app-icon-selected-light"
   tap "app-icon-original"
   tap "@app-icon" ok
   clock data

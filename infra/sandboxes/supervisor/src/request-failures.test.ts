@@ -24,8 +24,8 @@ vi.mock("dockerode", () => ({
 const headers = {
   authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
   "content-type": "application/json",
-  "x-rakazo-bot-id": "bot",
-  "x-rakazo-space-id": "space",
+  "x-jeenora-bot-id": "bot",
+  "x-jeenora-space-id": "space",
 };
 const forkFailure = "bash: line 12: fork: Resource temporarily unavailable\n";
 const managed = {

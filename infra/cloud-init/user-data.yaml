@@ -7,7 +7,7 @@ write_files:
     permissions: "0600"
     content: |
       # A hostname whose DNS points at this server, such as app.example.com. Serves Rakazo there with HTTPS.
-      RAKAZO_DOMAIN=
+      JEENORA_DOMAIN=
       # A model for everyone on this server. You can also connect one in the app after signing up.
       OPENROUTER_API_KEY=
 

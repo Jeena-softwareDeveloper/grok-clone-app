@@ -393,7 +393,7 @@ async function rpc<T>(
       "content-type": "application/json",
       cookie,
       origin: "http://127.0.0.1:5173",
-      ...(spaceId ? { "x-rakazo-space-id": spaceId } : {}),
+      ...(spaceId ? { "x-jeenora-space-id": spaceId } : {}),
     },
     body: JSON.stringify({ json: body }),
   });

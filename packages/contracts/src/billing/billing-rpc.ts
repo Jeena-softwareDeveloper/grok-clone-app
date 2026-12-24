@@ -138,6 +138,10 @@ export const billingRpc = {
     portal: oc
       .input(z.object({ client: BillingClientSchema }).optional())
       .output(z.object({ url: z.string().url() })),
+    /** Owners only: stops renewal. Access continues until the paid period ends. */
+    cancelSubscription: oc.output(BillingStatusSchema),
+    /** Owners only: undoes a scheduled cancellation, where the provider supports it. */
+    resumeSubscription: oc.output(BillingStatusSchema),
     /** Owners only: ends the running trial and bills the first period now. */
     endTrial: oc.output(BillingStatusSchema),
     /** Owners only: moves a monthly own-key plan to yearly, charging the difference now. */

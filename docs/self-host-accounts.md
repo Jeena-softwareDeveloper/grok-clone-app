@@ -24,7 +24,7 @@ Only the server operator can change signup policy or grant server admin access. 
 The first account to sign up gets no special rights. Two kinds of admin exist, and neither can
 change server configuration:
 
-- **Server admins** are the accounts named in `RAKAZO_ADMIN_EMAILS`, comma-separated, once their
+- **Server admins** are the accounts named in `JEENORA_ADMIN_EMAILS`, comma-separated, once their
   email is verified. They review plugin submissions, add stdio MCP servers
   ([integrations](self-host-integrations.md)), choose the model for everyone
   ([models](self-host-models.md#default-for-everyone)), and, on deployments that sell model
@@ -86,7 +86,7 @@ address) and set these values before starting the stack:
 
 ```dotenv
 SIGNUPS_ENABLED=false
-RAKAZO_FIRST_ACCOUNT_SETUP=true
+JEENORA_FIRST_ACCOUNT_SETUP=true
 ```
 
 Open the application's address to see the setup screen. On the server, run this command privately
@@ -499,13 +499,13 @@ associated with (`desk.jeenora.com`), so it hides passkeys for other servers.
 
 Native apps can use a domain's passkeys only when the domain vouches for them and the app was
 built for that domain. The iOS app's associated domain comes from `EXPO_PUBLIC_API_URL` at build
-time. A macOS desktop build takes it from `RAKAZO_PASSKEY_RP_ID` (default `desk.jeenora.com`): set
+time. A macOS desktop build takes it from `JEENORA_PASSKEY_RP_ID` (default `desk.jeenora.com`): set
 it to the same domain for `pnpm build` and for `apps/desktop/scripts/passkey-entitlements.ts`, then package with
 electron-builder's `-c.mac.entitlements` set to that script's output and `-c.mac.provisioningProfile`
 set to a profile for your App ID with the Associated Domains capability, as the release workflow
 does. Without both, macOS ignores the association and the app hides passkeys. When Apple's CDN
 cannot reach the server (a private network or a VPN such as Tailscale), also set
-`RAKAZO_PASSKEY_DEVELOPER_MODE=1` for either build: a development-signed app then fetches the
+`JEENORA_PASSKEY_DEVELOPER_MODE=1` for either build: a development-signed app then fetches the
 association file itself, once associated-domains developer mode is on (Settings > Developer on
 iOS, `sudo swcutil developer-mode -e true` on macOS, where the app must also live in
 `/Applications`). To let a build use this server's passkeys, set:

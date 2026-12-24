@@ -9,7 +9,7 @@ import {
   ComposioConnector,
   FakeComposioClient,
   FakeWebProvider,
-  RAKAZO_DOCS_URLS,
+  JEENORA_DOCS_URLS,
 } from "@rakazo/adapters";
 import { CUSTOMER_SUPPORT_PROVIDERS, CUSTOMER_SUPPORT_TOOLS } from "./service-contract.js";
 
@@ -41,7 +41,7 @@ export type ServiceCall = {
 export function evalWeb(): FakeWebProvider {
   const web = new FakeWebProvider();
   const docs = new URL("../../../../docs/", import.meta.url);
-  for (const url of RAKAZO_DOCS_URLS) {
+  for (const url of JEENORA_DOCS_URLS) {
     if (url === "https://jeenora.com/changelog.md") {
       web.pages[url] = readFileSync(new URL("../../../../CHANGELOG.md", import.meta.url), "utf8");
       continue;

@@ -10,6 +10,7 @@ import {
   TOP_UP_MIN_MINOR,
   topUpMinMinor,
 } from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
 import type { PrismaClient, SaasPlan } from "@rakazo/db";
 import {
   activatePrepaidPlanPeriod,
@@ -226,7 +227,7 @@ export async function assertSpaceOrganizationNotSuspended(
     }),
   );
   if (row?.organization?.suspendedAt) {
-    throw new ORPCError("FORBIDDEN", { message: SUSPENDED_ORGANIZATION_MESSAGE });
+    throw new ClientError("FORBIDDEN", SUSPENDED_ORGANIZATION_MESSAGE);
   }
 }
 
@@ -382,11 +383,11 @@ export async function findPlanForCheckout(
     prisma.saasPlan.findUnique({ where: { id: planId } }),
   );
   if (row) {
-    if (!row.active) throw new ORPCError("BAD_REQUEST", { message: "This plan is not available" });
+    if (!row.active) throw new ClientError("BAD_REQUEST", "This plan is not available");
     return saasPlanDto(row);
   }
   const fallback = DEFAULT_HOSTED_PLANS.find((entry) => entry.id === planId);
-  if (!fallback) throw new ORPCError("NOT_FOUND", { message: "Plan not found" });
+  if (!fallback) throw new ClientError("NOT_FOUND", "Plan not found");
   return {
     ...fallback,
     includedPlatformTokens: defaultPlanTokens(fallback),
@@ -397,9 +398,7 @@ export async function findPlanForCheckout(
 export function assertTopUpAmount(amountMinor: number, currency?: string): void {
   const minMinor = currency ? topUpMinMinor(currency) : TOP_UP_MIN_MINOR;
   if (!Number.isInteger(amountMinor) || amountMinor < minMinor || amountMinor > TOP_UP_MAX_MINOR) {
-    throw new ORPCError("BAD_REQUEST", {
-      message: "Enter a recharge amount within the allowed range",
-    });
+    throw new ClientError("BAD_REQUEST", "Enter a recharge amount within the allowed range");
   }
 }
 
@@ -503,7 +502,7 @@ export function resolvePlanPriceMinor(plan: SaasPlanSummary, interval: ByokInter
       ? (plan.annualPriceMinor ?? plan.monthlyPriceMinor)
       : plan.monthlyPriceMinor;
   if (!price || price <= 0) {
-    throw new ORPCError("BAD_REQUEST", { message: "Plan price is not configured" });
+    throw new ClientError("BAD_REQUEST", "Plan price is not configured");
   }
   return price;
 }
@@ -513,9 +512,10 @@ export async function runRefundPayment(
   input: { paymentId: string; amountMinor?: number; reason?: string; idempotencyKey: string },
 ) {
   if (!provider.refundPayment) {
-    throw new ORPCError("BAD_REQUEST", {
-      message: "Refunds are not supported by the configured payment provider",
-    });
+    throw new ClientError(
+      "BAD_REQUEST",
+      "Refunds are not supported by the configured payment provider",
+    );
   }
   return provider.refundPayment(input);
 }

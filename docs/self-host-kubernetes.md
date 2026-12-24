@@ -200,10 +200,10 @@ The [Caddy example](./examples/kubernetes/Caddyfile.edge.example) uses three exc
 optional native key (see the native-client section below), and default login.
 Configure:
 
-- `RAKAZO_PRIVATE_UPSTREAM`: your edge-only ingress, including its port.
-- `RAKAZO_AUTH_UPSTREAM`: your local oauth2-proxy, forwarding to that same ingress.
-- `RAKAZO_NATIVE_ACCESS_KEY`: optional dedicated native key, described below.
-- `RAKAZO_PUBLIC_HOST`: the public domain, for example `app.example.com`.
+- `JEENORA_PRIVATE_UPSTREAM`: your edge-only ingress, including its port.
+- `JEENORA_AUTH_UPSTREAM`: your local oauth2-proxy, forwarding to that same ingress.
+- `JEENORA_NATIVE_ACCESS_KEY`: optional dedicated native key, described below.
+- `JEENORA_PUBLIC_HOST`: the public domain, for example `app.example.com`.
 
 Set these in the Caddy process environment. The matcher preserves the full path;
 Caddy's [reverse proxy supports WebSockets](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy).
@@ -255,7 +255,7 @@ features requires server association setup and public access to those exact file
 
 Generate 32 random bytes as 64 lowercase hex characters using your secret manager
 (or `python3 -c 'import secrets; print(secrets.token_hex(32))'` in a private terminal).
-Store it securely as `RAKAZO_NATIVE_ACCESS_KEY` in the **Caddy process environment**,
+Store it securely as `JEENORA_NATIVE_ACCESS_KEY` in the **Caddy process environment**,
 then validate and reload Caddy. With containers, changing an env-file normally
 requires recreating the Caddy container to update its process environment; an
 in-process config reload alone does not import a changed external env-file. Plan
@@ -267,7 +267,7 @@ put the generated value in **Header value**, then save. Sign in with the existin
 Rakazo account. The app stores configured headers securely, scopes them to that
 server, and refuses redirects on requests carrying them. The edge strips this key
 before forwarding; Rakazo still checks the separate app session and permissions.
-Do not use an `X-Rakazo-*` name: the client reserves those headers for the app.
+Do not use an `X-Jeenora-*` name: the client reserves those headers for the app.
 
 Verify four different results: no key → Google gate; wrong key → Google gate;
 correct key → JSON health response; correct key without an app session → protected
@@ -347,7 +347,7 @@ seen the new migration, but the old app may still need the column it proposes to
 drop. Therefore the next attempt must know the **last fully deployed release**,
 not just which migrations have run.
 
-The migration Job always reads `RAKAZO_DEPLOYED_MIGRATIONS` from the dedicated
+The migration Job always reads `JEENORA_DEPLOYED_MIGRATIONS` from the dedicated
 `rakazo-migration-state` ConfigMap, generated from `migration.env`. The initial empty
 value is explicit: on a nonempty database it conservatively keeps deferred drops
 held back. A missing ConfigMap/key stops the Job instead of omitting the safeguard.
@@ -370,7 +370,7 @@ inventory = subprocess.check_output([
 ], text=True).strip()
 if not inventory or "\n" in inventory:
     raise SystemExit("No valid deployed inventory; existing migration.env was preserved")
-Path("migration.env.next").write_text("RAKAZO_DEPLOYED_MIGRATIONS=" + inventory + "\n")
+Path("migration.env.next").write_text("JEENORA_DEPLOYED_MIGRATIONS=" + inventory + "\n")
 Path("migration.env.next").replace("migration.env")
 PYTHON
 ```

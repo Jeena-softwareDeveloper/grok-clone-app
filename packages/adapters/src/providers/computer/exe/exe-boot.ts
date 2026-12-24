@@ -1,7 +1,7 @@
 export const EXEC_WRAPPER = "/run/rakazo-exe/exec";
 
 // The image entrypoint drops privileges before starting the desktop. Only the SSH entrypoint
-// needs a wrapper. RAKAZO_EXTRA_ENV holds one KEY=value per line.
+// needs a wrapper. JEENORA_EXTRA_ENV holds one KEY=value per line.
 export const BOOT_SCRIPT = String.raw`set -eu
 dir=/run/rakazo-exe
 command=/usr/local/bin/rakazo-computer
@@ -15,7 +15,7 @@ if [ -x "$dir/exec" ]; then exit 0; fi
 mkdir -p -m 700 "$dir"
 {
   tr '\0' '\n' </proc/"$pid"/environ | grep -E '^(PATH|HOME|LANG|DISPLAY|DBUS_SESSION_BUS_ADDRESS|NSS_WRAPPER_[A-Z]+|UV_[A-Z_]+)='
-  printf '%s\n' "$RAKAZO_EXTRA_ENV"
+  printf '%s\n' "$JEENORA_EXTRA_ENV"
 } >"$dir/env"
 cat >"$dir/exec" <<'EOF'
 #!/bin/bash

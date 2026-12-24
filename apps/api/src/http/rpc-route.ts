@@ -55,7 +55,7 @@ export function mountRpcRoute(
     if (actor) {
       enrichLogContext({ "user.id": actor.userId, "space.id": actor.spaceId });
     }
-    const requestedSpaceHeader = c.req.header("x-rakazo-space-id") ?? "";
+    const requestedSpaceHeader = c.req.header("x-jeenora-space-id") ?? "";
     const recheckKey =
       actor && session?.sessionId
         ? `${session.sessionId}:${requestedSpaceHeader}:${actor.spaceId}`

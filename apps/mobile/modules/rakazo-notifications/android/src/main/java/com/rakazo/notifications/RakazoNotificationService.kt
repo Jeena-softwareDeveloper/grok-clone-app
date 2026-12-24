@@ -1028,7 +1028,7 @@ internal fun rpc(
     connection.setRequestProperty("Origin", "jeenora://")
     connection.setRequestProperty("Authorization", "Bearer $token")
     if (spaceId.isNotBlank()) {
-      connection.setRequestProperty("x-rakazo-space-id", spaceId)
+      connection.setRequestProperty("x-jeenora-space-id", spaceId)
     }
     connection.outputStream.use {
       it.write(JSONObject().put("json", input).toString().toByteArray(Charsets.UTF_8))

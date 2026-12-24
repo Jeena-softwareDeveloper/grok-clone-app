@@ -6,6 +6,7 @@ import type {
   BotAvatarSet,
   SignInProvider,
 } from "@rakazo/contracts";
+import { legalLinks } from "@rakazo/contracts";
 import {
   APP_LOCALE_LABELS,
   accountDisplay,
@@ -38,6 +39,7 @@ import {
   ComputersUnavailableHint,
   computersAreUnavailable,
 } from "../../components/computers/ComputersUnavailableHint";
+import { LegalLinks } from "../../components/legal/LegalLinks";
 import { AccountDataSettings } from "../../components/settings/AccountDataSettings";
 import { ApiKeysSettings } from "../../components/settings/ApiKeysSettings";
 import { McpClientsSettings } from "../../components/settings/McpClientsSettings";
@@ -488,6 +490,15 @@ export function GeneralSettingsPanels({
       </SettingsGroup>
 
       <SettingsGroup title={<Trans>About</Trans>}>
+        <SettingsRow
+          label={<Trans>Terms and policies</Trans>}
+          control={
+            <LegalLinks
+              links={legalLinks(me?.legalLinks)}
+              pages={me?.billingEnabled ? ["terms", "privacy", "refunds"] : ["terms", "privacy"]}
+            />
+          }
+        />
         <SettingsRow
           label={<Trans>Open Source Licenses</Trans>}
           description={

@@ -100,7 +100,7 @@ also logs `computer.memory_near_limit` when a command fails close to the ceiling
 docker compose --env-file .env -f docker-compose.images.yml logs --since 24h supervisor | grep memory_near_limit
 ```
 
-Raise `RAKAZO_COMPUTER_MEMORY` in `.env` (see [resource ceilings](./self-host-docker-computers.md#resource-ceilings)),
+Raise `JEENORA_COMPUTER_MEMORY` in `.env` (see [resource ceilings](./self-host-docker-computers.md#resource-ceilings)),
 then recreate the supervisor with `up -d supervisor`. New computers get the new ceiling. The host
 needs enough memory for every computer running at once plus the API, worker and database, so on a
 small host run fewer bots at the same time or move to a larger one.
@@ -120,14 +120,14 @@ docker compose --env-file .env -f docker-compose.images.yml logs --since 24h wor
 - Raise the key's limit with the provider, or connect a key on a higher tier.
 - Spread scheduled routines over different times so they do not all start together.
 - For a local or OpenAI-compatible server with a fixed token quota, set
-  `RAKAZO_LOCAL_TOKENS_PER_MINUTE` so Rakazo paces calls under it. See [models](./self-host-models.md).
+  `JEENORA_LOCAL_TOKENS_PER_MINUTE` so Rakazo paces calls under it. See [models](./self-host-models.md).
 
 ## What to send when asking for help
 
 Include:
 
 - The [diagnostics report](./self-host.md#reporting-a-problem). It contains no secrets or message content.
-- The app version: `RAKAZO_IMAGE_TAG` from `.env`, or the revision in the diagnostics report.
+- The app version: `JEENORA_IMAGE_TAG` from `.env`, or the revision in the diagnostics report.
 - Recent API and worker logs covering the problem, for example
   `docker compose --env-file .env -f docker-compose.images.yml logs --since 2h api worker > rakazo-logs.txt`.
 - For cut-off browser sessions, the `out of memory` lines from `dmesg` or the kernel journal.

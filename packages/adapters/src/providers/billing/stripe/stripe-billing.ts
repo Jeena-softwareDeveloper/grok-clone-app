@@ -260,7 +260,13 @@ export class StripeBillingProvider implements BillingProvider {
   }
 
   async createCreditCheckout(input: BillingCreditCheckoutRequest) {
-    if (!ModelCreditAmountSchema.safeParse(input.amountCents).success)
+    // A hosted top-up names its currency and a free amount; model credits sell preset dollar amounts.
+    const currency = (input.currency ?? "usd").toLowerCase();
+    if (
+      input.currency
+        ? !Number.isSafeInteger(input.amountCents) || input.amountCents <= 0
+        : !ModelCreditAmountSchema.safeParse(input.amountCents).success
+    )
       throw new Error("Invalid credit amount");
     if (input.monthly) {
       await this.expireOpenCheckouts(input.customerId);
@@ -294,7 +300,7 @@ export class StripeBillingProvider implements BillingProvider {
             : {
                 quantity: 1,
                 price_data: {
-                  currency: "usd",
+                  currency,
                   unit_amount: input.amountCents,
                   product_data: { name: "Jeenora Desk model credits" },
                 },
@@ -455,6 +461,26 @@ export class StripeBillingProvider implements BillingProvider {
         });
       } catch (error) {
         await this.rethrowUnlessEnded(error, customerId, subscription.id);
+      }
+    }
+  }
+
+  async resumeByokPlans(customerId: string) {
+    for (const subscription of await this.listLiveSubscriptions(customerId)) {
+      if (
+        !isByokPlan(subscription) ||
+        !holdsBillingSubscription(mapStripeSubscriptionStatus(subscription.status))
+      )
+        continue;
+      if (subscription.cancel_at_period_end) {
+        await this.request("POST", `/v1/subscriptions/${encodeURIComponent(subscription.id)}`, {
+          cancel_at_period_end: false,
+        });
+      } else if (subscription.cancel_at != null) {
+        // An empty date clears a cancellation that was scheduled as a date.
+        await this.request("POST", `/v1/subscriptions/${encodeURIComponent(subscription.id)}`, {
+          cancel_at: "",
+        });
       }
     }
   }

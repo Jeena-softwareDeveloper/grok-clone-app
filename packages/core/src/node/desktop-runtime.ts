@@ -451,10 +451,10 @@ function browserLauncherCommand(
       : []),
     "browser=$(command -v rakazo-browser || command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)",
     `export DISPLAY=${layout.display} HOME=${shellQuote(env.homeDir)}`,
-    'if [[ ! -v RAKAZO_BROWSER_PROXY_PAC_URL || -z "$RAKAZO_BROWSER_PROXY_PAC_URL" ]]; then',
+    'if [[ ! -v JEENORA_BROWSER_PROXY_PAC_URL || -z "$JEENORA_BROWSER_PROXY_PAC_URL" ]]; then',
     `  if [ -f ${shellQuote(browserEgressPath(screenId))} ]; then`,
-    `    RAKAZO_BROWSER_PROXY_PAC_URL=$(sed -n '3p' ${shellQuote(browserEgressPath(screenId))})`,
-    "    export RAKAZO_BROWSER_PROXY_PAC_URL",
+    `    JEENORA_BROWSER_PROXY_PAC_URL=$(sed -n '3p' ${shellQuote(browserEgressPath(screenId))})`,
+    "    export JEENORA_BROWSER_PROXY_PAC_URL",
     "  fi",
     "fi",
     // The boot portal draws on displayStart; other screens use their own portal bus
@@ -582,7 +582,7 @@ export function stopBrowserProfileCommand(profile: string, pidFile: string) {
 }
 
 function stopProfileDirectoriesCommand(profileList: string) {
-  const placeholder = "RAKAZO_INTERNAL_PROFILE";
+  const placeholder = "JEENORA_INTERNAL_PROFILE";
   const stop = stopBrowserProfileCommand(placeholder, '"$pid_file"')
     .replaceAll(shellQuote(`--user-data-dir=${placeholder}`), '"--user-data-dir=$profile"')
     .replaceAll(shellQuote(placeholder), '"$profile"');
@@ -921,7 +921,7 @@ export function interactiveScreenCommand(
     return [
       `if [ -f ${tokenFile} ] && [ "$(cat ${tokenFile})" = ${shellQuote(controlToken)} ]; then`,
       stopProcesses,
-      "printf 'RAKAZO_CONTROL_RELEASED\\n'",
+      "printf 'JEENORA_CONTROL_RELEASED\\n'",
       "fi",
     ].join("\n");
   }
@@ -1006,7 +1006,7 @@ export function startTerminalCommand(
 }
 
 const REGISTRY = "/tmp/rakazo/desktop-assignments";
-const TOKEN_PLACEHOLDER = "RAKAZO_INTERNAL_VIEW_TOKEN";
+const TOKEN_PLACEHOLDER = "JEENORA_INTERNAL_VIEW_TOKEN";
 
 function registryLockCommand(screenId: string) {
   return [
@@ -1058,7 +1058,7 @@ export function configureBrowserEgressCommand(
     ...acceptLeaseCommand(leaseId),
     ...acceptLeaseCommand(leaseId, false, readBrowserEgressLease(screenId)),
     "flock -u 9; exec 9>&-",
-    `if [ -n "\${RAKAZO_BROWSER_PROXY_PAC_URL:-}" ]; then exit ${BROWSER_EGRESS_PROXY_CONFIGURED_EXIT}; fi`,
+    `if [ -n "\${JEENORA_BROWSER_PROXY_PAC_URL:-}" ]; then exit ${BROWSER_EGRESS_PROXY_CONFIGURED_EXIT}; fi`,
     "command -v rakazo-browser >/dev/null && command -v rakazo-browser-egress >/dev/null || exit 78",
     clearBrowserEgressCommand(screenId, true),
     stopBrowserCommand(screenId, env),
@@ -1133,7 +1133,7 @@ print(index)
         ]
       : []),
     `bash -eu -c ${shellQuote(renderEnsureScreenCommand(undefined, screenId, TOKEN_PLACEHOLDER, env).replace(shellQuote(TOKEN_PLACEHOLDER), '"$2"'))} desktop "$index" "$view_token"`,
-    'printf "RAKAZO_DESKTOP=%s:%s\\n" "$index" "$view_token"',
+    'printf "JEENORA_DESKTOP=%s:%s\\n" "$index" "$view_token"',
   ].join("\n");
 }
 
@@ -1193,7 +1193,7 @@ export function releaseDesktopCommand(
           `bash -eu -c ${shellQuote(renderStopExtraScreenCommand(undefined, screenId, env))} desktop "$index"`,
           clearBrowserEgressCommand(screenId),
           // Report Chromium stopped even if clearing the slot fails.
-          'printf "RAKAZO_DESKTOP_RELEASED=%s\\n" "$index"',
+          'printf "JEENORA_DESKTOP_RELEASED=%s\\n" "$index"',
           'exec 9>"$dir/.lock"',
           "flock -w 120 9",
           'rm -f -- "$slot"',

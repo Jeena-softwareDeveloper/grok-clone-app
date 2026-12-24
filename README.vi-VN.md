@@ -33,7 +33,7 @@ Trợ lý chạy liên tục khi backend nằm trên máy chủ. Dùng cùng tr�
 
 ```bash
 bash install-images.sh --prepare-only
-# edit .env: SANDBOX_PROVIDER=boat (or e2b / daytona / createos) with its API key, RAKAZO_HOST=your.domain
+# edit .env: SANDBOX_PROVIDER=boat (or e2b / daytona / createos) with its API key, JEENORA_HOST=your.domain
 bash install-images.sh
 ```
 

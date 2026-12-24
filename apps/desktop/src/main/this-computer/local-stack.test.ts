@@ -113,7 +113,7 @@ describe("resolveImageTag", () => {
     expect(resolveImageTag({ version: "0.2.0-beta.1", packaged: true })).toBe("edge");
   });
 
-  it("lets RAKAZO_IMAGE_TAG override everything", () => {
+  it("lets JEENORA_IMAGE_TAG override everything", () => {
     expect(resolveImageTag({ version: "0.2.0", packaged: true, override: " v9.9.9 " })).toBe(
       "v9.9.9",
     );
@@ -137,10 +137,10 @@ describe("renderStackEnv", () => {
     ]) {
       expect(lines).toContain(`${name}=${"ab".repeat(32)}`);
     }
-    expect(lines.some((line) => line.startsWith("RAKAZO_IMAGE_TAG="))).toBe(false);
-    expect(lines.some((line) => line.startsWith("RAKAZO_COMPUTER_IMAGE_TAG="))).toBe(false);
+    expect(lines.some((line) => line.startsWith("JEENORA_IMAGE_TAG="))).toBe(false);
+    expect(lines.some((line) => line.startsWith("JEENORA_COMPUTER_IMAGE_TAG="))).toBe(false);
     // Everything else, including the image names and empty optional keys, stays verbatim.
-    expect(lines).toContain("RAKAZO_IMAGE=ghcr.io/elie222/rakazo/app");
+    expect(lines).toContain("JEENORA_IMAGE=ghcr.io/elie222/rakazo/app");
     expect(lines).toContain("SANDBOX_PROVIDER=docker");
     expect(lines).toContain("OPENROUTER_API_KEY=");
     expect(rendered.endsWith("\n")).toBe(template.endsWith("\n"));
@@ -602,21 +602,21 @@ describe("LocalStackController", () => {
       expect(call.binary).toBe("/usr/bin/docker");
       expect(call.cwd).toBe(stackPath);
       expect(call.env).toMatchObject({
-        RAKAZO_IMAGE_TAG: "v1.2.3",
-        RAKAZO_COMPUTER_IMAGE_TAG: "v1.2.3",
+        JEENORA_IMAGE_TAG: "v1.2.3",
+        JEENORA_COMPUTER_IMAGE_TAG: "v1.2.3",
         COMPOSE_PROGRESS: "plain",
         HOME: "/home/me",
       });
       expect(call.env).not.toHaveProperty("OPENROUTER_API_KEY");
     }
-    expect(calls.at(-1)?.env.RAKAZO_DESKTOP_STACK_TOKEN).toBe("ab".repeat(32));
+    expect(calls.at(-1)?.env.JEENORA_DESKTOP_STACK_TOKEN).toBe("ab".repeat(32));
 
     await expect(readFile(path.join(stackPath, STACK_COMPOSE_FILE), "utf8")).resolves.toBe(
       await readFile(path.join(COMPOSE_DIR, STACK_COMPOSE_FILE), "utf8"),
     );
     const env = await readFile(path.join(stackPath, STACK_ENV_FILE), "utf8");
     expect(env).toContain(`POSTGRES_PASSWORD=${"ab".repeat(16)}`);
-    expect(env).not.toContain("RAKAZO_IMAGE_TAG=");
+    expect(env).not.toContain("JEENORA_IMAGE_TAG=");
     if (process.platform !== "win32") {
       expect((await stat(path.join(stackPath, STACK_ENV_FILE))).mode & 0o777).toBe(0o600);
       expect((await stat(stackPath)).mode & 0o777).toBe(0o700);
@@ -1112,7 +1112,7 @@ describe("LocalStackController", () => {
             ProgramFiles: "C:\\Program Files",
             PATH: "C:\\Windows\\System32;C:\\custom-helpers",
             USERPROFILE: "C:\\Users\\example",
-            RAKAZO_DOCKER_BINARY: binary,
+            JEENORA_DOCKER_BINARY: binary,
           },
           exists: (file) => file === binary,
         },
@@ -1318,10 +1318,10 @@ describe("LocalStackController", () => {
     expect(stack.webUrl()).toBe("http://127.0.0.1:45174");
     expect(calls.filter((call) => call.args[7] === "pull")).toHaveLength(1);
     expect(
-      calls.filter((call) => call.args[7] === "up").map((call) => call.env.RAKAZO_WEB_PORT),
+      calls.filter((call) => call.args[7] === "up").map((call) => call.env.JEENORA_WEB_PORT),
     ).toEqual(["5173", "45174"]);
     expect(calls.at(-1)?.env).toMatchObject({
-      RAKAZO_API_PORT: "0",
+      JEENORA_API_PORT: "0",
       WEB_ORIGIN: stack.webUrl(),
       BETTER_AUTH_URL: stack.webUrl(),
       API_URL: stack.webUrl(),
@@ -1585,9 +1585,9 @@ describe("LocalStackController", () => {
     // Default off mode: strictly loopback-only.
     expect((await stack.start()).phase).toBe("ready");
     const defaultUp = calls.findLast((call) => call.args.includes("up"));
-    expect(defaultUp?.env.RAKAZO_WEB_BIND).toBe("127.0.0.1");
-    expect(defaultUp?.env.RAKAZO_EXTRA_AUTH_ORIGINS).toBeUndefined();
-    expect(defaultUp?.env.RAKAZO_ALLOWED_HOSTS).toBeUndefined();
+    expect(defaultUp?.env.JEENORA_WEB_BIND).toBe("127.0.0.1");
+    expect(defaultUp?.env.JEENORA_EXTRA_AUTH_ORIGINS).toBeUndefined();
+    expect(defaultUp?.env.JEENORA_ALLOWED_HOSTS).toBeUndefined();
     expect(await stack.matchesDesiredStack()).toBe(true);
 
     // Switching to LAN invalidates reuse and binds only the web proxy to 0.0.0.0.
@@ -1595,9 +1595,9 @@ describe("LocalStackController", () => {
     expect(await stack.matchesDesiredStack()).toBe(false);
     expect((await stack.start()).phase).toBe("ready");
     const lanUp = calls.findLast((call) => call.args.includes("up"));
-    expect(lanUp?.env.RAKAZO_WEB_BIND).toBe("0.0.0.0");
-    expect(lanUp?.env.RAKAZO_EXTRA_AUTH_ORIGINS).toBe("http://192.168.1.25:5173");
-    expect(lanUp?.env.RAKAZO_API_PORT).toBe("0");
+    expect(lanUp?.env.JEENORA_WEB_BIND).toBe("0.0.0.0");
+    expect(lanUp?.env.JEENORA_EXTRA_AUTH_ORIGINS).toBe("http://192.168.1.25:5173");
+    expect(lanUp?.env.JEENORA_API_PORT).toBe("0");
 
     // Switching to HTTPS keeps the web bind on 127.0.0.1 and allowlists only that origin/host.
     await writePhoneAccessConfig(stackDir(root), {
@@ -1607,8 +1607,8 @@ describe("LocalStackController", () => {
     expect(await stack.matchesDesiredStack()).toBe(false);
     expect((await stack.start()).phase).toBe("ready");
     const httpsUp = calls.findLast((call) => call.args.includes("up"));
-    expect(httpsUp?.env.RAKAZO_WEB_BIND).toBe("127.0.0.1");
-    expect(httpsUp?.env.RAKAZO_EXTRA_AUTH_ORIGINS).toBe("https://mac-mini.tail1234.ts.net");
-    expect(httpsUp?.env.RAKAZO_ALLOWED_HOSTS).toBe("mac-mini.tail1234.ts.net");
+    expect(httpsUp?.env.JEENORA_WEB_BIND).toBe("127.0.0.1");
+    expect(httpsUp?.env.JEENORA_EXTRA_AUTH_ORIGINS).toBe("https://mac-mini.tail1234.ts.net");
+    expect(httpsUp?.env.JEENORA_ALLOWED_HOSTS).toBe("mac-mini.tail1234.ts.net");
   });
 });

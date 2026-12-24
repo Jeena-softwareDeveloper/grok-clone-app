@@ -314,7 +314,7 @@ const SIGN_IN_ERRORS: Record<string, string> = {
 };
 
 // Exact bundles only types from @rakazo/contracts; typing the literal against it keeps them in step.
-const SIGNUP_SURFACE_HEADER: typeof SignupSurfaceHeader = "x-rakazo-signup-surface";
+const SIGNUP_SURFACE_HEADER: typeof SignupSurfaceHeader = "x-jeenora-signup-surface";
 
 /** The sign-up surface the server records, as web and mobile send it. */
 function signupSurface(platform: string): NonNullable<SignupAttribution["surface"]> {

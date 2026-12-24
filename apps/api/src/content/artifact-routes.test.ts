@@ -127,7 +127,7 @@ describe("artifact streaming HTTP routes", () => {
       `${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=${encodeURIComponent("audio/mp4")}&clientNonce=nonce-1`,
       {
         method: "POST",
-        headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "memo.m4a" },
+        headers: { "content-type": "application/octet-stream", "x-jeenora-file-name": "memo.m4a" },
         body: payload,
       },
     );
@@ -142,7 +142,7 @@ describe("artifact streaming HTTP routes", () => {
       `${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=${encodeURIComponent("audio/mp4")}&clientNonce=nonce-1`,
       {
         method: "POST",
-        headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "memo.m4a" },
+        headers: { "content-type": "application/octet-stream", "x-jeenora-file-name": "memo.m4a" },
         body: payload,
       },
     );
@@ -177,7 +177,7 @@ describe("artifact streaming HTTP routes", () => {
     const upload = (query: string) =>
       app.request(`${ARTIFACT_HTTP_PATH}?${query}mimeType=text/plain`, {
         method: "POST",
-        headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "a.txt" },
+        headers: { "content-type": "application/octet-stream", "x-jeenora-file-name": "a.txt" },
         body: "hi",
       });
     expect((await upload("")).status).toBe(400);
@@ -200,7 +200,7 @@ describe("artifact streaming HTTP routes", () => {
       `${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=text/plain`,
       {
         method: "POST",
-        headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "memo.m4a" },
+        headers: { "content-type": "application/octet-stream", "x-jeenora-file-name": "memo.m4a" },
         body: "hi",
       },
     );
@@ -210,7 +210,7 @@ describe("artifact streaming HTTP routes", () => {
     const { app, root } = await harness.setup(true);
     const wrongType = await app.request(`${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=text/plain`, {
       method: "POST",
-      headers: { "content-type": "text/plain", "x-rakazo-file-name": "a.txt" },
+      headers: { "content-type": "text/plain", "x-jeenora-file-name": "a.txt" },
       body: "hi",
     });
     expect(wrongType.status).toBe(400);
@@ -225,7 +225,7 @@ describe("artifact streaming HTTP routes", () => {
     });
     const oversized = await app.request(`${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=text/plain`, {
       method: "POST",
-      headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "memo.m4a" },
+      headers: { "content-type": "application/octet-stream", "x-jeenora-file-name": "memo.m4a" },
       body: oversizedStream,
       duplex: "half",
     } as RequestInit);

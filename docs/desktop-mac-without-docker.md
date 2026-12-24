@@ -45,7 +45,7 @@ A start, in order:
    web URL file in `<userData>/stack`, and stops processes a crashed launch left behind (recorded in
    `run/*.pid` and checked against their command line; the database last).
 2. In parallel: the server bundle (`server-bundle.json` in the app's resources;
-   `RAKAZO_SERVER_BUNDLE=<local .tar.xz>` in unpackaged builds) and the computer runtime (below),
+   `JEENORA_SERVER_BUNDLE=<local .tar.xz>` in unpackaged builds) and the computer runtime (below),
    then the database image through that runtime (by digest, `--platform linux/arm64`, only when it
    is missing). Each download streams to a temporary file, is checked for size and SHA-256, and only
    then unpacked into a scratch folder that is renamed to `runtime/<name>-<version>`.
@@ -63,7 +63,7 @@ A start, in order:
 5. Spawns API, worker and web with `ELECTRON_RUN_AS_NODE=1` on loopback ports. The API and worker get
    the `.env` minus Compose-only and owner-login lines (including `DATABASE_MIGRATION_URL`), plus
    `SANDBOX_PROVIDER=local-vm`, `LOCAL_VM_CLI`, `LOCAL_VM_COMPUTER_IMAGE` (the app's image tag), the stack token and the host
-   computer bridge on `127.0.0.1`. The web gets only what Compose gives it. `RAKAZO_ENV_FILE=none`
+   computer bridge on `127.0.0.1`. The web gets only what Compose gives it. `JEENORA_ENV_FILE=none`
    stops the server from reading any `.env` from a parent folder such as the home directory.
 6. Waits for the API's `/health` and the web's authenticated stack probe, then removes unused
    runtime versions and pulls the computer image in the background.

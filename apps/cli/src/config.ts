@@ -6,24 +6,37 @@ export type CliConfig = { url: string; key: string };
 
 export function configPath(env: NodeJS.ProcessEnv = process.env): string {
   const base = env.XDG_CONFIG_HOME || path.join(homedir(), ".config");
-  return path.join(base, "rakazo", "config.json");
+  return path.join(base, "jeenora", "config.json");
 }
 
-/** The server and key to use: environment first, then what `rakazo login` saved. */
+/** The server and key to use: environment first, then what `jeenora login` saved. */
 export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<CliConfig | null> {
+  // compat-shim(after v1.0.0): these were RAKAZO_URL and RAKAZO_API_KEY.
+  env = {
+    ...env,
+    JEENORA_URL: env.JEENORA_URL ?? env.RAKAZO_URL,
+    JEENORA_API_KEY: env.JEENORA_API_KEY ?? env.RAKAZO_API_KEY,
+  };
   const fromEnv = (url: string, key: string) => ({ url: url.replace(/\/+$/, ""), key });
   // The environment alone is enough; a broken saved file must not stand in its way.
-  if (env.RAKAZO_URL && env.RAKAZO_API_KEY) return fromEnv(env.RAKAZO_URL, env.RAKAZO_API_KEY);
+  if (env.JEENORA_URL && env.JEENORA_API_KEY) return fromEnv(env.JEENORA_URL, env.JEENORA_API_KEY);
   let saved: Partial<CliConfig> = {};
-  try {
-    saved = JSON.parse(await readFile(configPath(env), "utf8")) as Partial<CliConfig>;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  // compat-shim(after v1.0.0): a login saved by the `rakazo` command lives in its own folder.
+  for (const file of [
+    configPath(env),
+    configPath(env).replace(/jeenora([\\/]config\.json)$/, "rakazo$1"),
+  ]) {
+    try {
+      saved = JSON.parse(await readFile(file, "utf8")) as Partial<CliConfig>;
+      break;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
   }
-  const url = env.RAKAZO_URL || saved.url;
+  const url = env.JEENORA_URL || saved.url;
   // A saved key goes only to the server it was saved for, never to one the environment names.
-  const sameServer = !env.RAKAZO_URL || env.RAKAZO_URL.replace(/\/+$/, "") === saved.url;
-  const key = env.RAKAZO_API_KEY || (sameServer ? saved.key : undefined);
+  const sameServer = !env.JEENORA_URL || env.JEENORA_URL.replace(/\/+$/, "") === saved.url;
+  const key = env.JEENORA_API_KEY || (sameServer ? saved.key : undefined);
   return url && key ? { url: url.replace(/\/+$/, ""), key } : null;
 }
 

@@ -27,7 +27,16 @@ vi.mock("@rakazo/ui-web", () => {
     FieldLabel: Container,
     FieldError: ({ children }: { children?: ReactNode }) => <div role="alert">{children}</div>,
     Input: (props: ComponentProps<"input">) => <input {...props} />,
-    Checkbox: (props: ComponentProps<"input">) => <input type="checkbox" {...props} />,
+    Checkbox: ({
+      onCheckedChange,
+      ...props
+    }: ComponentProps<"input"> & { onCheckedChange?: (checked: boolean) => void }) => (
+      <input
+        type="checkbox"
+        onChange={(event) => onCheckedChange?.(event.target.checked)}
+        {...props}
+      />
+    ),
     OptionSelect: ({
       id,
       value,
@@ -124,7 +133,7 @@ beforeEach(() => {
     vi.fn(async (request: Request, init?: RequestInit) => {
       requests.push({
         url: request.url,
-        spaceId: new Headers(init?.headers ?? request.headers).get("x-rakazo-space-id"),
+        spaceId: new Headers(init?.headers ?? request.headers).get("x-jeenora-space-id"),
       });
       if (request.url.endsWith("/billing/endTrial")) {
         trialEnded = true;
@@ -250,14 +259,20 @@ it("acts on the window's space when another tab switched before the panel opened
 
 it("opens the billing portal of the window's space, and says so when it cannot", async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  const managed = { state: "active", canManage: true, hasCustomer: true, seats: 1 };
+  const managed = {
+    state: "active",
+    canManage: true,
+    canOpenPortal: true,
+    hasCustomer: true,
+    seats: 1,
+  };
   let portalFails = true;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (request: Request, init?: RequestInit) => {
       requests.push({
         url: request.url,
-        spaceId: new Headers(init?.headers ?? request.headers).get("x-rakazo-space-id"),
+        spaceId: new Headers(init?.headers ?? request.headers).get("x-jeenora-space-id"),
       });
       if (request.url.endsWith("/billing/portal") && portalFails)
         return Response.json({ json: { message: "down" } }, { status: 500 });

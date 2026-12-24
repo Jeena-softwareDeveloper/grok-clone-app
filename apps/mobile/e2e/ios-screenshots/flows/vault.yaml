@@ -4,7 +4,7 @@ name: Vault logins
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
+      JEENORA_ACTIVE_EMAIL: ${JEENORA_SCREENSHOT_EMAIL}
 - openLink: "rakazo:///vault"
 - extendedWaitUntil:
     visible: ".*Help desk.*"
@@ -22,7 +22,7 @@ name: Vault logins
 - extendedWaitUntil:
     visible: "Confirm it's you"
     timeout: 10000
-- inputText: ${RAKAZO_SCREENSHOT_PASSWORD}
+- inputText: ${JEENORA_SCREENSHOT_PASSWORD}
 - tapOn: "Continue"
 - extendedWaitUntil:
     visible: "Save"
