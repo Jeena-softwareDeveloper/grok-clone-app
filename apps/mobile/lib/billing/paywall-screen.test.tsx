@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   back: vi.fn(),
   openExternalUrl: vi.fn(),
   purchasesAllowed: false,
+  webPlanLink: false,
   dismissible: undefined as string | undefined,
 }));
 
@@ -35,7 +36,10 @@ vi.mock("../native/native", () => ({
     muted: "#eee",
   }),
 }));
-vi.mock("./store-billing", () => ({ usePurchasesAllowed: () => mocks.purchasesAllowed }));
+vi.mock("./store-billing", () => ({
+  usePurchasesAllowed: () => mocks.purchasesAllowed,
+  useWebPlanLinkAllowed: () => mocks.webPlanLink,
+}));
 vi.mock("./in-page-checkout", () => ({
   useInPageCheckout: () => ({ open: vi.fn(), modal: null }),
 }));
@@ -127,6 +131,7 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   queryClient.clear();
   mocks.purchasesAllowed = false;
+  mocks.webPlanLink = false;
   mocks.dismissible = undefined;
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -146,7 +151,24 @@ async function render() {
 
 const sent = (method: string) => mocks.rpc.mock.calls.filter(([name]) => name === method);
 
-it("shows only a Refresh notice and hides plans, billing portal, and external links on Google Play", async () => {
+it("opens the web to choose a plan on an install that cannot sell plans but is not from Google Play", async () => {
+  mocks.webPlanLink = true;
+  mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "billing/status")
+      return { state: "none", access: false, canManage: true, hasCustomer: false, referral: null };
+    throw new Error(`Unexpected ${method}`);
+  });
+
+  await render();
+  await vi.waitFor(() => expect(container.textContent).toContain("No plan yet"));
+  const webBtn = [...container.querySelectorAll("button")].find(
+    (b) => b.textContent === "Choose a plan on the web",
+  );
+  await act(async () => webBtn!.click());
+  expect(mocks.openExternalUrl).toHaveBeenCalledWith("https://app.example.test");
+});
+
+it("shows only a Refresh notice and hides plans, billing portal, and web links on Google Play", async () => {
   mocks.rpc.mockImplementation(async (method: string) => {
     if (method === "billing/status")
       return {
@@ -180,6 +202,8 @@ it("shows only a Refresh notice and hides plans, billing portal, and external li
   expect(container.textContent).not.toContain("Self-hosting guide");
   expect(sent("billing/plans")).toHaveLength(0);
   expect(mocks.openExternalUrl).not.toHaveBeenCalled();
+
+  expect(container.textContent).not.toContain("Choose a plan on the web");
 
   const refreshBtn = [...container.querySelectorAll("button")].find(
     (b) => b.textContent === "Refresh",

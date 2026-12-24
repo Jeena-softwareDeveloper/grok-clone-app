@@ -21,6 +21,7 @@ import { NativeSymbol } from "../components/native/native-symbol";
 import { useAccountDeletion } from "../components/settings/account-deletion";
 import { LoadFailure } from "../components/ui/load-failure";
 import { LoadingIndicator } from "../components/ui/loading-indicator";
+import { currentApiBase } from "../lib/api/api";
 import { errorText } from "../lib/api/user-error";
 import { translucentColor } from "../lib/appearance/color";
 import { signOut } from "../lib/auth/api-auth";
@@ -33,7 +34,7 @@ import {
   setPaywallShown,
 } from "../lib/billing/billing";
 import { useInPageCheckout } from "../lib/billing/in-page-checkout";
-import { usePurchasesAllowed } from "../lib/billing/store-billing";
+import { usePurchasesAllowed, useWebPlanLinkAllowed } from "../lib/billing/store-billing";
 import { endCallBeforeSessionEnd } from "../lib/calls/call-session";
 import { useDateLocale } from "../lib/i18n/i18n";
 import { FORM_COLUMN_WIDTH } from "../lib/layout/adaptive-layout";
@@ -75,6 +76,7 @@ export default function Paywall() {
   const router = useRouter();
   const dismissible = useLocalSearchParams<{ dismissible?: string }>().dismissible === "1";
   const purchasesAllowed = usePurchasesAllowed();
+  const webPlanLink = useWebPlanLinkAllowed();
   const leaving = useRef(false);
   const deletion = useAccountDeletion();
   const organizations = useOrganizations(!dismissible).data;
@@ -336,10 +338,19 @@ export default function Paywall() {
   if (!purchasesAllowed)
     return notice(
       t`No plan yet`,
-      t`Plans can't be bought in this app. If you already activated a plan on the web, tap Refresh to continue.`,
+      webPlanLink
+        ? t`Plans can't be bought in this app. Choose a plan on the web, then come back and tap Refresh.`
+        : t`Plans can't be bought in this app. If you already activated a plan on the web, tap Refresh to continue.`,
       <View style={styles.footer}>
+        {webPlanLink ? (
+          <NativeActionButton
+            label={t`Choose a plan on the web`}
+            onPress={() => void openExternalUrl(currentApiBase())}
+          />
+        ) : null}
         <NativeActionButton
           label={t`Refresh`}
+          prominence={webPlanLink ? "secondary" : undefined}
           busy={refresh.pending}
           onPress={() => refresh.run()}
         />
