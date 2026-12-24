@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { BillingStatus, ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
-import { TOP_UP_MIN_MINOR } from "@rakazo/contracts";
+import { topUpPresetAmounts } from "@rakazo/contracts";
 import { formatBillingAmount, formatBillingDate } from "@rakazo/i18n/billing";
-import { Button, Field, FieldLabel, Input, SectionHeading, Skeleton } from "@rakazo/ui-web";
+import { Button, SectionHeading, Skeleton } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
@@ -31,13 +31,20 @@ export function HostedBillingSettings({
   const creditsPlan = (plansRead.data ?? []).find((plan) => plan.kind === "credit_pack");
   const hasActiveSubscription =
     Boolean(status.hostedPlanId) || status.state === "active" || status.state === "trialing";
-  const [amountMajor, setAmountMajor] = useState("3");
+  const topUpCurrency = (creditsPlan?.currency ?? "inr").toLowerCase();
+  const topUpPresets = topUpPresetAmounts(topUpCurrency);
+  const [selectedTopUpMinor, setSelectedTopUpMinor] = useState<number | null>(null);
   const [configuring, setConfiguring] = useState<SaasPlanSummary | null>(null);
-  const amountMinor = Math.round(Number(amountMajor) * 100);
+  const amountMinor =
+    selectedTopUpMinor !== null && topUpPresets.includes(selectedTopUpMinor)
+      ? selectedTopUpMinor
+      : topUpPresets[0]!;
+  const minTopUpFormatted = formatSaasPrice(topUpPresets[0]!, topUpCurrency, i18n.locale);
+  const selectedTopUpFormatted = formatSaasPrice(amountMinor, topUpCurrency, i18n.locale);
   const quoteRead = useQuery({
     queryKey: [...queries.billing.status.queryKey(), "top-up", amountMinor],
     queryFn: () => client.billing.quoteTopUp({ amountMinor }),
-    enabled: status.access && Number.isInteger(amountMinor) && amountMinor >= TOP_UP_MIN_MINOR,
+    enabled: status.access && hasActiveSubscription && Boolean(creditsPlan),
   });
   const checkout = useSave({
     save: async (work: (rpc: RpcClient) => Promise<void>, rpc) => work(rpc),
@@ -154,24 +161,33 @@ export function HostedBillingSettings({
       ) : null}
       {status.canManage && status.access && creditsPlan ? (
         <SettingsCard>
-          <SectionHeading variant="label">{creditsPlan.name}</SectionHeading>
-          <div className="mt-3 flex flex-wrap items-end gap-2">
-            <div className="w-32">
-              <Field>
-                <FieldLabel htmlFor="top-up-amount">
-                  <Trans>Amount</Trans>
-                </FieldLabel>
-                <Input
-                  id="top-up-amount"
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <SectionHeading variant="label">{creditsPlan.name}</SectionHeading>
+            <span className="text-label text-muted-foreground">
+              {t`Minimum ${minTopUpFormatted}`}
+            </span>
+          </div>
+          <div
+            role="radiogroup"
+            aria-label={creditsPlan.name}
+            className="mt-3 flex flex-wrap items-center gap-2"
+          >
+            {topUpPresets.map((presetMinor) => {
+              const selected = presetMinor === amountMinor;
+              return (
+                <Button
+                  key={presetMinor}
+                  type="button"
+                  variant={selected ? "default" : "outline"}
                   size="sm"
-                  type="number"
-                  min="1"
-                  step="0.01"
-                  value={amountMajor}
-                  onChange={(event) => setAmountMajor(event.target.value)}
-                />
-              </Field>
-            </div>
+                  aria-pressed={selected}
+                  className="tabular-nums"
+                  onClick={() => setSelectedTopUpMinor(presetMinor)}
+                >
+                  {formatSaasPrice(presetMinor, topUpCurrency, i18n.locale)}
+                </Button>
+              );
+            })}
             <Button
               variant="secondary"
               size="sm"
@@ -189,6 +205,8 @@ export function HostedBillingSettings({
               }
             >
               <Trans>Add credits</Trans>
+              {" · "}
+              <span className="tabular-nums">{selectedTopUpFormatted}</span>
             </Button>
           </div>
         </SettingsCard>

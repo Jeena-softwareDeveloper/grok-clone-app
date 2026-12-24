@@ -27,7 +27,10 @@ import { deleteOrganization } from "../account/account-deletion.js";
 import { invitationRecipientKey, sendInvitationEmail } from "../email/invitation-email.js";
 import type { RouterDeps } from "../router.js";
 import { afterSpaceDeparture } from "../spaces/space-departure.js";
-import { enrichOrganizationsWorkspaceState } from "../spaces/workspace-mode.js";
+import {
+  assertCanCreateOrganization,
+  enrichOrganizationsWorkspaceState,
+} from "../spaces/workspace-mode.js";
 import type { RouterContext } from "./context.js";
 import { organizationVaultRoutes } from "./organization-vault.js";
 
@@ -75,6 +78,7 @@ export function organizationsRoutes(ctx: RouterContext) {
       ),
       create: authed.organizations.create.handler(({ context, input }) =>
         runAsSystem("create an organization for its owner", async () => {
+          await assertCanCreateOrganization(deps, context.actor.userId);
           let organization: Awaited<ReturnType<typeof createOrganizationForUser>>;
           try {
             organization = await createOrganizationForUser(deps.prisma, {

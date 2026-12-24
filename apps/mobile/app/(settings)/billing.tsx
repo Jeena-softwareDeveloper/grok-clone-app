@@ -13,6 +13,7 @@ import {
   isCancelledTrial,
   MODEL_CREDIT_AMOUNTS,
   ModelCreditAmountSchema,
+  topUpPresetAmounts,
 } from "@rakazo/contracts";
 import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
@@ -26,10 +27,10 @@ import { computerUsageDetails, tierComputerDescription } from "@rakazo/i18n/comp
 import { useIsFocused, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, Share, StyleSheet } from "react-native";
+import { NativeSymbol } from "../../components/native/native-symbol";
 import { PlatformTokenRows } from "../../components/settings/platform-token-rows";
 import {
   SettingsGroup,
-  SettingsInputRow,
   SettingsRow,
   useStackedSettings,
 } from "../../components/settings/settings-group";
@@ -41,6 +42,7 @@ import { usePurchasesAllowed } from "../../lib/billing/store-billing";
 import { useDateLocale } from "../../lib/i18n/i18n";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import { analyticsClient } from "../../lib/native/analytics-surface";
+import { useMobileTokens } from "../../lib/native/native";
 import type { SaveSend } from "../../lib/query/query";
 import { formRead, queryClient, rpcQuery, useSave } from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
@@ -53,8 +55,9 @@ export default function BillingScreen() {
   const { t } = useLingui();
   const locale = useDateLocale();
   const router = useRouter();
+  const tokens = useMobileTokens();
   const [amount, setAmount] = useState<HeldCreditAmount>(DEFAULT_MONTHLY_CREDIT_AMOUNT);
-  const [topUpAmount, setTopUpAmount] = useState("3");
+  const [selectedTopUpMinor, setSelectedTopUpMinor] = useState<number | null>(null);
   // This screen shows the Space it opened in; its reads and saves stay there.
   const [space] = useState(() => selectedSpaceId() ?? undefined);
   const target: SettingsTarget | undefined = space ? { scope: "space", spaceId: space } : undefined;
@@ -70,21 +73,26 @@ export default function BillingScreen() {
   );
   const statusQuery = useScreenQuery(statusRead);
   const status = (statusQuery.isFetchedAfterMount && statusQuery.data) || null;
-  const topUpMinor = Math.round(Number(topUpAmount) * 100);
-  const topUpQuote = useScreenQuery(
-    rpcQuery("billing/quoteTopUp", { amountMinor: topUpMinor > 0 ? topUpMinor : 100 }, space),
-    { enabled: hostedOnly && Number.isInteger(topUpMinor) && topUpMinor >= 100 },
-  );
-  const topUpReady =
-    Number.isInteger(topUpMinor) && topUpMinor >= 100 && (topUpQuote.data?.tokens ?? 0) > 0;
+  const purchasesAllowed = usePurchasesAllowed();
   const hostedPlans = useScreenQuery(rpcQuery("billing/plans", undefined, space), {
-    enabled: hostedOnly,
+    enabled: hostedOnly && purchasesAllowed,
   });
-  const creditsPlanEnabled = (hostedPlans.data ?? []).some((plan) => plan.kind === "credit_pack");
+  const creditsPlan = (hostedPlans.data ?? []).find((item) => item.kind === "credit_pack") ?? null;
+  const creditsPlanEnabled = Boolean(creditsPlan);
   const hasActiveSubscription =
     Boolean(status?.hostedPlanId) || status?.state === "active" || status?.state === "trialing";
+  const topUpCurrency = (creditsPlan?.currency ?? me?.billingCurrency ?? "inr").toLowerCase();
+  const topUpPresets = topUpPresetAmounts(topUpCurrency);
+  const topUpMinor =
+    selectedTopUpMinor !== null && topUpPresets.includes(selectedTopUpMinor)
+      ? selectedTopUpMinor
+      : topUpPresets[0]!;
+  const topUpQuote = useScreenQuery(
+    rpcQuery("billing/quoteTopUp", { amountMinor: topUpMinor }, space),
+    { enabled: hostedOnly && purchasesAllowed && hasActiveSubscription && creditsPlanEnabled },
+  );
+  const topUpReady = (topUpQuote.data?.tokens ?? 0) > 0;
   const [showComputerUsage, setShowComputerUsage] = useState(false);
-  const purchasesAllowed = usePurchasesAllowed();
   const usageRead = rpcQuery("billing/computerUsage", undefined, space);
   const computerUsage = useScreenQuery(usageRead, {
     enabled: showComputerUsage && status?.canManage === true && status.computerHoursLeft != null,
@@ -321,6 +329,13 @@ export default function BillingScreen() {
         status.platformTokens.monthUsedPercent === undefined ? (
           <SettingsGroup>
             <SettingsRow title={t`No plan is active.`} />
+            {!purchasesAllowed ? (
+              <SettingsRow title={t`Plans can't be bought in this app.`} />
+            ) : null}
+          </SettingsGroup>
+        ) : !purchasesAllowed && !status.access ? (
+          <SettingsGroup>
+            <SettingsRow title={t`Plans can't be bought in this app.`} />
           </SettingsGroup>
         ) : null}
         {status.computerHoursLeft != null && !status.platformTokens ? (
@@ -549,22 +564,44 @@ export default function BillingScreen() {
           </SettingsGroup>
         ) : null}
         {hostedOnly && canBuy && status.access && creditsPlanEnabled ? (
-          <SettingsGroup>
-            <SettingsInputRow
-              value={topUpAmount}
-              onChangeText={setTopUpAmount}
-              keyboardType="decimal-pad"
-              placeholder={t`Amount`}
-              accessibilityLabel={t`Amount`}
-            />
+          <SettingsGroup
+            label={creditsPlan?.name ?? t`Add credits`}
+            footer={t`Minimum ${ph({
+              amount: formatBillingAmount(topUpPresets[0]!, topUpCurrency, locale),
+            })}. Credits never expire.`}
+          >
+            {topUpPresets.map((presetMinor) => {
+              const selected = presetMinor === topUpMinor;
+              return (
+                <SettingsRow
+                  key={presetMinor}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  title={formatBillingAmount(presetMinor, topUpCurrency, locale)}
+                  trailing={
+                    selected ? (
+                      <NativeSymbol
+                        ios="checkmark"
+                        android="checkmark"
+                        size={18}
+                        color={tokens.primary}
+                      />
+                    ) : null
+                  }
+                  onPress={() => setSelectedTopUpMinor(presetMinor)}
+                />
+              );
+            })}
             <SettingsRow
               title={t`Add credits`}
+              value={formatBillingAmount(topUpMinor, topUpCurrency, locale)}
+              prominent
+              chevron="right"
               disabled={pending || !topUpReady || !hasActiveSubscription}
               onPress={() =>
                 action(async (send) => {
-                  const amountMinor = Math.round(Number(topUpAmount) * 100);
                   const result = await send("billing/startTopUpCheckout", {
-                    amountMinor,
+                    amountMinor: topUpMinor,
                     paymentMethod: "all",
                     client: "mobile",
                   });

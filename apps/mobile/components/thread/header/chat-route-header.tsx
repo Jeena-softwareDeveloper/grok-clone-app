@@ -1,10 +1,11 @@
 import { t } from "@lingui/core/macro";
 import type { ImperativeRouter, NativeStackNavigationOptions } from "expo-router";
-import { Pressable } from "react-native";
+import { Pressable, Text } from "react-native";
 import { mobileTokens } from "../../../lib/appearance/appearance";
 import { setInboxHidden } from "../../../lib/layout/split-view";
 import { iosAtLeast } from "../../../lib/native/native-controls";
 import { threadEdgeOptions } from "../../../lib/thread/scroll/thread-edges";
+import { GlassSurface } from "../../native/glass-surface";
 import { NativeSymbol } from "../../native/native-symbol";
 import type { ChatTitleParams } from "./chat-header-title";
 import { ChatHeaderTitle } from "./chat-header-title";
@@ -32,6 +33,7 @@ export function chatRouteHeader(
   const params = (route.params ?? {}) as ChatTitleParams;
   const { groupId, botId } = params;
   const readOnly = params.readOnly === "1";
+  const singleBot = params.singleBot === "1";
   const color = mobileTokens().foreground;
   return {
     headerTitleAlign: "center",
@@ -50,20 +52,59 @@ export function chatRouteHeader(
           : undefined,
       restore: readOnly ? { onPress: () => undefined } : undefined,
     }),
-    ...threadHeaderLeft({ split, inboxHidden, foldActive, color }),
+    ...threadHeaderLeft({
+      split,
+      inboxHidden,
+      foldActive,
+      color,
+      singleBot,
+      initials: params.initials,
+      onOpenAccount: () => router.push("/account"),
+    }),
   };
 }
 
 /**
- * Beside the chat list, the list carries its own hide button; once hidden, the chat's left
- * button brings it back instead of going back.
+ * Single-bot plans swap the back arrow for Account (`J`), while multi-chat plans keep the
+ * back button or split-view sidebar toggle.
  */
 export function threadHeaderLeft({
   split,
   inboxHidden,
   foldActive,
   color,
-}: ChatSplit & { color: string }): NativeStackNavigationOptions {
+  singleBot,
+  initials,
+  onOpenAccount,
+}: ChatSplit & {
+  color: string;
+  singleBot?: boolean;
+  initials?: string;
+  onOpenAccount?: () => void;
+}): NativeStackNavigationOptions {
+  if (singleBot && !split) {
+    const accountInitial = (initials || "?").trim().slice(0, 1).toUpperCase() || "?";
+    const label = t`Account`;
+    return {
+      headerBackVisible: false,
+      gestureEnabled: false,
+      ...(iosAtLeast(26)
+        ? {
+            unstable_headerLeftItems: () => [
+              {
+                type: "button" as const,
+                label: accountInitial,
+                accessibilityLabel: label,
+                onPress: () => onOpenAccount?.(),
+              },
+            ],
+          }
+        : {}),
+      headerLeft: () => (
+        <SingleBotAccountButton initials={accountInitial} onPress={() => onOpenAccount?.()} />
+      ),
+    };
+  }
   if (!split || foldActive || !inboxHidden) {
     // Folding back takes the list away, so the chat gets its back button again. Folded like
     // a book, or with the list on show, the chat needs neither.
@@ -90,6 +131,39 @@ export function threadHeaderLeft({
       : {}),
     headerLeft: () => <ShowChatsButton color={color} />,
   };
+}
+
+export function SingleBotAccountButton({
+  initials,
+  onPress,
+}: {
+  initials: string;
+  onPress: () => void;
+}) {
+  const tokens = mobileTokens();
+  return (
+    <GlassSurface
+      shape="circle"
+      style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}
+      fallbackStyle={{
+        borderRadius: 20,
+        backgroundColor: tokens.muted,
+      }}
+    >
+      <Pressable
+        testID="single-bot-account-button"
+        accessibilityRole="button"
+        accessibilityLabel={t`Account`}
+        hitSlop={4}
+        onPress={onPress}
+        style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}
+      >
+        <Text style={{ color: tokens.foreground, fontSize: 15, fontWeight: "600" }}>
+          {initials}
+        </Text>
+      </Pressable>
+    </GlassSurface>
+  );
 }
 
 /** Brings the hidden chat list back. */

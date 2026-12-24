@@ -123,7 +123,15 @@ export default function NewBot() {
   });
   const pending = creation.pending;
   const failure = creation.error;
-  const error = failure ? errorText(failure, t`Could not create bot`) : null;
+  const singleBotLocked = Boolean(
+    meRead.data?.planCapabilities?.singleBotOnly &&
+      targetBots.length >= meRead.data.planCapabilities.maxBots,
+  );
+  const error = singleBotLocked
+    ? t`Upgrade to Pro or Max to create more bots.`
+    : failure
+      ? errorText(failure, t`Could not create bot`)
+      : null;
 
   // Create keeps focus after a failure, so speak it. A retry that fails again is a new Error.
   useEffect(() => {
@@ -162,7 +170,7 @@ export default function NewBot() {
   }, [pending]);
 
   function create() {
-    if (!trimmed || !spacesReady || botsLocked) return;
+    if (!trimmed || !spacesReady || botsLocked || singleBotLocked) return;
     started.current = true;
     tappedIn.current = createdIn;
     creation.run({ name: trimmed, ...appearance });
@@ -243,7 +251,7 @@ export default function NewBot() {
         <NativeActionButton
           fill
           label={pending ? t`Creating…` : t`Create`}
-          disabled={!trimmed || pending || !spacesReady || botsLocked}
+          disabled={!trimmed || pending || !spacesReady || botsLocked || singleBotLocked}
           onPress={create}
           style={{ marginTop: 28, borderRadius: 28 }}
         />

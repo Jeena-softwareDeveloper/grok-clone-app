@@ -8,6 +8,7 @@ import {
   SaasPlanKindSchema,
   TOP_UP_MAX_MINOR,
   TOP_UP_MIN_MINOR,
+  topUpMinMinor,
 } from "@rakazo/contracts";
 import type { PrismaClient, SaasPlan } from "@rakazo/db";
 import {
@@ -393,12 +394,9 @@ export async function findPlanForCheckout(
   };
 }
 
-export function assertTopUpAmount(amountMinor: number): void {
-  if (
-    !Number.isInteger(amountMinor) ||
-    amountMinor < TOP_UP_MIN_MINOR ||
-    amountMinor > TOP_UP_MAX_MINOR
-  ) {
+export function assertTopUpAmount(amountMinor: number, currency?: string): void {
+  const minMinor = currency ? topUpMinMinor(currency) : TOP_UP_MIN_MINOR;
+  if (!Number.isInteger(amountMinor) || amountMinor < minMinor || amountMinor > TOP_UP_MAX_MINOR) {
     throw new ORPCError("BAD_REQUEST", {
       message: "Enter a recharge amount within the allowed range",
     });

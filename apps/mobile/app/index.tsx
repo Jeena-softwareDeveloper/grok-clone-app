@@ -768,9 +768,34 @@ function Home({
     );
   }
   if (!hasSession) return <Redirect href={returningUser ? explicitSignInRoute : "/sign-in"} />;
+  // Base / single-bot plans open straight into their single bot thread without an Inbox list.
+  const singleBotOnly = Boolean(!embedded && !onShareSelect && me?.planCapabilities?.singleBotOnly);
+  const singleBotTarget = singleBotOnly ? (visible[0] ?? bots[0] ?? null) : null;
+  if (singleBotOnly && billingReady && singleBotTarget) {
+    return (
+      <Redirect
+        href={{
+          pathname: "/thread",
+          params: {
+            botId: singleBotTarget.id,
+            name: singleBotTarget.name,
+            singleBot: "1",
+            initials,
+          },
+        }}
+      />
+    );
+  }
   // With nothing to show, the failure takes the screen; over saved chats it stays one line.
   // Headings of empty saved Spaces are not chats, so they do not hide the failure.
   const showLoadFailure = Boolean(loadFailure) && inboxHasNoChats(listData);
+  if (singleBotOnly && !showLoadFailure) {
+    return (
+      <View style={[styles.screen, styles.centered]}>
+        <ActivityIndicator color={native.secondaryLabel} />
+      </View>
+    );
+  }
   const inlineError = error ?? (showLoadFailure ? null : (loadFailure?.message ?? null));
 
   // Folds are saved per account, so wait for it before offering them.

@@ -945,7 +945,6 @@ export function createBillingService(deps: {
 
     async quoteTopUp(actor, amountMinor) {
       await managedOrganization(actor);
-      assertTopUpAmount(amountMinor);
       const settings = await runAsSystem("read billing currency", () =>
         prisma.deploymentSettings.findUnique({
           where: { id: "default" },
@@ -953,6 +952,7 @@ export function createBillingService(deps: {
         }),
       );
       const currency = (settings?.billingCurrency ?? "inr").toLowerCase();
+      assertTopUpAmount(amountMinor, currency);
       const rates = await currentPlatformTokenRates(prisma);
       const tokens = quoteTopUpTokens(amountMinor, currency, rates);
       if (tokens <= 0) {
@@ -963,7 +963,6 @@ export function createBillingService(deps: {
 
     async startTopUpCheckout(actor, { amountMinor, client }) {
       const { organizationId } = await managedOrganization(actor);
-      assertTopUpAmount(amountMinor);
       const settings = await runAsSystem("read billing currency", () =>
         prisma.deploymentSettings.findUnique({
           where: { id: "default" },
@@ -971,6 +970,7 @@ export function createBillingService(deps: {
         }),
       );
       const currency = (settings?.billingCurrency ?? "inr").toLowerCase();
+      assertTopUpAmount(amountMinor, currency);
       const rates = await currentPlatformTokenRates(prisma);
       const tokens = quoteTopUpTokens(amountMinor, currency, rates);
       if (tokens <= 0) {

@@ -76,7 +76,7 @@ export function useInbox(
   // A cached inbox has no avatar set; the live load fills it in for the New bot preview.
   const [me, setMe] = useState<
     | (Pick<MobileMe, "userId" | "spaceId" | "name"> &
-        Partial<Pick<MobileMe, "botAvatarSet" | "labs">>)
+        Partial<Pick<MobileMe, "botAvatarSet" | "labs" | "planCapabilities">>)
     | null
   >(null);
   const [error, setError] = useState<string | null>(null);

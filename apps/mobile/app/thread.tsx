@@ -20,6 +20,8 @@ import {
   threadSpaceRequest,
   threadSpaceSwitchResult,
 } from "../lib/notifications/notification-open";
+import { rpcQuery } from "../lib/query/query";
+import { useScreenQuery } from "../lib/query/screen-query";
 import { selectSpaceAcrossOrganizations } from "../lib/spaces/organizations";
 
 type ThreadOwner = { key: string; generation: number; userId: string; apiBase: string };
@@ -81,7 +83,17 @@ export default function ThreadRoute() {
   const { t } = useLingui();
   const router = useRouter();
   const focused = useIsFocused();
-  const { spaceId } = useLocalSearchParams<{ spaceId?: string | string[] }>();
+  const { spaceId, singleBot } = useLocalSearchParams<{
+    spaceId?: string | string[];
+    singleBot?: string;
+  }>();
+  const singleBotMode = singleBot === "1";
+  const meQuery = useScreenQuery(rpcQuery("me"), { enabled: singleBotMode && focused });
+  useEffect(() => {
+    if (singleBotMode && focused && meQuery.data?.planCapabilities?.singleBotOnly === false) {
+      router.replace("/");
+    }
+  }, [singleBotMode, focused, meQuery.data?.planCapabilities?.singleBotOnly, router]);
   const [activeSpaceId, setActiveSpaceId] = useState<string | null>(() => selectedSpaceId());
   const [switchFailed, setSwitchFailed] = useState(false);
   const [appliedFocus, setAppliedFocus] = useState(focused);

@@ -3,6 +3,8 @@ import {
   limitLeftPercent,
   limitUsedPercent,
   planWeekTokenAmounts,
+  topUpMinMinor,
+  topUpPresetAmounts,
   weeklyPlanTokens,
 } from "./platform-tokens.js";
 
@@ -22,5 +24,12 @@ describe("plan token limits", () => {
     expect(limitUsedPercent(0, 5_000)).toBe(100);
     expect(limitLeftPercent(100)).toBe(0);
     expect(limitUsedPercent(2_500, 5_000)).toBe(50);
+  });
+
+  it("exposes currency-specific top-up presets starting from ₹299 for INR", () => {
+    expect(topUpMinMinor("inr")).toBe(29_900);
+    expect(topUpPresetAmounts("INR")).toEqual([29_900, 59_900, 99_900, 199_900]);
+    expect(topUpMinMinor("usd")).toBe(500);
+    expect(topUpPresetAmounts("usd")).toEqual([500, 1_000, 2_500, 5_000]);
   });
 });

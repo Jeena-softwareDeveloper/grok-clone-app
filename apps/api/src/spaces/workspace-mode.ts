@@ -1,5 +1,7 @@
+import { ORPCError } from "@orpc/server";
 import type {
   Actor,
+  PlanCapabilities,
   WorkspaceMode,
   WorkspaceModeErrorCode,
   WorkspaceModeState,
@@ -9,12 +11,15 @@ import {
   isMultiWorkerEntitledTier,
   MIN_MULTI_WORKER_CREDITS_CENTS,
   planMaxWorkersForTier,
+  resolvePlanCapabilities,
   validateMultiWorkerActivation,
   WorkspaceModeSchema,
 } from "@rakazo/contracts";
 import {
   homeOrganizationId,
   LIVE_ORGANIZATION,
+  latestHostedPlanPayment,
+  organizationForMember,
   organizationRole,
   recordAuditEvent,
   runAsSystem,
@@ -22,6 +27,7 @@ import {
 } from "@rakazo/db";
 import { customerPlan } from "../admin/customers.js";
 import { isAdmin } from "../auth/admins.js";
+import { isBillingConfigured } from "../billing/billing.js";
 import type { RouterDeps } from "../router.js";
 
 export class WorkspaceModeError extends Error {
@@ -69,6 +75,24 @@ export function parseWorkspaceMode(value: string | null | undefined): WorkspaceM
   return parsed.success ? parsed.data : "single";
 }
 
+async function effectiveOrgPlan(
+  prisma: WorkspaceModeDeps["prisma"],
+  org: Parameters<typeof customerPlan>[0] & { id: string },
+): Promise<{ planStatus: string; planTier: string | null }> {
+  const base = customerPlan(org);
+  const records = (prisma as Partial<WorkspaceModeDeps["prisma"]>).billingPaymentRecord;
+  if (records && typeof records.findMany === "function") {
+    const latestHosted = await latestHostedPlanPayment(prisma, org.id).catch(() => null);
+    if (latestHosted?.period.plan.id) {
+      return {
+        planStatus: org.suspendedAt ? "suspended" : "paid",
+        planTier: latestHosted.period.plan.id,
+      };
+    }
+  }
+  return { planStatus: base.planStatus, planTier: base.planTier };
+}
+
 async function computeOrganizationWorkspaceState(
   deps: Pick<WorkspaceModeDeps, "prisma">,
   admin: boolean,
@@ -84,7 +108,7 @@ async function computeOrganizationWorkspaceState(
   const creditAccount = await unexpiredCreditAccount(deps.prisma, org.id).catch(() => null);
   const balanceMicros = creditAccount?.balanceMicros ?? org.modelCredits?.balanceMicros ?? 0n;
   const walletBalanceCents = Math.max(0, Math.floor(Number(balanceMicros) / 10_000));
-  const { planStatus, planTier } = customerPlan(org);
+  const { planStatus, planTier } = await effectiveOrgPlan(deps.prisma, org);
   const seats = org.billing?.seats ?? 1;
   const multiWorkerEligible = isMultiWorkerEntitledTier({
     planTier,
@@ -279,4 +303,123 @@ export async function updateWorkspaceMode(
   });
   void deps.events?.publishOrganizationChange?.(result.state.organizationId);
   return result.state;
+}
+
+type PlanEntitlementDeps = Pick<RouterDeps, "prisma" | "billing"> & {
+  env: Pick<RouterDeps["env"], "adminEmails">;
+};
+
+export async function resolveOrganizationPlanCapabilities(
+  deps: PlanEntitlementDeps,
+  input: {
+    userId: string;
+    organizationId?: string | null;
+    saasMode?: "byok" | "hosted_only";
+    isAdmin?: boolean;
+  },
+): Promise<PlanCapabilities> {
+  const billingEnabled = isBillingConfigured(deps.billing);
+  const admin = input.isAdmin ?? (await isAdmin(deps, input.userId));
+  let saasMode = input.saasMode;
+  if (
+    !saasMode &&
+    "deploymentSettings" in deps.prisma &&
+    deps.prisma.deploymentSettings?.findUnique
+  ) {
+    const settings = await deps.prisma.deploymentSettings
+      .findUnique({ where: { id: "default" }, select: { saasMode: true } })
+      .catch(() => null);
+    saasMode = settings?.saasMode === "hosted_only" ? "hosted_only" : "byok";
+  }
+  saasMode ??= "byok";
+  if (admin || !billingEnabled || saasMode !== "hosted_only" || !input.organizationId) {
+    return resolvePlanCapabilities({
+      saasMode,
+      billingEnabled,
+      isAdmin: admin,
+    });
+  }
+  if (!("organization" in deps.prisma) || !deps.prisma.organization?.findFirst) {
+    return resolvePlanCapabilities({
+      saasMode,
+      billingEnabled,
+      isAdmin: admin,
+    });
+  }
+  const org = await deps.prisma.organization.findFirst({
+    where: { id: input.organizationId, ...LIVE_ORGANIZATION },
+    select: WORKSPACE_MODE_ORG_SELECT,
+  });
+  if (!org) {
+    return resolvePlanCapabilities({
+      saasMode,
+      billingEnabled,
+      isAdmin: admin,
+    });
+  }
+  const { planStatus, planTier } = await effectiveOrgPlan(deps.prisma, org);
+  return resolvePlanCapabilities({
+    planTier,
+    planStatus,
+    saasMode,
+    billingEnabled,
+    isAdmin: admin,
+  });
+}
+
+export async function assertCanCreateOrganization(
+  deps: PlanEntitlementDeps,
+  userId: string,
+): Promise<void> {
+  if (!isBillingConfigured(deps.billing)) return;
+  if (await isAdmin(deps, userId)) return;
+  if (!("member" in deps.prisma) || !deps.prisma.member?.findMany) return;
+  const memberships = await runAsSystem("check plan entitlements for organization creation", () =>
+    deps.prisma.member.findMany({
+      where: { userId },
+      select: { organizationId: true },
+    }),
+  );
+  if (memberships.length === 0) return;
+  for (const membership of memberships) {
+    const capabilities = await resolveOrganizationPlanCapabilities(deps, {
+      userId,
+      organizationId: membership.organizationId,
+    });
+    if (capabilities.canCreateOrganizations) return;
+  }
+  throw new ORPCError("FORBIDDEN", {
+    message: "Upgrade to Pro or Max to create organizations.",
+  });
+}
+
+export async function assertCanCreateBotInSpace(
+  deps: PlanEntitlementDeps,
+  actor: Pick<Actor, "userId" | "spaceId">,
+): Promise<void> {
+  if (!isBillingConfigured(deps.billing)) return;
+  if (await isAdmin(deps, actor.userId)) return;
+  const membership =
+    "member" in deps.prisma && deps.prisma.member
+      ? await organizationForMember(deps.prisma, {
+          spaceId: actor.spaceId,
+          userId: actor.userId,
+        }).catch(() => null)
+      : null;
+  const capabilities = await resolveOrganizationPlanCapabilities(deps, {
+    userId: actor.userId,
+    organizationId: membership?.organizationId,
+  });
+  if (!capabilities.singleBotOnly) return;
+  if (!("bot" in deps.prisma) || !deps.prisma.bot?.count) return;
+  const activeBots = await runAsSystem("count active bots in space", () =>
+    deps.prisma.bot.count({
+      where: { spaceId: actor.spaceId, archivedAt: null },
+    }),
+  );
+  if (activeBots >= capabilities.maxBots) {
+    throw new ORPCError("FORBIDDEN", {
+      message: "Upgrade to Pro or Max to create more bots.",
+    });
+  }
 }

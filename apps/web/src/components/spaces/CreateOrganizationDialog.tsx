@@ -21,10 +21,12 @@ export function CreateOrganizationDialog({
   open,
   onOpenChange,
   openSpaceChat,
+  canCreateOrganizations = true,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   openSpaceChat?: (spaceId: string, path: string) => void;
+  canCreateOrganizations?: boolean;
 }) {
   const userId = useQueryUserId();
   const nameId = useId();
@@ -65,6 +67,7 @@ export function CreateOrganizationDialog({
           className="contents"
           onSubmit={(event) => {
             event.preventDefault();
+            if (!canCreateOrganizations) return;
             const trimmed = name.trim();
             if (trimmed) create.run(trimmed);
           }}
@@ -77,17 +80,23 @@ export function CreateOrganizationDialog({
               id={nameId}
               maxLength={60}
               value={name}
-              disabled={saving}
+              disabled={saving || !canCreateOrganizations}
               onChange={(event) => {
                 setName(event.target.value);
                 create.reset();
               }}
               autoFocus
             />
-            <FieldError>{create.error ? errorText(create.error) : null}</FieldError>
+            <FieldError>
+              {!canCreateOrganizations ? (
+                <Trans>Upgrade to Pro or Max to create organizations.</Trans>
+              ) : create.error ? (
+                errorText(create.error)
+              ) : null}
+            </FieldError>
           </Field>
           <DialogFooter>
-            <Button type="submit" disabled={saving || !name.trim()}>
+            <Button type="submit" disabled={saving || !name.trim() || !canCreateOrganizations}>
               <Trans>Create</Trans>
             </Button>
           </DialogFooter>

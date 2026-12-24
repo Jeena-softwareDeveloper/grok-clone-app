@@ -386,7 +386,12 @@ it("shows admin plans and custom credits on hosted billing", async () => {
   await vi.waitFor(() => expect(container.textContent).toContain("Pro"));
   expect(container.textContent).toContain("Subscribe");
   expect(container.textContent).toContain("Add credits");
-  expect(container.textContent).toContain("Amount");
+  expect(container.textContent).toContain("Minimum ₹299");
+  expect(container.textContent).toContain("₹299");
+  expect(container.textContent).toContain("₹599");
+  expect(container.textContent).toContain("₹999");
+  expect(container.textContent).toContain("₹1,999");
+  expect(container.querySelectorAll("input")).toHaveLength(0);
   expect(container.textContent).not.toContain("34");
   expect(container.textContent).not.toContain("tokens");
   expect(container.textContent).not.toContain("$20");

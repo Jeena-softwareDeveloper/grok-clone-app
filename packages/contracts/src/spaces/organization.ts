@@ -45,6 +45,63 @@ export type OrganizationInvitationPreview = z.infer<typeof OrganizationInvitatio
 export const WorkspaceModeSchema = z.enum(["single", "multi_worker"]);
 export type WorkspaceMode = z.infer<typeof WorkspaceModeSchema>;
 
+export const PlanCapabilitiesSchema = z.object({
+  planTier: z.string().nullable(),
+  singleBotOnly: z.boolean(),
+  maxBots: z.number().int().min(1),
+  canCreateOrganizations: z.boolean(),
+});
+export type PlanCapabilities = z.infer<typeof PlanCapabilitiesSchema>;
+
+export const UNLIMITED_PLAN_BOTS = 10_000;
+
+export function isOrgEligiblePlanTier(planTier: string | null | undefined): boolean {
+  const tier = planTier?.trim().toLowerCase() ?? "";
+  return (
+    tier === "pro" || tier === "max" || tier === "agency" || tier === "org" || tier === "ultra"
+  );
+}
+
+/**
+ * Resolves single-bot vs Pro/Max multi-bot & organization entitlements.
+ * Only Hosted SaaS mode locks Base/unpaid accounts to a single bot and disables org creation.
+ */
+export function resolvePlanCapabilities(input: {
+  planTier?: string | null;
+  planStatus?: string | null;
+  saasMode?: "byok" | "hosted_only" | null;
+  billingEnabled?: boolean;
+  isAdmin?: boolean;
+}): PlanCapabilities {
+  if (input.isAdmin || !input.billingEnabled || input.saasMode !== "hosted_only") {
+    return {
+      planTier: input.planTier ?? "max",
+      singleBotOnly: false,
+      maxBots: UNLIMITED_PLAN_BOTS,
+      canCreateOrganizations: true,
+    };
+  }
+  const active =
+    input.planStatus === "paid" ||
+    input.planStatus === "trialing" ||
+    input.planStatus === "complimentary";
+  const tier = input.planTier?.trim().toLowerCase() ?? null;
+  if (active && isOrgEligiblePlanTier(tier)) {
+    return {
+      planTier: tier,
+      singleBotOnly: false,
+      maxBots: UNLIMITED_PLAN_BOTS,
+      canCreateOrganizations: true,
+    };
+  }
+  return {
+    planTier: active ? (tier ?? "base") : null,
+    singleBotOnly: true,
+    maxBots: 1,
+    canCreateOrganizations: false,
+  };
+}
+
 export const MIN_MULTI_WORKER_CREDITS_CENTS = 500;
 export const ADMIN_MAX_WORKERS = 20;
 

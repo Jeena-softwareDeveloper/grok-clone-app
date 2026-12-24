@@ -78,6 +78,7 @@ export type MobileMe = Pick<
   | "billingCurrency"
   | "freeTierEnabled"
   | "hostedModels"
+  | "planCapabilities"
 >;
 export type MobileModel = ModelCatalogEntry;
 /** Shared DTO includes headerNames only; header values remain in the server secret. */

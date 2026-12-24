@@ -3,6 +3,7 @@ import type {
   Bot,
   Group,
   NavLink,
+  PlanCapabilities,
   SwitchableAccount,
   WorkspaceAppDescriptor,
 } from "@rakazo/contracts";
@@ -73,7 +74,12 @@ function resetFadeWhenUnscrollable(event: UIEvent<HTMLDivElement>) {
   }
 }
 
-type User = { name?: string | null; email?: string; image?: string | null };
+type User = {
+  name?: string | null;
+  email?: string;
+  image?: string | null;
+  planCapabilities?: PlanCapabilities;
+};
 
 /** The bots sidebar: a drawer on phones, collapsible to icons elsewhere. */
 export function ShellSidebar({
@@ -613,6 +619,7 @@ function ShellSidebarFooter({
         open={creatingOrganization}
         onOpenChange={setCreatingOrganization}
         openSpaceChat={openSpaceChat}
+        canCreateOrganizations={user?.planCapabilities?.canCreateOrganizations ?? true}
       />
       {referral ? (
         <InviteDialog referral={referral} open={inviteOpen} onOpenChange={setInviteOpen} />

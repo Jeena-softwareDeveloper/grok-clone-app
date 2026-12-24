@@ -35,6 +35,8 @@ export type ChatTitleParams = {
   groupId?: string;
   name?: string;
   readOnly?: string;
+  singleBot?: string;
+  initials?: string;
 };
 
 // The open chat screens' titles, by screen (route key): two screens of the same chat, as during

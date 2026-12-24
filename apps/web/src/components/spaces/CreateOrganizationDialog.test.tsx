@@ -47,19 +47,31 @@ import { organizationsQuery } from "../../lib/spaces/organizations";
 import { CreateOrganizationDialog } from "./CreateOrganizationDialog";
 
 /** The settings page behind the dialog, which shows the list. */
-function Page({ dialog }: { dialog: boolean }) {
+function Page({
+  dialog,
+  canCreateOrganizations = true,
+}: {
+  dialog: boolean;
+  canCreateOrganizations?: boolean;
+}) {
   useQuery(organizationsQuery("user-a"));
-  return dialog ? <CreateOrganizationDialog open onOpenChange={() => undefined} /> : null;
+  return dialog ? (
+    <CreateOrganizationDialog
+      open
+      canCreateOrganizations={canCreateOrganizations}
+      onOpenChange={() => undefined}
+    />
+  ) : null;
 }
 
 let container: HTMLDivElement;
 let root: Root;
-async function render(dialog = true) {
+async function render(dialog = true, canCreateOrganizations = true) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const tree = (shown: boolean) => (
     <QueryClientProvider client={client}>
       <QueryUserProvider value="user-a">
-        <Page dialog={shown} />
+        <Page dialog={shown} canCreateOrganizations={canCreateOrganizations} />
       </QueryUserProvider>
     </QueryClientProvider>
   );
@@ -148,4 +160,15 @@ it("does not move to the new organization once the dialog has gone", async () =>
   expect(openOrganizationSpace).not.toHaveBeenCalled();
   // The page still showing the list reads the new organization into it.
   expect(organizations.list).toHaveBeenCalledTimes(2);
+});
+
+it("blocks creation and displays upgrade validation when not on Pro or Max", async () => {
+  await render(true, false);
+  expect(input().disabled).toBe(true);
+  expect(submit().disabled).toBe(true);
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+    "Upgrade to Pro or Max to create organizations.",
+  );
+  await act(async () => submit().click());
+  expect(organizations.create).not.toHaveBeenCalled();
 });

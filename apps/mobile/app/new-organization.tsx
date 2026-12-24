@@ -9,7 +9,8 @@ import { errorText } from "../lib/api/user-error";
 import { mobileTokens } from "../lib/appearance/appearance";
 import { announceToScreenReader } from "../lib/native/announce";
 import { native, useThemedStyles } from "../lib/native/native";
-import { useSave } from "../lib/query/query";
+import { accountRpcQuery, useSave } from "../lib/query/query";
+import { useScreenQuery } from "../lib/query/screen-query";
 import { ACCOUNT_SETTINGS } from "../lib/query/settings-target";
 import type { Organization } from "../lib/spaces/organizations";
 import {
@@ -22,7 +23,9 @@ export default function NewOrganization() {
   const { t } = useLingui();
   const styles = useThemedStyles(createStyles);
   const router = useRouter();
+  const me = useScreenQuery(accountRpcQuery("me")).data;
   const organizations = useOrganizations().data;
+  const canCreateOrganizations = me?.planCapabilities?.canCreateOrganizations ?? true;
   const [name, setName] = useState("");
   const creationError = (failure: Error) => errorText(failure, t`Something went wrong. Try again.`);
   const creation = useSave({
@@ -50,9 +53,14 @@ export default function NewOrganization() {
     closesScreen: true,
   });
   const pending = creation.pending;
-  const error = creation.error ? creationError(creation.error) : null;
+  const error = !canCreateOrganizations
+    ? t`Upgrade to Pro or Max to create organizations.`
+    : creation.error
+      ? creationError(creation.error)
+      : null;
 
   function create() {
+    if (!canCreateOrganizations) return;
     const trimmed = name.trim();
     if (trimmed) creation.run({ name: trimmed, organizations: organizations?.organizations ?? [] });
   }
@@ -66,7 +74,7 @@ export default function NewOrganization() {
         <SettingsInputRow
           accessibilityLabel={t`Name`}
           autoFocus
-          editable={!pending}
+          editable={!pending && canCreateOrganizations}
           maxLength={60}
           placeholder={t`Name`}
           value={name}
@@ -81,7 +89,7 @@ export default function NewOrganization() {
         </Text>
       ) : null}
       <NativeActionButton
-        disabled={!name.trim() || pending}
+        disabled={!name.trim() || pending || !canCreateOrganizations}
         label={pending ? t`Creating…` : t`Create`}
         onPress={create}
       />

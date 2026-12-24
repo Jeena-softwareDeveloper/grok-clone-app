@@ -31,6 +31,7 @@ import { isBillingConfigured } from "../billing/billing.js";
 import { ensureStarterCreditsIfEnabled } from "../billing/starter-credits.js";
 import { effectiveSandboxProvider } from "../computers/computer-provider-config.js";
 import type { RouterDeps } from "../router.js";
+import { resolveOrganizationPlanCapabilities } from "../spaces/workspace-mode.js";
 
 export { createAdapterContext as computerContext } from "@rakazo/adapter-kit";
 
@@ -135,6 +136,7 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
     billingCurrency: setup.billingCurrency,
     freeTierEnabled: setup.freeTierEnabled,
     ...(setup.suspended ? { suspended: true } : {}),
+    planCapabilities: setup.planCapabilities,
     hostedModels: setup.hostedModels,
   };
 }
@@ -237,6 +239,11 @@ export async function modelSetup(deps: RouterDeps, actor: Actor) {
     billingCurrency,
     hostedModels,
     suspended: Boolean(org?.suspendedAt),
+    planCapabilities: await resolveOrganizationPlanCapabilities(deps, {
+      userId: actor.userId,
+      organizationId: membership?.organizationId,
+      saasMode,
+    }),
     ...deploymentAccess,
     needsModel:
       saasMode === "hosted_only" || hostedModels.length > 0

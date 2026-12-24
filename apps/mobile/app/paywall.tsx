@@ -103,7 +103,7 @@ export default function Paywall() {
   const statusRead = formRead(rpcQuery("billing/status"));
   const statusQuery = useScreenQuery(statusRead);
   const status = (statusQuery.isFetchedAfterMount && statusQuery.data) || null;
-  const plansQuery = useScreenQuery(rpcQuery("billing/plans"));
+  const plansQuery = useScreenQuery(rpcQuery("billing/plans"), { enabled: purchasesAllowed });
   const saasPlans = plansQuery.data ?? [];
   const [selectedSaasPlanId, setSelectedSaasPlanId] = useState<string | null>(null);
   const [chosenInterval, setChosenInterval] = useState<"month" | "year">("month");
@@ -143,6 +143,17 @@ export default function Paywall() {
     onFailed: (err) => Alert.alert(errorText(err, t`Could not open billing`)),
   });
   const pending = checkout.pending;
+  const refresh = useSave({
+    save: async (_, send) => {
+      const next = await send("billing/refresh", undefined);
+      await writeSaved(queryClient, statusRead.queryKey, () => next);
+      return next;
+    },
+    onSaved: (next) => {
+      if (dismissible && next.access) router.back();
+    },
+    onFailed: (err) => Alert.alert(errorText(err, t`Could not check billing`)),
+  });
   const portal = useSave({
     save: async (_, send) => {
       const { url } = await send("billing/portal", { client: "mobile" });
@@ -323,7 +334,18 @@ export default function Paywall() {
     </View>
   );
 
-  if (!purchasesAllowed) return notice(t`No plan yet`, t`Plans can't be bought in this app.`, null);
+  if (!purchasesAllowed)
+    return notice(
+      t`No plan yet`,
+      t`Plans can't be bought in this app. If you already activated a plan on the web, tap Refresh to continue.`,
+      <View style={styles.footer}>
+        <NativeActionButton
+          label={t`Refresh`}
+          busy={refresh.pending}
+          onPress={() => refresh.run()}
+        />
+      </View>,
+    );
 
   // A new plan would bill beside the overdue one, so only the billing portal is offered.
   if (paymentOverdue(status) && !dismissible) {

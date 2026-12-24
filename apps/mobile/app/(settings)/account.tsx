@@ -532,7 +532,16 @@ export default function Account() {
             <OrganizationRowMenu
               key="organization"
               list={organizations}
-              onCreate={() => openFromSettingsSheet(router, "/new-organization")}
+              onCreate={() => {
+                if (me?.planCapabilities && !me.planCapabilities.canCreateOrganizations) {
+                  Alert.alert(
+                    t`Upgrade to Pro or Max`,
+                    t`Upgrade to Pro or Max to create organizations.`,
+                  );
+                  return;
+                }
+                openFromSettingsSheet(router, "/new-organization");
+              }}
               onSettings={() => router.push("/organization")}
             >
               <SettingsRow

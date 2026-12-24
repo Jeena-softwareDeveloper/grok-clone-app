@@ -8,11 +8,13 @@ const setInboxHidden = vi.hoisted(() => vi.fn());
 vi.mock("react-native", () => ({
   Platform: { OS: "ios" },
   Pressable: () => null,
+  Text: () => null,
   View: () => null,
 }));
 vi.mock("../../../lib/appearance/appearance", () => ({
-  mobileTokens: () => ({ foreground: "#000" }),
+  mobileTokens: () => ({ foreground: "#000", muted: "#eee" }),
 }));
+vi.mock("../../native/glass-surface", () => ({ GlassSurface: () => null }));
 vi.mock("../../../lib/native/native-controls", () => ({ iosAtLeast: () => true }));
 vi.mock("../../../lib/layout/split-view", () => ({ setInboxHidden }));
 vi.mock("../../../lib/thread/scroll/thread-edges", () => ({
@@ -96,6 +98,21 @@ it("beside the chat list, leaves hiding it to the list and declares Show chats o
   expect(item).toMatchObject({ type: "button", label: "Show chats" });
   (item as { onPress: () => void }).onPress();
   expect(setInboxHidden).toHaveBeenCalledWith(false);
+});
+
+it("replaces the Back button with Account ('J') when opened in single-bot Base mode", () => {
+  const options = header({ botId: "bot-1", name: "Jeenu", singleBot: "1", initials: "j" });
+  expect(options.headerBackVisible).toBe(false);
+  expect(options.gestureEnabled).toBe(false);
+  expect(options.headerLeft).toBeTypeOf("function");
+  const [accountItem] = leftItems(options);
+  expect(accountItem).toMatchObject({
+    type: "button",
+    label: "J",
+    accessibilityLabel: "Account",
+  });
+  (accountItem as { onPress: () => void }).onPress();
+  expect(push).toHaveBeenCalledWith("/account");
 });
 
 it("folded like a book beside the chat list, declares neither a back nor a sidebar button", () => {

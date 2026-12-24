@@ -6,6 +6,7 @@ import { Id } from "../ids.js";
 import { LabFeatureSchema } from "../labs.js";
 import { RoutineSchema } from "../routines/routine.js";
 import { GroupSchema } from "../spaces/groups.js";
+import { PlanCapabilitiesSchema } from "../spaces/organization.js";
 import { SpaceSchema } from "../spaces/space.js";
 import { ThreadSnapshotSchema } from "../threads/thread.js";
 import { AccountChatPreferencesSchema, AvatarStyleSchema } from "./preferences.js";
@@ -84,6 +85,8 @@ export const MeSchema = z.object({
   freeTierEnabled: z.boolean().optional(),
   /** Whether the organization is suspended by an operator. */
   suspended: z.boolean().optional(),
+  /** Plan-derived UI and entitlement gates (single-bot Base vs Pro/Max organizations). */
+  planCapabilities: PlanCapabilitiesSchema.optional(),
   /** Platform-provided models available to customers without entering personal keys. */
   hostedModels: z
     .array(

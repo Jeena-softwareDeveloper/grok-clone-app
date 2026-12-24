@@ -44,7 +44,10 @@ vi.mock("../api/api", () => ({
 }));
 vi.mock("../api/session", () => ({ currentSessionGeneration: () => 1 }));
 vi.mock("../platform/app-foreground", () => ({ useAppForeground: () => true }));
-vi.mock("../native/native", () => ({ useMobileTokens: () => ({}) }));
+vi.mock("../native/native", () => ({ useMobileTokens: () => ({ primary: "#000" }) }));
+vi.mock("../../components/native/native-symbol", () => ({
+  NativeSymbol: ({ android }: { android: string }) => <span>{android}</span>,
+}));
 vi.mock("@expo/ui/community/menu", () => ({
   MenuView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));
@@ -282,7 +285,8 @@ it("shows hosted plans actions and custom credits without the Razorpay portal", 
           monthUsedPercent: 0,
         },
       };
-    if (method === "billing/quoteTopUp") return { amountMinor: 300, currency: "inr", tokens: 34 };
+    if (method === "billing/quoteTopUp")
+      return { amountMinor: 29_900, currency: "inr", tokens: 34 };
     if (method === "billing/plans")
       return [
         { id: "pro", name: "Pro", kind: "subscription", currency: "inr", monthlyPriceMinor: 1000 },
@@ -291,7 +295,7 @@ it("shows hosted plans actions and custom credits without the Razorpay portal", 
           name: "Credits",
           kind: "credit_pack",
           currency: "inr",
-          monthlyPriceMinor: 1000,
+          monthlyPriceMinor: 29_900,
         },
       ];
     throw new Error(`Unexpected ${method}`);
@@ -303,8 +307,45 @@ it("shows hosted plans actions and custom credits without the Razorpay portal", 
   expect(container.textContent).not.toContain("34");
   expect(container.textContent).not.toContain("Tokens");
   expect(container.textContent).toContain("Pro");
+  expect(container.textContent).toContain("₹299");
+  expect(container.textContent).toContain("₹599");
+  expect(container.textContent).toContain("₹999");
+  expect(container.textContent).toContain("₹1,999");
+  expect(container.querySelectorAll("input")).toHaveLength(0);
   expect(sent("billing/refresh").length).toBeGreaterThan(0);
   expect(container.textContent).toContain("₹10");
   expect(container.textContent).not.toContain("Manage billing");
   expect(container.textContent).not.toContain("Available credits");
+
+  await act(async () => button("₹599").click());
+  expect(button("Add credits").disabled).toBe(false);
+});
+
+it("keeps hosted plans, top-ups, and external checkout hidden on Google Play", async () => {
+  mocks.purchasesAllowed = false;
+  mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "me") return { saasMode: "hosted_only" };
+    if (method === "billing/refresh")
+      return {
+        ...status,
+        access: false,
+        state: "none",
+        hostedPlanId: null,
+        hostedPlanName: null,
+        platformTokens: {
+          remainingTokens: 0,
+          usedTokens: 0,
+          grantedTokens: 0,
+          usedByService: { llm: 0, computer: 0, voice: 0, media: 0 },
+        },
+      };
+    throw new Error(`Unexpected ${method}`);
+  });
+  await render();
+  await vi.waitFor(() => expect(container.textContent).toContain("No plan is active."));
+  expect(container.textContent).toContain("Plans can't be bought in this app.");
+  expect(container.querySelectorAll("button")).toHaveLength(0);
+  expect(container.querySelectorAll("input")).toHaveLength(0);
+  expect(sent("billing/plans")).toHaveLength(0);
+  expect(sent("billing/quoteTopUp")).toHaveLength(0);
 });

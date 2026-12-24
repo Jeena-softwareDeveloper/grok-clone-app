@@ -2,6 +2,7 @@ import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   assertSpaceOrganizationNotSuspended,
+  assertTopUpAmount,
   SUSPENDED_ORGANIZATION_MESSAGE,
   seedDefaultSaasPlans,
 } from "./saas-plans.js";
@@ -92,5 +93,19 @@ describe("seedDefaultSaasPlans", () => {
     await seedDefaultSaasPlans(prisma, "inr");
 
     expect(createMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("assertTopUpAmount", () => {
+  it("rejects INR top-ups below ₹299 and accepts presets", () => {
+    expect(() => assertTopUpAmount(300, "inr")).toThrow();
+    expect(() => assertTopUpAmount(29_800, "inr")).toThrow();
+    expect(() => assertTopUpAmount(29_900, "inr")).not.toThrow();
+    expect(() => assertTopUpAmount(199_900, "inr")).not.toThrow();
+  });
+
+  it("rejects USD top-ups below $5 and accepts presets", () => {
+    expect(() => assertTopUpAmount(300, "usd")).toThrow();
+    expect(() => assertTopUpAmount(500, "usd")).not.toThrow();
   });
 });

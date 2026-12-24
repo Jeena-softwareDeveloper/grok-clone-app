@@ -157,10 +157,26 @@ export function platformTokensToMicros(tokens: number, microsPerToken: number): 
   return BigInt(Math.round(tokens * microsPerToken));
 }
 
-/** Smallest Razorpay INR charge, in minor units. */
+/** Smallest historical/reconciled Razorpay INR charge, in minor units. */
 export const TOP_UP_MIN_MINOR = 100;
 /** Upper bound for one extra-credit recharge, in minor units. */
 export const TOP_UP_MAX_MINOR = 10_000_000;
+
+/** Fixed extra-credit recharge presets per billing currency, in minor units (minimum first). */
+export const HOSTED_TOP_UP_PRESETS_MINOR = {
+  inr: [29_900, 59_900, 99_900, 199_900],
+  usd: [500, 1_000, 2_500, 5_000],
+} as const;
+
+export function topUpPresetAmounts(currency: string): readonly number[] {
+  return currency.toLowerCase() === "inr"
+    ? HOSTED_TOP_UP_PRESETS_MINOR.inr
+    : HOSTED_TOP_UP_PRESETS_MINOR.usd;
+}
+
+export function topUpMinMinor(currency: string): number {
+  return topUpPresetAmounts(currency)[0]!;
+}
 
 /** Tokens granted for a recharge after the payment fee, using the rates in effect then. */
 export function quoteTopUpTokens(
