@@ -10,11 +10,7 @@ import { queryClient } from "../query/query";
 
 const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
-  alert: vi.fn(),
   back: vi.fn(),
-  openExternalUrl: vi.fn(),
-  purchasesAllowed: false,
-  webPlanLink: false,
   dismissible: undefined as string | undefined,
 }));
 
@@ -36,14 +32,7 @@ vi.mock("../native/native", () => ({
     muted: "#eee",
   }),
 }));
-vi.mock("./store-billing", () => ({
-  usePurchasesAllowed: () => mocks.purchasesAllowed,
-  useWebPlanLinkAllowed: () => mocks.webPlanLink,
-}));
-vi.mock("./in-page-checkout", () => ({
-  useInPageCheckout: () => ({ open: vi.fn(), modal: null }),
-}));
-vi.mock("../platform/open-url", () => ({ openExternalUrl: mocks.openExternalUrl }));
+vi.mock("../platform/open-url", () => ({ openExternalUrl: vi.fn() }));
 vi.mock("../auth/api-auth", () => ({ signOut: vi.fn() }));
 vi.mock("../auth/auth-routing", () => ({ replaceWithSignIn: vi.fn() }));
 vi.mock("../calls/call-session", () => ({ endCallBeforeSessionEnd: vi.fn() }));
@@ -115,7 +104,7 @@ vi.mock("react-native", () => {
     Text: ({ children }: { children?: ReactNode }) => <p>{children}</p>,
     Pressable: View,
     ScrollView: View,
-    Alert: { alert: mocks.alert },
+    Alert: { alert: vi.fn() },
     BackHandler: { addEventListener: () => ({ remove: vi.fn() }) },
     Linking: { openURL: vi.fn() },
     StyleSheet: { create: (styles: unknown) => styles, hairlineWidth: 1 },
@@ -130,8 +119,6 @@ let root: Root;
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   queryClient.clear();
-  mocks.purchasesAllowed = false;
-  mocks.webPlanLink = false;
   mocks.dismissible = undefined;
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -145,41 +132,12 @@ afterEach(async () => {
   vi.clearAllMocks();
 });
 
-async function render() {
-  await act(async () => root.render(<Paywall />));
-}
-
 const sent = (method: string) => mocks.rpc.mock.calls.filter(([name]) => name === method);
 
-it("opens the web to choose a plan on an install that cannot sell plans but is not from Google Play", async () => {
-  mocks.webPlanLink = true;
+it("shows no prices or purchase actions and lets a paid account refresh into the app", async () => {
   mocks.rpc.mockImplementation(async (method: string) => {
     if (method === "billing/status")
       return { state: "none", access: false, canManage: true, hasCustomer: false, referral: null };
-    throw new Error(`Unexpected ${method}`);
-  });
-
-  await render();
-  await vi.waitFor(() => expect(container.textContent).toContain("No plan yet"));
-  const webBtn = [...container.querySelectorAll("button")].find(
-    (b) => b.textContent === "Choose a plan on the web",
-  );
-  await act(async () => webBtn!.click());
-  expect(mocks.openExternalUrl).toHaveBeenCalledWith("https://app.example.test");
-});
-
-it("shows only a Refresh notice and hides plans, billing portal, and web links on Google Play", async () => {
-  mocks.rpc.mockImplementation(async (method: string) => {
-    if (method === "billing/status")
-      return {
-        state: "past_due",
-        access: false,
-        canManage: true,
-        hasCustomer: true,
-        funding: "credits",
-        creditPurchasesEnabled: true,
-        referral: null,
-      };
     if (method === "billing/refresh")
       return {
         state: "active",
@@ -187,30 +145,26 @@ it("shows only a Refresh notice and hides plans, billing portal, and web links o
         canManage: true,
         hasCustomer: true,
         funding: "credits",
-        creditPurchasesEnabled: true,
         referral: null,
       };
     throw new Error(`Unexpected ${method}`);
   });
 
-  await render();
+  await act(async () => root.render(<Paywall />));
   await vi.waitFor(() => expect(container.textContent).toContain("No plan yet"));
 
-  expect(container.textContent).toContain("Plans can't be bought in this app.");
+  expect(container.textContent).not.toContain("₹");
   expect(container.textContent).not.toContain("Subscribe");
-  expect(container.textContent).not.toContain("Manage billing");
-  expect(container.textContent).not.toContain("Self-hosting guide");
   expect(sent("billing/plans")).toHaveLength(0);
-  expect(mocks.openExternalUrl).not.toHaveBeenCalled();
+  expect(sent("billing/startPlanCheckout")).toHaveLength(0);
 
-  expect(container.textContent).not.toContain("Choose a plan on the web");
-
-  const refreshBtn = [...container.querySelectorAll("button")].find(
-    (b) => b.textContent === "Refresh",
+  const buttons = () => [...container.querySelectorAll("button")];
+  await act(async () =>
+    buttons()
+      .find((b) => b.textContent === "Refresh")!
+      .click(),
   );
-  expect(refreshBtn).toBeTruthy();
 
-  await act(async () => refreshBtn!.click());
   expect(sent("billing/refresh")).toHaveLength(1);
   await vi.waitFor(() => expect(container.textContent).toContain("You're all set"));
 });

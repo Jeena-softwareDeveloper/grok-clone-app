@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
 import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
+import { useUpiQrCheckout } from "../../lib/billing/use-upi-qr-checkout";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { SettingsCard, SettingsGroup, SettingsRow } from "../settings/SettingsRows";
@@ -32,7 +33,7 @@ export function HostedBillingSettings({
   const creditsPlan = (plansRead.data ?? []).find((plan) => plan.kind === "credit_pack");
   const hasActiveSubscription =
     Boolean(status.hostedPlanId) || status.state === "active" || status.state === "trialing";
-  const topUpCurrency = (creditsPlan?.currency ?? "inr").toLowerCase();
+  const topUpCurrency = (creditsPlan?.currency ?? plans[0]?.currency ?? "inr").toLowerCase();
   const topUpPresets = topUpPresetAmounts(topUpCurrency);
   const [selectedTopUpMinor, setSelectedTopUpMinor] = useState<number | null>(null);
   const [configuring, setConfiguring] = useState<SaasPlanSummary | null>(null);
@@ -42,10 +43,28 @@ export function HostedBillingSettings({
       : topUpPresets[0]!;
   const minTopUpFormatted = formatSaasPrice(topUpPresets[0]!, topUpCurrency, i18n.locale);
   const selectedTopUpFormatted = formatSaasPrice(amountMinor, topUpCurrency, i18n.locale);
+  const topUpPlan: SaasPlanSummary = creditsPlan ?? {
+    id: "credits",
+    name: t`Add credits`,
+    description: null,
+    kind: "credit_pack",
+    currency: topUpCurrency,
+    monthlyPriceMinor: amountMinor,
+    annualPriceMinor: null,
+    includedCreditCents: 0,
+    computerAllowanceCents: 0,
+    computerSize: "standard",
+    providerPlanMonthlyId: null,
+    providerPlanAnnualId: null,
+    features: [],
+    sortOrder: 2,
+    active: true,
+    isDefaultStarter: false,
+  };
   const quoteRead = useQuery({
     queryKey: [...queries.billing.status.queryKey(), "top-up", amountMinor],
     queryFn: () => client.billing.quoteTopUp({ amountMinor }),
-    enabled: status.access && hasActiveSubscription && Boolean(creditsPlan),
+    enabled: status.access && hasActiveSubscription,
   });
   const checkout = useSave({
     save: async (work: (rpc: RpcClient) => Promise<void>, rpc) => work(rpc),
@@ -53,6 +72,16 @@ export function HostedBillingSettings({
   });
   const payments = status.recentPayments ?? [];
 
+  const qr = useUpiQrCheckout({
+    status,
+    readStatus: () => client.billing.refresh(),
+    onPaid: async () => {
+      await refresh();
+      setConfiguring(null);
+    },
+  });
+
+  /** Returns true while a UPI QR is on screen, so the checkout step stays open for it. */
   async function confirmCheckout(
     rpc: RpcClient,
     plan: SaasPlanSummary,
@@ -62,32 +91,27 @@ export function HostedBillingSettings({
       paymentMethod: CheckoutPaymentPreference;
     },
   ) {
-    if (plan.kind === "credit_pack") {
-      await openBillingCheckout(
-        await rpc.billing.startTopUpCheckout({
-          amountMinor,
-          paymentMethod: details.paymentMethod,
-        }),
-        refresh,
-        {
-          customerName: details.fullName || undefined,
-          paymentMethod: details.paymentMethod,
-        },
-      );
-      return;
+    const result =
+      plan.kind === "credit_pack"
+        ? await rpc.billing.startTopUpCheckout({
+            amountMinor,
+            paymentMethod: details.paymentMethod,
+          })
+        : await rpc.billing.startPlanCheckout({
+            planId: plan.id,
+            interval: details.interval,
+            paymentMethod: details.paymentMethod,
+          });
+    // The QR is already made for the chosen method, so show it instead of the payment window.
+    if (details.paymentMethod === "upi" && result.checkout?.qrImageUrl) {
+      qr.begin(result, details.fullName);
+      return true;
     }
-    await openBillingCheckout(
-      await rpc.billing.startPlanCheckout({
-        planId: plan.id,
-        interval: details.interval,
-        paymentMethod: details.paymentMethod,
-      }),
-      refresh,
-      {
-        customerName: details.fullName || undefined,
-        paymentMethod: details.paymentMethod,
-      },
-    );
+    await openBillingCheckout(result, refresh, {
+      customerName: details.fullName || undefined,
+      paymentMethod: details.paymentMethod,
+    });
+    return false;
   }
 
   function planIsCurrent(plan: SaasPlanSummary) {
@@ -105,12 +129,30 @@ export function HostedBillingSettings({
         plan={configuring}
         initialInterval="month"
         canManage={status.canManage}
-        pending={checkout.pending}
-        onBack={() => setConfiguring(null)}
+        pending={checkout.pending || qr.checking}
+        qrImageUrl={qr.qrImageUrl}
+        qrNotice={qr.notice}
+        onVerifyQr={() => void qr.verify()}
+        onCancelQr={qr.cancel}
+        onFallbackCheckout={() => {
+          const current = qr.session;
+          if (!current) return;
+          checkout.run(async () => {
+            qr.cancel();
+            await openBillingCheckout(current.result, refresh, {
+              customerName: current.customerName || undefined,
+              paymentMethod: "all",
+            });
+            setConfiguring(null);
+          });
+        }}
+        onBack={() => {
+          qr.cancel();
+          setConfiguring(null);
+        }}
         onConfirm={(details) =>
           checkout.run(async (rpc) => {
-            await confirmCheckout(rpc, configuring, details);
-            setConfiguring(null);
+            if (!(await confirmCheckout(rpc, configuring, details))) setConfiguring(null);
           })
         }
       />
@@ -161,17 +203,17 @@ export function HostedBillingSettings({
         </SettingsGroup>
       ) : null}
       {hasActiveSubscription ? <SubscriptionControls status={status} refresh={refresh} /> : null}
-      {status.canManage && status.access && creditsPlan ? (
+      {status.canManage && status.access && (creditsPlan || hasActiveSubscription) ? (
         <SettingsCard>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <SectionHeading variant="label">{creditsPlan.name}</SectionHeading>
+            <SectionHeading variant="label">{topUpPlan.name}</SectionHeading>
             <span className="text-label text-muted-foreground">
               {t`Minimum ${minTopUpFormatted}`}
             </span>
           </div>
           <div
             role="radiogroup"
-            aria-label={creditsPlan.name}
+            aria-label={topUpPlan.name}
             className="mt-3 flex flex-wrap items-center gap-2"
           >
             {topUpPresets.map((presetMinor) => {
@@ -201,7 +243,7 @@ export function HostedBillingSettings({
               }
               onClick={() =>
                 setConfiguring({
-                  ...creditsPlan,
+                  ...topUpPlan,
                   monthlyPriceMinor: amountMinor,
                 })
               }

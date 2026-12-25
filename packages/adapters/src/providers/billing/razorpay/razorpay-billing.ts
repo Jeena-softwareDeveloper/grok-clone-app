@@ -329,7 +329,6 @@ export class RazorpayBillingProvider implements BillingProvider {
           amount: input.amountCents,
           currency,
           description,
-          ...(input.customerEmail ? { customer: { email: input.customerEmail } } : {}),
           callback_url: input.successUrl,
           callback_method: "get",
           notes,

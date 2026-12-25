@@ -56,6 +56,7 @@ export function mountBillingRoutes(
   app.get(BILLING_RETURN_PATH, async (c) => {
     // The in-app browser has no session; the app refreshes billing once it is back.
     const client = c.req.query("client");
+    // compat-shim(after v0.30.0): the mobile app no longer opens checkout; older installs still do.
     if (client === "mobile") return c.redirect(MOBILE_BILLING_CALLBACK_URL, 303);
     if (client === "exact") return c.redirect(EXACT_BILLING_CALLBACK_URL, 303);
     const actor = await deps.authenticate(c.req.raw);

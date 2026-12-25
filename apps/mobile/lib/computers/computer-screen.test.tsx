@@ -36,7 +36,6 @@ const picker = vi.hoisted(() => ({
 }));
 
 vi.mock("../layout/side-insets", () => ({ useSideInsets: () => ({}) }));
-vi.mock("../billing/store-billing", () => ({ usePurchasesAllowed: () => true }));
 vi.mock("react-native", () => {
   function MockView(props: {
     children?: ReactNode;
@@ -1270,7 +1269,7 @@ describe("computer screen", () => {
       expect(tryAgain(view)?.disabled).toBe(false);
     });
 
-    it("offers Upgrade instead of Try again once the computer hours are spent", async () => {
+    it("offers neither Try again nor Upgrade once the computer hours are spent", async () => {
       const view = await render();
       await act(async () => boots[0]?.reject(new Error(COMPUTER_ALLOWANCE_USED_ERROR)));
       await settle();
@@ -1278,11 +1277,7 @@ describe("computer screen", () => {
       expect(view.textContent).toContain(COMPUTER_ALLOWANCE_USED_ERROR);
       expect(view.textContent).not.toContain("Couldn't start the computer");
       expect(tryAgain(view)).toBeUndefined();
-      const upgrade = Array.from(view.querySelectorAll("button")).find(
-        (button) => button.textContent === "Upgrade",
-      );
-      await act(async () => upgrade?.click());
-      expect(routerPush).toHaveBeenCalledWith("/billing");
+      expect(view.textContent).not.toContain("Upgrade");
     });
 
     it("offers Try again after a failed boot", async () => {

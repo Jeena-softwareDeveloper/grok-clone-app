@@ -3,6 +3,11 @@ import type { ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
 import {
   Button,
   Checkbox,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
   Field,
   FieldError,
   FieldLabel,
@@ -443,154 +448,160 @@ export function PlanCheckoutStep({
             </div>
           </div>
 
-          {qrImageUrl ? (
-            <div
+          <Dialog
+            open={Boolean(qrImageUrl)}
+            onOpenChange={(open) => (open ? null : onCancelQr?.())}
+          >
+            <DialogContent
               data-testid="direct-upi-qr"
-              className="mt-5 flex flex-col items-center border-t border-border pt-5 text-center"
+              className="sm:max-w-sm"
+              showCloseButton={Boolean(onCancelQr)}
             >
-              <div className="rounded-2xl border border-border bg-white p-3 shadow-xs">
-                <img src={qrImageUrl} alt={t`UPI QR Code`} className="size-48 object-contain" />
-              </div>
-              <p className="mt-3 text-body-sm font-medium text-foreground">
-                <Trans>Scan with any UPI app</Trans>
-              </p>
-              <p className="mt-1 text-caption text-muted-foreground">
-                <Trans>Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min</Trans>
-              </p>
-              {qrNotice ? (
-                <p role="status" className="mt-3 text-caption text-warning">
-                  {qrNotice}
+              <DialogHeader className="items-center text-center">
+                <DialogTitle>
+                  <Trans>Authorize payment with your app</Trans>
+                </DialogTitle>
+                <DialogDescription>
+                  <Trans>
+                    Scan this QR code using your preferred UPI app and follow the instructions to
+                    pay.
+                  </Trans>
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex flex-col items-center text-center">
+                <div className="rounded-2xl border border-border bg-white p-3 shadow-xs">
+                  {qrImageUrl ? (
+                    <img src={qrImageUrl} alt={t`UPI QR Code`} className="size-48 object-contain" />
+                  ) : null}
+                </div>
+                <p className="mt-3 text-caption text-muted-foreground">
+                  <Trans>Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min</Trans>
                 </p>
-              ) : null}
-              <Button
-                type="button"
-                size="xl"
-                className="mt-4 w-full"
-                disabled={pending}
-                onClick={onVerifyQr}
-              >
-                {pending ? <Trans>Checking…</Trans> : <Trans>I’ve completed payment</Trans>}
-              </Button>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-caption">
+                {qrNotice ? (
+                  <p role="status" className="mt-3 text-caption text-warning">
+                    {qrNotice}
+                  </p>
+                ) : null}
+                <Button
+                  type="button"
+                  size="xl"
+                  className="mt-4 w-full"
+                  disabled={pending}
+                  onClick={onVerifyQr}
+                >
+                  {pending ? <Trans>Checking…</Trans> : <Trans>I’ve completed payment</Trans>}
+                </Button>
                 {onFallbackCheckout ? (
                   <button
                     type="button"
                     disabled={pending}
                     onClick={onFallbackCheckout}
-                    className="font-medium text-link hover:underline"
+                    className="mt-3 text-caption font-medium text-link hover:underline"
                   >
                     <Trans>Use another payment method</Trans>
                   </button>
                 ) : null}
-                {onCancelQr ? (
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={onCancelQr}
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <Trans>Cancel</Trans>
-                  </button>
-                ) : null}
+                <p className="mt-3 text-caption text-muted-foreground">
+                  <Trans>Powered by Razorpay</Trans>
+                </p>
               </div>
-            </div>
-          ) : (
-            <>
-              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-muted/60 p-3.5 text-caption leading-relaxed text-muted-foreground">
-                <Info className="mt-0.5 size-4 shrink-0 text-foreground/70" aria-hidden="true" />
-                {isSubscription && !recurring ? (
-                  <p>
-                    {interval === "year" ? (
-                      <Trans>
-                        This payment covers one year, until {renewalDate}. It does not renew on its
-                        own; pay again to continue.
-                      </Trans>
-                    ) : (
-                      <Trans>
-                        This payment covers one month, until {renewalDate}. It does not renew on its
-                        own; pay again to continue.
-                      </Trans>
-                    )}
-                  </p>
-                ) : isSubscription ? (
-                  <p>
-                    {interval === "year" ? (
-                      <Trans>
-                        Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
-                        {formattedTotal}/year{isInr ? " (includes GST)" : ""}.
-                      </Trans>
-                    ) : (
-                      <Trans>
-                        Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
-                        {formattedTotal}/month{isInr ? " (includes GST)" : ""}.
-                      </Trans>
-                    )}
-                  </p>
-                ) : (
-                  <p>
+            </DialogContent>
+          </Dialog>
+          <>
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-muted/60 p-3.5 text-caption leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 size-4 shrink-0 text-foreground/70" aria-hidden="true" />
+              {isSubscription && !recurring ? (
+                <p>
+                  {interval === "year" ? (
                     <Trans>
-                      One-time top-up purchase. Credits are added to your balance immediately and
-                      never expire.
-                    </Trans>
-                  </p>
-                )}
-              </div>
-
-              <Field orientation="horizontal" className="mt-5">
-                <Checkbox
-                  checked={agreed}
-                  onCheckedChange={(next) => setAgreed(next === true)}
-                  aria-label={
-                    recurring
-                      ? t`Agree to recurring charges until you cancel`
-                      : isSubscription
-                        ? t`Agree to this payment for one period`
-                        : t`Agree to this one-time credit pack charge`
-                  }
-                />
-                <FieldLabel className="text-caption font-normal leading-relaxed text-muted-foreground">
-                  {recurring ? (
-                    <Trans>
-                      You agree that Jeenora Desk will charge your selected payment method in the
-                      amount above now and on a recurring basis until you cancel in your account
-                      settings.
-                    </Trans>
-                  ) : isSubscription ? (
-                    <Trans>
-                      You agree that Jeenora Desk will charge your selected payment method the
-                      amount above once, for this period only.
+                      This payment covers one year, until {renewalDate}. It does not renew on its
+                      own; pay again to continue.
                     </Trans>
                   ) : (
                     <Trans>
-                      You agree that Jeenora Desk will charge your selected payment method for this
-                      one-time credit pack.
+                      This payment covers one month, until {renewalDate}. It does not renew on its
+                      own; pay again to continue.
                     </Trans>
                   )}
-                </FieldLabel>
-              </Field>
+                </p>
+              ) : isSubscription ? (
+                <p>
+                  {interval === "year" ? (
+                    <Trans>
+                      Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
+                      {formattedTotal}/year{isInr ? " (includes GST)" : ""}.
+                    </Trans>
+                  ) : (
+                    <Trans>
+                      Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
+                      {formattedTotal}/month{isInr ? " (includes GST)" : ""}.
+                    </Trans>
+                  )}
+                </p>
+              ) : (
+                <p>
+                  <Trans>
+                    One-time top-up purchase. Credits are added to your balance immediately and
+                    never expire.
+                  </Trans>
+                </p>
+              )}
+            </div>
 
-              <Button
-                type="button"
-                size="xl"
-                className="mt-5 w-full"
-                disabled={pending || !agreed || !canManage || !detailsReady}
-                onClick={confirm}
-              >
-                {pending ? (
-                  <Trans>Working…</Trans>
-                ) : isSubscription ? (
-                  <Trans>Subscribe</Trans>
-                ) : (
-                  <Trans>Add credits</Trans>
-                )}
-              </Button>
-              <LegalLinks
-                links={legalLinks}
-                pages={["terms", "privacy", "refunds"]}
-                className="mt-4"
+            <Field orientation="horizontal" className="mt-5">
+              <Checkbox
+                checked={agreed}
+                onCheckedChange={(next) => setAgreed(next === true)}
+                aria-label={
+                  recurring
+                    ? t`Agree to recurring charges until you cancel`
+                    : isSubscription
+                      ? t`Agree to this payment for one period`
+                      : t`Agree to this one-time credit pack charge`
+                }
               />
-            </>
-          )}
+              <FieldLabel className="text-caption font-normal leading-relaxed text-muted-foreground">
+                {recurring ? (
+                  <Trans>
+                    You agree that Jeenora Desk will charge your selected payment method in the
+                    amount above now and on a recurring basis until you cancel in your account
+                    settings.
+                  </Trans>
+                ) : isSubscription ? (
+                  <Trans>
+                    You agree that Jeenora Desk will charge your selected payment method the amount
+                    above once, for this period only.
+                  </Trans>
+                ) : (
+                  <Trans>
+                    You agree that Jeenora Desk will charge your selected payment method for this
+                    one-time credit pack.
+                  </Trans>
+                )}
+              </FieldLabel>
+            </Field>
+
+            <Button
+              type="button"
+              size="xl"
+              className="mt-5 w-full"
+              disabled={pending || !agreed || !canManage || !detailsReady}
+              onClick={confirm}
+            >
+              {pending ? (
+                <Trans>Working…</Trans>
+              ) : isSubscription ? (
+                <Trans>Subscribe</Trans>
+              ) : (
+                <Trans>Add credits</Trans>
+              )}
+            </Button>
+            <LegalLinks
+              links={legalLinks}
+              pages={["terms", "privacy", "refunds"]}
+              className="mt-4"
+            />
+          </>
         </aside>
       </div>
     </div>

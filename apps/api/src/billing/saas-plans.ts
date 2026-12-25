@@ -578,6 +578,7 @@ export async function runSaasPlanCheckout(input: {
     providerPlanId,
     planId: plan.id,
     description: plan.name,
+    customerEmail,
     successUrl,
     cancelUrl,
   });

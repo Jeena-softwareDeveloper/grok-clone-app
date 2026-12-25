@@ -15,7 +15,7 @@ import {
 } from "@rakazo/core";
 import { computerPreviewPlaceholder } from "@rakazo/i18n/computer-preview";
 import { computerLabel } from "@rakazo/i18n/computer-usage";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -43,7 +43,6 @@ import { NativeActionButton } from "../components/native/native-action-button";
 import { currentApiBase, rpc } from "../lib/api/api";
 import { errorText } from "../lib/api/user-error";
 import { stacksAtTextScale } from "../lib/appearance/text-scale";
-import { usePurchasesAllowed } from "../lib/billing/store-billing";
 import {
   COMPUTER_LIFECYCLE_TIMEOUT_MS,
   controlLabel,
@@ -77,8 +76,6 @@ export default function Computer() {
   const sideInsets = useSideInsets();
   const { t } = useLingui();
   const tokens = useMobileTokens();
-  const router = useRouter();
-  const purchasesAllowed = usePurchasesAllowed();
   const windowSize = useWindowDimensions();
   const stacked = stacksAtTextScale(windowSize.fontScale);
   const folds = useFoldRegions();
@@ -492,15 +489,6 @@ export default function Computer() {
         </Text>
       ) : null}
       {retryScreenAction}
-      {allowanceUsed && purchasesAllowed ? (
-        <NativeActionButton
-          label={t`Upgrade`}
-          prominence="primary"
-          size="default"
-          style={{ marginBottom: 16 }}
-          onPress={() => router.push("/billing")}
-        />
-      ) : null}
       {canRetry ? (
         <NativeActionButton
           label={t`Try again`}

@@ -325,15 +325,9 @@ export function createBillingService(deps: {
     };
   }
 
-  /** What an extra-credit recharge buys. It refuses wherever the checkout would, so no screen offers a dead end. */
+  /** What an extra-credit recharge buys. */
   async function topUpQuote(amountMinor: number) {
     if (!provider.createCreditCheckout) throw new ORPCError("NOT_FOUND");
-    const creditsPlan = await runAsSystem("read credits plan availability", () =>
-      prisma.saasPlan.findUnique({ where: { id: "credits" }, select: { active: true } }),
-    );
-    if (creditsPlan && !creditsPlan.active) {
-      throw new ClientError("BAD_REQUEST", "This plan is not available");
-    }
     const settings = await runAsSystem("read billing currency", () =>
       prisma.deploymentSettings.findUnique({
         where: { id: "default" },
