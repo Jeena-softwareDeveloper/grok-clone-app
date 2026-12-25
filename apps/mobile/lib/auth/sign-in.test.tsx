@@ -46,6 +46,7 @@ vi.mock("react-native", () => {
   const Container = ({ children }: { children: ReactNode }) => <div>{children}</div>;
   return {
     Platform: { OS: "ios" },
+    StyleSheet: { create: <T extends Record<string, unknown>>(styles: T): T => styles },
     Linking: { openURL: vi.fn(async () => undefined) },
     Keyboard: { dismiss: vi.fn() },
     AccessibilityInfo: { announceForAccessibility: vi.fn() },
