@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, sessionMiddleware } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
@@ -18,7 +19,7 @@ interface LinkPayload {
   challenge: string;
 }
 
-export interface MobileEmailLinkOptions {
+interface MobileEmailLinkOptions {
   webOrigin: string;
   /** Sends the sign-in link. Not awaited, so a refused address answers as fast as any other. */
   sendLink: (email: string, url: string, headers: Headers | undefined) => Promise<void>;
@@ -89,7 +90,10 @@ export function mobileEmailLink(options: MobileEmailLinkOptions): BetterAuthPlug
             });
             const url = new URL("/app-link", options.webOrigin);
             url.searchParams.set("token", token);
-            void options.sendLink(email, url.href, ctx.headers).catch(() => undefined);
+            void bestEffort(
+              "send the mobile sign-in link",
+              options.sendLink(email, url.href, ctx.headers),
+            );
           }
           return ctx.json({ success: true, verifier });
         },

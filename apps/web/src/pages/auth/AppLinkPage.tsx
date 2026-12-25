@@ -3,6 +3,7 @@ import { Button } from "@rakazo/ui-web";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { SubscriptionGate } from "../../components/billing/SubscriptionGate";
+import { Notice } from "../../components/Notice";
 import {
   APP_LINK_CONTINUE_PATH,
   acceptAppLink,
@@ -16,9 +17,9 @@ function Problem({ message }: { message?: string }) {
   const { t } = useLingui();
   return (
     <AuthFrame title={<Trans>Sign-in link</Trans>} onSubmit={(event) => event.preventDefault()}>
-      <p role="alert" className="w-full text-body text-destructive">
+      <Notice tone="error" className="w-full">
         {message ?? t`This link is invalid or expired`}
-      </p>
+      </Notice>
       <Link to="/sign-in" className="mt-6 font-medium">
         <Trans>Back to sign in</Trans>
       </Link>

@@ -12,6 +12,19 @@ msgstr ""
 msgid " (unread)"
 msgstr " (belum dibaca)"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid " / month"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid " / year"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "(Includes GST)"
+msgstr ""
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -137,6 +150,16 @@ msgstr "{0} (melebihi {1})"
 msgid "{0} / {1} claimed"
 msgstr "{0} / {1} diklaim"
 
+#. placeholder {0}: data.activeAiCredentials
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} AI keys active"
+msgstr ""
+
+#. placeholder {0}: plan.name
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "{0} annual"
+msgstr ""
+
 #. placeholder {0}: block.name
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "{0} connection"
@@ -148,20 +171,37 @@ msgstr "Koneksi {0}"
 msgid "{0} draft"
 msgstr "{0} draf"
 
-#. placeholder {0}: usd(usage.extraUsd)
+#. placeholder {0}: money(usage.extraUsd)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} extra usage left"
 msgstr "Sisa penggunaan tambahan {0}"
+
+#. placeholder {0}: data.failedRunsLast24h
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} failed"
+msgstr ""
 
 #. placeholder {0}: parts.amount
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "{0} GB"
 msgstr "{0} GB"
 
+#. placeholder {0}: Math.round(detailQuery.data.tokenUsage.grantedTokens).toLocaleString()
+#. placeholder {1}: Math.round(detailQuery.data.tokenUsage.usedTokens).toLocaleString()
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} granted, {1} used"
+msgstr ""
+
 #. placeholder {0}: sender.name
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
 msgid "{0} handling"
 msgstr "Penanganan {0}"
+
+#. placeholder {0}: formatCreditCents(summary.outstandingCreditCents)
+#. placeholder {0}: formatCreditCents(visibleWalletCents)
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} in AI credits"
+msgstr ""
 
 #. placeholder {0}: formatBillingAmount(added, "USD", i18n.locale)
 #: apps/web/src/pages/auth/Redeem.tsx
@@ -191,7 +231,12 @@ msgstr "{0} sedang berjalan"
 msgid "{0} KB"
 msgstr "{0} KB"
 
-#. placeholder {0}: usd(creditsUsd)
+#. placeholder {0}: formatMinorMoney(data.revenueLast30dMinor, data.currency)
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} last 30d"
+msgstr ""
+
+#. placeholder {0}: money(creditsUsd)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} left"
 msgstr "Tersisa {0}"
@@ -201,13 +246,18 @@ msgstr "Tersisa {0}"
 msgid "{0} MB"
 msgstr "{0} MB"
 
+#. placeholder {0}: plan.name
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "{0} monthly"
+msgstr ""
+
 #. placeholder {0}: recurrence.count
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "{0} occurrences"
 msgstr "{0} kemunculan"
 
-#. placeholder {0}: usd(media.leftCents / 100)
-#. placeholder {1}: usd(media.limitCents / 100)
+#. placeholder {0}: money(media.leftCents / 100)
+#. placeholder {1}: money(media.limitCents / 100)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} of {1} left"
 msgstr "Tersisa {0} dari {1}"
@@ -216,6 +266,24 @@ msgstr "Tersisa {0} dari {1}"
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 msgid "{0} options"
 msgstr "{0} opsi"
+
+#. placeholder {0}: summary.paidCustomers
+#. placeholder {1}: summary.trialingCustomers
+#. placeholder {2}: summary.complimentaryCustomers
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} paid, {1} trialing, {2} complimentary"
+msgstr ""
+
+#. placeholder {0}: data.pastDueCustomers
+#. placeholder {1}: data.suspendedOrganizations
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} past due, {1} suspended"
+msgstr ""
+
+#. placeholder {0}: plan.name
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "{0} plan"
+msgstr ""
 
 #. placeholder {0}: draft.source
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
@@ -228,15 +296,49 @@ msgstr "Balasan {0}"
 msgid "{0} rollup hours"
 msgstr "{0} jam akumulasi"
 
+#. placeholder {0}: customers?.length ?? 0
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} showing"
+msgstr ""
+
 #. placeholder {0}: parts.amount
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "{0} TB"
 msgstr "{0} TB"
 
+#. placeholder {0}: data.trialingCustomers
+#. placeholder {1}: data.complimentaryCustomers
+#. placeholder {2}: data.freeUsers
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} trialing, {1} complimentary, {2} unpaid"
+msgstr ""
+
+#. placeholder {0}: tierLabel(plan.planTier)
+#. placeholder {1}: formatShortDate(plan.compExpiresAt)
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} until {1}"
+msgstr ""
+
+#. placeholder {0}: filterLabels[filter]
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} view"
+msgstr ""
+
+#. placeholder {0}: formatCreditCents(data.outstandingCreditCents)
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} wallet balance"
+msgstr ""
+
 #. placeholder {0}: schedule(routine.crons)
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "{0}, paused until you turn it on"
 msgstr "{0}, dijeda hingga Anda mengaktifkannya"
+
+#. placeholder {0}: service.name
+#. placeholder {1}: service.unit
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "{0}, price per {1} ({currencyCode})"
+msgstr ""
 
 #. placeholder {0}: entry.title
 #. placeholder {1}: entry.name
@@ -251,13 +353,13 @@ msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. placeholder {0}: dayLabel(point.date)
-#. placeholder {1}: number(point.totalTokens)
-#. placeholder {2}: cost(point.costUsd)
+#. placeholder {1}: number(point.modelCalls)
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "{0}: {1} tokens, {2}"
-msgstr "{0}: {1} token, {2}"
+msgid "{0}: {1} calls"
+msgstr ""
 
 #. placeholder {0}: Math.round(Math.max(0, 100 - used))
+#. placeholder {0}: limitLeftPercent(status.platformTokens.weekUsedPercent)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0}% left"
 msgstr "Tersisa {0}%"
@@ -356,8 +458,8 @@ msgid "{bytes} B"
 msgstr "{bytes} B"
 
 #: apps/mobile/app/(settings)/account.tsx
-msgid "{calls} calls, {tokens} tokens"
-msgstr "{calls} panggilan, {tokens} token"
+msgid "{calls} calls"
+msgstr ""
 
 #: apps/mobile/lib/platform/app-version.ts
 msgid "{channel} {id}"
@@ -472,17 +574,9 @@ msgstr "{count}j lalu"
 msgid "{count}m ago"
 msgstr "{count}m lalu"
 
-#: apps/mobile/app/paywall.tsx
-msgid "{days} days free"
-msgstr "{days} hari gratis"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{days} days free, then {price} / month. Cancel anytime."
-msgstr "{days} hari gratis, lalu {price} / bulan. Batalkan kapan saja."
-
-#: apps/mobile/app/paywall.tsx
-msgid "{days} days free, then {price} / year. Cancel anytime."
-msgstr "{days} hari gratis, lalu {price} / tahun. Batalkan kapan saja."
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "{currencyCode} per US dollar"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminPage.tsx
 msgid "{daysBehind, plural, one {This server is # day behind {latestRelease}.} other {This server is # days behind {latestRelease}.}}"
@@ -562,6 +656,10 @@ msgstr "{label}, kosong"
 msgid "{left} of {limit} left"
 msgstr "Tersisa {left} dari {limit}"
 
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "{left}% left"
+msgstr ""
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "{moreSteps, plural, one {and # more} other {and # more}}"
 msgstr "{moreSteps, plural, other {dan # lainnya}}"
@@ -587,6 +685,7 @@ msgstr "{name} (salinan)"
 msgid "{name} (could not read)"
 msgstr "{name} (tidak dapat dibaca)"
 
+#: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "{name} (deleted)"
 msgstr "{name} (dihapus)"
@@ -661,14 +760,6 @@ msgstr "{name} berhenti"
 msgid "{name} will be skipped in future turns"
 msgstr "{name} akan dilewati pada giliran berikutnya"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "{name}, {price} / month"
-msgstr "{name}, {price} / bulan"
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "{name}, {price} / year"
-msgstr "{name}, {price} / tahun"
-
 #: apps/mobile/lib/routines/routine.ts
 msgid "{name}, Off"
 msgstr "{name}, Nonaktif"
@@ -731,38 +822,12 @@ msgid "{picked} of {total}"
 msgstr "{picked} dari {total}"
 
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 msgid "{price} / month"
 msgstr "{price} / bulan"
 
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / month begins"
-msgstr "{price} / bulan dimulai"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / month, {usage}"
-msgstr "{price} / bulan, {usage}"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / month. Cancel anytime."
-msgstr "{price} / bulan. Batalkan kapan saja."
-
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 msgid "{price} / year"
 msgstr "{price} / tahun"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / year begins"
-msgstr "{price} / tahun dimulai"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / year. Cancel anytime."
-msgstr "{price} / tahun. Batalkan kapan saja."
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "{price}, {usage}"
-msgstr "{price}, {usage}"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -864,6 +929,7 @@ msgid "{remaining} left"
 msgstr "{remaining} tersisa"
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{remaining}% left"
 msgstr "Tersisa {remaining}%"
@@ -874,8 +940,8 @@ msgid "{reviews, plural, one {# review} other {# reviews}}"
 msgstr "{reviews, plural, other {# ulasan}}"
 
 #: apps/mobile/app/(settings)/account.tsx
-msgid "{runs} runs, {tokens} tokens"
-msgstr "{runs} eksekusi, {tokens} token"
+msgid "{runs} runs"
+msgstr ""
 
 #: apps/mobile/components/bots/bot-template-adds.tsx
 msgid "{schedule}, paused until you turn it on"
@@ -970,6 +1036,14 @@ msgstr "{toolCount, plural, other {# alat}}"
 msgid "{used}% of this month's usage used"
 msgstr "{used}% penggunaan bulan ini terpakai"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "{value} h"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "{value} min"
+msgstr ""
+
 #: apps/mobile/components/vault/vault-item-editor.tsx
 msgid "{variable} is reserved. Choose another name."
 msgstr "{variable} sudah dicadangkan. Pilih nama lain."
@@ -977,6 +1051,11 @@ msgstr "{variable} sudah dicadangkan. Pilih nama lain."
 #: packages/i18n/src/computer-usage.ts
 msgid "{vcpus} vCPU, {memoryGb} GB, {hours} computer hours a month"
 msgstr "{vcpus} vCPU, {memoryGb} GB, {hours} jam komputer per bulan"
+
+#. placeholder {0}: customers?.length ?? 0
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{visibleRuns} runs across {0} customers"
+msgstr ""
 
 #. placeholder {0}: mention.name
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
@@ -1090,16 +1169,12 @@ msgstr "**Kamis**\n"
 "- Hujan ringan setelah pukul 16.00\n"
 "- Dua berita tentang topik yang Anda ikuti"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "/ month"
-msgstr "/ bulan"
-
-#. placeholder {0}: nextStep.rewardCents
-#. placeholder {0}: step.rewardCents
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "+{0} credits"
-msgstr "+{0} kredit"
+#. placeholder {0}: data.newUsersLast7d
+#. placeholder {0}: summary.newUsersLast7d
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "+{0} in last 7 days"
+msgstr ""
 
 #: apps/mobile/components/integrations/connected-apps.tsx
 msgid "1 connector"
@@ -1132,10 +1207,20 @@ msgstr "2. Dapatkan kode masuk"
 msgid "3 hours"
 msgstr "3 jam"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "30 days"
 msgstr "30 hari"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "30d AI credit burn"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "30d AI spend & runs"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "7 days"
 msgstr "7 hari"
@@ -1181,10 +1266,6 @@ msgstr "Salah satu file ruang kerja yang dipilih tidak bisa diimpor. Hapus centa
 msgid "A shared task list and kanban board your bots can work on"
 msgstr "Daftar tugas bersama dan papan kanban yang dapat dikerjakan bot Anda"
 
-#: apps/mobile/app/paywall.tsx
-msgid "A subscription is required to use Jeenora Desk."
-msgstr "Langganan diperlukan untuk menggunakan Jeenora Desk."
-
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "A unified calendar of dated records, routines, and meetings"
@@ -1211,10 +1292,18 @@ msgstr "Tentang {label}"
 msgid "About you"
 msgstr "Tentang Anda"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Abuse or unpaid balance"
+msgstr ""
+
 #: apps/mobile/components/cards/ToolQuestionCard.tsx
 #: apps/web/src/components/messages/ToolQuestionCard.tsx
 msgid "Accept"
 msgstr "Terima"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Access"
+msgstr ""
 
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Access key ID"
@@ -1237,6 +1326,7 @@ msgstr ""
 #: apps/mobile/app/paywall.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/components/inbox/inbox-toolbar.tsx
+#: apps/mobile/components/thread/header/chat-route-header.tsx
 #: apps/web/src/components/account/AccountMenu.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Account"
@@ -1285,6 +1375,15 @@ msgstr "Akun"
 msgid "action"
 msgstr "tindakan"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Action"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Actions"
+msgstr ""
+
 #. placeholder {0}: bot.name
 #. placeholder {0}: page.title
 #. placeholder {0}: section.name
@@ -1306,23 +1405,35 @@ msgstr "Tindakan untuk {label}"
 msgid "Actions for {name}"
 msgstr "Tindakan untuk {name}"
 
+#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/routine.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
+#: apps/web/src/pages/shell/chat/chat-header.tsx
 #: packages/i18n/src/routine-approval.ts
 msgid "Active"
 msgstr "Aktif"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Active customer default LLM"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Active payment gateway"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Active plans"
+msgstr ""
 
 #: apps/mobile/components/routines/routine-list.ios.tsx
 #: apps/mobile/components/routines/routine-list.tsx
 msgid "Active: {name}"
 msgstr "Aktif: {name}"
 
-#: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/mobile/lib/inbox/use-inbox-header.ts
 #: apps/web/src/components/vault/VaultItemActivity.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 msgid "Activity"
 msgstr "Aktivitas"
@@ -1438,6 +1549,10 @@ msgstr "Tambah akun"
 msgid "Add account…"
 msgstr "Tambah akun…"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Add AI model, payment gateway, or sandbox credentials to run your SaaS."
+msgstr ""
+
 #: apps/mobile/lib/models/model-settings.ts
 msgid "Add an AI model to keep chatting"
 msgstr "Tambahkan model AI untuk terus mengobrol"
@@ -1465,6 +1580,13 @@ msgstr "Tambah {name} lainnya"
 msgid "Add another account"
 msgstr "Tambah akun lain"
 
+#. placeholder {0}: formatUsdCents(minRequiredCreditsCents)
+#. placeholder {1}: formatUsdCents(walletBalanceCents)
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Add at least {0} in wallet credits (current: {1}) before enabling Multi-Worker."
+msgstr ""
+
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "Add calendar event?"
 msgstr "Tambahkan acara kalender?"
@@ -1473,8 +1595,14 @@ msgstr "Tambahkan acara kalender?"
 msgid "Add client"
 msgstr "Tambah klien"
 
-#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Add credential"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Add credits"
 msgstr "Tambah kredit"
 
@@ -1487,7 +1615,6 @@ msgstr "Tambah kustom"
 msgid "Add domain"
 msgstr "Tambah domain"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Add extra usage"
 msgstr "Tambah penggunaan ekstra"
@@ -1510,6 +1637,10 @@ msgstr "Tambah header"
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Add item"
 msgstr "Tambah item"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Add key"
+msgstr ""
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Add label"
@@ -1645,6 +1776,7 @@ msgstr "Menambahkan…"
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -1661,11 +1793,31 @@ msgstr "Alamat baris 2"
 msgid "Adds"
 msgstr "Penambahan"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Adjust tokens"
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/pages/auth/AdminPage.tsx
 msgid "Admin"
 msgstr "Admin"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin access required"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin portal"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin sections"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin sidebar"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/bot-settings.tsx
@@ -1702,6 +1854,22 @@ msgstr "Agen dari aplikasi lain"
 msgid "Agent messages"
 msgstr "Pesan agen"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Agent runs (24h)"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Agree to recurring charges until you cancel"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Agree to this one-time credit pack charge"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Agree to this payment for one period"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/mobile/app/(settings)/general.tsx
@@ -1709,8 +1877,6 @@ msgid "AI data sharing"
 msgstr "Berbagi data AI"
 
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "AI included"
 msgstr "AI termasuk"
@@ -1719,9 +1885,18 @@ msgstr "AI termasuk"
 msgid "AI included with Jeenora Desk"
 msgstr "AI termasuk dengan Jeenora Desk"
 
+#: apps/mobile/app/(settings)/models.tsx
+#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
+msgid "AI is included"
+msgstr ""
+
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "AI models"
 msgstr "Model AI"
+
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "AI models are not configured yet on this deployment."
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
@@ -1736,6 +1911,9 @@ msgstr "Penggunaan AI bulan ini"
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "All"
 msgstr "Semua"
@@ -1750,6 +1928,10 @@ msgstr "Semua"
 msgid "All bots"
 msgstr "Semua bot"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "All customer chats run automatically on this model with no model selection shown inside the app."
+msgstr ""
+
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -1762,18 +1944,13 @@ msgstr "Sepanjang hari"
 msgid "All files"
 msgstr "Semua file"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "All models"
-msgstr "Semua model"
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "All payment options"
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "All public sites"
 msgstr "Semua situs publik"
-
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "All set"
-msgstr "Semua beres"
 
 #: apps/mobile/components/settings/space-availability.tsx
 #: apps/web/src/components/integrations/space-availability.tsx
@@ -1784,6 +1961,7 @@ msgstr "Semua ruang"
 msgid "All Spaces"
 msgstr "Semua Ruang"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "All statuses"
 msgstr "Semua status"
@@ -1903,6 +2081,10 @@ msgstr "Domain yang diizinkan"
 msgid "Allowed in this space"
 msgstr "Diizinkan di ruang ini"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Allowed models (optional: blank allows all)"
+msgstr ""
+
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -1914,6 +2096,7 @@ msgid "Already connected"
 msgstr "Sudah terhubung"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Already have an account?"
 msgstr "Sudah punya akun?"
@@ -1971,6 +2154,7 @@ msgstr "Selalu buka {site}"
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "Amount"
 msgstr "Jumlah"
 
@@ -2007,6 +2191,14 @@ msgstr "Dan {more} lainnya"
 #: apps/mobile/lib/notifications/live-notifications.ts
 msgid "Android blocked notifications."
 msgstr "Android memblokir notifikasi."
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Annual"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Annual price"
+msgstr ""
 
 #: packages/i18n/src/activity-preview.ts
 msgid "Another agent"
@@ -2097,6 +2289,10 @@ msgstr "Apa pun yang menggunakan kunci ini akan berhenti berfungsi."
 msgid "API key"
 msgstr "Kunci API"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "API key / secret"
+msgstr ""
+
 #: packages/i18n/src/import-need.ts
 msgid "API key for {provider}"
 msgstr "Kunci API untuk {provider}"
@@ -2146,6 +2342,7 @@ msgstr "Diterapkan saat mulai berikutnya."
 
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
 msgid "Apply"
 msgstr "Terapkan"
 
@@ -2153,6 +2350,14 @@ msgstr "Terapkan"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Apply now"
 msgstr "Terapkan sekarang"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Apply token adjustment"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+msgid "Apply worker limit"
+msgstr ""
 
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
@@ -2219,6 +2424,11 @@ msgstr "Menyetujui…"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Apps"
 msgstr "Aplikasi"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Apps & Tools"
+msgstr ""
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
@@ -2381,6 +2591,10 @@ msgstr "Dihadiri oleh {names}"
 msgid "Attended by {names} and possibly others"
 msgstr "Dihadiri oleh {names} dan mungkin orang lain"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Attention needed"
+msgstr ""
+
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Authentication"
@@ -2409,6 +2623,10 @@ msgstr "Server otorisasi"
 msgid "Authorize"
 msgstr "Otorisasi"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Authorize payment with your app"
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Authorize this server so agents can use its tools. A popup opens."
 msgstr "Otorisasi server ini agar agen dapat menggunakan alatnya. Jendela sembul akan terbuka."
@@ -2429,6 +2647,10 @@ msgstr "Gabung otomatis"
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
 msgid "Automated senders"
 msgstr "Pengirim otomatis"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Automatic"
+msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Available after saving"
@@ -2517,6 +2739,10 @@ msgstr "Mundur atau maju"
 msgid "Back to {email}"
 msgstr "Kembali ke {email}"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Back to app"
+msgstr ""
+
 #: apps/web/src/components/pages/PageNotice.tsx
 msgid "Back to chat"
 msgstr "Kembali ke obrolan"
@@ -2544,10 +2770,21 @@ msgstr "Kembali ke daftar"
 msgid "Back to meetings"
 msgstr "Kembali ke rapat"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Back to plans"
+msgstr ""
+
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
+#: apps/web/src/pages/auth/AppLinkPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Back to sign in"
 msgstr "Kembali ke halaman masuk"
+
+#. placeholder {0}: Math.round( detailQuery.data.tokenUsage.remainingTokens, ).toLocaleString()
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Balance: {0} tokens"
+msgstr ""
 
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -2570,10 +2807,6 @@ msgstr "Autentikasi dasar ({username})"
 msgid "Beanie"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "Kupluk"
-
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Bearer"
 msgstr "Bearer"
@@ -2595,8 +2828,17 @@ msgstr "Token Bearer"
 msgid "Bearer token (optional)"
 msgstr "Token Bearer (opsional)"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Billed monthly"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Billed yearly"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Billing"
 msgstr "Tagihan"
@@ -2608,10 +2850,26 @@ msgstr "Tagihan"
 msgid "Billing address"
 msgstr "Alamat penagihan"
 
-#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Billing information"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Billing not connected"
+msgstr ""
+
 #: apps/web/src/components/billing/PlanControls.tsx
 msgid "Billing period"
 msgstr "Periode penagihan"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Billing synced"
+msgstr ""
+
+#. placeholder {0}: data.activeBillingProvider
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Billing: {0}"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -2639,6 +2897,10 @@ msgstr "Diblokir"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Board"
 msgstr "Papan"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Boing! Looking sharp today!"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -2690,6 +2952,10 @@ msgstr "Bot"
 #: apps/mobile/app/bot-profile.tsx
 msgid "Bot actions"
 msgstr "Tindakan bot"
+
+#: apps/mobile/app/bot-settings.tsx
+msgid "Bot appearance"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminDefaultsPage.tsx
 msgid "Bot computers"
@@ -2744,7 +3010,6 @@ msgstr "Gaya bot"
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "Bot templates"
 msgstr "Templat bot"
@@ -2768,10 +3033,6 @@ msgstr "Keduanya"
 #: apps/web/src/pages/settings/SpaceSettingsPanel.tsx
 msgid "Bots"
 msgstr "Bot"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Bots and browser automation"
-msgstr "Bot dan otomatisasi browser"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-disconnect.ts
@@ -2800,10 +3061,6 @@ msgstr "Bot yang bekerja di komputernya sendiri saat Anda tidak ada."
 msgid "Bots use the accounts of whoever messages them"
 msgstr "Bot menggunakan akun siapa pun yang mengiriminya pesan"
 
-#: apps/mobile/app/paywall.tsx
-msgid "Bots with their own computer"
-msgstr "Bot dengan komputer sendiri"
-
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Bots with their own computer and browser"
 msgstr "Bot dengan komputer dan browser sendiri"
@@ -2815,10 +3072,6 @@ msgstr "Bot dengan model sendiri"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "Terikat ke bot"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "Dasi kupu-kupu"
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -2833,6 +3086,11 @@ msgstr "Label otak"
 msgid "branch"
 msgstr "cabang"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Bring your own key"
+msgstr ""
+
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "Browse"
@@ -2842,6 +3100,11 @@ msgstr "Jelajahi"
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "Browse MCP servers"
 msgstr "Telusuri server MCP"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Browse the web, read files, and run tools safely in your own sandbox."
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "Browse through this computer"
@@ -2870,20 +3133,29 @@ msgstr "Bug"
 msgid "Bug report sent"
 msgstr "Laporan bug terkirim"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Building page…"
+msgstr ""
+
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Built-in"
 msgstr "Bawaan"
 
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Built-in Cloud Computer"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Business name"
+msgstr ""
+
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
 msgstr "Tombol “{button}” · dibaca dari halaman, belum diperiksa"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Cached"
-msgstr "Tersimpan di cache"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -2970,6 +3242,10 @@ msgstr "Memanggil Anda…"
 msgid "Calling…"
 msgstr "Memanggil…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "calls"
+msgstr ""
+
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Calls"
 msgstr "Panggilan"
@@ -3017,7 +3293,6 @@ msgstr "Tidak dapat membaca gambar"
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/mobile/app/(settings)/archived-bots.tsx
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
@@ -3056,7 +3331,6 @@ msgstr "Tidak dapat membaca gambar"
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
-#: apps/mobile/components/computers/computer-size-row.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/pinned-pages-section.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
@@ -3066,11 +3340,13 @@ msgstr "Tidak dapat membaca gambar"
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/mobile/components/native/form-modal-sheet.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/mobile/components/settings/space-bots-model.tsx
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/mobile/components/thread/selection-bar.tsx
 #: apps/mobile/components/thread/thread-pins.ts
+#: apps/mobile/components/ui/android-action-sheet.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
@@ -3104,6 +3380,9 @@ msgstr "Tidak dapat membaca gambar"
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -3150,6 +3429,17 @@ msgstr "Batalkan pemasangan, selesaikan perubahan Anda, lalu buka tautan pemasan
 msgid "Cancel reply"
 msgstr "Batalkan balasan"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "Cancel subscription"
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "Cancel subscription?"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Canceled"
 msgstr "Dibatalkan"
@@ -3177,15 +3467,23 @@ msgstr "Dibatalkan"
 msgid "Cancelled trials have no computer hours."
 msgstr "Uji coba yang dibatalkan tidak memiliki jam komputer."
 
-#: packages/i18n/src/app-icon.ts
-msgid "Cap"
-msgstr "Batas"
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Captured"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Captured payments and refunds appear here automatically."
+msgstr ""
 
 #: apps/mobile/lib/vault/secret-destination.ts
 #: apps/mobile/lib/vault/vault.ts
 #: apps/web/src/components/vault/kinds.tsx
 msgid "Card"
 msgstr "Kartu"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Card / Netbanking"
+msgstr ""
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -3204,6 +3502,7 @@ msgid "Cards"
 msgstr "Kartu"
 
 #: apps/mobile/app/(settings)/integrations.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Category"
 msgstr "Kategori"
 
@@ -3214,6 +3513,11 @@ msgstr "Cc"
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Cc:"
 msgstr "Cc:"
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Change"
+msgstr ""
 
 #. placeholder {0}: titles[role]
 #: apps/web/src/pages/model-settings/media-model-settings.tsx
@@ -3249,17 +3553,12 @@ msgstr "Ubah model untuk {name}"
 msgid "Change password"
 msgstr "Ubah kata sandi"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Change plan"
-msgstr "Ubah paket"
-
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Change server"
 msgstr "Ubah server"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/DesktopUpdates.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Changelog"
 msgstr "Log perubahan"
 
@@ -3283,6 +3582,11 @@ msgstr "Bagan gagal dirender: {error}"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Chat"
 msgstr "Obrolan"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Chat & Tasks"
+msgstr ""
 
 #: apps/mobile/components/thread/header/thread-header-right.tsx
 msgid "Chat actions"
@@ -3370,6 +3674,11 @@ msgstr "Periksa pembaruan"
 msgid "Check in."
 msgstr "Lapor masuk."
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Check spam or promotions if not in inbox"
+msgstr ""
+
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Check the MCP event arguments"
 msgstr "Periksa argumen event MCP"
@@ -3408,9 +3717,18 @@ msgstr "Memeriksa koneksi…"
 msgid "Checking local CLI…"
 msgstr "Memeriksa CLI lokal…"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Checking memory…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Checking network…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 #: apps/web/src/components/DesktopUpdates.tsx
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
@@ -3436,6 +3754,10 @@ msgstr "Pilih bot"
 msgid "Choose a bot shape, color, or upload an image"
 msgstr "Pilih bentuk bot, warna, atau unggah gambar"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Choose a country or region."
+msgstr ""
+
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/mobile/components/models/media-model-settings.tsx
@@ -3456,14 +3778,14 @@ msgstr "Pilih model yang dapat melihat layar"
 msgid "Choose a new password"
 msgstr "Pilih kata sandi baru"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Choose a plan"
-msgstr "Pilih paket"
-
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Choose a provider"
 msgstr "Pilih penyedia"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Choose a provider."
+msgstr ""
 
 #: apps/mobile/lib/pages/page-review-comments.tsx
 #: apps/web/src/components/pages/PageReviewComments.tsx
@@ -3493,6 +3815,10 @@ msgstr "Pilih server MCP"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Choose another file"
 msgstr "Pilih file lain"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Choose any enabled method at checkout"
+msgstr ""
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Choose at most {max} bots at a time."
@@ -3577,6 +3903,11 @@ msgstr "{address} diklaim"
 msgid "Claude subscription"
 msgstr "Langganan Claude"
 
+#. placeholder {0}: formatCreditCents(previewQuery.data.estimatedCreditClawbackCents)
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Claw back proportional unused AI credits (est. {0})"
+msgstr ""
+
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/pages/shell/computers/computer-panel.tsx
 msgid "Clean up"
@@ -3585,6 +3916,7 @@ msgstr "Bersihkan"
 #: apps/mobile/app/search.tsx
 #: apps/mobile/lib/bots/bot-lifecycle.ts
 #: apps/web/src/components/messages/SecretAskCard.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Clear"
 msgstr "Bersihkan"
@@ -3706,8 +4038,11 @@ msgstr "Tutup server MCP"
 msgid "Close memory settings"
 msgstr "Tutup pengaturan memori"
 
+#: apps/mobile/components/ui/android-action-sheet.tsx
+msgid "Close menu"
+msgstr ""
+
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
-#: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Close model settings"
 msgstr "Tutup pengaturan model"
 
@@ -3720,6 +4055,7 @@ msgid "Close page"
 msgstr "Tutup halaman"
 
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
+#: apps/web/src/pages/shell/chat/chat-header.tsx
 #: apps/web/src/pages/shell/side-panel.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Close panel"
@@ -3755,11 +4091,20 @@ msgstr "Cloud"
 msgid "Cloud agent"
 msgstr "Agen cloud"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Cloud computer"
 msgstr "Komputer cloud"
 
-#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Cloud computer cost"
+msgstr ""
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Cloud PC"
+msgstr ""
+
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/web/src/components/account/ConfirmIdentityDialog.tsx
@@ -3793,6 +4138,10 @@ msgstr "Ciutkan {0}"
 msgid "Collapse {name}"
 msgstr "Ciutkan {name}"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Collected"
+msgstr ""
+
 #: apps/mobile/components/bots/bot-look-picker.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Color"
@@ -3813,6 +4162,10 @@ msgstr "kolom {index}"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Comfortable"
 msgstr "Nyaman"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Comfy spot! Sitting right here!"
+msgstr ""
 
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -3849,9 +4202,17 @@ msgstr "Komentar"
 msgid "Communication"
 msgstr "Komunikasi"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Comp access months"
+msgstr ""
+
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Compact"
 msgstr "Ringkas"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Company (optional)"
+msgstr ""
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -3868,6 +4229,14 @@ msgstr "Selesaikan pengingat?"
 msgid "Completed"
 msgstr "Selesai"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Completed checkout payments appear here."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Complimentary"
+msgstr ""
+
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Compose"
 msgstr "Tulis email"
@@ -3877,6 +4246,7 @@ msgstr "Tulis email"
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/computers/computer-mode-picker.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Computer"
 msgstr "Komputer"
@@ -3924,6 +4294,7 @@ msgstr "Keyboard komputer"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
 #: apps/web/src/components/computers/CloudComputerSizes.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Computer size"
 msgstr "Ukuran komputer"
@@ -3955,6 +4326,18 @@ msgstr "Komputer tersedia. Muat ulang atau buka bot untuk melanjutkan."
 msgid "Computers are off on this server."
 msgstr "Komputer dinonaktifkan di server ini."
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Configuration saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Configure"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Configure your plan"
+msgstr ""
+
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 msgid "Configured models"
 msgstr "Model yang dikonfigurasi"
@@ -3974,6 +4357,10 @@ msgstr "Konfirmasi identitas Anda"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Confirm password"
 msgstr "Konfirmasi kata sandi"
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Confirm refund"
+msgstr ""
 
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -4064,11 +4451,6 @@ msgstr "Hubungkan penyedia suara terlebih dahulu."
 msgid "Connect a voice provider that transcribes, or turn off automatic language detection in Voice settings."
 msgstr "Hubungkan penyedia suara yang mendukung transkripsi, atau matikan deteksi bahasa otomatis di Pengaturan suara."
 
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Connect an app"
-msgstr "Hubungkan aplikasi"
-
 #: apps/web/src/pages/auth/McpConsent.tsx
 msgid "Connect an MCP client"
 msgstr "Hubungkan klien MCP"
@@ -4101,10 +4483,6 @@ msgstr "Hubungkan server MCP “{name}”"
 msgid "Connect MCP server {name}"
 msgstr "Hubungkan server MCP {name}"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Connect my own"
-msgstr "Hubungkan milik saya"
-
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Connect OAuth"
 msgstr "Hubungkan OAuth"
@@ -4114,9 +4492,9 @@ msgstr "Hubungkan OAuth"
 msgid "Connect this model's provider first."
 msgstr "Hubungkan penyedia model ini terlebih dahulu."
 
-#: apps/mobile/app/paywall.tsx
-msgid "Connect your AI"
-msgstr "Hubungkan AI Anda"
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Connect your email, calendar, docs, and chat apps in one place!"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -4152,6 +4530,10 @@ msgstr "Terhubung ke {0}"
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Connected from {0}"
 msgstr "Terhubung dari {0}"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Connected service"
+msgstr ""
 
 #: apps/mobile/components/cards/McpApprovalCard.tsx
 msgid "Connected."
@@ -4203,6 +4585,10 @@ msgstr "Koneksi tertunda"
 msgid "Connection to {0} is still pending. You can close this and check again."
 msgstr "Koneksi ke {0} masih tertunda. Anda dapat menutup ini dan memeriksanya lagi."
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Connection verified"
+msgstr ""
+
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
@@ -4241,7 +4627,6 @@ msgstr "Batas konteks"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/mobile/app/paywall.tsx
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
 #: apps/mobile/components/thread/ask-block.tsx
@@ -4305,6 +4690,14 @@ msgstr "Percakapan, nama, dan pencarian dikirim untuk menyimpan dan mengingat ko
 #: apps/mobile/lib/settings/ai-consent.ts
 msgid "Conversations, names, memories, searches and bot and Space IDs are sent to store and recall context."
 msgstr "Percakapan, nama, memori, pencarian, serta ID bot dan Ruang dikirim untuk menyimpan dan mengingat konteks."
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Cooool..."
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Coordinating with team…"
+msgstr ""
 
 #: apps/mobile/components/bots/bot-email.tsx
 #: apps/mobile/components/cards/AppConnectCard.tsx
@@ -4456,9 +4849,9 @@ msgstr "Salin teks"
 msgid "Copy URL"
 msgstr "Salin URL"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Cost"
-msgstr "Biaya"
+#: packages/i18n/src/app-icon.ts
+msgid "Coral"
+msgstr ""
 
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Could not add"
@@ -4490,6 +4883,10 @@ msgstr "Tidak dapat menambahkan keahlian"
 #: apps/mobile/components/integrations/use-custom-source-form.ts
 msgid "Could not add source"
 msgstr "Tidak dapat menambahkan sumber"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not adjust tokens."
+msgstr ""
 
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Could not approve plugin"
@@ -4550,6 +4947,10 @@ msgstr "Tidak dapat mengubah bahasa"
 msgid "Could not change password"
 msgstr "Tidak dapat mengubah kata sandi"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Could not change plan availability."
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/members.tsx
 msgid "Could not change role"
 msgstr "Tidak dapat mengubah peran"
@@ -4578,9 +4979,18 @@ msgstr "Tidak dapat mengubah siapa yang dapat melihat halaman ini. Coba lagi."
 msgid "Could not check admin access"
 msgstr "Tidak dapat memeriksa akses admin"
 
+#: apps/mobile/app/paywall.tsx
+msgid "Could not check billing"
+msgstr ""
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not check for updates"
 msgstr "Tidak dapat memeriksa pembaruan"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+msgid "Could not check payment status yet. Please try again."
+msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Could not check teaching status. Refresh the view to continue."
@@ -4780,6 +5190,14 @@ msgstr "Tidak dapat menghapus akun"
 msgid "Could not delete bot"
 msgstr "Tidak dapat menghapus bot"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not delete credential."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not delete customer."
+msgstr ""
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Could not delete entry"
 msgstr "Tidak dapat menghapus entri"
@@ -4818,7 +5236,6 @@ msgstr "Tidak dapat menghapus rekaman"
 msgid "Could not delete routine"
 msgstr "Tidak dapat menghapus rutinitas"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Could not delete section"
@@ -4964,6 +5381,10 @@ msgstr "Tidak dapat menginstal plugin"
 msgid "Could not invite"
 msgstr "Tidak dapat mengundang"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Could not issue refund."
+msgstr ""
+
 #: apps/mobile/app/space-members.tsx
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 msgid "Could not leave space"
@@ -5057,14 +5478,31 @@ msgstr "Tidak dapat memuat jam komputer"
 msgid "Could not load computer settings"
 msgstr "Tidak dapat memuat pengaturan komputer"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Could not load configuration."
+msgstr ""
+
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Could not load credentials."
 msgstr "Tidak dapat memuat kredensial."
 
 #: apps/mobile/app/collections/index.tsx
 msgid "Could not load CRM."
 msgstr "Tidak dapat memuat CRM."
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not load customer."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not load customers."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Could not load dashboard metrics."
+msgstr ""
 
 #: apps/mobile/lib/thread/thread-paging.ts
 msgid "Could not load earlier messages"
@@ -5155,6 +5593,10 @@ msgstr "Tidak dapat memuat ponsel yang dipasangkan"
 msgid "Could not load paired phones."
 msgstr "Tidak dapat memuat ponsel yang dipasangkan."
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Could not load payments."
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
@@ -5168,6 +5610,10 @@ msgstr "Tidak dapat memuat izin"
 msgid "Could not load permissions."
 msgstr "Tidak dapat memuat izin."
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Could not load plans."
+msgstr ""
+
 #: apps/mobile/app/(settings)/plugin.tsx
 msgid "Could not load plugin"
 msgstr "Tidak dapat memuat plugin"
@@ -5175,6 +5621,14 @@ msgstr "Tidak dapat memuat plugin"
 #: apps/mobile/app/collections/index.tsx
 msgid "Could not load records."
 msgstr "Tidak dapat memuat rekaman."
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Could not load refund details."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Could not load revenue split."
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 msgid "Could not load routine"
@@ -5245,12 +5699,17 @@ msgstr "Tidak dapat memuat file ini."
 msgid "Could not load this page."
 msgstr "Tidak dapat memuat halaman ini."
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Could not load token rates."
+msgstr ""
+
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
 msgid "Could not load transcript"
 msgstr "Tidak dapat memuat transkrip"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Could not load usage."
 msgstr "Tidak dapat memuat penggunaan."
@@ -5280,8 +5739,8 @@ msgstr "Tidak dapat keluar. Coba lagi."
 msgid "Could not move the task"
 msgstr "Tidak dapat memindahkan tugas"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
@@ -5309,6 +5768,10 @@ msgstr "Tidak dapat membuka pesan"
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Could not open security settings. Try again."
 msgstr "Tidak dapat membuka pengaturan keamanan. Coba lagi."
+
+#: apps/web/src/lib/auth/app-link.ts
+msgid "Could not open the app"
+msgstr ""
 
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Could not open the bot"
@@ -5594,6 +6057,10 @@ msgstr "Tidak dapat menyimpan perutean browser"
 msgid "Could not save computer settings"
 msgstr "Tidak dapat menyimpan pengaturan komputer"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not save credential."
+msgstr ""
+
 #: apps/mobile/app/group-settings.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Could not save group"
@@ -5621,6 +6088,10 @@ msgstr "Tidak dapat menyimpan model organisasi"
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Could not save permission"
 msgstr "Tidak dapat menyimpan izin"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Could not save plan."
+msgstr ""
 
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -5700,6 +6171,10 @@ msgstr "Tidak dapat menyimpan URL server"
 msgid "Could not save this choice"
 msgstr "Tidak dapat menyimpan pilihan ini"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Could not save token rates."
+msgstr ""
+
 #: apps/mobile/lib/api/user-error.ts
 #: apps/mobile/lib/auth/api-auth.ts
 #: apps/mobile/lib/auth/passkey.ts
@@ -5750,6 +6225,10 @@ msgstr "Tidak dapat mengirimkannya"
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
 msgid "Could not send the message"
 msgstr "Tidak dapat mengirim pesan"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not set default key."
+msgstr ""
 
 #: apps/mobile/components/media/audio-attachment.tsx
 #: apps/mobile/components/media/video-attachment.tsx
@@ -5894,6 +6373,10 @@ msgstr "Tidak dapat beralih server"
 msgid "Could not switch spaces"
 msgstr "Tidak dapat beralih ruang"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not sync billing."
+msgstr ""
+
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx
 msgid "Could not take control"
 msgstr "Tidak dapat mengambil alih kendali"
@@ -5924,6 +6407,10 @@ msgstr "Tidak dapat memperbarui"
 msgid "Could not update access"
 msgstr "Tidak dapat memperbarui akses"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not update account status."
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 msgid "Could not update allowed domains"
@@ -5931,6 +6418,7 @@ msgstr "Tidak dapat memperbarui domain yang diizinkan"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Could not update billing"
 msgstr "Tidak dapat memperbarui penagihan"
 
@@ -5955,9 +6443,17 @@ msgstr "Tidak dapat memperbarui obrolan"
 msgid "Could not update computer"
 msgstr "Tidak dapat memperbarui komputer"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Could not update configuration."
+msgstr ""
+
 #: apps/mobile/app/mail/index.tsx
 msgid "Could not update conversation"
 msgstr "Tidak dapat memperbarui percakapan"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not update customer default model."
+msgstr ""
 
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Could not update entry"
@@ -5989,6 +6485,10 @@ msgstr "Tidak dapat memperbarui akses ponsel"
 msgid "Could not update pin"
 msgstr "Tidak dapat memperbarui status sematan"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not update plan."
+msgstr ""
+
 #: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "Could not update reaction"
@@ -6006,6 +6506,11 @@ msgstr "Tidak dapat memperbarui cakupan memori default"
 #: apps/mobile/app/(settings)/wallet.tsx
 msgid "Could not update wallet"
 msgstr "Tidak dapat memperbarui dompet"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Could not update workspace mode."
+msgstr ""
 
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 msgid "Could not verify computer setup ({failureMessage}). Fix the connection, then check again."
@@ -6097,10 +6602,6 @@ msgstr "Tidak dapat memuat dompet Anda"
 msgid "Couldn't open {app}. Send the code manually."
 msgstr "Tidak dapat membuka {app}. Kirim kode secara manual."
 
-#: apps/mobile/components/thread/thread-error-notice.tsx
-msgid "Couldn't refresh. Showing the last loaded messages."
-msgstr "Tidak dapat memuat ulang. Menampilkan pesan yang terakhir dimuat."
-
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Couldn't send email"
 msgstr "Tidak dapat mengirim email"
@@ -6160,11 +6661,14 @@ msgstr "Tidak dapat memperbarui dompet Anda"
 msgid "Country"
 msgstr "Negara"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Country or region"
+msgstr ""
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-group.tsx
 #: apps/mobile/app/new-organization.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/lib/board/new-ticket-sheet.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
@@ -6231,16 +6735,6 @@ msgstr "Buat daftar CRM untuk "
 msgid "Create a personal access token"
 msgstr "Buat token akses pribadi"
 
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Create a routine"
-msgstr "Buat rutinitas"
-
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Create a second bot"
-msgstr "Buat bot kedua"
-
 #. placeholder {0}: bot.name
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Create a section and move {0} into it."
@@ -6283,7 +6777,6 @@ msgid "Create routine"
 msgstr "Buat rutinitas"
 
 #: apps/mobile/app/new-section.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 msgid "Create section"
 msgstr "Buat bagian"
 
@@ -6299,6 +6792,10 @@ msgstr "Buat ruang"
 msgid "Create your account"
 msgstr "Buat akun Anda"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Create your first subscription tier or AI credit pack."
+msgstr ""
+
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Created"
@@ -6308,6 +6805,10 @@ msgstr "Dibuat"
 #: apps/web/src/pages/shell/chat/routine-event-row.tsx
 msgid "Created routine \"{name}\""
 msgstr "Rutinitas \"{name}\" dibuat"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Creating a chart…"
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
@@ -6332,9 +6833,29 @@ msgstr "Kredensial"
 msgid "Credential providers"
 msgstr "Penyedia kredensial"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credential removed"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credential saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credential test failed."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Credentials"
+msgstr ""
+
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Credentials are encrypted and never sent to the model."
 msgstr "Kredensial dienkripsi dan tidak pernah dikirim ke model."
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credentials vault"
+msgstr ""
 
 #: packages/i18n/src/import-need.ts
 msgid "Credentials: {names}"
@@ -6344,9 +6865,14 @@ msgstr "Kredensial: {names}"
 msgid "Credit links"
 msgstr "Tautan kredit"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Credit pack"
+msgstr ""
+
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Credits"
 msgstr "Kredit"
 
@@ -6379,6 +6905,7 @@ msgstr "Ekspresi Cron"
 
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Currency"
 msgstr "Mata uang"
 
@@ -6386,16 +6913,17 @@ msgstr "Mata uang"
 msgid "Current"
 msgstr "Saat ini"
 
+#. placeholder {0}: formatCreditCents(detailQuery.data.creditBalanceCents)
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Current balance: {0}"
+msgstr ""
+
 #: apps/mobile/app/(settings)/change-password.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Current password"
 msgstr "Kata sandi saat ini"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Current plan"
-msgstr "Paket saat ini"
 
 #: apps/web/src/pages/shell/bots/avatar-pack-picker.tsx
 msgid "Custom"
@@ -6410,22 +6938,55 @@ msgstr "Konektor kustom"
 msgid "Custom header"
 msgstr "Header kustom"
 
-#: apps/mobile/app/sign-in.tsx
-msgid "Custom server"
-msgstr "Server kustom"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "Custom server {host}"
-msgstr "Server kustom {host}"
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Custom model IDs (comma-separated, optional)"
+msgstr ""
 
 #: apps/mobile/components/bots/avatar-pack-picker.tsx
 msgid "Custom…"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Customer"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Customer AI wallet"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Customer default model"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Customer default model updated"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Customer deleted"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Customer details"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Customer request"
 msgstr ""
 
 #: apps/mobile/app/new-space.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Customer support"
 msgstr "Dukungan pelanggan"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Customer workspace mode"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Customers"
+msgstr ""
 
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Customize"
@@ -6459,6 +7020,10 @@ msgstr "Check-in harian untuk pekerjaan yang belum selesai"
 msgid "Dark"
 msgstr "Gelap"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Dashboard"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
 msgid "Data"
@@ -6470,10 +7035,12 @@ msgstr "Data"
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/web/src/components/views/table-view.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 msgid "Date"
 msgstr "Tanggal"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Date range"
 msgstr "Rentang tanggal"
@@ -6486,10 +7053,6 @@ msgstr "hari"
 #: packages/i18n/src/cron.ts
 msgid "day"
 msgstr "hari"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Day {days}"
-msgstr "Hari ke-{days}"
 
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Day-to-day work"
@@ -6523,6 +7086,7 @@ msgstr "Ditolak"
 #: apps/mobile/components/bots/bot-look-picker.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
@@ -6544,13 +7108,38 @@ msgstr "Default dari Hermes"
 msgid "Default from OpenClaw"
 msgstr "Default dari OpenClaw"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Default hosted model ID"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Default hosted provider"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Default LLM updated for customers"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 msgid "Default model"
 msgstr "Model default"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Default provider"
+msgstr ""
+
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Default scope"
 msgstr "Cakupan default"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Default starter plan"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Defaults"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
@@ -6665,10 +7254,22 @@ msgstr "Hapus akun"
 msgid "Delete calendar entry?"
 msgstr "Hapus entri kalender?"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Delete credential"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Delete customer"
+msgstr ""
+
 #: apps/mobile/app/group-settings.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Delete group"
 msgstr "Hapus grup"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Delete key"
+msgstr ""
 
 #. placeholder {0}: label.name
 #: apps/web/src/pages/space/Mail.tsx
@@ -6719,7 +7320,6 @@ msgstr "Hapus rekaman?"
 msgid "Delete routine"
 msgstr "Hapus rutinitas"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/inbox-render-item.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
 msgid "Delete section"
@@ -6734,6 +7334,10 @@ msgstr "Hapus ruang"
 #: apps/web/src/components/vault/VaultImport.tsx
 msgid "Delete the exported file now. It holds your passwords unencrypted."
 msgstr "Hapus file yang diekspor sekarang. File tersebut menyimpan kata sandi Anda tanpa enkripsi."
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Delete this customer?"
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/routines.tsx
@@ -6780,6 +7384,7 @@ msgstr "Dihapus"
 msgid "Deleted account"
 msgstr "Akun dihapus"
 
+#: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/chat/transcript-member-name.ts
 msgid "Deleted bot"
@@ -6793,6 +7398,7 @@ msgstr "Rutinitas \"{name}\" dihapus"
 #: apps/mobile/components/bots/bot-deletion-progress.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -6887,17 +7493,29 @@ msgstr "Dikte gagal."
 msgid "Did you mean {email}?"
 msgstr "Apakah maksud Anda {email}?"
 
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Did you mean <0>{emailSuggestion}</0>?"
-msgstr "Apakah maksud Anda <0>{emailSuggestion}</0>?"
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
+msgid "Did you mean <0>{suggestion}</0>?"
+msgstr ""
 
 #: apps/web/src/lib/calls/dictation.ts
 msgid "Didn't catch that."
 msgstr "Tidak terdengar jelas."
 
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Didn’t get the code?"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+msgid "Didn’t get the email?"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Disable a tool"
 msgstr "Nonaktifkan alat"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Disabled"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -7029,9 +7647,7 @@ msgstr "Memutuskan koneksi…"
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/mobile/components/cards/ChoiceCard.tsx
 #: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
 #: apps/mobile/components/thread/ask-block.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -7045,6 +7661,10 @@ msgstr "Tutup"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Dismiss error"
 msgstr "Tutup error"
+
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+msgid "Dismiss Jeenora Desk greeting"
+msgstr ""
 
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -7064,7 +7684,12 @@ msgstr "Diabaikan"
 msgid "Dismissed. Reconnect anytime from MCP settings."
 msgstr "Diabaikan. Hubungkan kembali kapan saja dari pengaturan MCP."
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Display currency"
+msgstr ""
+
 #: apps/mobile/components/integrations/add-custom-integration.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Display name"
 msgstr "Nama tampilan"
 
@@ -7073,16 +7698,13 @@ msgstr "Nama tampilan"
 msgid "DJ"
 msgstr ""
 
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
-msgid "Docs"
-msgstr "Dokumentasi"
-
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Document changed. Reopen to edit the latest version."
 msgstr "Dokumen berubah. Buka kembali untuk mengedit versi terbaru."
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Don’t have an account?"
 msgstr "Belum punya akun?"
@@ -7129,7 +7751,6 @@ msgstr "Selesai akan menghapus item yang Anda salin dari papan klip."
 msgid "Down"
 msgstr "Bawah"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Downgrade at renewal"
 msgstr "Turunkan paket saat perpanjangan"
@@ -7190,6 +7811,10 @@ msgstr "Gambar"
 msgid "Duplicate"
 msgstr "Duplikat"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "e.g. gpt-4o-mini"
+msgstr ""
+
 #: apps/mobile/components/integrations/mcp-server-account-screen.tsx
 #: apps/web/src/pages/integrations/McpServerAccountForm.tsx
 msgid "e.g. Work"
@@ -7218,6 +7843,7 @@ msgstr "Revisi sebelumnya"
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -7237,6 +7863,10 @@ msgstr "Edit avatar"
 msgid "Edit client for {0}"
 msgstr "Edit klien untuk {0}"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Edit credential"
+msgstr ""
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Edit entry"
 msgstr "Edit entri"
@@ -7254,6 +7884,10 @@ msgstr "Edit nama"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Edit OAuth client"
 msgstr "Edit klien OAuth"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Edit plan"
+msgstr ""
 
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "Edit Profile"
@@ -7282,6 +7916,8 @@ msgstr "Edit saran"
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Email"
@@ -7347,6 +7983,26 @@ msgstr "Tertanam"
 msgid "Enable {0}"
 msgstr "Aktifkan {0}"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Enable free starter plan on signup"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/mobile/lib/inbox/create-chooser.ts
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#: apps/web/src/pages/shell/bots/bot-picker.tsx
+msgid "Enable Multi-Worker"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Enable Multi-Worker mode?"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enabled"
+msgstr ""
+
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Enabled models"
 msgstr "Model yang diaktifkan"
@@ -7381,6 +8037,7 @@ msgstr "ID pengguna akhir"
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/components/routines/routine-end-date.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Ends"
@@ -7399,13 +8056,29 @@ msgstr "Berakhir {day}"
 msgid "Ends in {reset}"
 msgstr "Berakhir dalam {reset}"
 
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Enjoying Jeenora Desk?"
-msgstr "Menikmati Jeenora Desk?"
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Enter 6-Digit Code"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enter a label."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Enter a non-zero token adjustment."
+msgstr ""
 
 #: packages/i18n/src/user-error.ts
 msgid "Enter a password"
 msgstr "Masukkan kata sandi"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Enter a plan id and name."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Enter a price greater than zero."
+msgstr ""
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Enter a server URL"
@@ -7414,6 +8087,10 @@ msgstr "Masukkan URL server"
 #: packages/i18n/src/user-error.ts
 msgid "Enter a valid email"
 msgstr "Masukkan email yang valid"
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Enter a valid refund amount."
+msgstr ""
 
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Enter a whole number from 1 to {MAX_MODEL_CONTEXT_WINDOW} for the context limit."
@@ -7448,14 +8125,34 @@ msgstr "Masukkan URL HTTPS"
 msgid "Enter an https:// address, such as https://mac.tail1234.ts.net"
 msgstr "Masukkan alamat https://, seperti https://mac.tail1234.ts.net"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Enter at least one month of access."
+msgstr ""
+
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Enter each site as an HTTPS address a login can be saved for."
 msgstr "Masukkan setiap situs sebagai alamat HTTPS yang dapat menyimpan info masuk."
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Enter included tokens greater than zero."
+msgstr ""
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Enter Password"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enter the API key or secret."
+msgstr ""
+
 #: apps/web/src/pages/auth/Redeem.tsx
 msgid "Enter the code sent to {email}"
 msgstr "Masukkan kode yang dikirim ke {email}"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enter the Key ID and the webhook secret."
+msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Enter this code at {host}"
@@ -7465,6 +8162,14 @@ msgstr "Masukkan kode ini di {host}"
 msgid "Enter up to 20 site names such as www.example.com."
 msgstr "Masukkan hingga 20 nama situs seperti www.example.com."
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Enter your address."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Enter your full name."
+msgstr ""
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Entry"
 msgstr "Entri"
@@ -7472,6 +8177,10 @@ msgstr "Entri"
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Entry title"
 msgstr "Judul entri"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Env key is the fallback"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -7498,6 +8207,10 @@ msgstr "Kesalahan"
 #: apps/mobile/components/computers/computer-keyboard-bar.tsx
 msgid "Escape"
 msgstr "Escape"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Estimated margin"
+msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Event"
@@ -7541,6 +8254,10 @@ msgstr "setiap {n} {unit}"
 #: packages/i18n/src/cron.ts
 msgid "Every {n} hours at :{minute}"
 msgstr "Setiap {n} jam pada :{minute}"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Every bot gets its own memory, tools, and workspace computer!"
+msgstr ""
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -7719,6 +8436,11 @@ msgstr "Eksternal"
 msgid "External conversation"
 msgstr "Percakapan eksternal"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid "Extra credits"
+msgstr ""
+
 #: packages/i18n/src/thinking-level.ts
 msgid "Extra high"
 msgstr "Sangat tinggi"
@@ -7732,6 +8454,8 @@ msgid "Extra large (uses {rate}× hours)"
 msgstr "Ekstra besar (menggunakan {rate}× jam)"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 msgid "Extra usage left"
 msgstr "Sisa penggunaan ekstra"
 
@@ -7745,8 +8469,11 @@ msgstr "gagal"
 msgid "Failed"
 msgstr "Gagal"
 
+#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "Failed"
 msgstr "Gagal"
 
@@ -7765,6 +8492,10 @@ msgstr "Gagal menghentikan"
 msgid "Failed."
 msgstr "Gagal."
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Features (one per line)"
+msgstr ""
+
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
 msgid "Feedback"
@@ -7774,10 +8505,6 @@ msgstr "Masukan"
 #: apps/web/src/pages/shell/chat/message-view.tsx
 msgid "Feedback sent"
 msgstr "Masukan terkirim"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Feet"
-msgstr "Kaki"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
@@ -7848,6 +8575,10 @@ msgstr "Cari halaman"
 msgid "Find in chat"
 msgstr "Cari di obrolan"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Finding products…"
+msgstr ""
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -7896,10 +8627,6 @@ msgstr "Menyelesaikan koneksi MCP…"
 msgid "Flower"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "Bunga"
-
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Focus message"
 msgstr "Fokus ke pesan"
@@ -7925,8 +8652,7 @@ msgstr "Mengikuti model utama"
 msgid "Forgot password?"
 msgstr "Lupa kata sandi?"
 
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Free"
 msgstr "Gratis"
 
@@ -7943,6 +8669,14 @@ msgstr "Bulan gratis"
 msgid "Free plan ends {day}"
 msgstr "Paket gratis berakhir pada {day}"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Free starter tier off"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Free starter tier on"
+msgstr ""
+
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Free trial"
 msgstr "Uji coba gratis"
@@ -7952,8 +8686,8 @@ msgid "Free until"
 msgstr "Gratis hingga"
 
 #: apps/mobile/app/paywall.tsx
-msgid "Free until {date}"
-msgstr "Gratis hingga {date}"
+msgid "Free until {freeUntil}"
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "Friday"
@@ -7982,12 +8716,9 @@ msgstr "Dari {0}"
 msgid "From GitHub"
 msgstr "Dari GitHub"
 
-#: apps/mobile/app/paywall.tsx
-msgid "Full access, nothing to pay"
-msgstr "Akses penuh, tanpa biaya"
-
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Full name"
@@ -8002,11 +8733,19 @@ msgstr "Layar penuh"
 msgid "Gardener"
 msgstr ""
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Gateway annual plan ID"
+msgstr ""
+
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Gateway ID"
 msgstr "ID Gateway"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Gateway monthly plan ID"
+msgstr ""
 
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Gateway token"
@@ -8033,6 +8772,10 @@ msgstr ""
 
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Generate a portrait"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "generations"
 msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
@@ -8067,20 +8810,18 @@ msgid "Get permission to record and share the transcript with this Space."
 msgstr "Minta izin untuk merekam dan membagikan transkrip ke Ruang ini."
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Get started"
 msgstr "Mulai"
-
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
-msgid "Get the mobile app"
-msgstr "Dapatkan aplikasi seluler"
 
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Getting ready"
 msgstr "Sedang menyiapkan"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Getting ready…"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -8121,6 +8862,10 @@ msgstr "Ke beranda"
 msgid "Go to bot"
 msgstr "Buka bot"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min"
+msgstr ""
+
 #: apps/mobile/lib/api/client-update.ts
 msgid "Google Play"
 msgstr "Google Play"
@@ -8128,6 +8873,10 @@ msgstr "Google Play"
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Grant"
 msgstr "Izinkan"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Granted tokens"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Granting…"
@@ -8277,10 +9026,6 @@ msgstr "Judul setelah masuk"
 msgid "Headphones"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "Headphone"
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Headwear"
@@ -8302,6 +9047,10 @@ msgstr "Halo, ini {bot}."
 #: apps/web/src/pages/shell/shell-overlays.tsx
 msgid "Help me create a new skill for "
 msgstr "Bantu saya membuat keahlian baru untuk "
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Hey! Thala suthudhu, stop clicking so fast!"
+msgstr ""
 
 #: apps/mobile/app/bot-settings.tsx
 msgid "Hi, I'm {name}."
@@ -8392,6 +9141,11 @@ msgstr "Sembunyikan kunci Webhook"
 msgid "High"
 msgstr "Tinggi"
 
+#: apps/mobile/components/ui/app-mark.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+msgid "Hii!"
+msgstr ""
+
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Hold to add to your draft"
 msgstr "Tahan untuk menambahkan ke draf Anda"
@@ -8408,6 +9162,14 @@ msgstr "Tahan untuk bicara, lepas untuk mengirim"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Home"
 msgstr "Beranda"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Hosted SaaS (No user keys)"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Hosted SaaS mode"
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "hour"
@@ -8483,12 +9245,24 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "I am Jeenora Desk AI, your smart workspace teammate!"
+msgstr ""
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "I run scheduled routines, research, and daily tasks for you!"
+msgstr ""
+
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/pages/shell/computers/computer-release-actions.tsx
 msgid "I’m done"
 msgstr "Saya selesai"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "I’ve completed payment"
+msgstr ""
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
@@ -8517,6 +9291,14 @@ msgstr "Abaikan"
 #: apps/web/src/pages/shell/chat/message-pins.tsx
 msgid "Image"
 msgstr "Gambar"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Image and video"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Image and video cost"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -8586,9 +9368,17 @@ msgstr "Diimpor"
 msgid "Importing…"
 msgstr "Mengimpor…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "in"
+msgstr ""
+
 #: packages/i18n/src/phone-call.ts
 msgid "In call · {clock}"
 msgstr "Dalam panggilan · {clock}"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "In Hosted SaaS mode, users log in with instant access to pooled platform models and never see API key setup screens."
+msgstr ""
 
 #: apps/mobile/lib/board/board.ts
 #: apps/mobile/lib/collections/crm-sheets.tsx
@@ -8661,13 +9451,25 @@ msgstr "Sertakan kolom status"
 msgid "Included"
 msgstr "Termasuk"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Included platform tokens a month"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Included tokens"
+msgstr ""
+
 #: apps/web/src/components/call/VoiceChatCard.tsx
 msgid "Incoming call"
 msgstr "Panggilan masuk"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Input"
-msgstr "Input"
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "India"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "India (IN GST)"
+msgstr ""
 
 #: apps/web/src/components/pages/PageAppButton.tsx
 #: apps/web/src/pages/PageAppPage.tsx
@@ -8696,6 +9498,10 @@ msgstr "Instal untuk organisasi"
 msgid "Install update"
 msgstr "Instal pembaruan"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Installing packages…"
+msgstr ""
+
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 msgid "Installing…"
 msgstr "Menginstal…"
@@ -8703,6 +9509,10 @@ msgstr "Menginstal…"
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Instance API key"
 msgstr "Kunci API instans"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Instant OTP · No password needed"
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
@@ -8746,6 +9556,10 @@ msgstr "Instruksi untuk ruang ini"
 msgid "Instructions updated"
 msgstr "Instruksi diperbarui"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Integration cost"
+msgstr ""
+
 #: apps/web/src/pages/plugins/domain-search.tsx
 msgid "Integration domain"
 msgstr "Domain integrasi"
@@ -8753,6 +9567,7 @@ msgstr "Domain integrasi"
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/components/inbox/inbox-toolbar.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "Integrations"
 msgstr "Integrasi"
@@ -8833,6 +9648,10 @@ msgstr "Terisolasi"
 msgid "Isolated preview: no access to your account"
 msgstr "Pratinjau terisolasi: tidak ada akses ke akun Anda"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Issue payment refund"
+msgstr ""
+
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "It can:"
 msgstr "Ini dapat:"
@@ -8887,6 +9706,7 @@ msgstr "Tautan berbaginya berhenti berfungsi dan kartunya di obrolan akan ditamp
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
 msgid "Jeenora Desk"
 msgstr "Jeenora Desk"
 
@@ -8929,6 +9749,12 @@ msgstr "Gabung rapat ini"
 #: packages/i18n/src/meeting-status.ts
 msgid "Join this series"
 msgstr "Gabung seri ini"
+
+#. placeholder {0}: formatShortDate(detailQuery.data.createdAt)
+#. placeholder {1}: detailQuery.data.botsCount
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Joined {0}, {1} bots"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting-status.ts
@@ -8982,10 +9808,23 @@ msgstr "Pertahankan sebaris"
 msgid "Keep memories"
 msgstr "Pertahankan memori"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "Keep subscription"
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Keep tool results whole"
 msgstr "Pertahankan hasil alat secara utuh"
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Key"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Key ID / publishable identifier"
+msgstr ""
 
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
 msgid "Key name"
@@ -9006,6 +9845,7 @@ msgid "Keys"
 msgstr "Kunci"
 
 #: apps/mobile/app/(settings)/vault.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Kind"
 msgstr "Jenis"
 
@@ -9013,6 +9853,7 @@ msgstr "Jenis"
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/LoginFieldsInput.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Label"
 msgstr "Label"
 
@@ -9044,6 +9885,7 @@ msgstr "Bahasa"
 msgid "Laptop"
 msgstr ""
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Large"
 msgstr "Besar"
@@ -9149,6 +9991,7 @@ msgstr "Izinkan bot menggunakan komputer ini"
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
+#: packages/i18n/src/app-icon.ts
 msgid "Light"
 msgstr "Terang"
 
@@ -9224,6 +10067,10 @@ msgstr "Mendengarkan"
 msgid "Listening…"
 msgstr "Mendengarkan…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Live computer time"
+msgstr ""
+
 #: apps/web/src/pages/space/Board.tsx
 msgid "Live task updates are unavailable."
 msgstr "Pembaruan tugas langsung tidak tersedia."
@@ -9235,6 +10082,18 @@ msgstr "Pengaturan pembaruan langsung"
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Live working status"
 msgstr "Status kerja langsung"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "LLM"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "LLM & AI Models"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "LLM cost"
+msgstr ""
 
 #: apps/mobile/components/thread/thread-list-controls.tsx
 #: apps/web/src/pages/shell/chat/transcript.tsx
@@ -9299,10 +10158,6 @@ msgstr "Memuat pengaturan memori…"
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 msgid "Loading model catalog…"
 msgstr "Memuat katalog model…"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Loading model name…"
-msgstr "Memuat nama model…"
 
 #: apps/web/src/components/pages/PageNotice.tsx
 msgid "Loading page…"
@@ -9391,7 +10246,12 @@ msgstr "Akses komputer lokal memerlukan aplikasi desktop terbaru."
 msgid "Local network (HTTP)"
 msgstr "Jaringan lokal (HTTP)"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Locked for customers"
+msgstr ""
+
 #: apps/web/src/components/account/AccountMenu.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Log out"
 msgstr "Keluar"
@@ -9528,6 +10388,7 @@ msgstr "Jadikan dibagikan"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Manage"
 msgstr "Kelola"
@@ -9541,13 +10402,15 @@ msgstr "Kelola {0}"
 msgid "Manage access"
 msgstr "Kelola akses"
 
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Manage billing"
 msgstr "Kelola penagihan"
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Manage keys"
+msgstr ""
 
 #: apps/web/src/pages/plugins/add-menu.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
@@ -9569,6 +10432,10 @@ msgstr "Kelola bot lain"
 msgid "Manage provider"
 msgstr "Kelola penyedia"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Manage refunds"
+msgstr ""
+
 #: apps/web/src/pages/plugins/domain-search.tsx
 msgid "Manual"
 msgstr "Manual"
@@ -9576,6 +10443,10 @@ msgstr "Manual"
 #: apps/web/src/pages/plugins/domain-search.tsx
 msgid "Manual setup required"
 msgstr "Perlu penyiapan manual"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Margin"
+msgstr ""
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -9631,9 +10502,15 @@ msgstr "Pemasaran"
 msgid "Matte"
 msgstr ""
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: packages/i18n/src/thinking-level.ts
 msgid "Max"
 msgstr "Maks"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Max workers"
+msgstr ""
 
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Maximize"
@@ -9653,6 +10530,10 @@ msgstr "Maksimum token output"
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Maximum output tokens must be below the context limit."
 msgstr "Maksimum token output harus di bawah batas konteks."
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Maximum service cost of included tokens"
+msgstr ""
 
 #: apps/web/src/components/settings/McpClientsSettings.tsx
 msgid "MCP client"
@@ -9690,6 +10571,10 @@ msgstr "Server MCP"
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "MCP servers that use it"
 msgstr "Server MCP yang menggunakannya"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Media"
+msgstr ""
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: packages/i18n/src/thinking-level.ts
@@ -9909,6 +10794,10 @@ msgstr "Perpesanan"
 msgid "Microphone failed"
 msgstr "Mikrofon gagal"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Midnight"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "avatar.pack.minimal"
@@ -9929,6 +10818,10 @@ msgstr "Minimalkan bot"
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Minimize call"
 msgstr "Minimalkan panggilan"
+
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid "Minimum {minTopUpFormatted}"
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "minute"
@@ -9961,7 +10854,6 @@ msgstr "Mode"
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 #: apps/web/src/pages/shell/composer/composer-model-picker.tsx
@@ -9975,13 +10867,10 @@ msgid "Model id"
 msgstr "ID model"
 
 #: apps/mobile/app/(settings)/organization/models.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 msgid "Model ID"
 msgstr "ID Model"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Model name unavailable"
-msgstr "Nama model tidak tersedia"
 
 #: apps/web/src/components/models/FoundModelPicker.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
@@ -9997,6 +10886,10 @@ msgstr "Pemilih model di obrolan"
 msgid "Model provider"
 msgstr "Penyedia model"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Model tokens"
+msgstr ""
+
 #: apps/mobile/components/composer/composer-model-chip.tsx
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "Model: {model}"
@@ -10007,8 +10900,6 @@ msgid "Model: {model}, {detail}"
 msgstr "Model: {model}, {detail}"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/mobile/app/(settings)/organization/index.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/components/models/connection-model-list.tsx
@@ -10016,7 +10907,6 @@ msgstr "Model: {model}, {detail}"
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Models"
 msgstr "Model"
@@ -10039,15 +10929,23 @@ msgid "Month"
 msgstr "Bulan"
 
 #: apps/mobile/app/(settings)/account.tsx
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
-#: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: packages/i18n/src/cron.ts
 msgid "Monthly"
 msgstr "Bulanan"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Monthly / Pack"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Monthly / pack price"
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -10059,7 +10957,6 @@ msgstr "Kredit bulanan kedaluwarsa saat perpanjangan. Isi ulang tidak kedaluwars
 msgid "Monthly on the 1st"
 msgstr "Bulanan setiap tanggal 1"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 msgid "Monthly plan"
 msgstr "Paket bulanan"
@@ -10116,10 +11013,7 @@ msgstr "Pindahkan dari asisten lain"
 msgid "Move them to your shared memory."
 msgstr "Pindahkan ke memori bersama Anda."
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 #: apps/mobile/lib/board/board-list.ios.tsx
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "Move to"
 msgstr "Pindahkan ke"
 
@@ -10137,6 +11031,20 @@ msgstr "Pindahkan ke kotak masuk (e)"
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 msgid "Move up"
 msgstr "Pindah ke atas"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Multi-Worker"
+msgstr ""
+
+#. placeholder {0}: Number.isInteger(parsedTargetWorkers) ? parsedTargetWorkers : 2
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Multi-Worker provisions up to {0} separate cloud worker sandboxes instead of 1 shared computer. Cloud compute and credit burn multiply with each concurrent worker."
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+msgid "Multi-Worker provisions up to {target} separate cloud worker sandboxes instead of 1 shared computer. Cloud compute and credit burn multiply with each concurrent worker."
+msgstr ""
 
 #: apps/mobile/components/calls/CallCard.tsx
 #: apps/web/src/components/call/CallCard.tsx
@@ -10158,7 +11066,6 @@ msgstr "Dibisukan"
 #: apps/mobile/app/new-section.tsx
 #: apps/mobile/app/new-space.tsx
 #: apps/mobile/app/routine.tsx
-#: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -10169,7 +11076,7 @@ msgstr "Dibisukan"
 #: apps/web/src/components/spaces/CreateOrganizationDialog.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
-#: apps/web/src/pages/auth/Auth.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
@@ -10288,6 +11195,11 @@ msgstr "Membutuhkan Anda"
 msgid "Needs: {names}"
 msgstr "Memerlukan: {names}"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Net revenue"
+msgstr ""
+
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 msgid "Never ask"
@@ -10308,6 +11220,10 @@ msgstr "Baru"
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "New API key"
 msgstr "Kunci API baru"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "New API key / secret (leave blank to keep existing)"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 msgid "New bearer token"
@@ -10404,6 +11320,10 @@ msgstr "Item pekerjaan terbuka baru"
 msgid "New organization"
 msgstr "Organisasi baru"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "New organizations appear here after signup."
+msgstr ""
+
 #: apps/mobile/app/(settings)/change-password.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -10433,14 +11353,8 @@ msgid "New routine"
 msgstr "Rutinitas baru"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
-#: apps/mobile/lib/inbox/create-chooser.ts
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
-#: apps/web/src/pages/shell/bots/bot-picker.tsx
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
-#: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "New section"
 msgstr "Bagian baru"
 
@@ -10544,11 +11458,6 @@ msgstr "Tidak ada layanan AI yang dikonfigurasi."
 msgid "No answer"
 msgstr "Tidak ada jawaban"
 
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "No API key needed. AI usage included."
-msgstr "Tidak perlu kunci API. Penggunaan AI sudah termasuk."
-
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
@@ -10608,6 +11517,10 @@ msgstr "Belum ada jam komputer yang digunakan"
 msgid "No configurable tools."
 msgstr "Tidak ada alat yang dapat dikonfigurasi."
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "No connected services yet. Add them in Credentials."
+msgstr ""
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 msgid "No conversations"
@@ -10618,6 +11531,14 @@ msgstr "Tidak ada percakapan"
 msgid "No CRM lists yet"
 msgstr "Belum ada daftar CRM"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "No customers yet"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "No encrypted vault keys yet"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "No headwear"
@@ -10627,6 +11548,10 @@ msgstr ""
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 msgid "No items yet."
 msgstr "Belum ada item."
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "No key"
+msgstr ""
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "No local network IP was found. Connect this computer to Wi-Fi or Ethernet."
@@ -10664,6 +11589,10 @@ msgstr "Tidak ada artefak yang cocok di halaman ini."
 msgid "No matching bots"
 msgstr "Tidak ada bot yang cocok"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "No matching customers"
+msgstr ""
+
 #: apps/mobile/components/models/connection-model-list.tsx
 #: apps/mobile/components/models/model-picker-list.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
@@ -10672,6 +11601,10 @@ msgstr "Tidak ada bot yang cocok"
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "No matching models"
 msgstr "Tidak ada model yang cocok"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "No matching providers"
+msgstr ""
 
 #: apps/web/src/components/views/list-view.tsx
 #: apps/web/src/components/views/table-view.tsx
@@ -10720,6 +11653,10 @@ msgstr "Tidak ada halaman yang cocok dengan “{query}”."
 msgid "No pages shared with you yet."
 msgstr "Belum ada halaman yang dibagikan kepada Anda."
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "No paid subscription to sync"
+msgstr ""
+
 #: apps/mobile/app/(settings)/computers.tsx
 msgid "No paired computers"
 msgstr "Tidak ada komputer yang dipasangkan"
@@ -10728,6 +11665,36 @@ msgstr "Tidak ada komputer yang dipasangkan"
 #: packages/i18n/src/vault.ts
 msgid "No password"
 msgstr "Tidak ada kata sandi"
+
+#: apps/mobile/app/sign-in.tsx
+msgid "No password needed"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "No payment records found"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "No payments recorded"
+msgstr ""
+
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "No plan is active."
+msgstr ""
+
+#: apps/mobile/app/paywall.tsx
+msgid "No plan yet"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "No plans are available right now."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "No plans configured"
+msgstr ""
 
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/media/video-preview.tsx
@@ -10779,6 +11746,10 @@ msgstr "Tidak ada eksekusi yang cocok dengan filter ini."
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "No runs yet"
 msgstr "Belum ada eksekusi"
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "No saved keys"
+msgstr ""
 
 #: apps/web/src/components/views/board-view.tsx
 msgid "No select field for board view"
@@ -10930,7 +11901,6 @@ msgstr "Tidak ada di katalog plugin"
 #: apps/mobile/lib/settings/ai-consent.ts
 #: apps/mobile/lib/thread/thread-voice.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
 msgid "Not now"
 msgstr "Nanti saja"
 
@@ -10979,9 +11949,17 @@ msgstr "Tidak terkirim. Ketuk untuk coba lagi"
 msgid "Not supported in Jeenora Desk"
 msgstr "Tidak didukung di Jeenora Desk"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Not tied to a saved key"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Not used by Jeenora Desk"
 msgstr "Tidak digunakan oleh Jeenora Desk"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Not verified yet"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -11097,9 +12075,14 @@ msgid "OAuth connection failed"
 msgstr "Koneksi OAuth gagal"
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: packages/i18n/src/thinking-level.ts
 msgid "Off"
 msgstr "Nonaktif"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Off by default: new accounts pick a paid plan immediately unless you toggle starter credits on."
+msgstr ""
 
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
@@ -11114,6 +12097,10 @@ msgstr "Oke, beralih ke {name}."
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Older comments"
 msgstr "Komentar lama"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "On / off"
+msgstr ""
 
 #: apps/mobile/components/calls/CallCard.tsx
 msgid "On a call with {name}"
@@ -11158,6 +12145,10 @@ msgstr "Pembelian satu kali. Kredit tidak kedaluwarsa."
 msgid "One-time purchase. Used after your monthly usage and does not expire."
 msgstr "Pembelian satu kali. Digunakan setelah penggunaan bulanan Anda habis dan tidak kedaluwarsa."
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "One-time top-up purchase. Credits are added to your balance immediately and never expire."
+msgstr ""
+
 #: apps/web/src/pages/routines/routine-editor/access-note.tsx
 msgid "Only {name} can change this routine."
 msgstr "Hanya {name} yang dapat mengubah rutinitas ini."
@@ -11195,10 +12186,6 @@ msgstr "Hanya pembuat bot yang dapat melihat kunci webhook-nya."
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Only the bot's creator can set its webhook key."
 msgstr "Hanya pembuat bot yang dapat mengatur kunci webhook-nya."
-
-#: apps/mobile/app/paywall.tsx
-msgid "Only the owner of this account can choose a plan."
-msgstr "Hanya pemilik akun ini yang dapat memilih paket."
 
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "Only these sites (optional)"
@@ -11267,15 +12254,6 @@ msgstr "Buka {name}"
 msgid "Open {title}"
 msgstr "Buka {title}"
 
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/components/account/FeedbackDialog.tsx
-msgid "Open a GitHub issue"
-msgstr "Buka issue GitHub"
-
-#: apps/mobile/app/(settings)/account.tsx
-msgid "Open a GitHub issue or email {SUPPORT_EMAIL}."
-msgstr "Buka issue GitHub atau kirim email ke {SUPPORT_EMAIL}."
-
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Open bot"
 msgstr "Buka bot"
@@ -11334,6 +12312,7 @@ msgid "Open in new window"
 msgstr "Buka di jendela baru"
 
 #: apps/web/src/components/pages/PublicPageShell.tsx
+#: apps/web/src/pages/auth/AppLinkPage.tsx
 #: apps/web/src/pages/auth/Invite.tsx
 #: apps/web/src/pages/auth/JoinOrganization.tsx
 #: apps/web/src/pages/auth/Redeem.tsx
@@ -11345,9 +12324,21 @@ msgstr "Buka Jeenora Desk"
 msgid "Open link"
 msgstr "Buka tautan"
 
+#: apps/mobile/app/sign-in.tsx
+msgid "Open mail app"
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/chat-header.tsx
 msgid "Open navigation"
 msgstr "Buka navigasi"
+
+#: apps/web/src/pages/shell/bots/bot-picker.tsx
+msgid "Open Organization settings to enable multiple bots, group chats, and spaces."
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/chat-header.tsx
+msgid "Open panel"
+msgstr ""
 
 #. placeholder {0}: index + 1
 #. placeholder {1}: images.length
@@ -11366,6 +12357,10 @@ msgstr "Lisensi Sumber Terbuka"
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Open Source Licenses: Apache-2.0"
 msgstr "Lisensi Sumber Terbuka: Apache-2.0"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Open straight into UPI QR, Google Pay, PhonePe or Paytm"
+msgstr ""
 
 #: apps/mobile/app/board.tsx
 #: apps/web/src/pages/space/Board.tsx
@@ -11414,6 +12409,10 @@ msgstr "Membuka dialog cetak browser Anda. Pilih Simpan sebagai PDF sebagai tuju
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Optional"
 msgstr "Opsional"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Optional free starter tier"
+msgstr ""
 
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Optional header value"
@@ -11471,18 +12470,34 @@ msgstr "Organisasi tidak ditemukan"
 msgid "Organization options"
 msgstr "Opsi organisasi"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Organization restored"
+msgstr ""
+
 #: apps/mobile/components/inbox/organization-menu.tsx
 msgid "Organization settings"
 msgstr "Pengaturan organisasi"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Organization suspended"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Organizing workspace…"
+msgstr ""
+
+#: packages/i18n/src/app-icon.ts
+msgid "Original"
+msgstr "Asli"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Original"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Original"
-msgstr "Asli"
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Original charge"
+msgstr ""
 
 #: apps/mobile/components/thread/reply-line.tsx
 #: apps/web/src/pages/shell/chat/chat-context.tsx
@@ -11522,6 +12537,10 @@ msgstr "Komputer lainnya"
 msgid "Other model…"
 msgstr "Model lainnya…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "out"
+msgstr ""
+
 #: apps/mobile/components/thread/products-block.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 #: apps/web/src/pages/shell/chat/products-block.tsx
@@ -11532,10 +12551,6 @@ msgstr "Stok habis"
 #: packages/i18n/src/avatar-messages.ts
 msgid "Outfit"
 msgstr ""
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Output"
-msgstr "Output"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -11654,6 +12669,16 @@ msgstr "Halaman yang dibuat grup ini untuk Anda akan muncul di sini."
 msgid "Pages this group builds for you appear here. Ask for a dashboard, tracker or plan to make one."
 msgstr "Halaman yang dibuat grup ini untuk Anda akan muncul di sini. Minta dasbor, pelacak, atau rencana untuk membuatnya."
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Paid"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Paid organizations"
+msgstr ""
+
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 msgid "Pair"
@@ -11675,7 +12700,6 @@ msgstr "Pasangkan komputer ini di pengaturan Komputer terlebih dahulu."
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/pair.tsx
 #: apps/mobile/app/server.tsx
-#: apps/mobile/app/sign-in.tsx
 msgid "Pair with computer"
 msgstr "Pasangkan dengan komputer"
 
@@ -11698,6 +12722,12 @@ msgstr "Pemasangan ditujukan untuk Jeenora Desk yang berjalan di komputer Anda. 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing link"
 msgstr "Tautan pemasangan"
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Partially refunded"
+msgstr ""
 
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
@@ -11758,6 +12788,7 @@ msgstr "Kata sandi diperbarui"
 msgid "Passwords do not match"
 msgstr "Kata sandi tidak cocok"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Past due"
 msgstr "Lewat jatuh tempo"
@@ -11817,12 +12848,52 @@ msgstr "Dijeda"
 msgid "Paused until you turn it on"
 msgstr "Dijeda sampai Anda mengaktifkannya"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Pay securely with Visa, Mastercard, RuPay or Netbanking"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Payment"
+msgstr ""
+
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Payment failed"
 msgstr "Pembayaran gagal"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Payment fee"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Payment fees"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Payment method"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Payment status"
+msgstr ""
+
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Payments"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Payments & default model"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Payments & refunds"
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/messaging.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -11974,12 +13045,58 @@ msgstr "HTTP biasa tidak dapat memasangkan komputer ini. Gunakan HTTPS atau serv
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Plan"
 msgstr "Paket"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Plan access & status"
+msgstr ""
+
+#. placeholder {0}: formatUsdCents(minRequiredCreditsCents)
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Plan allows 2 to {planMaxWorkers} workers. Minimum wallet: {0}."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Plan saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Plan updated"
+msgstr ""
 
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Planned"
 msgstr "Direncanakan"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Plans"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Plans & pricing"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Platform configuration"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Platform fee"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Platform fee (%)"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Platform tokens"
+msgstr ""
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
@@ -12029,6 +13146,7 @@ msgstr "URL GitHub Plugin"
 msgid "Plugin submissions"
 msgstr "Pengajuan plugin"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Plugins"
 msgstr "Plugin"
@@ -12055,6 +13173,10 @@ msgstr "Kirim pesan obrolan saat pemeriksaan tidak menemukan perubahan. Rutinita
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Post comment"
 msgstr "Kirim komentar"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Powered by Razorpay"
+msgstr ""
 
 #: apps/mobile/lib/bots/bot-template-copy.ts
 #: apps/web/src/components/bot-templates/bot-template-copy.ts
@@ -12140,7 +13262,12 @@ msgstr "Bagian pengaturan sebelumnya"
 msgid "Previously: {value}"
 msgstr "Sebelumnya: {value}"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Price unavailable"
+msgstr ""
+
 #: apps/mobile/lib/board/new-ticket-sheet.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/space/board-views.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Priority"
@@ -12150,7 +13277,8 @@ msgstr "Prioritas"
 msgid "Priority support for $100 / month"
 msgstr "Dukungan prioritas seharga $100 / bulan"
 
-#: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/legal/legal-links.tsx
+#: apps/web/src/components/legal/LegalLinks.tsx
 msgid "Privacy"
 msgstr "Privasi"
 
@@ -12184,6 +13312,14 @@ msgstr "Pribadi per anggota"
 #: apps/web/src/pages/shell/bots/bot-picker.tsx
 msgid "Private workspace with its own bots and groups."
 msgstr "Ruang kerja pribadi dengan bot dan grupnya sendiri."
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Pro"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Production key"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
@@ -12229,6 +13365,8 @@ msgstr "Protokol"
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
@@ -12244,6 +13382,10 @@ msgstr "Penyedia terhubung. Pilih model."
 #: apps/mobile/components/cards/run-error-sheet.tsx
 msgid "Provider message"
 msgstr "Pesan penyedia"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Provider price"
+msgstr ""
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
@@ -12286,10 +13428,6 @@ msgstr "pull request"
 #: apps/web/src/components/messages/CloudAgentCard.tsx
 msgid "Pull request"
 msgstr "Pull request"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Put your bots to work"
-msgstr "Pekerjakan bot Anda"
 
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "QR code to open {app}"
@@ -12386,19 +13524,34 @@ msgstr "Bacakan balasan"
 msgid "Read, reply to, and approve your bots' email conversations"
 msgstr "Baca, balas, dan setujui percakapan email bot Anda"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Reading files…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Reading the web…"
+msgstr ""
+
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Reads"
 msgstr "Pembacaan"
 
+#: apps/mobile/app/(settings)/models.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Ready"
 msgstr "Siap"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Reason"
 msgstr "Alasan"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Reason (optional)"
+msgstr ""
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall and write"
@@ -12439,6 +13592,10 @@ msgstr "Diterima"
 msgid "Recent"
 msgstr "Terbaru"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Recent customers"
+msgstr ""
+
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
 msgid "Recent meetings"
@@ -12446,6 +13603,7 @@ msgstr "Rapat terbaru"
 
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
 msgid "Recent payments"
 msgstr "Pembayaran terbaru"
 
@@ -12500,6 +13658,10 @@ msgstr "Menghubungkan ulang tidak akan memulihkan pilihan model utama yang mengg
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Record"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Recorded usage cost"
 msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
@@ -12571,6 +13733,7 @@ msgstr "URI pengalihan"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/board.tsx
+#: apps/mobile/app/paywall.tsx
 #: apps/web/src/App.tsx
 #: apps/web/src/components/ErrorBoundary.tsx
 #: apps/web/src/pages/model-settings/models-in-use.tsx
@@ -12581,6 +13744,10 @@ msgstr "Segarkan"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Refresh {0} allowance"
 msgstr "Perbarui data kuota {0}"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Refresh allowance monthly"
+msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Refresh credits"
@@ -12605,6 +13772,39 @@ msgstr "Segarkan tampilan"
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Refreshing…"
 msgstr "Menyegarkan…"
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refund"
+msgstr ""
+
+#. placeholder {0}: previewQuery.data.currency.toUpperCase()
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refund amount ({0})"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refund processed"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refundable balance"
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Refunded"
+msgstr ""
+
+#: apps/mobile/components/legal/legal-links.tsx
+#: apps/web/src/components/legal/LegalLinks.tsx
+msgid "Refunds"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Refunds (30d)"
+msgstr ""
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
@@ -12653,6 +13853,10 @@ msgstr "Menolak…"
 #: apps/web/src/pages/shell/bots/instruction-settings.tsx
 msgid "Reload"
 msgstr "Muat ulang"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Remaining tokens"
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
@@ -12803,6 +14007,10 @@ msgstr "Hapus pemicu perubahan"
 msgid "Remove client for {0}"
 msgstr "Hapus klien untuk {0}"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Remove credential?"
+msgstr ""
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Remove email trigger"
@@ -12899,11 +14107,8 @@ msgstr "Menghapus…"
 msgid "Rename"
 msgstr "Ubah nama"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 #: apps/mobile/components/inbox/inbox-render-item.tsx
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
 msgid "Rename section"
@@ -12913,7 +14118,6 @@ msgstr "Ubah nama bagian"
 msgid "Renew for {price}"
 msgstr "Perpanjang seharga {price}"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -12923,6 +14127,10 @@ msgstr "Perpanjang paket"
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Renews"
 msgstr "Diperpanjang"
+
+#: apps/mobile/app/(settings)/billing.tsx
+msgid "Renews {date}"
+msgstr ""
 
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
@@ -13049,9 +14257,28 @@ msgstr "Permintaan"
 msgid "Required fields: {0}"
 msgstr "Kolom wajib: {0}"
 
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Requires an active Pro, Org, or Agency plan."
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Research & writing"
 msgstr "Riset & penulisan"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Resend code"
+msgstr ""
+
+#. placeholder {0}: formatEmailCodeCountdown(resendSeconds)
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Resend in {0}"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+msgid "Resend link"
+msgstr ""
 
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -13098,7 +14325,9 @@ msgid "Resets {date}."
 msgstr "Direset pada {date}."
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 msgid "Resets in {reset}"
 msgstr "Direset dalam {reset}"
 
@@ -13152,6 +14381,10 @@ msgstr "Pulihkan"
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 msgid "Restore {name}"
 msgstr "Pulihkan {name}"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Restore account"
+msgstr ""
 
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/web/src/components/computers/ComputerHomeVersions.tsx
@@ -13263,6 +14496,10 @@ msgstr "Kembali ke kotak masuk"
 msgid "Return to Jeenora Desk"
 msgstr "Kembali ke Jeenora Desk"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Revenue split, last 30 days"
+msgstr ""
+
 #. placeholder {0}: bot.name
 #. placeholder {0}: row.name
 #: apps/mobile/app/(settings)/agent-import.tsx
@@ -13369,7 +14606,6 @@ msgstr "Rutinitas dimulai"
 msgid "Routines"
 msgstr "Rutinitas"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Routines that run while you're away"
 msgstr "Rutinitas yang berjalan saat Anda tidak ada"
@@ -13410,6 +14646,11 @@ msgstr "Jalankan di obrolan"
 msgid "Run now"
 msgstr "Jalankan sekarang"
 
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Run tasks, research, and workflows around the clock from one workspace."
+msgstr ""
+
 #: apps/mobile/lib/pages/page-routine-action.tsx
 #: apps/web/src/components/pages/use-page-routine-action.tsx
 msgid "Run this routine?"
@@ -13436,13 +14677,13 @@ msgstr "Berjalan"
 msgid "Running"
 msgstr "Berjalan"
 
-#: apps/mobile/components/thread/thread-screen.tsx
-msgid "Running {name}…"
-msgstr "Menjalankan {name}…"
+#: packages/i18n/src/live-activity.ts
+msgid "Running {routine}…"
+msgstr ""
 
-#: apps/web/src/pages/shell/chat/transcript.tsx
-msgid "Running {workingRoutine}…"
-msgstr "Menjalankan {workingRoutine}…"
+#: packages/i18n/src/live-activity.ts
+msgid "Running checks…"
+msgstr ""
 
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Running…"
@@ -13460,6 +14701,10 @@ msgstr "Berjalan di akun {0} Anda."
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Runs when this bot receives a verified message from this provider."
 msgstr "Berjalan saat bot ini menerima pesan terverifikasi dari penyedia ini."
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "SaaS control center"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -13503,6 +14748,7 @@ msgstr "Model yang sama untuk setiap bot"
 msgid "Same network"
 msgstr "Jaringan yang sama"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/shell/host-computer-prompt.tsx
 msgid "Sandbox"
 msgstr "Sandbox"
@@ -13525,7 +14771,6 @@ msgstr "Sabtu"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/mobile/components/thread/ask-block.tsx
@@ -13565,6 +14810,10 @@ msgstr "Sabtu"
 msgid "Save"
 msgstr "Simpan"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Save {savingsPct}%"
+msgstr ""
+
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Save access"
 msgstr "Simpan akses"
@@ -13576,17 +14825,30 @@ msgstr "Simpan akses"
 msgid "Save and sign in"
 msgstr "Simpan dan masuk"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Save configuration"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Save credential"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Save default"
+msgstr ""
+
 #: apps/mobile/app/(settings)/memory-note.tsx
 msgid "Save mine"
 msgstr "Simpan milik saya"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Save plan"
+msgstr ""
+
 #: apps/web/src/components/computers/SaveScreenshotButton.tsx
 msgid "Save screenshot"
 msgstr "Simpan tangkapan layar"
-
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-msgid "Save section name"
-msgstr "Simpan nama bagian"
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Save session"
@@ -13601,6 +14863,10 @@ msgstr "Simpan keahlian"
 msgid "Save to Vault"
 msgstr "Simpan ke Brankas"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Save token rates"
+msgstr ""
+
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
@@ -13612,6 +14878,7 @@ msgstr "Simpan ke Brankas"
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 #: apps/web/src/pages/model-settings/use-model-settings.ts
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -13626,9 +14893,17 @@ msgstr "{name} tersimpan secara lokal"
 msgid "Saved at"
 msgstr "Disimpan pada"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Saved credentials and their usage appear here."
+msgstr ""
+
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 msgid "Saved model"
 msgstr "Model tersimpan"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Saved pooled keys"
+msgstr ""
 
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/media/image-artifact-viewer.tsx
@@ -13665,6 +14940,10 @@ msgstr "Tersimpan, tetapi server ini hanya mengisi info masuk di situsnya sendir
 msgid "Saved."
 msgstr "Tersimpan."
 
+#: packages/i18n/src/live-activity.ts
+msgid "Saving to memory…"
+msgstr ""
+
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Saving your workspace"
@@ -13692,6 +14971,11 @@ msgstr "Menyimpan..."
 msgid "Saving…"
 msgstr "Menyimpan…"
 
+#: apps/mobile/components/ui/app-mark.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+msgid "Say hi to Jeenora Desk"
+msgstr ""
+
 #: apps/web/src/lib/calls/call-session.ts
 msgid "Say yes or no, or answer in a sentence."
 msgstr "Jawab ya atau tidak, atau jawab dalam satu kalimat."
@@ -13700,6 +14984,10 @@ msgstr "Jawab ya atau tidak, atau jawab dalam satu kalimat."
 msgid "Scan or open {app} to send <0>{code}</0> to <1>{address}</1> within 10 minutes."
 msgstr "Pindai kode QR atau buka {app} untuk mengirim <0>{code}</0> ke <1>{address}</1> dalam waktu 10 menit."
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Scan this QR code using your preferred UPI app and follow the instructions to pay."
+msgstr ""
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Scan with your phone on the same Wi-Fi. This code works once and expires in 5 minutes."
 msgstr "Pindai dengan ponsel yang terhubung ke Wi-Fi yang sama. Kode ini hanya bisa digunakan sekali dan kedaluwarsa dalam 5 menit."
@@ -13707,10 +14995,6 @@ msgstr "Pindai dengan ponsel yang terhubung ke Wi-Fi yang sama. Kode ini hanya b
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Scan with your phone to connect over HTTPS. This code works once and expires in 5 minutes."
 msgstr "Pindai dengan ponsel untuk terhubung melalui HTTPS. Kode ini hanya bisa digunakan sekali dan kedaluwarsa dalam 5 menit."
-
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "Syal"
 
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
@@ -13737,10 +15021,6 @@ msgstr "Jadwal tertunda"
 msgid "Scheduled"
 msgstr "Terjadwal"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Scheduled routines"
-msgstr "Rutinitas terjadwal"
-
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Scheduled tasks"
 msgstr "Tugas terjadwal"
@@ -13763,6 +15043,7 @@ msgstr "Layar tidak terhubung"
 #: apps/web/src/components/models/FoundModelPicker.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
@@ -13806,9 +15087,17 @@ msgstr "Cari bot, tindakan, dan pengaturan"
 msgid "Search by domain"
 msgstr "Cari berdasarkan domain"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Search customers"
+msgstr ""
+
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 msgid "Search integrations.sh"
 msgstr "Cari integrations.sh"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Search LLM or provider"
+msgstr ""
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Search mail"
@@ -13825,6 +15114,22 @@ msgstr "Cari email…"
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "Search models"
 msgstr "Cari model"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Search name or email"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Search payment ID or email"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Search payments"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Search providers"
+msgstr ""
 
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 msgid "Search public MCP directory"
@@ -13861,6 +15166,10 @@ msgstr "Cari Brankas"
 msgid "Search: {0}"
 msgstr "Cari: {0}"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Searching the web…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/mobile/app/search.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
@@ -13883,7 +15192,6 @@ msgstr "Bagian"
 msgid "Section actions for {name}"
 msgstr "Tindakan bagian untuk {name}"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/lib/pages/page-review-comments.tsx
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Section name"
@@ -13892,6 +15200,11 @@ msgstr "Nama bagian"
 #: apps/web/src/pages/shell/app-rail.tsx
 msgid "Sections"
 msgstr "Bagian"
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Secured by Jeenora Desk"
+msgstr ""
 
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Security"
@@ -13918,6 +15231,10 @@ msgstr "Pilihan"
 msgid "Select a conversation to read"
 msgstr "Pilih percakapan untuk dibaca"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Select all"
+msgstr ""
+
 #: apps/mobile/components/calls/VoiceChatCard.tsx
 #: apps/mobile/components/thread/message-row.tsx
 msgid "Select messages"
@@ -13939,10 +15256,6 @@ msgstr "Orang tertentu"
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Self-hosted"
 msgstr "Host mandiri"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Self-hosting guide"
-msgstr "Panduan host mandiri"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
@@ -14007,7 +15320,6 @@ msgstr "Kirim kode penghapusan"
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Send feedback"
 msgstr "Kirim masukan"
 
@@ -14029,6 +15341,10 @@ msgstr "Kirim balasan"
 msgid "Send reset link"
 msgstr "Kirim tautan reset"
 
+#: apps/mobile/app/sign-in.tsx
+msgid "Send sign-in link"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Send this prompt to {assistantName}"
 msgstr "Kirim prompt ini ke {assistantName}"
@@ -14036,6 +15352,10 @@ msgstr "Kirim prompt ini ke {assistantName}"
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Send this prompt to your assistant"
 msgstr "Kirim prompt ini ke asisten Anda"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Send Verification Code"
+msgstr ""
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -14045,6 +15365,10 @@ msgstr "Kirim dengan Enter"
 #: packages/i18n/src/routine-event-messages.ts
 msgid "sender"
 msgstr "pengirim"
+
+#: apps/web/src/pages/shell/composer/use-composer-actions.ts
+msgid "Sending timed out. Check your connection and try again."
+msgstr ""
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/components/thread/failed-send-bubble.tsx
@@ -14066,6 +15390,11 @@ msgstr "Mengirim…"
 msgid "Sent"
 msgstr "Terkirim"
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Sent to"
+msgstr ""
+
 #: packages/i18n/src/routine-approval.ts
 msgid "Separately from this chat"
 msgstr "Terpisah dari obrolan ini"
@@ -14081,6 +15410,10 @@ msgstr "Server"
 #: apps/web/src/pages/auth/AdminPage.tsx
 msgid "Server defaults"
 msgstr "Default server"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Server environment default"
+msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 msgid "Server integrations"
@@ -14136,6 +15469,10 @@ msgstr "Diatur oleh Ruang ini"
 msgid "Set date"
 msgstr "Atur tanggal"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Set default"
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Set on {accountOfName}."
@@ -14160,6 +15497,7 @@ msgstr "Siapkan Jeenora Desk"
 #: apps/mobile/components/inbox/inbox-footer.tsx
 #: apps/mobile/components/inbox/inbox-render-item.tsx
 #: apps/web/src/components/call/CallCard.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -14348,6 +15686,11 @@ msgstr "Tampilkan"
 msgid "Show {0}"
 msgstr "Tampilkan {0}"
 
+#. placeholder {0}: plan.name
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Show {0} to customers"
+msgstr ""
+
 #: apps/mobile/components/vault/login-fields-editor.tsx
 msgid "Show {field}"
 msgstr "Tampilkan {field}"
@@ -14453,6 +15796,10 @@ msgstr "Tampilkan kunci Webhook"
 msgid "Showing last reading"
 msgstr "Menampilkan hasil pengukuran terakhir"
 
+#: apps/mobile/components/thread/thread-error-notice.tsx
+msgid "Showing the last loaded messages."
+msgstr ""
+
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Sidebar density"
 msgstr "Kepadatan bilah sisi"
@@ -14462,6 +15809,7 @@ msgstr "Kepadatan bilah sisi"
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 #: apps/mobile/components/integrations/connected-apps.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/lib/models/localized-provider-hint.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -14508,6 +15856,10 @@ msgstr "Masuk ke {0}"
 msgid "Sign in to {0} again"
 msgstr "Masuk ke {0} lagi"
 
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Sign in to continue to your workspace."
+msgstr ""
+
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to Jeenora Desk"
@@ -14517,17 +15869,30 @@ msgstr "Masuk ke Jeenora Desk"
 msgid "Sign in to the desktop app on a computer to let your bots use it."
 msgstr "Masuk ke aplikasi desktop di komputer agar bot Anda dapat menggunakannya."
 
+#: apps/mobile/app/paywall.tsx
+msgid "Sign in with an account that has an active plan, then tap Refresh."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Sign in with an admin account to access this section."
+msgstr ""
+
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in with demo account"
 msgstr "Masuk dengan akun demo"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Sign in with Email"
+msgstr ""
+
 #: apps/web/src/components/account/PasskeySignIn.tsx
 msgid "Sign in with passkey"
 msgstr "Masuk dengan Passkey"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
 msgid "Sign out"
 msgstr "Keluar"
 
@@ -14545,6 +15910,7 @@ msgid "Sign out of all accounts"
 msgstr "Keluar dari semua akun"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign up"
 msgstr "Daftar"
@@ -14579,6 +15945,10 @@ msgstr "Proses masuk tidak mengembalikan sesi"
 msgid "Sign-in expired. Try again."
 msgstr "Sesi masuk kedaluwarsa. Coba lagi."
 
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+msgid "Sign-in link"
+msgstr ""
+
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Sign-in page"
 msgstr "Halaman masuk"
@@ -14596,6 +15966,14 @@ msgstr "ditandatangani"
 msgid "Signed in as {email}"
 msgstr "Masuk sebagai {email}"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Signed in as {email}. Sign in with an admin account to access this section."
+msgstr ""
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Signing in as"
+msgstr ""
+
 #: apps/mobile/lib/thread/send/unsent-send-warning.ts
 msgid "Signing in deletes unsent messages."
 msgstr "Masuk akan menghapus pesan yang belum terkirim."
@@ -14604,10 +15982,23 @@ msgstr "Masuk akan menghapus pesan yang belum terkirim."
 msgid "Signing out deletes unsent messages."
 msgstr "Keluar akan menghapus pesan yang belum terkirim."
 
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+msgid "Signing you in…"
+msgstr ""
+
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 msgid "Silence notifications"
 msgstr "Bisukan notifikasi"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Singapore"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Single Personal Agent mode (1 shared workspace cloud computer)."
+msgstr ""
 
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -14814,6 +16205,7 @@ msgstr "Menyortir email baru dan membuat draf balasannya"
 msgid "Sound for alerts that need attention"
 msgstr "Suara untuk peringatan yang memerlukan perhatian"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Source"
 msgstr "Sumber"
@@ -14866,6 +16258,11 @@ msgstr "Ruang yang hanya mereka gunakan akan diserahkan kepada Anda."
 msgid "Speak message"
 msgstr "Bacakan pesan"
 
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Speak, Automate & Sync"
+msgstr ""
+
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Speaking"
 msgstr "Sedang membacakan"
@@ -14885,6 +16282,10 @@ msgstr "Pengirim tertentu"
 msgid "Speech model"
 msgstr "Model suara"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "speech units"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/mobile/components/settings/spending-limit-row.tsx
@@ -14901,10 +16302,6 @@ msgstr "Tampilan terbagi"
 msgid "Sprout"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "Tunas"
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "SSO"
@@ -14914,6 +16311,8 @@ msgstr "SSO"
 msgid "SSO is temporarily unavailable. Try again."
 msgstr "SSO sedang tidak tersedia untuk sementara. Coba lagi."
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Standard"
 msgstr "Standar"
@@ -14923,34 +16322,23 @@ msgstr "Standar"
 msgid "Standard hours by computer"
 msgstr "Jam standar menurut komputer"
 
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Star on GitHub"
-msgstr "Beri bintang di GitHub"
-
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Mulai"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Start {trialDays}-day free trial"
 msgstr "Mulai uji coba gratis {trialDays} hari"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Start free trial"
-msgstr "Mulai uji coba gratis"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Start over"
 msgstr "Mulai ulang"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Start plan"
 msgstr "Mulai paket"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -14973,10 +16361,13 @@ msgstr "Mulai gunakan Jeenora Desk"
 msgid "Start voice chat"
 msgstr "Mulai obrolan suara"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Start your plan now?"
 msgstr "Mulai paket Anda sekarang?"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Start your workspace with Google or an instant email code."
+msgstr ""
 
 #: packages/i18n/src/activity.ts
 msgid "Started {count}d late"
@@ -14989,6 +16380,15 @@ msgstr "Dimulai terlambat {count} jam"
 #: packages/i18n/src/activity.ts
 msgid "Started {count}m late"
 msgstr "Dimulai terlambat {count} mnt"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Starter"
+msgstr ""
+
+#. placeholder {0}: billing.currency.toUpperCase()
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Starter credit wallet ({0})"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
@@ -15014,6 +16414,8 @@ msgstr "Negara bagian atau wilayah"
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/components/cards/run-error-sheet.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 #: apps/web/src/pages/space/board-views.tsx
 #: apps/web/src/pages/space/Board.tsx
@@ -15023,9 +16425,27 @@ msgstr "Negara bagian atau wilayah"
 msgid "Status"
 msgstr "Status"
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Step 1 of 2"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Step 2 of 2"
+msgstr ""
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "Steps"
 msgstr "Langkah"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Still hanging out here? Fill in your details and let's start!"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Still working…"
+msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Stock unknown"
@@ -15048,6 +16468,10 @@ msgstr "Berhenti mendikte"
 #: packages/i18n/src/meeting-status.ts
 msgid "Stop joining this series"
 msgstr "Berhenti mengikuti seri ini"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Stop poking me! Type your details before I fall over!"
+msgstr ""
 
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
 msgid "Stop reading aloud"
@@ -15087,6 +16511,10 @@ msgstr "Disimpan terenkripsi"
 msgid "Stream replies"
 msgstr "Streaming balasan"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Street, city, postal code"
+msgstr ""
+
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
 msgid "subagent"
@@ -15112,9 +16540,10 @@ msgstr "Kirim"
 msgid "Submit a plugin"
 msgstr "Kirim plugin"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Subscribe"
 msgstr "Berlangganan"
@@ -15127,13 +16556,11 @@ msgstr "Berlangganan seharga {annualPrice} / tahun"
 msgid "Subscribe for {price} / month"
 msgstr "Berlangganan seharga {price} / bulan"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Subscribe to AI included"
-msgstr "Berlangganan AI termasuk"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Subscribe with your own AI"
-msgstr "Berlangganan dengan AI Anda sendiri"
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Subscription"
+msgstr ""
 
 #: apps/mobile/lib/auth/use-subscription-sign-in.ts
 msgid "Subscription connected."
@@ -15142,6 +16569,10 @@ msgstr "Langganan terhubung."
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Subscription required"
 msgstr "Langganan diperlukan"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Subtotal"
+msgstr ""
 
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/web/src/pages/shell/bots/memory-suggestions-section.tsx
@@ -15158,6 +16589,7 @@ msgstr "Ringkasan dan fakta"
 
 #: apps/mobile/app/(settings)/bot-templates/share.tsx
 #: apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Summary"
 msgstr "Ringkasan"
 
@@ -15165,32 +16597,59 @@ msgstr "Ringkasan"
 msgid "Sunday"
 msgstr "Minggu"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sunglasses"
-msgstr "Kacamata hitam"
-
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support for $25 / month"
 msgstr "Dukung seharga $25 / bulan"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Support grant or manual correction"
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support Jeenora Desk"
 msgstr "Dukung Jeenora Desk"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Supported platform providers"
+msgstr ""
+
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Supports images"
 msgstr "Mendukung gambar"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspend"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspend account"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspend organization?"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspended"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspended accounts cannot run AI tasks until restored. Billing records remain intact."
+msgstr ""
+
 #. Switches the account's timezone to this device's
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/components/settings/space-bots-model.tsx
 #: apps/mobile/lib/i18n/device-timezone.ts
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/shell/timezone-prompt.tsx
 msgid "Switch"
 msgstr "Beralih"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Switch account"
+msgstr ""
 
 #. placeholder {0}: email ?? name
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
@@ -15210,10 +16669,6 @@ msgstr "Ganti model"
 msgid "Switch servers, signed in as {0}"
 msgstr "Ganti server, masuk sebagai {0}"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Switch to {name}?"
-msgstr "Beralih ke {name}?"
-
 #. Asks whether to move the account's timezone to this device's, e.g. 'Switch to Tokyo time?'
 #: apps/mobile/lib/i18n/device-timezone.ts
 #: apps/web/src/pages/shell/timezone-prompt.tsx
@@ -15228,12 +16683,10 @@ msgstr "Beralih ke {tierTargetName}?"
 msgid "Switch to Own computer to limit access."
 msgstr "Beralih ke Komputer sendiri untuk membatasi akses."
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Switch to yearly"
 msgstr "Beralih ke tahunan"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Switch to yearly?"
 msgstr "Beralih ke tahunan?"
@@ -15250,6 +16703,10 @@ msgstr "Mengganti server akan menghapus pesan yang belum terkirim."
 #: apps/web/src/pages/model-settings/space-bots-model.tsx
 msgid "Switching…"
 msgstr "Beralih…"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Sync billing"
+msgstr ""
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
@@ -15276,6 +16733,14 @@ msgstr "Tabel"
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Take control"
 msgstr "Ambil kendali"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Taking a screenshot…"
+msgstr ""
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Tap or drag mascot"
+msgstr ""
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Tap Start within 10 minutes, or send {code} to {address}."
@@ -15314,6 +16779,18 @@ msgstr "Tugas"
 msgid "Tasks view"
 msgstr "Tampilan tugas"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Tax (18% GST)"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Tax ID"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Tax ID type"
+msgstr ""
+
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Teach a task"
 msgstr "Ajari tugas"
@@ -15339,9 +16816,22 @@ msgstr "Detail teknis"
 msgid "Template"
 msgstr "Templat"
 
-#: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Templates"
+msgstr ""
+
+#: apps/mobile/components/legal/legal-links.tsx
+#: apps/web/src/components/legal/LegalLinks.tsx
 msgid "Terms"
 msgstr "Ketentuan"
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Terms and policies"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Test"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
@@ -15351,10 +16841,6 @@ msgstr "Uji koneksi"
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Thanks for being an early user. Running Jeenora Desk in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
 msgstr "Terima kasih telah menjadi pengguna awal. Menjalankan Jeenora Desk di cloud membutuhkan biaya nyata, sehingga kini berbayar. Layanan ini tetap gratis jika Anda <0>self-host</0>."
-
-#: apps/mobile/app/paywall.tsx
-msgid "Thanks for being an early user. Running Jeenora Desk in the cloud has real costs, so it's now paid. It's still free if you self-host."
-msgstr "Terima kasih telah menjadi pengguna awal. Menjalankan Jeenora Desk di cloud membutuhkan biaya nyata, sehingga kini berbayar. Layanan ini tetap gratis jika Anda self-host."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -15373,6 +16859,10 @@ msgstr "Sepertinya ini bukan tautan pemasangan Jeenora Desk."
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
 msgstr "Itu tidak terlihat seperti URL"
+
+#: apps/web/src/pages/shell/composer/use-composer-actions.ts
+msgid "That group is busy. Try again in a moment."
+msgstr ""
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a bot export from Jeenora Desk."
@@ -15571,7 +17061,6 @@ msgstr "Token masuk kedaluwarsa atau dicabut. Hubungkan kembali penyedia model t
 msgid "The transcript will be removed from Jeenora Desk."
 msgstr "Transkrip akan dihapus dari Jeenora Desk."
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "The unused difference is credited to your next invoice."
 msgstr "Selisih yang tidak terpakai akan dikreditkan ke tagihan Anda berikutnya."
@@ -15632,11 +17121,14 @@ msgstr "Berpikir: {level}"
 msgid "Thinking: {thinkingLabel} ({name})"
 msgstr "Berpikir: {thinkingLabel} ({name})"
 
-#: apps/mobile/components/thread/thread-screen.tsx
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
-#: apps/web/src/pages/shell/chat/transcript.tsx
+#: packages/i18n/src/live-activity.ts
 msgid "Thinking…"
 msgstr "Berpikir…"
+
+#: packages/i18n/src/user-error.ts
+msgid "This account has no active plan"
+msgstr ""
 
 #: packages/i18n/src/user-error.ts
 msgid "This account is deactivated"
@@ -15821,6 +17313,12 @@ msgstr "Item ini diblokir untuk bot. Izinkan di Brankas, atau abaikan permintaan
 msgid "This limits only this Space's bots. Your other Spaces choose for their own."
 msgstr "Ini hanya membatasi bot di Ruang ini. Ruang Anda yang lain menentukan pilihannya sendiri."
 
+#: apps/web/src/lib/auth/app-link.ts
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+#: packages/i18n/src/user-error.ts
+msgid "This link is invalid or expired"
+msgstr ""
+
 #: apps/web/src/pages/shell/host-computer-prompt.tsx
 msgid "this Mac"
 msgstr "Mac ini"
@@ -15852,6 +17350,11 @@ msgstr "Bulan ini"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "This month's computer hours are used up."
 msgstr "Jam komputer bulan ini sudah habis."
+
+#: apps/mobile/components/settings/platform-token-rows.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "This month's usage is finished."
+msgstr ""
 
 #: apps/mobile/app/(settings)/memory-note.tsx
 msgid "This note changed"
@@ -15903,10 +17406,26 @@ msgstr "Kode pemasangan ini tidak valid. Buat kode baru di komputer Anda."
 msgid "This password appeared in a data breach. Choose another."
 msgstr "Kata sandi ini pernah muncul dalam kebocoran data. Pilih yang lain."
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "This payment covers one month, until {renewalDate}. It does not renew on its own; pay again to continue."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "This payment covers one year, until {renewalDate}. It does not renew on its own; pay again to continue."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "This permanently deletes the encrypted secret from the vault and stops pooled routing through it."
+msgstr ""
+
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/routines.tsx
 msgid "This permanently deletes the routine and its run history."
 msgstr "Ini menghapus rutinitas dan riwayat berjalannya secara permanen."
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "This permanently deletes their account, bots, chats, files, connected apps, and billing records. This cannot be undone."
+msgstr ""
 
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "This permanently deletes your account and data."
@@ -16036,6 +17555,11 @@ msgstr "Templat ini baru saja diperbarui. Periksa lagi."
 msgid "This week"
 msgstr "Minggu ini"
 
+#: apps/mobile/components/settings/platform-token-rows.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "This week's usage is finished."
+msgstr ""
+
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 msgid "Thought"
 msgstr "Selesai berpikir"
@@ -16050,9 +17574,9 @@ msgstr "Utas"
 msgid "Thursday"
 msgstr "Kamis"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "Seri"
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tier"
+msgstr ""
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 msgid "Time"
@@ -16119,9 +17643,9 @@ msgstr "Untuk menonaktifkannya, gunakan Tarik semua izin di Akun → Berbagi dat
 msgid "To:"
 msgstr "Kepada:"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/mobile/components/thread/time-separator.tsx
 #: apps/web/src/components/views/calendar-view.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/chat/chat-context.tsx
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
@@ -16134,9 +17658,51 @@ msgstr "Hari ini"
 msgid "Toggle sidebar"
 msgstr "Alihkan bilah sisi"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Token rates"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Token rates saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "tokens"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Tokens"
 msgstr "Token"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens (use negative to deduct)"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "tokens / month"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "tokens / week"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "tokens a week"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens left"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens updated"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens used"
+msgstr ""
 
 #: apps/mobile/lib/inbox/inbox-swipe.ts
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -16192,6 +17758,10 @@ msgstr "Alat"
 msgid "Tools for your bot."
 msgstr "Alat untuk bot Anda."
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Top-up"
+msgstr ""
+
 #: apps/mobile/lib/bots/bot-template-copy.ts
 #: apps/web/src/components/bot-templates/bot-template-copy.ts
 msgid "Topic watch"
@@ -16201,6 +17771,26 @@ msgstr "Pemantauan topik"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Total"
 msgstr "Total"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Total customers"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Total due today"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Total paid"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Total revenue"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Total users"
+msgstr ""
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -16274,6 +17864,10 @@ msgstr "Uji coba"
 #: packages/i18n/src/billing.ts
 msgid "Nlt+k3"
 msgstr "Uji coba berakhir {day}"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Trialing"
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -16367,9 +17961,17 @@ msgstr "Coba lagi"
 msgid "Try again."
 msgstr "Coba lagi."
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Try another filter or search query."
+msgstr ""
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "Try it"
 msgstr "Coba"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Try switching category tabs or clearing your search."
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "Tuesday"
@@ -16397,6 +17999,11 @@ msgstr "Aktifkan"
 msgid "Type"
 msgstr "Jenis"
 
+#. placeholder {0}: detailQuery.data.ownerEmail
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Type {0} to confirm"
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/index.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
 msgid "Type {name} to confirm"
@@ -16410,11 +18017,12 @@ msgstr "Ketik tanpa merekam"
 msgid "Type your answer"
 msgstr "Ketik jawaban Anda"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Ultra"
+msgstr ""
+
 #: apps/mobile/lib/inbox/inbox-spaces.ts
 #: apps/web/src/components/views/board-view.tsx
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 #: apps/web/src/pages/shell/sidebar/use-sidebar-view.ts
 msgid "Unassigned"
 msgstr "Belum ditetapkan"
@@ -16440,14 +18048,22 @@ msgstr "Copot pemasangan"
 msgid "Unit"
 msgstr "Unit"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "United Arab Emirates"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "United Kingdom"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "United States"
+msgstr ""
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Unlink"
 msgstr "Putuskan tautan"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Unlisted model"
-msgstr "Model tidak terdaftar"
 
 #: apps/mobile/components/calls/CallCard.tsx
 #: apps/web/src/components/call/CallCard.tsx
@@ -16534,6 +18150,12 @@ msgstr "Belum terverifikasi"
 #: apps/mobile/components/computers/computer-keyboard-bar.tsx
 msgid "Up"
 msgstr "Naik"
+
+#. placeholder {0}: organization.maxWorkers ?? 2
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Up to {0} concurrent cloud worker sandboxes enabled."
+msgstr ""
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -16631,9 +18253,21 @@ msgstr "Memperbarui Komputer {0}"
 msgid "Updating {name}’s Computer"
 msgstr "Memperbarui Komputer {name}"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Updating files…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Updating schedule…"
+msgstr ""
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Updating server…"
 msgstr "Memperbarui server…"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Updating skills…"
+msgstr ""
 
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
@@ -16644,8 +18278,6 @@ msgstr "Memperbarui Komputer Tim"
 msgid "Updating…"
 msgstr "Memperbarui…"
 
-#: apps/mobile/app/computer.tsx
-#: apps/mobile/components/computers/computer-size-row.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/computers/CloudComputerSizes.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -16654,10 +18286,31 @@ msgstr "Memperbarui…"
 msgid "Upgrade"
 msgstr "Tingkatkan"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Upgrade now"
 msgstr "Tingkatkan sekarang"
+
+#: apps/mobile/app/(settings)/account.tsx
+msgid "Upgrade to Pro or Max"
+msgstr ""
+
+#: apps/mobile/app/new-bot.tsx
+msgid "Upgrade to Pro or Max to create more bots."
+msgstr ""
+
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/new-organization.tsx
+#: apps/web/src/components/spaces/CreateOrganizationDialog.tsx
+msgid "Upgrade to Pro or Max to create organizations."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "UPI / QR / UPI Apps"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "UPI QR Code"
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Upload"
@@ -16673,6 +18326,8 @@ msgid "URL"
 msgstr "URL"
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Usage"
@@ -16710,14 +18365,14 @@ msgstr "Gunakan {oauthEnvReference} untuk token akses."
 msgid "Use 2 to 64 characters"
 msgstr "Gunakan 2 hingga 64 karakter"
 
-#: apps/mobile/app/sign-in.tsx
-msgid "Use a custom server"
-msgstr "Gunakan server khusus"
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
 msgid "Use a dedicated API key and set a spending limit with your provider if available."
 msgstr "Gunakan kunci API khusus dan tetapkan batas pengeluaran di penyedia Anda jika tersedia."
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Use a different name on invoices (optional)"
+msgstr ""
 
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
@@ -16741,6 +18396,15 @@ msgstr "Gunakan akun dengan alamat email yang sama"
 msgid "Use an http or https URL"
 msgstr "Gunakan URL http atau https"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Use another payment method"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Use another sign-in method"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "Use cloud only"
 msgstr "Gunakan cloud saja"
@@ -16748,6 +18412,11 @@ msgstr "Gunakan cloud saja"
 #: apps/mobile/app/server.tsx
 msgid "Use default server"
 msgstr "Gunakan server default"
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Use Google instead"
+msgstr ""
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -16775,6 +18444,10 @@ msgstr "Gunakan huruf, angka, dan _, diawali dengan huruf."
 #: apps/web/src/components/BotEmailAddressField.tsx
 msgid "Use letters, numbers, dots, dashes or underscores"
 msgstr "Gunakan huruf, angka, titik, tanda hubung, atau garis bawah"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Use lowercase letters, numbers, hyphens, or underscores for the plan id."
+msgstr ""
 
 #: apps/web/src/pages/model-settings/space-bots-model.tsx
 msgid "Use main model"
@@ -16804,6 +18477,11 @@ msgstr "Gunakan maksimal {ROUTINE_EVENT_CONTAINS_MAX} kata atau frasa yang masin
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Use up to 512 letters, digits, _ or -."
 msgstr "Gunakan hingga 512 huruf, angka, _, atau -."
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Use voice, schedule routines, and stay synced across web and mobile."
+msgstr ""
 
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
 msgid "Use your bots from scripts and other agents"
@@ -16836,6 +18514,10 @@ msgstr "Digunakan {when} oleh {bot}"
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Used this month"
 msgstr "Terpakai bulan ini"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Used tokens"
+msgstr ""
 
 #: packages/i18n/src/routine-event-messages.ts
 msgid "user"
@@ -16875,6 +18557,14 @@ msgstr "Menggunakan kredensial {hostCredentialSource} milik server ini untuk men
 msgid "Uses this server's own {source} credentials to access {provider}."
 msgstr "Menggunakan kredensial {source} milik server ini untuk mengakses {provider}."
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Using env key"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Using vault key"
+msgstr ""
+
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Using your API key"
 msgstr "Menggunakan kunci API Anda"
@@ -16892,6 +18582,10 @@ msgstr "Menggunakan kunci API Anda. Paket gratis berakhir pada {freeUntil}."
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Value"
 msgstr "Nilai"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Value of 1 platform token ({currencyCode})"
+msgstr ""
 
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/mobile/lib/vault/vault.ts
@@ -16917,6 +18611,10 @@ msgstr "Varian (opsional)"
 msgid "Variant must be at most {RESTOCK_VARIANT_MAX} characters"
 msgstr "Varian maksimal {RESTOCK_VARIANT_MAX} karakter"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "VAT ID"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/space.tsx
@@ -16930,10 +18628,23 @@ msgstr "Brankas"
 msgid "Vault full"
 msgstr "Brankas penuh"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Verification failed"
+msgstr ""
+
+#. placeholder {0}: formatShortDate(item.lastVerifiedAt)
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Verified {0}"
+msgstr ""
+
 #: apps/mobile/components/models/cli-connection-section.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 msgid "Verify"
 msgstr "Verifikasi"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Verify & Continue"
+msgstr ""
 
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
@@ -16963,6 +18674,7 @@ msgid "Video model"
 msgstr "Model video"
 
 #: apps/mobile/components/integrations/integration-plugins.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 msgid "View all"
 msgstr "Lihat semua"
@@ -16994,10 +18706,23 @@ msgstr "Lihat transkrip"
 msgid "View transcript: {platform}, {time}"
 msgstr "Lihat transkrip: {platform}, {time}"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Visible on pricing"
+msgstr ""
+
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 msgid "Visible to the bot"
 msgstr "Terlihat oleh bot"
+
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/components/account/FeedbackDialog.tsx
+msgid "Visit support"
+msgstr ""
+
+#: apps/mobile/app/(settings)/account.tsx
+msgid "Visit support or email {SUPPORT_EMAIL}."
+msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
@@ -17005,12 +18730,19 @@ msgstr "Terlihat oleh bot"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Voice"
 msgstr "Suara"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Voice & Calls"
+msgstr ""
 
 #: apps/mobile/lib/thread/thread-voice.ts
 msgid "Voice calls work best with a connected voice provider in Voice settings."
@@ -17023,6 +18755,10 @@ msgstr "Obrolan suara"
 #: apps/web/src/components/call/IncomingCall.tsx
 msgid "Voice chat isn’t ready on this device."
 msgstr "Obrolan suara belum siap di perangkat ini."
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Voice cost"
+msgstr ""
 
 #: apps/web/src/lib/calls/voice-consent.ts
 msgid "Voice data sharing was not allowed."
@@ -17050,6 +18786,11 @@ msgstr "Menunggu admin meninjaunya."
 #: apps/mobile/components/thread/ask-block.tsx
 msgid "Waiting for this bot’s response."
 msgstr "Menunggu respons bot ini."
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+msgid "Waiting for UPI confirmation. If you just paid, tap verify again."
+msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
@@ -17087,11 +18828,14 @@ msgstr "Bangunkan"
 msgid "Wallet"
 msgstr "Dompet"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Web, desktop and mobile"
-msgstr "Web, desktop, dan seluler"
+#: apps/mobile/app/sign-in.tsx
+msgid "We will email you a link to sign in."
+msgstr ""
 
-#: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "We will send a 6-digit verification code to your inbox."
+msgstr ""
+
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Web, desktop and mobile apps"
 msgstr "Aplikasi web, desktop, dan seluler"
@@ -17101,6 +18845,10 @@ msgstr "Aplikasi web, desktop, dan seluler"
 #: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
 msgid "Webhook"
 msgstr "Webhook"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Webhook secret"
+msgstr ""
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Website"
@@ -17126,10 +18874,16 @@ msgstr "Akhir pekan"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Weekly"
 msgstr "Mingguan"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Weekly and monthly limits"
+msgstr ""
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
@@ -17137,7 +18891,6 @@ msgid "Welcome back"
 msgstr "Selamat datang kembali"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Welcome to Jeenora Desk"
 msgstr "Selamat datang di Jeenora Desk"
@@ -17145,6 +18898,10 @@ msgstr "Selamat datang di Jeenora Desk"
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What about its memories?"
 msgstr "Bagaimana dengan memorinya?"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "What are you doing? Ready to launch your first AI bot?"
+msgstr ""
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What can this space use?"
@@ -17215,6 +18972,14 @@ msgstr "Yang Anda dapatkan"
 msgid "What your bots remember between chats."
 msgstr "Hal yang diingat bot Anda di antara obrolan."
 
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Wheee! Drop me wherever you like!"
+msgstr ""
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Wheee! Ready when you are!"
+msgstr ""
+
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "When a webhook fires"
@@ -17271,10 +19036,6 @@ msgstr "Di mana bot harus dijalankan?"
 msgid "Where your bots pay from."
 msgstr "Sumber pembayaran bot Anda."
 
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Which LLMs your bots use."
-msgstr "LLM mana yang digunakan bot Anda."
-
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
 msgstr "Siapa yang dapat membuka halaman ini"
@@ -17291,6 +19052,10 @@ msgstr "Siapa yang dapat menggunakan"
 #: apps/mobile/app/page-share.tsx
 msgid "Who can view"
 msgstr "Siapa yang dapat melihat"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Whoa! Everything is spinning, slow down!"
+msgstr ""
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "Withdraw"
@@ -17329,6 +19094,10 @@ msgstr "Tidak akan dilakukan"
 msgid "Work"
 msgstr "Pekerjaan"
 
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Work seamlessly across web, desktop, and mobile anytime!"
+msgstr ""
+
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
@@ -17339,10 +19108,19 @@ msgstr "Sedang bekerja"
 msgid "Working instructions"
 msgstr "Instruksi kerja"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Working on computer…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Working on it…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/inbox/inbox-rows.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 #: apps/web/src/lib/chat/roster-status.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -17358,14 +19136,14 @@ msgstr "Berfungsi selama ponsel ini terhubung ke jaringan Wi-Fi yang sama dengan
 msgid "Works with"
 msgstr "Berfungsi dengan"
 
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Works with your ChatGPT or Claude plan."
-msgstr "Berfungsi dengan paket ChatGPT atau Claude Anda."
-
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Workspace"
 msgstr "Ruang kerja"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Workspace execution"
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
@@ -17376,11 +19154,6 @@ msgstr "File ruang kerja"
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Write a comment"
 msgstr "Tulis komentar"
-
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Write a message"
-msgstr "Tulis pesan"
 
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "Write manually"
@@ -17394,14 +19167,9 @@ msgstr "Tulis apa yang harus dilakukan rutinitas ini."
 msgid "year"
 msgstr "tahun"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 msgid "Yearly"
 msgstr "Tahunan"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Yearly −{percent}%"
-msgstr "Tahunan −{percent}%"
 
 #: apps/mobile/app/collections/index.tsx
 #: apps/web/src/components/views/board-view.tsx
@@ -17433,6 +19201,18 @@ msgstr "Kemarin"
 msgid "You"
 msgstr "Anda"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "You agree that Jeenora Desk will charge your selected payment method for this one-time credit pack."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "You agree that Jeenora Desk will charge your selected payment method in the amount above now and on a recurring basis until you cancel in your account settings."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "You agree that Jeenora Desk will charge your selected payment method the amount above once, for this period only."
+msgstr ""
+
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "You can close this tab if it does not redirect automatically."
 msgstr "Anda dapat menutup tab ini jika tidak dialihkan secara otomatis."
@@ -17459,9 +19239,31 @@ msgstr "Anda mengakhiri panggilan"
 msgid "You get a free month when they start their trial with a new card."
 msgstr "Anda mendapatkan satu bulan gratis saat mereka memulai uji coba dengan kartu baru."
 
+#: apps/mobile/app/(settings)/billing.tsx
+msgid "You keep access until {date}."
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "You keep access until the end of the paid period."
+msgstr ""
+
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "You keep access until the end of the paid period. Your plan will not renew."
+msgstr ""
+
 #: apps/mobile/app/paywall.tsx
 msgid "You're all set"
 msgstr "Semua siap"
+
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+msgid "You're signed in"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "you@company.com"
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/profile.tsx
@@ -17471,6 +19273,11 @@ msgstr "Akun Anda"
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Your account was created."
 msgstr "Akun Anda telah dibuat."
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Your AI Desk, Always On"
+msgstr ""
 
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Your answer"
@@ -17499,11 +19306,6 @@ msgstr "Bot Anda akan dihapus dari rapat mendatang di kalender ini."
 msgid "Your card is charged {annualPrice} today, less the unused part of this month."
 msgstr "Kartu Anda ditagih {annualPrice} hari ini, dikurangi sisa bulan ini yang belum terpakai."
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Your card is charged {price} today, less the unused part of this month."
-msgstr "Kartu Anda ditagih {price} hari ini, dikurangi sisa bulan ini yang belum terpakai."
-
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card is charged the prorated difference today."
 msgstr "Kartu Anda ditagih selisih prorata hari ini."
@@ -17544,6 +19346,10 @@ msgstr "Ringkasan hari Anda, setiap pagi hari kerja"
 msgid "Your devices"
 msgstr "Perangkat Anda"
 
+#: apps/mobile/app/sign-in.tsx
+msgid "your email"
+msgstr ""
+
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Your email address"
 msgstr "Alamat email Anda"
@@ -17552,14 +19358,18 @@ msgstr "Alamat email Anda"
 msgid "Your free trial has started"
 msgstr "Uji coba gratis Anda telah dimulai"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Your full name"
+msgstr ""
+
+#: apps/mobile/app/paywall.tsx
+msgid "Your last payment didn't go through. Once it's resolved, tap Refresh."
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Your model provider"
 msgstr "Penyedia model Anda"
-
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Your name"
-msgstr "Nama Anda"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -17575,21 +19385,9 @@ msgstr "OpenRouter Anda"
 msgid "Your other spaces stay private"
 msgstr "Ruang Anda lainnya tetap privat"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Your own AI"
-msgstr "AI Anda sendiri"
-
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your plan becomes {annualPrice} / year when your trial ends."
 msgstr "Paket Anda menjadi {annualPrice} / tahun saat uji coba berakhir."
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Your plan becomes {price} / year when your trial ends."
-msgstr "Paket Anda menjadi {price} / tahun saat uji coba berakhir."
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Your plan becomes {price} when your trial ends."
-msgstr "Paket Anda menjadi {price} saat uji coba berakhir."
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your plan becomes {tierTargetLabel} when your trial ends."
@@ -17630,21 +19428,24 @@ msgid "Your skills"
 msgstr "Keterampilan Anda"
 
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your subscription or API key"
 msgstr "Langganan atau kunci API Anda"
 
-#: apps/mobile/app/sign-in.tsx
-msgid "Your team of AI bots"
-msgstr "Tim bot AI Anda"
+#. placeholder {0}: isInr ? " (includes GST)" : ""
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Your subscription will auto-renew on {renewalDate}. You will be charged {formattedTotal}/month{0}."
+msgstr ""
 
-#: apps/mobile/app/(settings)/billing.tsx
+#. placeholder {0}: isInr ? " (includes GST)" : ""
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Your subscription will auto-renew on {renewalDate}. You will be charged {formattedTotal}/year{0}."
+msgstr ""
+
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your trial ends and your card is charged {price} today."
 msgstr "Uji coba Anda berakhir dan kartu Anda ditagih {price} hari ini."
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your trial ends and your card is charged today."
 msgstr "Uji coba Anda berakhir dan kartu Anda ditagih hari ini."

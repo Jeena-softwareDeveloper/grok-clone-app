@@ -18,6 +18,19 @@ msgstr ""
 msgid " (unread)"
 msgstr " (ongelezen)"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid " / month"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid " / year"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "(Includes GST)"
+msgstr ""
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -143,6 +156,16 @@ msgstr "{0} (meer dan {1})"
 msgid "{0} / {1} claimed"
 msgstr "{0} / {1} geclaimd"
 
+#. placeholder {0}: data.activeAiCredentials
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} AI keys active"
+msgstr ""
+
+#. placeholder {0}: plan.name
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "{0} annual"
+msgstr ""
+
 #. placeholder {0}: block.name
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "{0} connection"
@@ -154,20 +177,37 @@ msgstr "{0} verbinding"
 msgid "{0} draft"
 msgstr "{0}-concept"
 
-#. placeholder {0}: usd(usage.extraUsd)
+#. placeholder {0}: money(usage.extraUsd)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} extra usage left"
 msgstr "{0} extra gebruik over"
+
+#. placeholder {0}: data.failedRunsLast24h
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} failed"
+msgstr ""
 
 #. placeholder {0}: parts.amount
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "{0} GB"
 msgstr "{0} GB"
 
+#. placeholder {0}: Math.round(detailQuery.data.tokenUsage.grantedTokens).toLocaleString()
+#. placeholder {1}: Math.round(detailQuery.data.tokenUsage.usedTokens).toLocaleString()
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} granted, {1} used"
+msgstr ""
+
 #. placeholder {0}: sender.name
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
 msgid "{0} handling"
 msgstr "{0} afhandeling"
+
+#. placeholder {0}: formatCreditCents(summary.outstandingCreditCents)
+#. placeholder {0}: formatCreditCents(visibleWalletCents)
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} in AI credits"
+msgstr ""
 
 #. placeholder {0}: formatBillingAmount(added, "USD", i18n.locale)
 #: apps/web/src/pages/auth/Redeem.tsx
@@ -197,7 +237,12 @@ msgstr "{0} draait"
 msgid "{0} KB"
 msgstr "{0} KB"
 
-#. placeholder {0}: usd(creditsUsd)
+#. placeholder {0}: formatMinorMoney(data.revenueLast30dMinor, data.currency)
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} last 30d"
+msgstr ""
+
+#. placeholder {0}: money(creditsUsd)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} left"
 msgstr "Nog {0} over"
@@ -207,13 +252,18 @@ msgstr "Nog {0} over"
 msgid "{0} MB"
 msgstr "{0} MB"
 
+#. placeholder {0}: plan.name
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "{0} monthly"
+msgstr ""
+
 #. placeholder {0}: recurrence.count
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "{0} occurrences"
 msgstr "{0} keer"
 
-#. placeholder {0}: usd(media.leftCents / 100)
-#. placeholder {1}: usd(media.limitCents / 100)
+#. placeholder {0}: money(media.leftCents / 100)
+#. placeholder {1}: money(media.limitCents / 100)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} of {1} left"
 msgstr "Nog {0} van {1} over"
@@ -222,6 +272,24 @@ msgstr "Nog {0} van {1} over"
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 msgid "{0} options"
 msgstr "Opties voor {0}"
+
+#. placeholder {0}: summary.paidCustomers
+#. placeholder {1}: summary.trialingCustomers
+#. placeholder {2}: summary.complimentaryCustomers
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} paid, {1} trialing, {2} complimentary"
+msgstr ""
+
+#. placeholder {0}: data.pastDueCustomers
+#. placeholder {1}: data.suspendedOrganizations
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} past due, {1} suspended"
+msgstr ""
+
+#. placeholder {0}: plan.name
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "{0} plan"
+msgstr ""
 
 #. placeholder {0}: draft.source
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
@@ -234,15 +302,49 @@ msgstr "{0}-antwoord"
 msgid "{0} rollup hours"
 msgstr "{0} rollup-uren"
 
+#. placeholder {0}: customers?.length ?? 0
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} showing"
+msgstr ""
+
 #. placeholder {0}: parts.amount
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "{0} TB"
 msgstr "{0} TB"
 
+#. placeholder {0}: data.trialingCustomers
+#. placeholder {1}: data.complimentaryCustomers
+#. placeholder {2}: data.freeUsers
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} trialing, {1} complimentary, {2} unpaid"
+msgstr ""
+
+#. placeholder {0}: tierLabel(plan.planTier)
+#. placeholder {1}: formatShortDate(plan.compExpiresAt)
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} until {1}"
+msgstr ""
+
+#. placeholder {0}: filterLabels[filter]
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} view"
+msgstr ""
+
+#. placeholder {0}: formatCreditCents(data.outstandingCreditCents)
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} wallet balance"
+msgstr ""
+
 #. placeholder {0}: schedule(routine.crons)
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "{0}, paused until you turn it on"
 msgstr "{0}, gepauzeerd tot je hem aanzet"
+
+#. placeholder {0}: service.name
+#. placeholder {1}: service.unit
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "{0}, price per {1} ({currencyCode})"
+msgstr ""
 
 #. placeholder {0}: entry.title
 #. placeholder {1}: entry.name
@@ -257,13 +359,13 @@ msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. placeholder {0}: dayLabel(point.date)
-#. placeholder {1}: number(point.totalTokens)
-#. placeholder {2}: cost(point.costUsd)
+#. placeholder {1}: number(point.modelCalls)
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "{0}: {1} tokens, {2}"
-msgstr "{0}: {1} tokens, {2}"
+msgid "{0}: {1} calls"
+msgstr ""
 
 #. placeholder {0}: Math.round(Math.max(0, 100 - used))
+#. placeholder {0}: limitLeftPercent(status.platformTokens.weekUsedPercent)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0}% left"
 msgstr "Nog {0}%"
@@ -362,8 +464,8 @@ msgid "{bytes} B"
 msgstr "{bytes} B"
 
 #: apps/mobile/app/(settings)/account.tsx
-msgid "{calls} calls, {tokens} tokens"
-msgstr "{calls} aanroepen, {tokens} tokens"
+msgid "{calls} calls"
+msgstr ""
 
 #: apps/mobile/lib/platform/app-version.ts
 msgid "{channel} {id}"
@@ -478,17 +580,9 @@ msgstr "{count}u geleden"
 msgid "{count}m ago"
 msgstr "{count}m geleden"
 
-#: apps/mobile/app/paywall.tsx
-msgid "{days} days free"
-msgstr "{days} dagen gratis"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{days} days free, then {price} / month. Cancel anytime."
-msgstr "{days} dagen gratis, daarna {price} per maand. Altijd opzegbaar."
-
-#: apps/mobile/app/paywall.tsx
-msgid "{days} days free, then {price} / year. Cancel anytime."
-msgstr "{days} dagen gratis, daarna {price} per jaar. Altijd opzegbaar."
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "{currencyCode} per US dollar"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminPage.tsx
 msgid "{daysBehind, plural, one {This server is # day behind {latestRelease}.} other {This server is # days behind {latestRelease}.}}"
@@ -568,6 +662,10 @@ msgstr "{label}, leeg"
 msgid "{left} of {limit} left"
 msgstr "Nog {left} van {limit} over"
 
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "{left}% left"
+msgstr ""
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "{moreSteps, plural, one {and # more} other {and # more}}"
 msgstr "{moreSteps, plural, one {en nog #} other {en nog #}}"
@@ -593,6 +691,7 @@ msgstr "{name} (kopie)"
 msgid "{name} (could not read)"
 msgstr "{name} (kon niet worden gelezen)"
 
+#: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "{name} (deleted)"
 msgstr "{name} (verwijderd)"
@@ -667,14 +766,6 @@ msgstr "{name} is gestopt"
 msgid "{name} will be skipped in future turns"
 msgstr "{name} wordt bij volgende antwoorden overgeslagen"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "{name}, {price} / month"
-msgstr "{name}, {price} per maand"
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "{name}, {price} / year"
-msgstr "{name}, {price} per jaar"
-
 #: apps/mobile/lib/routines/routine.ts
 msgid "{name}, Off"
 msgstr "{name}, uit"
@@ -737,38 +828,12 @@ msgid "{picked} of {total}"
 msgstr "{picked} van {total}"
 
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 msgid "{price} / month"
 msgstr "{price} per maand"
 
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / month begins"
-msgstr "Vanaf dan {price} per maand"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / month, {usage}"
-msgstr "{price} per maand, {usage}"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / month. Cancel anytime."
-msgstr "{price} per maand. Altijd opzegbaar."
-
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 msgid "{price} / year"
 msgstr "{price} per jaar"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / year begins"
-msgstr "Vanaf dan {price} per jaar"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / year. Cancel anytime."
-msgstr "{price} per jaar. Altijd opzegbaar."
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "{price}, {usage}"
-msgstr "{price}, {usage}"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -870,6 +935,7 @@ msgid "{remaining} left"
 msgstr "Nog {remaining} over"
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{remaining}% left"
 msgstr "Nog {remaining}%"
@@ -880,8 +946,8 @@ msgid "{reviews, plural, one {# review} other {# reviews}}"
 msgstr "{reviews, plural, one {# beoordeling} other {# beoordelingen}}"
 
 #: apps/mobile/app/(settings)/account.tsx
-msgid "{runs} runs, {tokens} tokens"
-msgstr "{runs} uitvoeringen, {tokens} tokens"
+msgid "{runs} runs"
+msgstr ""
 
 #: apps/mobile/components/bots/bot-template-adds.tsx
 msgid "{schedule}, paused until you turn it on"
@@ -976,6 +1042,14 @@ msgstr "{toolCount, plural, one {# tool} other {# tools}}"
 msgid "{used}% of this month's usage used"
 msgstr "{used}% van het gebruik van deze maand verbruikt"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "{value} h"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "{value} min"
+msgstr ""
+
 #: apps/mobile/components/vault/vault-item-editor.tsx
 msgid "{variable} is reserved. Choose another name."
 msgstr "{variable} is gereserveerd. Kies een andere naam."
@@ -983,6 +1057,11 @@ msgstr "{variable} is gereserveerd. Kies een andere naam."
 #: packages/i18n/src/computer-usage.ts
 msgid "{vcpus} vCPU, {memoryGb} GB, {hours} computer hours a month"
 msgstr "{vcpus} vCPU, {memoryGb} GB, {hours} computeruren per maand"
+
+#. placeholder {0}: customers?.length ?? 0
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{visibleRuns} runs across {0} customers"
+msgstr ""
 
 #. placeholder {0}: mention.name
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
@@ -1096,16 +1175,12 @@ msgstr "**Donderdag**\n"
 "- Lichte regen na 16:00\n"
 "- Twee artikelen over onderwerpen die je volgt"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "/ month"
-msgstr "/ maand"
-
-#. placeholder {0}: nextStep.rewardCents
-#. placeholder {0}: step.rewardCents
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "+{0} credits"
-msgstr "+{0} tegoed"
+#. placeholder {0}: data.newUsersLast7d
+#. placeholder {0}: summary.newUsersLast7d
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "+{0} in last 7 days"
+msgstr ""
 
 #: apps/mobile/components/integrations/connected-apps.tsx
 msgid "1 connector"
@@ -1138,10 +1213,20 @@ msgstr "2. Aanmeldcode ophalen"
 msgid "3 hours"
 msgstr "3 uur"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "30 days"
 msgstr "30 dagen"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "30d AI credit burn"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "30d AI spend & runs"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "7 days"
 msgstr "7 dagen"
@@ -1187,10 +1272,6 @@ msgstr "Een geselecteerd bestand uit de werkruimte kan niet worden geïmporteerd
 msgid "A shared task list and kanban board your bots can work on"
 msgstr "Een gedeelde takenlijst en kanbanbord waaraan je bots kunnen werken"
 
-#: apps/mobile/app/paywall.tsx
-msgid "A subscription is required to use Jeenora Desk."
-msgstr "Je hebt een abonnement nodig om Jeenora Desk te gebruiken."
-
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "A unified calendar of dated records, routines, and meetings"
@@ -1217,10 +1298,18 @@ msgstr "Over {label}"
 msgid "About you"
 msgstr "Over jou"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Abuse or unpaid balance"
+msgstr ""
+
 #: apps/mobile/components/cards/ToolQuestionCard.tsx
 #: apps/web/src/components/messages/ToolQuestionCard.tsx
 msgid "Accept"
 msgstr "Accepteren"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Access"
+msgstr ""
 
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Access key ID"
@@ -1243,6 +1332,7 @@ msgstr ""
 #: apps/mobile/app/paywall.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/components/inbox/inbox-toolbar.tsx
+#: apps/mobile/components/thread/header/chat-route-header.tsx
 #: apps/web/src/components/account/AccountMenu.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Account"
@@ -1291,6 +1381,15 @@ msgstr "Accounts"
 msgid "action"
 msgstr "actie"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Action"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Actions"
+msgstr ""
+
 #. placeholder {0}: bot.name
 #. placeholder {0}: page.title
 #. placeholder {0}: section.name
@@ -1312,23 +1411,35 @@ msgstr "Acties voor {label}"
 msgid "Actions for {name}"
 msgstr "Acties voor {name}"
 
+#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/routine.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
+#: apps/web/src/pages/shell/chat/chat-header.tsx
 #: packages/i18n/src/routine-approval.ts
 msgid "Active"
 msgstr "Actief"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Active customer default LLM"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Active payment gateway"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Active plans"
+msgstr ""
 
 #: apps/mobile/components/routines/routine-list.ios.tsx
 #: apps/mobile/components/routines/routine-list.tsx
 msgid "Active: {name}"
 msgstr "Actief: {name}"
 
-#: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/mobile/lib/inbox/use-inbox-header.ts
 #: apps/web/src/components/vault/VaultItemActivity.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 msgid "Activity"
 msgstr "Activiteit"
@@ -1444,6 +1555,10 @@ msgstr "Account toevoegen"
 msgid "Add account…"
 msgstr "Account toevoegen…"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Add AI model, payment gateway, or sandbox credentials to run your SaaS."
+msgstr ""
+
 #: apps/mobile/lib/models/model-settings.ts
 msgid "Add an AI model to keep chatting"
 msgstr "Voeg een AI-model toe om verder te chatten"
@@ -1471,6 +1586,13 @@ msgstr "Nog een {name} toevoegen"
 msgid "Add another account"
 msgstr "Nog een account toevoegen"
 
+#. placeholder {0}: formatUsdCents(minRequiredCreditsCents)
+#. placeholder {1}: formatUsdCents(walletBalanceCents)
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Add at least {0} in wallet credits (current: {1}) before enabling Multi-Worker."
+msgstr ""
+
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "Add calendar event?"
 msgstr "Agenda-afspraak toevoegen?"
@@ -1479,8 +1601,14 @@ msgstr "Agenda-afspraak toevoegen?"
 msgid "Add client"
 msgstr "Client toevoegen"
 
-#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Add credential"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Add credits"
 msgstr "Tegoed toevoegen"
 
@@ -1493,7 +1621,6 @@ msgstr "Eigen toevoegen"
 msgid "Add domain"
 msgstr "Domein toevoegen"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Add extra usage"
 msgstr "Extra gebruik toevoegen"
@@ -1516,6 +1643,10 @@ msgstr "Header toevoegen"
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Add item"
 msgstr "Item toevoegen"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Add key"
+msgstr ""
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Add label"
@@ -1651,6 +1782,7 @@ msgstr "Toevoegen…"
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -1667,11 +1799,31 @@ msgstr "Adresregel 2"
 msgid "Adds"
 msgstr "Bevat"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Adjust tokens"
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/pages/auth/AdminPage.tsx
 msgid "Admin"
 msgstr "Beheerder"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin access required"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin portal"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin sections"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin sidebar"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/bot-settings.tsx
@@ -1708,6 +1860,22 @@ msgstr "Agent uit een andere app"
 msgid "Agent messages"
 msgstr "Agentberichten"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Agent runs (24h)"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Agree to recurring charges until you cancel"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Agree to this one-time credit pack charge"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Agree to this payment for one period"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/mobile/app/(settings)/general.tsx
@@ -1715,8 +1883,6 @@ msgid "AI data sharing"
 msgstr "AI-gegevensdeling"
 
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "AI included"
 msgstr "AI inbegrepen"
@@ -1725,9 +1891,18 @@ msgstr "AI inbegrepen"
 msgid "AI included with Jeenora Desk"
 msgstr "AI inbegrepen bij Jeenora Desk"
 
+#: apps/mobile/app/(settings)/models.tsx
+#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
+msgid "AI is included"
+msgstr ""
+
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "AI models"
 msgstr "AI-modellen"
+
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "AI models are not configured yet on this deployment."
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
@@ -1742,6 +1917,9 @@ msgstr "AI-gebruik deze maand"
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "All"
 msgstr "Alles"
@@ -1756,6 +1934,10 @@ msgstr "Alles"
 msgid "All bots"
 msgstr "Alle bots"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "All customer chats run automatically on this model with no model selection shown inside the app."
+msgstr ""
+
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -1768,18 +1950,13 @@ msgstr "Hele dag"
 msgid "All files"
 msgstr "Alle bestanden"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "All models"
-msgstr "Alle modellen"
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "All payment options"
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "All public sites"
 msgstr "Alle openbare sites"
-
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "All set"
-msgstr "Alles klaar"
 
 #: apps/mobile/components/settings/space-availability.tsx
 #: apps/web/src/components/integrations/space-availability.tsx
@@ -1790,6 +1967,7 @@ msgstr "Alle spaces"
 msgid "All Spaces"
 msgstr "Alle spaces"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "All statuses"
 msgstr "Alle statussen"
@@ -1909,6 +2087,10 @@ msgstr "Toegestane domeinen"
 msgid "Allowed in this space"
 msgstr "Toegestaan in deze space"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Allowed models (optional: blank allows all)"
+msgstr ""
+
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -1920,6 +2102,7 @@ msgid "Already connected"
 msgstr "Al verbonden"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Already have an account?"
 msgstr "Heb je al een account?"
@@ -1977,6 +2160,7 @@ msgstr "{site} altijd openen"
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "Amount"
 msgstr "Bedrag"
 
@@ -2013,6 +2197,14 @@ msgstr "En nog {more}"
 #: apps/mobile/lib/notifications/live-notifications.ts
 msgid "Android blocked notifications."
 msgstr "Android heeft meldingen geblokkeerd."
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Annual"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Annual price"
+msgstr ""
 
 #: packages/i18n/src/activity-preview.ts
 msgid "Another agent"
@@ -2103,6 +2295,10 @@ msgstr "Alles wat deze sleutel gebruikt, werkt niet meer."
 msgid "API key"
 msgstr "API-sleutel"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "API key / secret"
+msgstr ""
+
 #: packages/i18n/src/import-need.ts
 msgid "API key for {provider}"
 msgstr "API-sleutel voor {provider}"
@@ -2152,6 +2348,7 @@ msgstr "Geldt vanaf de volgende start."
 
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
 msgid "Apply"
 msgstr "Toepassen"
 
@@ -2159,6 +2356,14 @@ msgstr "Toepassen"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Apply now"
 msgstr "Nu toepassen"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Apply token adjustment"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+msgid "Apply worker limit"
+msgstr ""
 
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
@@ -2225,6 +2430,11 @@ msgstr "Goedkeuren…"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Apps"
 msgstr "Apps"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Apps & Tools"
+msgstr ""
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
@@ -2387,6 +2597,10 @@ msgstr "Aanwezig: {names}"
 msgid "Attended by {names} and possibly others"
 msgstr "Aanwezig: {names} en mogelijk anderen"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Attention needed"
+msgstr ""
+
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Authentication"
@@ -2415,6 +2629,10 @@ msgstr "Autorisatieserver"
 msgid "Authorize"
 msgstr "Autoriseren"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Authorize payment with your app"
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Authorize this server so agents can use its tools. A popup opens."
 msgstr "Autoriseer deze server zodat agents zijn tools kunnen gebruiken. Er wordt een pop-up geopend."
@@ -2435,6 +2653,10 @@ msgstr "Automatisch deelnemen"
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
 msgid "Automated senders"
 msgstr "Geautomatiseerde afzenders"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Automatic"
+msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Available after saving"
@@ -2523,6 +2745,10 @@ msgstr "Terug of vooruit"
 msgid "Back to {email}"
 msgstr "Terug naar {email}"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Back to app"
+msgstr ""
+
 #: apps/web/src/components/pages/PageNotice.tsx
 msgid "Back to chat"
 msgstr "Terug naar chat"
@@ -2550,10 +2776,21 @@ msgstr "Terug naar lijst"
 msgid "Back to meetings"
 msgstr "Terug naar meetings"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Back to plans"
+msgstr ""
+
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
+#: apps/web/src/pages/auth/AppLinkPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Back to sign in"
 msgstr "Terug naar aanmelden"
+
+#. placeholder {0}: Math.round( detailQuery.data.tokenUsage.remainingTokens, ).toLocaleString()
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Balance: {0} tokens"
+msgstr ""
 
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -2576,10 +2813,6 @@ msgstr "Basisauthenticatie ({username})"
 msgid "Beanie"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "Muts"
-
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Bearer"
 msgstr "Bearer"
@@ -2601,8 +2834,17 @@ msgstr "Bearer-token"
 msgid "Bearer token (optional)"
 msgstr "Bearer-token (optioneel)"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Billed monthly"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Billed yearly"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Billing"
 msgstr "Facturatie"
@@ -2614,10 +2856,26 @@ msgstr "Facturatie"
 msgid "Billing address"
 msgstr "Factuuradres"
 
-#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Billing information"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Billing not connected"
+msgstr ""
+
 #: apps/web/src/components/billing/PlanControls.tsx
 msgid "Billing period"
 msgstr "Factuurperiode"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Billing synced"
+msgstr ""
+
+#. placeholder {0}: data.activeBillingProvider
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Billing: {0}"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -2645,6 +2903,10 @@ msgstr "Geblokkeerd"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Board"
 msgstr "Bord"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Boing! Looking sharp today!"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -2696,6 +2958,10 @@ msgstr "Bot"
 #: apps/mobile/app/bot-profile.tsx
 msgid "Bot actions"
 msgstr "Bot-acties"
+
+#: apps/mobile/app/bot-settings.tsx
+msgid "Bot appearance"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminDefaultsPage.tsx
 msgid "Bot computers"
@@ -2750,7 +3016,6 @@ msgstr "Botstijl"
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "Bot templates"
 msgstr "Botsjablonen"
@@ -2774,10 +3039,6 @@ msgstr "Beide"
 #: apps/web/src/pages/settings/SpaceSettingsPanel.tsx
 msgid "Bots"
 msgstr "Bots"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Bots and browser automation"
-msgstr "Bots en browserautomatisering"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-disconnect.ts
@@ -2806,10 +3067,6 @@ msgstr "Bots die op hun eigen computer werken terwijl jij weg bent."
 msgid "Bots use the accounts of whoever messages them"
 msgstr "Bots gebruiken de accounts van wie hun een bericht stuurt"
 
-#: apps/mobile/app/paywall.tsx
-msgid "Bots with their own computer"
-msgstr "Bots met een eigen computer"
-
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Bots with their own computer and browser"
 msgstr "Bots met een eigen computer en browser"
@@ -2821,10 +3078,6 @@ msgstr "Bots met een eigen model"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "Gekoppeld aan bots"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "Vlinderdas"
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -2839,6 +3092,11 @@ msgstr "Breinlabel"
 msgid "branch"
 msgstr "branch"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Bring your own key"
+msgstr ""
+
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "Browse"
@@ -2848,6 +3106,11 @@ msgstr "Bladeren"
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "Browse MCP servers"
 msgstr "MCP-servers doorzoeken"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Browse the web, read files, and run tools safely in your own sandbox."
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "Browse through this computer"
@@ -2876,20 +3139,29 @@ msgstr "Bug"
 msgid "Bug report sent"
 msgstr "Bugrapport verzonden"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Building page…"
+msgstr ""
+
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Built-in"
 msgstr "Ingebouwd"
 
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Built-in Cloud Computer"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Business name"
+msgstr ""
+
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
 msgstr "Knop ‘{button}’ · van de pagina gelezen, niet gecontroleerd"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Cached"
-msgstr "Gecachet"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -2976,6 +3248,10 @@ msgstr "Belt je…"
 msgid "Calling…"
 msgstr "Belt…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "calls"
+msgstr ""
+
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Calls"
 msgstr "Aanroepen"
@@ -3023,7 +3299,6 @@ msgstr "Kan afbeeldingen niet lezen"
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/mobile/app/(settings)/archived-bots.tsx
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
@@ -3062,7 +3337,6 @@ msgstr "Kan afbeeldingen niet lezen"
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
-#: apps/mobile/components/computers/computer-size-row.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/pinned-pages-section.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
@@ -3072,11 +3346,13 @@ msgstr "Kan afbeeldingen niet lezen"
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/mobile/components/native/form-modal-sheet.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/mobile/components/settings/space-bots-model.tsx
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/mobile/components/thread/selection-bar.tsx
 #: apps/mobile/components/thread/thread-pins.ts
+#: apps/mobile/components/ui/android-action-sheet.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
@@ -3110,6 +3386,9 @@ msgstr "Kan afbeeldingen niet lezen"
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -3156,6 +3435,17 @@ msgstr "Annuleer het koppelen, rond je wijzigingen af en open de koppellink daar
 msgid "Cancel reply"
 msgstr "Antwoord annuleren"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "Cancel subscription"
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "Cancel subscription?"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Canceled"
 msgstr "Geannuleerd"
@@ -3183,15 +3473,23 @@ msgstr "Geannuleerd"
 msgid "Cancelled trials have no computer hours."
 msgstr "Opgezegde proefperiodes hebben geen computeruren."
 
-#: packages/i18n/src/app-icon.ts
-msgid "Cap"
-msgstr "Pet"
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Captured"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Captured payments and refunds appear here automatically."
+msgstr ""
 
 #: apps/mobile/lib/vault/secret-destination.ts
 #: apps/mobile/lib/vault/vault.ts
 #: apps/web/src/components/vault/kinds.tsx
 msgid "Card"
 msgstr "Kaart"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Card / Netbanking"
+msgstr ""
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -3210,6 +3508,7 @@ msgid "Cards"
 msgstr "Kaarten"
 
 #: apps/mobile/app/(settings)/integrations.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Category"
 msgstr "Categorie"
 
@@ -3220,6 +3519,11 @@ msgstr "Cc"
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Cc:"
 msgstr "Cc:"
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Change"
+msgstr ""
 
 #. placeholder {0}: titles[role]
 #: apps/web/src/pages/model-settings/media-model-settings.tsx
@@ -3255,17 +3559,12 @@ msgstr "Model wijzigen voor {name}"
 msgid "Change password"
 msgstr "Wachtwoord wijzigen"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Change plan"
-msgstr "Abonnement wijzigen"
-
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Change server"
 msgstr "Server wijzigen"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/DesktopUpdates.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Changelog"
 msgstr "Wijzigingenlogboek"
 
@@ -3289,6 +3588,11 @@ msgstr "Grafiek kon niet worden weergegeven: {error}"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Chat"
 msgstr "Chat"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Chat & Tasks"
+msgstr ""
 
 #: apps/mobile/components/thread/header/thread-header-right.tsx
 msgid "Chat actions"
@@ -3376,6 +3680,11 @@ msgstr "Controleren op updates"
 msgid "Check in."
 msgstr "Inchecken."
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Check spam or promotions if not in inbox"
+msgstr ""
+
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Check the MCP event arguments"
 msgstr "Controleer de argumenten van de MCP-gebeurtenis"
@@ -3414,9 +3723,18 @@ msgstr "Verbinding controleren…"
 msgid "Checking local CLI…"
 msgstr "Lokale CLI controleren…"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Checking memory…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Checking network…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 #: apps/web/src/components/DesktopUpdates.tsx
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
@@ -3442,6 +3760,10 @@ msgstr "Kies een bot"
 msgid "Choose a bot shape, color, or upload an image"
 msgstr "Kies een botvorm, kleur of upload een afbeelding"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Choose a country or region."
+msgstr ""
+
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/mobile/components/models/media-model-settings.tsx
@@ -3462,14 +3784,14 @@ msgstr "Kies een model dat het scherm kan zien"
 msgid "Choose a new password"
 msgstr "Kies een nieuw wachtwoord"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Choose a plan"
-msgstr "Kies een abonnement"
-
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Choose a provider"
 msgstr "Kies een aanbieder"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Choose a provider."
+msgstr ""
 
 #: apps/mobile/lib/pages/page-review-comments.tsx
 #: apps/web/src/components/pages/PageReviewComments.tsx
@@ -3499,6 +3821,10 @@ msgstr "Kies een MCP-server"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Choose another file"
 msgstr "Kies een ander bestand"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Choose any enabled method at checkout"
+msgstr ""
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Choose at most {max} bots at a time."
@@ -3583,6 +3909,11 @@ msgstr "{address} geclaimd"
 msgid "Claude subscription"
 msgstr "Claude-abonnement"
 
+#. placeholder {0}: formatCreditCents(previewQuery.data.estimatedCreditClawbackCents)
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Claw back proportional unused AI credits (est. {0})"
+msgstr ""
+
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/pages/shell/computers/computer-panel.tsx
 msgid "Clean up"
@@ -3591,6 +3922,7 @@ msgstr "Opruimen"
 #: apps/mobile/app/search.tsx
 #: apps/mobile/lib/bots/bot-lifecycle.ts
 #: apps/web/src/components/messages/SecretAskCard.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Clear"
 msgstr "Wissen"
@@ -3712,8 +4044,11 @@ msgstr "MCP-servers sluiten"
 msgid "Close memory settings"
 msgstr "Geheugeninstellingen sluiten"
 
+#: apps/mobile/components/ui/android-action-sheet.tsx
+msgid "Close menu"
+msgstr ""
+
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
-#: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Close model settings"
 msgstr "Modelinstellingen sluiten"
 
@@ -3726,6 +4061,7 @@ msgid "Close page"
 msgstr "Pagina sluiten"
 
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
+#: apps/web/src/pages/shell/chat/chat-header.tsx
 #: apps/web/src/pages/shell/side-panel.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Close panel"
@@ -3761,11 +4097,20 @@ msgstr "Cloud"
 msgid "Cloud agent"
 msgstr "Cloudagent"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Cloud computer"
 msgstr "Cloudcomputer"
 
-#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Cloud computer cost"
+msgstr ""
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Cloud PC"
+msgstr ""
+
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/web/src/components/account/ConfirmIdentityDialog.tsx
@@ -3799,6 +4144,10 @@ msgstr "{0} inklappen"
 msgid "Collapse {name}"
 msgstr "{name} inklappen"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Collected"
+msgstr ""
+
 #: apps/mobile/components/bots/bot-look-picker.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Color"
@@ -3819,6 +4168,10 @@ msgstr "kolom {index}"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Comfortable"
 msgstr "Comfortabel"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Comfy spot! Sitting right here!"
+msgstr ""
 
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -3855,9 +4208,17 @@ msgstr "Opmerkingen"
 msgid "Communication"
 msgstr "Communicatie"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Comp access months"
+msgstr ""
+
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Compact"
 msgstr "Compact"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Company (optional)"
+msgstr ""
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -3874,6 +4235,14 @@ msgstr "Herinnering voltooien?"
 msgid "Completed"
 msgstr "Voltooid"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Completed checkout payments appear here."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Complimentary"
+msgstr ""
+
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Compose"
 msgstr "Opstellen"
@@ -3883,6 +4252,7 @@ msgstr "Opstellen"
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/computers/computer-mode-picker.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Computer"
 msgstr "Computer"
@@ -3930,6 +4300,7 @@ msgstr "Computertoetsenbord"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
 #: apps/web/src/components/computers/CloudComputerSizes.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Computer size"
 msgstr "Computergrootte"
@@ -3961,6 +4332,18 @@ msgstr "Computers zijn beschikbaar. Herlaad of open een bot om verder te gaan."
 msgid "Computers are off on this server."
 msgstr "Computers staan uit op deze server."
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Configuration saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Configure"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Configure your plan"
+msgstr ""
+
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 msgid "Configured models"
 msgstr "Geconfigureerde modellen"
@@ -3980,6 +4363,10 @@ msgstr "Bevestig dat jij het bent"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Confirm password"
 msgstr "Wachtwoord bevestigen"
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Confirm refund"
+msgstr ""
 
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -4070,11 +4457,6 @@ msgstr "Koppel eerst een spraakanbieder."
 msgid "Connect a voice provider that transcribes, or turn off automatic language detection in Voice settings."
 msgstr "Koppel een spraakaanbieder die transcribeert, of zet automatische taalherkenning uit in de steminstellingen."
 
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Connect an app"
-msgstr "Een app koppelen"
-
 #: apps/web/src/pages/auth/McpConsent.tsx
 msgid "Connect an MCP client"
 msgstr "Een MCP-client koppelen"
@@ -4107,10 +4489,6 @@ msgstr "MCP-server “{name}” koppelen"
 msgid "Connect MCP server {name}"
 msgstr "MCP-server {name} koppelen"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Connect my own"
-msgstr "Mijn eigen koppelen"
-
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Connect OAuth"
 msgstr "OAuth koppelen"
@@ -4120,9 +4498,9 @@ msgstr "OAuth koppelen"
 msgid "Connect this model's provider first."
 msgstr "Verbind eerst de aanbieder van dit model."
 
-#: apps/mobile/app/paywall.tsx
-msgid "Connect your AI"
-msgstr "Verbind je AI"
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Connect your email, calendar, docs, and chat apps in one place!"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -4158,6 +4536,10 @@ msgstr "{0} gekoppeld"
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Connected from {0}"
 msgstr "Verbonden vanaf {0}"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Connected service"
+msgstr ""
 
 #: apps/mobile/components/cards/McpApprovalCard.tsx
 msgid "Connected."
@@ -4209,6 +4591,10 @@ msgstr "Verbinding in afwachting"
 msgid "Connection to {0} is still pending. You can close this and check again."
 msgstr "De verbinding met {0} is nog in afwachting. Je kunt dit venster sluiten en later opnieuw controleren."
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Connection verified"
+msgstr ""
+
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
@@ -4247,7 +4633,6 @@ msgstr "Contextlimiet"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/mobile/app/paywall.tsx
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
 #: apps/mobile/components/thread/ask-block.tsx
@@ -4311,6 +4696,14 @@ msgstr "Gesprekken, namen en zoekopdrachten worden verstuurd om context op te sl
 #: apps/mobile/lib/settings/ai-consent.ts
 msgid "Conversations, names, memories, searches and bot and Space IDs are sent to store and recall context."
 msgstr "Gesprekken, namen, herinneringen, zoekopdrachten en bot- en Space-ID's worden verstuurd om context op te slaan en op te halen."
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Cooool..."
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Coordinating with team…"
+msgstr ""
 
 #: apps/mobile/components/bots/bot-email.tsx
 #: apps/mobile/components/cards/AppConnectCard.tsx
@@ -4462,9 +4855,9 @@ msgstr "Tekst kopiëren"
 msgid "Copy URL"
 msgstr "URL kopiëren"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Cost"
-msgstr "Kosten"
+#: packages/i18n/src/app-icon.ts
+msgid "Coral"
+msgstr ""
 
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Could not add"
@@ -4496,6 +4889,10 @@ msgstr "Skills toevoegen mislukt"
 #: apps/mobile/components/integrations/use-custom-source-form.ts
 msgid "Could not add source"
 msgstr "Bron toevoegen mislukt"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not adjust tokens."
+msgstr ""
 
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Could not approve plugin"
@@ -4556,6 +4953,10 @@ msgstr "Taal wijzigen mislukt"
 msgid "Could not change password"
 msgstr "Wachtwoord wijzigen mislukt"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Could not change plan availability."
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/members.tsx
 msgid "Could not change role"
 msgstr "Rol wijzigen mislukt"
@@ -4584,9 +4985,18 @@ msgstr "Kon niet wijzigen wie deze pagina kan bekijken. Probeer het opnieuw."
 msgid "Could not check admin access"
 msgstr "Beheerderstoegang controleren mislukt"
 
+#: apps/mobile/app/paywall.tsx
+msgid "Could not check billing"
+msgstr ""
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not check for updates"
 msgstr "Controleren op updates mislukt"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+msgid "Could not check payment status yet. Please try again."
+msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Could not check teaching status. Refresh the view to continue."
@@ -4786,6 +5196,14 @@ msgstr "Account verwijderen mislukt"
 msgid "Could not delete bot"
 msgstr "Bot verwijderen mislukt"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not delete credential."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not delete customer."
+msgstr ""
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Could not delete entry"
 msgstr "Kan agenda-item niet verwijderen"
@@ -4824,7 +5242,6 @@ msgstr "Record verwijderen mislukt"
 msgid "Could not delete routine"
 msgstr "Routine verwijderen mislukt"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Could not delete section"
@@ -4970,6 +5387,10 @@ msgstr "Plugin installeren mislukt"
 msgid "Could not invite"
 msgstr "Uitnodigen mislukt"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Could not issue refund."
+msgstr ""
+
 #: apps/mobile/app/space-members.tsx
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 msgid "Could not leave space"
@@ -5063,14 +5484,31 @@ msgstr "Computeruren laden mislukt"
 msgid "Could not load computer settings"
 msgstr "Computerinstellingen laden mislukt"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Could not load configuration."
+msgstr ""
+
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Could not load credentials."
 msgstr "Gegevens laden mislukt."
 
 #: apps/mobile/app/collections/index.tsx
 msgid "Could not load CRM."
 msgstr "Kan CRM niet laden."
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not load customer."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not load customers."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Could not load dashboard metrics."
+msgstr ""
 
 #: apps/mobile/lib/thread/thread-paging.ts
 msgid "Could not load earlier messages"
@@ -5161,6 +5599,10 @@ msgstr "Kan gekoppelde telefoons niet laden"
 msgid "Could not load paired phones."
 msgstr "Kan gekoppelde telefoons niet laden."
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Could not load payments."
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
@@ -5174,6 +5616,10 @@ msgstr "Machtigingen laden mislukt"
 msgid "Could not load permissions."
 msgstr "Toestemmingen laden mislukt."
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Could not load plans."
+msgstr ""
+
 #: apps/mobile/app/(settings)/plugin.tsx
 msgid "Could not load plugin"
 msgstr "Kon plug-in niet laden"
@@ -5181,6 +5627,14 @@ msgstr "Kon plug-in niet laden"
 #: apps/mobile/app/collections/index.tsx
 msgid "Could not load records."
 msgstr "Kan records niet laden."
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Could not load refund details."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Could not load revenue split."
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 msgid "Could not load routine"
@@ -5251,12 +5705,17 @@ msgstr "Dit bestand laden mislukt."
 msgid "Could not load this page."
 msgstr "Deze pagina laden mislukt."
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Could not load token rates."
+msgstr ""
+
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
 msgid "Could not load transcript"
 msgstr "Transcript laden mislukt"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Could not load usage."
 msgstr "Gebruik laden mislukt."
@@ -5286,8 +5745,8 @@ msgstr "Uitloggen mislukt. Probeer het opnieuw."
 msgid "Could not move the task"
 msgstr "Taak verplaatsen mislukt"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
@@ -5315,6 +5774,10 @@ msgstr "Bericht openen mislukt"
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Could not open security settings. Try again."
 msgstr "De beveiligingsinstellingen konden niet worden geopend. Probeer het opnieuw."
+
+#: apps/web/src/lib/auth/app-link.ts
+msgid "Could not open the app"
+msgstr ""
 
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Could not open the bot"
@@ -5600,6 +6063,10 @@ msgstr "Kan browserroutering niet opslaan"
 msgid "Could not save computer settings"
 msgstr "Computerinstellingen opslaan mislukt"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not save credential."
+msgstr ""
+
 #: apps/mobile/app/group-settings.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Could not save group"
@@ -5627,6 +6094,10 @@ msgstr "Organisatiemodel opslaan mislukt"
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Could not save permission"
 msgstr "Machtiging opslaan mislukt"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Could not save plan."
+msgstr ""
 
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -5706,6 +6177,10 @@ msgstr "De server-URL opslaan mislukt"
 msgid "Could not save this choice"
 msgstr "Deze keuze opslaan mislukt"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Could not save token rates."
+msgstr ""
+
 #: apps/mobile/lib/api/user-error.ts
 #: apps/mobile/lib/auth/api-auth.ts
 #: apps/mobile/lib/auth/passkey.ts
@@ -5756,6 +6231,10 @@ msgstr "Versturen mislukt"
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
 msgid "Could not send the message"
 msgstr "Bericht verzenden mislukt"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not set default key."
+msgstr ""
 
 #: apps/mobile/components/media/audio-attachment.tsx
 #: apps/mobile/components/media/video-attachment.tsx
@@ -5900,6 +6379,10 @@ msgstr "Wisselen van server mislukt"
 msgid "Could not switch spaces"
 msgstr "Van space wisselen mislukt"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not sync billing."
+msgstr ""
+
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx
 msgid "Could not take control"
 msgstr "Overnemen mislukt"
@@ -5930,6 +6413,10 @@ msgstr "Bijwerken mislukt"
 msgid "Could not update access"
 msgstr "Toegang bijwerken mislukt"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not update account status."
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 msgid "Could not update allowed domains"
@@ -5937,6 +6424,7 @@ msgstr "Kan toegestane domeinen niet bijwerken"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Could not update billing"
 msgstr "Facturatie bijwerken mislukt"
 
@@ -5961,9 +6449,17 @@ msgstr "Chat bijwerken mislukt"
 msgid "Could not update computer"
 msgstr "Computer bijwerken mislukt"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Could not update configuration."
+msgstr ""
+
 #: apps/mobile/app/mail/index.tsx
 msgid "Could not update conversation"
 msgstr "Kan gesprek niet bijwerken"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not update customer default model."
+msgstr ""
 
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Could not update entry"
@@ -5995,6 +6491,10 @@ msgstr "Kan toegang voor telefoons niet wijzigen"
 msgid "Could not update pin"
 msgstr "Kan vastzetstatus niet wijzigen"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not update plan."
+msgstr ""
+
 #: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "Could not update reaction"
@@ -6012,6 +6512,11 @@ msgstr "Het standaardgeheugenbereik bijwerken mislukt"
 #: apps/mobile/app/(settings)/wallet.tsx
 msgid "Could not update wallet"
 msgstr "Kan wallet niet bijwerken"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Could not update workspace mode."
+msgstr ""
 
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 msgid "Could not verify computer setup ({failureMessage}). Fix the connection, then check again."
@@ -6103,10 +6608,6 @@ msgstr "Je wallet laden mislukt"
 msgid "Couldn't open {app}. Send the code manually."
 msgstr "Kan {app} niet openen. Verstuur de code handmatig."
 
-#: apps/mobile/components/thread/thread-error-notice.tsx
-msgid "Couldn't refresh. Showing the last loaded messages."
-msgstr "Vernieuwen mislukt. De laatst geladen berichten worden getoond."
-
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Couldn't send email"
 msgstr "Kan e-mail niet verzenden"
@@ -6166,11 +6667,14 @@ msgstr "Je wallet bijwerken mislukt"
 msgid "Country"
 msgstr "Land"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Country or region"
+msgstr ""
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-group.tsx
 #: apps/mobile/app/new-organization.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/lib/board/new-ticket-sheet.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
@@ -6237,16 +6741,6 @@ msgstr "Maak een CRM-lijst voor "
 msgid "Create a personal access token"
 msgstr "Maak een persoonlijk toegangstoken"
 
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Create a routine"
-msgstr "Een routine maken"
-
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Create a second bot"
-msgstr "Een tweede bot maken"
-
 #. placeholder {0}: bot.name
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Create a section and move {0} into it."
@@ -6289,7 +6783,6 @@ msgid "Create routine"
 msgstr "Routine aanmaken"
 
 #: apps/mobile/app/new-section.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 msgid "Create section"
 msgstr "Sectie aanmaken"
 
@@ -6305,6 +6798,10 @@ msgstr "Space aanmaken"
 msgid "Create your account"
 msgstr "Maak je account aan"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Create your first subscription tier or AI credit pack."
+msgstr ""
+
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Created"
@@ -6314,6 +6811,10 @@ msgstr "Aangemaakt"
 #: apps/web/src/pages/shell/chat/routine-event-row.tsx
 msgid "Created routine \"{name}\""
 msgstr "Routine \"{name}\" aangemaakt"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Creating a chart…"
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
@@ -6338,9 +6839,29 @@ msgstr "Gegeven"
 msgid "Credential providers"
 msgstr "Aanbieders van inloggegevens"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credential removed"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credential saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credential test failed."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Credentials"
+msgstr ""
+
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Credentials are encrypted and never sent to the model."
 msgstr "Gegevens worden versleuteld en nooit naar het model gestuurd."
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credentials vault"
+msgstr ""
 
 #: packages/i18n/src/import-need.ts
 msgid "Credentials: {names}"
@@ -6350,9 +6871,14 @@ msgstr "Inloggegevens: {names}"
 msgid "Credit links"
 msgstr "Tegoedlinks"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Credit pack"
+msgstr ""
+
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Credits"
 msgstr "Tegoed"
 
@@ -6385,6 +6911,7 @@ msgstr "Cron-expressie"
 
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Currency"
 msgstr "Valuta"
 
@@ -6392,16 +6919,17 @@ msgstr "Valuta"
 msgid "Current"
 msgstr "Huidig"
 
+#. placeholder {0}: formatCreditCents(detailQuery.data.creditBalanceCents)
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Current balance: {0}"
+msgstr ""
+
 #: apps/mobile/app/(settings)/change-password.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Current password"
 msgstr "Huidig wachtwoord"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Current plan"
-msgstr "Huidig abonnement"
 
 #: apps/web/src/pages/shell/bots/avatar-pack-picker.tsx
 msgid "Custom"
@@ -6416,22 +6944,55 @@ msgstr "Eigen connector"
 msgid "Custom header"
 msgstr "Aangepaste header"
 
-#: apps/mobile/app/sign-in.tsx
-msgid "Custom server"
-msgstr "Eigen server"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "Custom server {host}"
-msgstr "Eigen server {host}"
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Custom model IDs (comma-separated, optional)"
+msgstr ""
 
 #: apps/mobile/components/bots/avatar-pack-picker.tsx
 msgid "Custom…"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Customer"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Customer AI wallet"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Customer default model"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Customer default model updated"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Customer deleted"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Customer details"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Customer request"
 msgstr ""
 
 #: apps/mobile/app/new-space.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Customer support"
 msgstr "Klantenservice"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Customer workspace mode"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Customers"
+msgstr ""
 
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Customize"
@@ -6465,6 +7026,10 @@ msgstr "Dagelijks navragen over onafgemaakt werk"
 msgid "Dark"
 msgstr "Donker"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Dashboard"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
 msgid "Data"
@@ -6476,10 +7041,12 @@ msgstr "Gegevens"
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/web/src/components/views/table-view.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 msgid "Date"
 msgstr "Datum"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Date range"
 msgstr "Periode"
@@ -6492,10 +7059,6 @@ msgstr "dag"
 #: packages/i18n/src/cron.ts
 msgid "day"
 msgstr "dag"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Day {days}"
-msgstr "Dag {days}"
 
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Day-to-day work"
@@ -6529,6 +7092,7 @@ msgstr "Geweigerd"
 #: apps/mobile/components/bots/bot-look-picker.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
@@ -6550,13 +7114,38 @@ msgstr "Standaard van Hermes"
 msgid "Default from OpenClaw"
 msgstr "Standaard van OpenClaw"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Default hosted model ID"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Default hosted provider"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Default LLM updated for customers"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 msgid "Default model"
 msgstr "Standaardmodel"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Default provider"
+msgstr ""
+
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Default scope"
 msgstr "Standaardbereik"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Default starter plan"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Defaults"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
@@ -6671,10 +7260,22 @@ msgstr "Account verwijderen"
 msgid "Delete calendar entry?"
 msgstr "Agenda-item verwijderen?"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Delete credential"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Delete customer"
+msgstr ""
+
 #: apps/mobile/app/group-settings.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Delete group"
 msgstr "Groep verwijderen"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Delete key"
+msgstr ""
 
 #. placeholder {0}: label.name
 #: apps/web/src/pages/space/Mail.tsx
@@ -6725,7 +7326,6 @@ msgstr "Record verwijderen?"
 msgid "Delete routine"
 msgstr "Routine verwijderen"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/inbox-render-item.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
 msgid "Delete section"
@@ -6740,6 +7340,10 @@ msgstr "Space verwijderen"
 #: apps/web/src/components/vault/VaultImport.tsx
 msgid "Delete the exported file now. It holds your passwords unencrypted."
 msgstr "Verwijder het geëxporteerde bestand nu. Het bevat je wachtwoorden onversleuteld."
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Delete this customer?"
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/routines.tsx
@@ -6786,6 +7390,7 @@ msgstr "Verwijderd"
 msgid "Deleted account"
 msgstr "Verwijderd account"
 
+#: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/chat/transcript-member-name.ts
 msgid "Deleted bot"
@@ -6799,6 +7404,7 @@ msgstr "Routine \"{name}\" verwijderd"
 #: apps/mobile/components/bots/bot-deletion-progress.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -6893,17 +7499,29 @@ msgstr "Dicteren mislukt."
 msgid "Did you mean {email}?"
 msgstr "Bedoelde je {email}?"
 
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Did you mean <0>{emailSuggestion}</0>?"
-msgstr "Bedoelde je <0>{emailSuggestion}</0>?"
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
+msgid "Did you mean <0>{suggestion}</0>?"
+msgstr ""
 
 #: apps/web/src/lib/calls/dictation.ts
 msgid "Didn't catch that."
 msgstr "Dat heb ik niet verstaan."
 
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Didn’t get the code?"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+msgid "Didn’t get the email?"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Disable a tool"
 msgstr "Een tool uitschakelen"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Disabled"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -7035,9 +7653,7 @@ msgstr "Bezig met loskoppelen…"
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/mobile/components/cards/ChoiceCard.tsx
 #: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
 #: apps/mobile/components/thread/ask-block.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -7051,6 +7667,10 @@ msgstr "Sluiten"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Dismiss error"
 msgstr "Fout sluiten"
+
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+msgid "Dismiss Jeenora Desk greeting"
+msgstr ""
 
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -7070,7 +7690,12 @@ msgstr "Gesloten"
 msgid "Dismissed. Reconnect anytime from MCP settings."
 msgstr "Gesloten. Je kunt altijd opnieuw verbinden via de MCP-instellingen."
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Display currency"
+msgstr ""
+
 #: apps/mobile/components/integrations/add-custom-integration.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Display name"
 msgstr "Weergavenaam"
 
@@ -7079,16 +7704,13 @@ msgstr "Weergavenaam"
 msgid "DJ"
 msgstr ""
 
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
-msgid "Docs"
-msgstr "Documentatie"
-
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Document changed. Reopen to edit the latest version."
 msgstr "Het document is gewijzigd. Open het opnieuw om de nieuwste versie te bewerken."
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Don’t have an account?"
 msgstr "Heb je geen account?"
@@ -7135,7 +7757,6 @@ msgstr "“Klaar” wist wat je naar het klembord hebt gekopieerd."
 msgid "Down"
 msgstr "Omlaag"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Downgrade at renewal"
 msgstr "Downgraden bij verlenging"
@@ -7196,6 +7817,10 @@ msgstr "Tekenen"
 msgid "Duplicate"
 msgstr "Dupliceren"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "e.g. gpt-4o-mini"
+msgstr ""
+
 #: apps/mobile/components/integrations/mcp-server-account-screen.tsx
 #: apps/web/src/pages/integrations/McpServerAccountForm.tsx
 msgid "e.g. Work"
@@ -7224,6 +7849,7 @@ msgstr "Eerdere revisie"
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -7243,6 +7869,10 @@ msgstr "Avatar bewerken"
 msgid "Edit client for {0}"
 msgstr "Client voor {0} bewerken"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Edit credential"
+msgstr ""
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Edit entry"
 msgstr "Agenda-item bewerken"
@@ -7260,6 +7890,10 @@ msgstr "Naam bewerken"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Edit OAuth client"
 msgstr "OAuth-client bewerken"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Edit plan"
+msgstr ""
 
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "Edit Profile"
@@ -7288,6 +7922,8 @@ msgstr "Suggestie bewerken"
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Email"
@@ -7353,6 +7989,26 @@ msgstr "Ingesloten"
 msgid "Enable {0}"
 msgstr "{0} inschakelen"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Enable free starter plan on signup"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/mobile/lib/inbox/create-chooser.ts
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#: apps/web/src/pages/shell/bots/bot-picker.tsx
+msgid "Enable Multi-Worker"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Enable Multi-Worker mode?"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enabled"
+msgstr ""
+
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Enabled models"
 msgstr "Ingeschakelde modellen"
@@ -7387,6 +8043,7 @@ msgstr "Eindgebruiker-ID"
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/components/routines/routine-end-date.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Ends"
@@ -7405,13 +8062,29 @@ msgstr "Eindigt op {day}"
 msgid "Ends in {reset}"
 msgstr "Eindigt over {reset}"
 
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Enjoying Jeenora Desk?"
-msgstr "Bevalt Jeenora Desk?"
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Enter 6-Digit Code"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enter a label."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Enter a non-zero token adjustment."
+msgstr ""
 
 #: packages/i18n/src/user-error.ts
 msgid "Enter a password"
 msgstr "Voer een wachtwoord in"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Enter a plan id and name."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Enter a price greater than zero."
+msgstr ""
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Enter a server URL"
@@ -7420,6 +8093,10 @@ msgstr "Voer een server-URL in"
 #: packages/i18n/src/user-error.ts
 msgid "Enter a valid email"
 msgstr "Voer een geldig e-mailadres in"
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Enter a valid refund amount."
+msgstr ""
 
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Enter a whole number from 1 to {MAX_MODEL_CONTEXT_WINDOW} for the context limit."
@@ -7454,14 +8131,34 @@ msgstr "Voer een HTTPS-URL in"
 msgid "Enter an https:// address, such as https://mac.tail1234.ts.net"
 msgstr "Voer een https://-adres in, bijvoorbeeld https://mac.tail1234.ts.net"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Enter at least one month of access."
+msgstr ""
+
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Enter each site as an HTTPS address a login can be saved for."
 msgstr "Voer elke site in als een HTTPS-adres waarvoor een login kan worden opgeslagen."
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Enter included tokens greater than zero."
+msgstr ""
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Enter Password"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enter the API key or secret."
+msgstr ""
+
 #: apps/web/src/pages/auth/Redeem.tsx
 msgid "Enter the code sent to {email}"
 msgstr "Voer de code in die naar {email} is gestuurd"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enter the Key ID and the webhook secret."
+msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Enter this code at {host}"
@@ -7471,6 +8168,14 @@ msgstr "Voer deze code in op {host}"
 msgid "Enter up to 20 site names such as www.example.com."
 msgstr "Voer maximaal 20 sitenamen in, zoals www.example.com."
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Enter your address."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Enter your full name."
+msgstr ""
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Entry"
 msgstr "Agenda-item"
@@ -7478,6 +8183,10 @@ msgstr "Agenda-item"
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Entry title"
 msgstr "Titel van agenda-item"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Env key is the fallback"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -7504,6 +8213,10 @@ msgstr "Fout"
 #: apps/mobile/components/computers/computer-keyboard-bar.tsx
 msgid "Escape"
 msgstr "Esc"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Estimated margin"
+msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Event"
@@ -7547,6 +8260,10 @@ msgstr "elke {n} {unit}"
 #: packages/i18n/src/cron.ts
 msgid "Every {n} hours at :{minute}"
 msgstr "Elke {n} uur om :{minute}"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Every bot gets its own memory, tools, and workspace computer!"
+msgstr ""
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -7725,6 +8442,11 @@ msgstr "Extern"
 msgid "External conversation"
 msgstr "Extern gesprek"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid "Extra credits"
+msgstr ""
+
 #: packages/i18n/src/thinking-level.ts
 msgid "Extra high"
 msgstr "Extra hoog"
@@ -7738,6 +8460,8 @@ msgid "Extra large (uses {rate}× hours)"
 msgstr "Extra groot (verbruikt {rate}× zoveel uren)"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 msgid "Extra usage left"
 msgstr "Resterend extra gebruik"
 
@@ -7751,8 +8475,11 @@ msgstr "mislukt"
 msgid "Failed"
 msgstr "Mislukt"
 
+#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "Failed"
 msgstr "Mislukt"
 
@@ -7771,6 +8498,10 @@ msgstr "Stoppen mislukt"
 msgid "Failed."
 msgstr "Mislukt."
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Features (one per line)"
+msgstr ""
+
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
 msgid "Feedback"
@@ -7780,10 +8511,6 @@ msgstr "Feedback"
 #: apps/web/src/pages/shell/chat/message-view.tsx
 msgid "Feedback sent"
 msgstr "Feedback verzonden"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Feet"
-msgstr "Voeten"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
@@ -7854,6 +8581,10 @@ msgstr "Pagina zoeken"
 msgid "Find in chat"
 msgstr "Zoeken in chat"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Finding products…"
+msgstr ""
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -7902,10 +8633,6 @@ msgstr "MCP-verbinding afronden…"
 msgid "Flower"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "Bloem"
-
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Focus message"
 msgstr "Naar bericht"
@@ -7931,8 +8658,7 @@ msgstr "Volgt hoofdmodel"
 msgid "Forgot password?"
 msgstr "Wachtwoord vergeten?"
 
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Free"
 msgstr "Gratis"
 
@@ -7949,6 +8675,14 @@ msgstr "Gratis maanden"
 msgid "Free plan ends {day}"
 msgstr "Gratis abonnement eindigt op {day}"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Free starter tier off"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Free starter tier on"
+msgstr ""
+
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Free trial"
 msgstr "Gratis proefperiode"
@@ -7958,8 +8692,8 @@ msgid "Free until"
 msgstr "Gratis tot"
 
 #: apps/mobile/app/paywall.tsx
-msgid "Free until {date}"
-msgstr "Gratis tot {date}"
+msgid "Free until {freeUntil}"
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "Friday"
@@ -7988,12 +8722,9 @@ msgstr "Vanaf {0}"
 msgid "From GitHub"
 msgstr "Van GitHub"
 
-#: apps/mobile/app/paywall.tsx
-msgid "Full access, nothing to pay"
-msgstr "Volledige toegang, niets te betalen"
-
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Full name"
@@ -8008,11 +8739,19 @@ msgstr "Volledig scherm"
 msgid "Gardener"
 msgstr ""
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Gateway annual plan ID"
+msgstr ""
+
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Gateway ID"
 msgstr "Gateway-ID"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Gateway monthly plan ID"
+msgstr ""
 
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Gateway token"
@@ -8039,6 +8778,10 @@ msgstr ""
 
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Generate a portrait"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "generations"
 msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
@@ -8073,20 +8816,18 @@ msgid "Get permission to record and share the transcript with this Space."
 msgstr "Vraag toestemming om op te nemen en het transcript te delen met deze space."
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Get started"
 msgstr "Aan de slag"
-
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
-msgid "Get the mobile app"
-msgstr "De mobiele app downloaden"
 
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Getting ready"
 msgstr "Aan het voorbereiden"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Getting ready…"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -8127,6 +8868,10 @@ msgstr "Naar home"
 msgid "Go to bot"
 msgstr "Naar bot"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min"
+msgstr ""
+
 #: apps/mobile/lib/api/client-update.ts
 msgid "Google Play"
 msgstr "Google Play"
@@ -8134,6 +8879,10 @@ msgstr "Google Play"
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Grant"
 msgstr "Toekennen"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Granted tokens"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Granting…"
@@ -8283,10 +9032,6 @@ msgstr "Kop na aanmelden"
 msgid "Headphones"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "Koptelefoon"
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Headwear"
@@ -8308,6 +9053,10 @@ msgstr "Hallo, {bot} hier."
 #: apps/web/src/pages/shell/shell-overlays.tsx
 msgid "Help me create a new skill for "
 msgstr "Help me een nieuwe skill te maken voor "
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Hey! Thala suthudhu, stop clicking so fast!"
+msgstr ""
 
 #: apps/mobile/app/bot-settings.tsx
 msgid "Hi, I'm {name}."
@@ -8398,6 +9147,11 @@ msgstr "Webhooksleutel verbergen"
 msgid "High"
 msgstr "Hoog"
 
+#: apps/mobile/components/ui/app-mark.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+msgid "Hii!"
+msgstr ""
+
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Hold to add to your draft"
 msgstr "Houd ingedrukt om toe te voegen aan je concept"
@@ -8414,6 +9168,14 @@ msgstr "Houd ingedrukt om te praten, laat los om te versturen"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Home"
 msgstr "Thuis"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Hosted SaaS (No user keys)"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Hosted SaaS mode"
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "hour"
@@ -8489,12 +9251,24 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "I am Jeenora Desk AI, your smart workspace teammate!"
+msgstr ""
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "I run scheduled routines, research, and daily tasks for you!"
+msgstr ""
+
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/pages/shell/computers/computer-release-actions.tsx
 msgid "I’m done"
 msgstr "Ik ben klaar"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "I’ve completed payment"
+msgstr ""
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
@@ -8523,6 +9297,14 @@ msgstr "Negeren"
 #: apps/web/src/pages/shell/chat/message-pins.tsx
 msgid "Image"
 msgstr "Afbeelding"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Image and video"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Image and video cost"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -8592,9 +9374,17 @@ msgstr "Geïmporteerd"
 msgid "Importing…"
 msgstr "Importeren…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "in"
+msgstr ""
+
 #: packages/i18n/src/phone-call.ts
 msgid "In call · {clock}"
 msgstr "In gesprek · {clock}"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "In Hosted SaaS mode, users log in with instant access to pooled platform models and never see API key setup screens."
+msgstr ""
 
 #: apps/mobile/lib/board/board.ts
 #: apps/mobile/lib/collections/crm-sheets.tsx
@@ -8667,13 +9457,25 @@ msgstr "Statusveld opnemen"
 msgid "Included"
 msgstr "Inbegrepen"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Included platform tokens a month"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Included tokens"
+msgstr ""
+
 #: apps/web/src/components/call/VoiceChatCard.tsx
 msgid "Incoming call"
 msgstr "Inkomend gesprek"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Input"
-msgstr "Invoer"
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "India"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "India (IN GST)"
+msgstr ""
 
 #: apps/web/src/components/pages/PageAppButton.tsx
 #: apps/web/src/pages/PageAppPage.tsx
@@ -8702,6 +9504,10 @@ msgstr "Installeren voor organisatie"
 msgid "Install update"
 msgstr "Update installeren"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Installing packages…"
+msgstr ""
+
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 msgid "Installing…"
 msgstr "Installeren…"
@@ -8709,6 +9515,10 @@ msgstr "Installeren…"
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Instance API key"
 msgstr "Instance-API-sleutel"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Instant OTP · No password needed"
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
@@ -8752,6 +9562,10 @@ msgstr "Instructies voor deze ruimte"
 msgid "Instructions updated"
 msgstr "Instructies bijgewerkt"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Integration cost"
+msgstr ""
+
 #: apps/web/src/pages/plugins/domain-search.tsx
 msgid "Integration domain"
 msgstr "Integratiedomein"
@@ -8759,6 +9573,7 @@ msgstr "Integratiedomein"
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/components/inbox/inbox-toolbar.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "Integrations"
 msgstr "Integraties"
@@ -8839,6 +9654,10 @@ msgstr "Geïsoleerd"
 msgid "Isolated preview: no access to your account"
 msgstr "Geïsoleerd voorbeeld: geen toegang tot je account"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Issue payment refund"
+msgstr ""
+
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "It can:"
 msgstr "De app kan:"
@@ -8893,6 +9712,7 @@ msgstr "De gedeelde link werkt dan niet meer en de kaarten in de chat tonen hem 
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
 msgid "Jeenora Desk"
 msgstr "Jeenora Desk"
 
@@ -8935,6 +9755,12 @@ msgstr "Aan deze meeting deelnemen"
 #: packages/i18n/src/meeting-status.ts
 msgid "Join this series"
 msgstr "Aan deze reeks deelnemen"
+
+#. placeholder {0}: formatShortDate(detailQuery.data.createdAt)
+#. placeholder {1}: detailQuery.data.botsCount
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Joined {0}, {1} bots"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting-status.ts
@@ -8988,10 +9814,23 @@ msgstr "In de tekst laten"
 msgid "Keep memories"
 msgstr "Herinneringen bewaren"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "Keep subscription"
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Keep tool results whole"
 msgstr "Toolresultaten volledig houden"
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Key"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Key ID / publishable identifier"
+msgstr ""
 
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
 msgid "Key name"
@@ -9012,6 +9851,7 @@ msgid "Keys"
 msgstr "Sleutels"
 
 #: apps/mobile/app/(settings)/vault.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Kind"
 msgstr "Soort"
 
@@ -9019,6 +9859,7 @@ msgstr "Soort"
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/LoginFieldsInput.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Label"
 msgstr "Label"
 
@@ -9050,6 +9891,7 @@ msgstr "Taal"
 msgid "Laptop"
 msgstr ""
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Large"
 msgstr "Groot"
@@ -9155,6 +9997,7 @@ msgstr "Bots deze computer laten gebruiken"
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
+#: packages/i18n/src/app-icon.ts
 msgid "Light"
 msgstr "Licht"
 
@@ -9230,6 +10073,10 @@ msgstr "Luistert"
 msgid "Listening…"
 msgstr "Luistert…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Live computer time"
+msgstr ""
+
 #: apps/web/src/pages/space/Board.tsx
 msgid "Live task updates are unavailable."
 msgstr "Live taakupdates zijn niet beschikbaar."
@@ -9241,6 +10088,18 @@ msgstr "Instellingen voor live updates"
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Live working status"
 msgstr "Live werkstatus"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "LLM"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "LLM & AI Models"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "LLM cost"
+msgstr ""
 
 #: apps/mobile/components/thread/thread-list-controls.tsx
 #: apps/web/src/pages/shell/chat/transcript.tsx
@@ -9305,10 +10164,6 @@ msgstr "Geheugeninstellingen laden…"
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 msgid "Loading model catalog…"
 msgstr "Modelcatalogus laden…"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Loading model name…"
-msgstr "Modelnaam laden…"
 
 #: apps/web/src/components/pages/PageNotice.tsx
 msgid "Loading page…"
@@ -9397,7 +10252,12 @@ msgstr "Lokale computertoegang vereist de nieuwste desktopapp."
 msgid "Local network (HTTP)"
 msgstr "Lokaal netwerk (HTTP)"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Locked for customers"
+msgstr ""
+
 #: apps/web/src/components/account/AccountMenu.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Log out"
 msgstr "Uitloggen"
@@ -9534,6 +10394,7 @@ msgstr "Gedeeld maken"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Manage"
 msgstr "Beheren"
@@ -9547,13 +10408,15 @@ msgstr "{0} beheren"
 msgid "Manage access"
 msgstr "Toegang beheren"
 
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Manage billing"
 msgstr "Facturatie beheren"
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Manage keys"
+msgstr ""
 
 #: apps/web/src/pages/plugins/add-menu.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
@@ -9575,6 +10438,10 @@ msgstr "Andere bots beheren"
 msgid "Manage provider"
 msgstr "Aanbieder beheren"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Manage refunds"
+msgstr ""
+
 #: apps/web/src/pages/plugins/domain-search.tsx
 msgid "Manual"
 msgstr "Handmatig"
@@ -9582,6 +10449,10 @@ msgstr "Handmatig"
 #: apps/web/src/pages/plugins/domain-search.tsx
 msgid "Manual setup required"
 msgstr "Handmatige installatie vereist"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Margin"
+msgstr ""
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -9637,9 +10508,15 @@ msgstr "Marketing"
 msgid "Matte"
 msgstr ""
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: packages/i18n/src/thinking-level.ts
 msgid "Max"
 msgstr "Max"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Max workers"
+msgstr ""
 
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Maximize"
@@ -9659,6 +10536,10 @@ msgstr "Maximaal aantal uitvoertokens"
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Maximum output tokens must be below the context limit."
 msgstr "Het maximale aantal uitvoertokens moet onder de contextlimiet liggen."
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Maximum service cost of included tokens"
+msgstr ""
 
 #: apps/web/src/components/settings/McpClientsSettings.tsx
 msgid "MCP client"
@@ -9696,6 +10577,10 @@ msgstr "MCP-servers"
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "MCP servers that use it"
 msgstr "MCP-servers die hem gebruiken"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Media"
+msgstr ""
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: packages/i18n/src/thinking-level.ts
@@ -9915,6 +10800,10 @@ msgstr "Berichten"
 msgid "Microphone failed"
 msgstr "Microfoon mislukt"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Midnight"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "avatar.pack.minimal"
@@ -9935,6 +10824,10 @@ msgstr "Bots minimaliseren"
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Minimize call"
 msgstr "Gesprek minimaliseren"
+
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid "Minimum {minTopUpFormatted}"
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "minute"
@@ -9967,7 +10860,6 @@ msgstr "Modus"
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 #: apps/web/src/pages/shell/composer/composer-model-picker.tsx
@@ -9981,13 +10873,10 @@ msgid "Model id"
 msgstr "Model-id"
 
 #: apps/mobile/app/(settings)/organization/models.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 msgid "Model ID"
 msgstr "Model-ID"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Model name unavailable"
-msgstr "Modelnaam niet beschikbaar"
 
 #: apps/web/src/components/models/FoundModelPicker.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
@@ -10003,6 +10892,10 @@ msgstr "Modelkiezer in chat"
 msgid "Model provider"
 msgstr "Modelprovider"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Model tokens"
+msgstr ""
+
 #: apps/mobile/components/composer/composer-model-chip.tsx
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "Model: {model}"
@@ -10013,8 +10906,6 @@ msgid "Model: {model}, {detail}"
 msgstr "Model: {model}, {detail}"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/mobile/app/(settings)/organization/index.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/components/models/connection-model-list.tsx
@@ -10022,7 +10913,6 @@ msgstr "Model: {model}, {detail}"
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Models"
 msgstr "Modellen"
@@ -10045,15 +10935,23 @@ msgid "Month"
 msgstr "Maand"
 
 #: apps/mobile/app/(settings)/account.tsx
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
-#: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: packages/i18n/src/cron.ts
 msgid "Monthly"
 msgstr "Maandelijks"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Monthly / Pack"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Monthly / pack price"
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -10065,7 +10963,6 @@ msgstr "Maandelijks tegoed vervalt bij verlenging. Opwaarderingen vervallen niet
 msgid "Monthly on the 1st"
 msgstr "Maandelijks op de 1e"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 msgid "Monthly plan"
 msgstr "Maandabonnement"
@@ -10122,10 +11019,7 @@ msgstr "Overstappen van een andere assistent"
 msgid "Move them to your shared memory."
 msgstr "Verplaats ze naar je gedeelde geheugen."
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 #: apps/mobile/lib/board/board-list.ios.tsx
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "Move to"
 msgstr "Verplaatsen naar"
 
@@ -10143,6 +11037,20 @@ msgstr "Naar Postvak IN verplaatsen (e)"
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 msgid "Move up"
 msgstr "Omhoog"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Multi-Worker"
+msgstr ""
+
+#. placeholder {0}: Number.isInteger(parsedTargetWorkers) ? parsedTargetWorkers : 2
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Multi-Worker provisions up to {0} separate cloud worker sandboxes instead of 1 shared computer. Cloud compute and credit burn multiply with each concurrent worker."
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+msgid "Multi-Worker provisions up to {target} separate cloud worker sandboxes instead of 1 shared computer. Cloud compute and credit burn multiply with each concurrent worker."
+msgstr ""
 
 #: apps/mobile/components/calls/CallCard.tsx
 #: apps/web/src/components/call/CallCard.tsx
@@ -10164,7 +11072,6 @@ msgstr "Gedempt"
 #: apps/mobile/app/new-section.tsx
 #: apps/mobile/app/new-space.tsx
 #: apps/mobile/app/routine.tsx
-#: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -10175,7 +11082,7 @@ msgstr "Gedempt"
 #: apps/web/src/components/spaces/CreateOrganizationDialog.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
-#: apps/web/src/pages/auth/Auth.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
@@ -10294,6 +11201,11 @@ msgstr "Heeft jou nodig"
 msgid "Needs: {names}"
 msgstr "Vereist: {names}"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Net revenue"
+msgstr ""
+
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 msgid "Never ask"
@@ -10314,6 +11226,10 @@ msgstr "Nieuw"
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "New API key"
 msgstr "Nieuwe API-sleutel"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "New API key / secret (leave blank to keep existing)"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 msgid "New bearer token"
@@ -10410,6 +11326,10 @@ msgstr "Nieuw open werkpunt"
 msgid "New organization"
 msgstr "Nieuwe organisatie"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "New organizations appear here after signup."
+msgstr ""
+
 #: apps/mobile/app/(settings)/change-password.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -10439,14 +11359,8 @@ msgid "New routine"
 msgstr "Nieuwe routine"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
-#: apps/mobile/lib/inbox/create-chooser.ts
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
-#: apps/web/src/pages/shell/bots/bot-picker.tsx
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
-#: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "New section"
 msgstr "Nieuwe sectie"
 
@@ -10550,11 +11464,6 @@ msgstr "Geen AI-diensten geconfigureerd."
 msgid "No answer"
 msgstr "Geen gehoor"
 
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "No API key needed. AI usage included."
-msgstr "Geen API-sleutel nodig. AI-gebruik inbegrepen."
-
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
@@ -10614,6 +11523,10 @@ msgstr "Nog geen computeruren gebruikt"
 msgid "No configurable tools."
 msgstr "Geen configureerbare tools."
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "No connected services yet. Add them in Credentials."
+msgstr ""
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 msgid "No conversations"
@@ -10624,6 +11537,14 @@ msgstr "Geen gesprekken"
 msgid "No CRM lists yet"
 msgstr "Nog geen CRM-lijsten"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "No customers yet"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "No encrypted vault keys yet"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "No headwear"
@@ -10633,6 +11554,10 @@ msgstr ""
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 msgid "No items yet."
 msgstr "Nog geen items."
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "No key"
+msgstr ""
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "No local network IP was found. Connect this computer to Wi-Fi or Ethernet."
@@ -10670,6 +11595,10 @@ msgstr "Geen overeenkomende artefacten op deze pagina."
 msgid "No matching bots"
 msgstr "Geen overeenkomende bots"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "No matching customers"
+msgstr ""
+
 #: apps/mobile/components/models/connection-model-list.tsx
 #: apps/mobile/components/models/model-picker-list.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
@@ -10678,6 +11607,10 @@ msgstr "Geen overeenkomende bots"
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "No matching models"
 msgstr "Geen overeenkomende modellen"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "No matching providers"
+msgstr ""
 
 #: apps/web/src/components/views/list-view.tsx
 #: apps/web/src/components/views/table-view.tsx
@@ -10726,6 +11659,10 @@ msgstr "Geen pagina's komen overeen met ‘{query}’."
 msgid "No pages shared with you yet."
 msgstr "Nog geen pagina's met je gedeeld."
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "No paid subscription to sync"
+msgstr ""
+
 #: apps/mobile/app/(settings)/computers.tsx
 msgid "No paired computers"
 msgstr "Geen gekoppelde computers"
@@ -10734,6 +11671,36 @@ msgstr "Geen gekoppelde computers"
 #: packages/i18n/src/vault.ts
 msgid "No password"
 msgstr "Geen wachtwoord"
+
+#: apps/mobile/app/sign-in.tsx
+msgid "No password needed"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "No payment records found"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "No payments recorded"
+msgstr ""
+
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "No plan is active."
+msgstr ""
+
+#: apps/mobile/app/paywall.tsx
+msgid "No plan yet"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "No plans are available right now."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "No plans configured"
+msgstr ""
 
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/media/video-preview.tsx
@@ -10785,6 +11752,10 @@ msgstr "Geen runs komen overeen met deze filters."
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "No runs yet"
 msgstr "Nog geen runs"
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "No saved keys"
+msgstr ""
 
 #: apps/web/src/components/views/board-view.tsx
 msgid "No select field for board view"
@@ -10936,7 +11907,6 @@ msgstr "Niet in de plugincatalogus"
 #: apps/mobile/lib/settings/ai-consent.ts
 #: apps/mobile/lib/thread/thread-voice.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
 msgid "Not now"
 msgstr "Niet nu"
 
@@ -10985,9 +11955,17 @@ msgstr "Niet verzonden. Tik om opnieuw te proberen"
 msgid "Not supported in Jeenora Desk"
 msgstr "Niet ondersteund in Jeenora Desk"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Not tied to a saved key"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Not used by Jeenora Desk"
 msgstr "Niet gebruikt door Jeenora Desk"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Not verified yet"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -11103,9 +12081,14 @@ msgid "OAuth connection failed"
 msgstr "OAuth-verbinding mislukt"
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: packages/i18n/src/thinking-level.ts
 msgid "Off"
 msgstr "Uit"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Off by default: new accounts pick a paid plan immediately unless you toggle starter credits on."
+msgstr ""
 
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
@@ -11120,6 +12103,10 @@ msgstr "Oké, ik schakel over naar {name}."
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Older comments"
 msgstr "Oudere opmerkingen"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "On / off"
+msgstr ""
 
 #: apps/mobile/components/calls/CallCard.tsx
 msgid "On a call with {name}"
@@ -11164,6 +12151,10 @@ msgstr "Eenmalige aankoop. Tegoed vervalt niet."
 msgid "One-time purchase. Used after your monthly usage and does not expire."
 msgstr "Eenmalige aankoop. Wordt gebruikt na je maandelijkse gebruik en verloopt niet."
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "One-time top-up purchase. Credits are added to your balance immediately and never expire."
+msgstr ""
+
 #: apps/web/src/pages/routines/routine-editor/access-note.tsx
 msgid "Only {name} can change this routine."
 msgstr "Alleen {name} kan deze routine wijzigen."
@@ -11201,10 +12192,6 @@ msgstr "Alleen de maker van de bot kan de webhooksleutel zien."
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Only the bot's creator can set its webhook key."
 msgstr "Alleen de maker van de bot kan de webhooksleutel instellen."
-
-#: apps/mobile/app/paywall.tsx
-msgid "Only the owner of this account can choose a plan."
-msgstr "Alleen de eigenaar van dit account kan een abonnement kiezen."
 
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "Only these sites (optional)"
@@ -11273,15 +12260,6 @@ msgstr "{name} openen"
 msgid "Open {title}"
 msgstr "{title} openen"
 
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/components/account/FeedbackDialog.tsx
-msgid "Open a GitHub issue"
-msgstr "Een GitHub-issue openen"
-
-#: apps/mobile/app/(settings)/account.tsx
-msgid "Open a GitHub issue or email {SUPPORT_EMAIL}."
-msgstr "Open een GitHub-issue of mail naar {SUPPORT_EMAIL}."
-
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Open bot"
 msgstr "Bot openen"
@@ -11340,6 +12318,7 @@ msgid "Open in new window"
 msgstr "Openen in nieuw venster"
 
 #: apps/web/src/components/pages/PublicPageShell.tsx
+#: apps/web/src/pages/auth/AppLinkPage.tsx
 #: apps/web/src/pages/auth/Invite.tsx
 #: apps/web/src/pages/auth/JoinOrganization.tsx
 #: apps/web/src/pages/auth/Redeem.tsx
@@ -11351,9 +12330,21 @@ msgstr "Jeenora Desk openen"
 msgid "Open link"
 msgstr "Link openen"
 
+#: apps/mobile/app/sign-in.tsx
+msgid "Open mail app"
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/chat-header.tsx
 msgid "Open navigation"
 msgstr "Navigatie openen"
+
+#: apps/web/src/pages/shell/bots/bot-picker.tsx
+msgid "Open Organization settings to enable multiple bots, group chats, and spaces."
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/chat-header.tsx
+msgid "Open panel"
+msgstr ""
 
 #. placeholder {0}: index + 1
 #. placeholder {1}: images.length
@@ -11372,6 +12363,10 @@ msgstr "Open-source licenties"
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Open Source Licenses: Apache-2.0"
 msgstr "Open-source licenties: Apache-2.0"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Open straight into UPI QR, Google Pay, PhonePe or Paytm"
+msgstr ""
 
 #: apps/mobile/app/board.tsx
 #: apps/web/src/pages/space/Board.tsx
@@ -11420,6 +12415,10 @@ msgstr "Opent het afdrukvenster van je browser. Kies Opslaan als PDF als bestemm
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Optional"
 msgstr "Optioneel"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Optional free starter tier"
+msgstr ""
 
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Optional header value"
@@ -11477,18 +12476,34 @@ msgstr "Organisatie niet gevonden"
 msgid "Organization options"
 msgstr "Organisatie-opties"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Organization restored"
+msgstr ""
+
 #: apps/mobile/components/inbox/organization-menu.tsx
 msgid "Organization settings"
 msgstr "Organisatie-instellingen"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Organization suspended"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Organizing workspace…"
+msgstr ""
+
+#: packages/i18n/src/app-icon.ts
+msgid "Original"
+msgstr "Origineel"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Original"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Original"
-msgstr "Origineel"
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Original charge"
+msgstr ""
 
 #: apps/mobile/components/thread/reply-line.tsx
 #: apps/web/src/pages/shell/chat/chat-context.tsx
@@ -11528,6 +12543,10 @@ msgstr "Andere computers"
 msgid "Other model…"
 msgstr "Ander model…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "out"
+msgstr ""
+
 #: apps/mobile/components/thread/products-block.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 #: apps/web/src/pages/shell/chat/products-block.tsx
@@ -11538,10 +12557,6 @@ msgstr "Niet op voorraad"
 #: packages/i18n/src/avatar-messages.ts
 msgid "Outfit"
 msgstr ""
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Output"
-msgstr "Uitvoer"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -11660,6 +12675,16 @@ msgstr "Pagina's die deze groep voor je maakt, verschijnen hier."
 msgid "Pages this group builds for you appear here. Ask for a dashboard, tracker or plan to make one."
 msgstr "Pagina's die deze groep voor je maakt, verschijnen hier. Vraag om een dashboard, tracker of plan om er een te maken."
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Paid"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Paid organizations"
+msgstr ""
+
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 msgid "Pair"
@@ -11681,7 +12706,6 @@ msgstr "Koppel deze computer eerst in de instellingen voor Computers."
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/pair.tsx
 #: apps/mobile/app/server.tsx
-#: apps/mobile/app/sign-in.tsx
 msgid "Pair with computer"
 msgstr "Koppelen met computer"
 
@@ -11704,6 +12728,12 @@ msgstr "Koppelen is voor Jeenora Desk op je eigen computer. Voor een aparte serv
 #: apps/mobile/app/pair.tsx
 msgid "Pairing link"
 msgstr "Koppellink"
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Partially refunded"
+msgstr ""
 
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
@@ -11764,6 +12794,7 @@ msgstr "Wachtwoord bijgewerkt"
 msgid "Passwords do not match"
 msgstr "Wachtwoorden komen niet overeen"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Past due"
 msgstr "Achterstallig"
@@ -11823,12 +12854,52 @@ msgstr "Gepauzeerd"
 msgid "Paused until you turn it on"
 msgstr "Gepauzeerd tot je het inschakelt"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Pay securely with Visa, Mastercard, RuPay or Netbanking"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Payment"
+msgstr ""
+
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Payment failed"
 msgstr "Betaling mislukt"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Payment fee"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Payment fees"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Payment method"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Payment status"
+msgstr ""
+
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Payments"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Payments & default model"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Payments & refunds"
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/messaging.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -11980,12 +13051,58 @@ msgstr "Met gewone HTTP wordt deze computer niet gekoppeld. Gebruik HTTPS of een
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Plan"
 msgstr "Abonnement"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Plan access & status"
+msgstr ""
+
+#. placeholder {0}: formatUsdCents(minRequiredCreditsCents)
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Plan allows 2 to {planMaxWorkers} workers. Minimum wallet: {0}."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Plan saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Plan updated"
+msgstr ""
 
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Planned"
 msgstr "Gepland"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Plans"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Plans & pricing"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Platform configuration"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Platform fee"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Platform fee (%)"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Platform tokens"
+msgstr ""
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
@@ -12035,6 +13152,7 @@ msgstr "GitHub-URL van plugin"
 msgid "Plugin submissions"
 msgstr "Plugin-inzendingen"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Plugins"
 msgstr "Plugins"
@@ -12061,6 +13179,10 @@ msgstr "Plaats een chatbericht wanneer een controle geen wijzigingen vindt. De r
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Post comment"
 msgstr "Opmerking plaatsen"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Powered by Razorpay"
+msgstr ""
 
 #: apps/mobile/lib/bots/bot-template-copy.ts
 #: apps/web/src/components/bot-templates/bot-template-copy.ts
@@ -12146,7 +13268,12 @@ msgstr "Vorige instellingssecties"
 msgid "Previously: {value}"
 msgstr "Eerder: {value}"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Price unavailable"
+msgstr ""
+
 #: apps/mobile/lib/board/new-ticket-sheet.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/space/board-views.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Priority"
@@ -12156,7 +13283,8 @@ msgstr "Prioriteit"
 msgid "Priority support for $100 / month"
 msgstr "Prioriteitssupport voor $100 / maand"
 
-#: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/legal/legal-links.tsx
+#: apps/web/src/components/legal/LegalLinks.tsx
 msgid "Privacy"
 msgstr "Privacy"
 
@@ -12190,6 +13318,14 @@ msgstr "Privé per lid"
 #: apps/web/src/pages/shell/bots/bot-picker.tsx
 msgid "Private workspace with its own bots and groups."
 msgstr "Privéwerkruimte met eigen bots en groepen."
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Pro"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Production key"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
@@ -12235,6 +13371,8 @@ msgstr "Protocol"
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
@@ -12250,6 +13388,10 @@ msgstr "Aanbieder gekoppeld. Kies een model."
 #: apps/mobile/components/cards/run-error-sheet.tsx
 msgid "Provider message"
 msgstr "Bericht van aanbieder"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Provider price"
+msgstr ""
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
@@ -12292,10 +13434,6 @@ msgstr "pull request"
 #: apps/web/src/components/messages/CloudAgentCard.tsx
 msgid "Pull request"
 msgstr "Pull request"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Put your bots to work"
-msgstr "Zet je bots aan het werk"
 
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "QR code to open {app}"
@@ -12392,19 +13530,34 @@ msgstr "Antwoorden hardop voorlezen"
 msgid "Read, reply to, and approve your bots' email conversations"
 msgstr "Lees de e-mailgesprekken van je bots, beantwoord ze en keur ze goed"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Reading files…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Reading the web…"
+msgstr ""
+
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Reads"
 msgstr "Lezen"
 
+#: apps/mobile/app/(settings)/models.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Ready"
 msgstr "Klaar"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Reason"
 msgstr "Reden"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Reason (optional)"
+msgstr ""
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall and write"
@@ -12445,6 +13598,10 @@ msgstr "Ontvangen"
 msgid "Recent"
 msgstr "Recent"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Recent customers"
+msgstr ""
+
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
 msgid "Recent meetings"
@@ -12452,6 +13609,7 @@ msgstr "Recente meetings"
 
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
 msgid "Recent payments"
 msgstr "Recente betalingen"
 
@@ -12506,6 +13664,10 @@ msgstr "Opnieuw verbinden herstelt de keuze voor het hoofdmodel die deze verbind
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Record"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Recorded usage cost"
 msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
@@ -12577,6 +13739,7 @@ msgstr "Omleidings-URI"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/board.tsx
+#: apps/mobile/app/paywall.tsx
 #: apps/web/src/App.tsx
 #: apps/web/src/components/ErrorBoundary.tsx
 #: apps/web/src/pages/model-settings/models-in-use.tsx
@@ -12587,6 +13750,10 @@ msgstr "Vernieuwen"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Refresh {0} allowance"
 msgstr "Gebruiksquotum voor {0} vernieuwen"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Refresh allowance monthly"
+msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Refresh credits"
@@ -12611,6 +13778,39 @@ msgstr "Scherm vernieuwen"
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Refreshing…"
 msgstr "Bezig met vernieuwen…"
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refund"
+msgstr ""
+
+#. placeholder {0}: previewQuery.data.currency.toUpperCase()
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refund amount ({0})"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refund processed"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refundable balance"
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Refunded"
+msgstr ""
+
+#: apps/mobile/components/legal/legal-links.tsx
+#: apps/web/src/components/legal/LegalLinks.tsx
+msgid "Refunds"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Refunds (30d)"
+msgstr ""
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
@@ -12659,6 +13859,10 @@ msgstr "Afwijzen…"
 #: apps/web/src/pages/shell/bots/instruction-settings.tsx
 msgid "Reload"
 msgstr "Herladen"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Remaining tokens"
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
@@ -12809,6 +14013,10 @@ msgstr "Wijzigingstrigger verwijderen"
 msgid "Remove client for {0}"
 msgstr "Client voor {0} verwijderen"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Remove credential?"
+msgstr ""
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Remove email trigger"
@@ -12905,11 +14113,8 @@ msgstr "Bezig met verwijderen…"
 msgid "Rename"
 msgstr "Naam wijzigen"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 #: apps/mobile/components/inbox/inbox-render-item.tsx
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
 msgid "Rename section"
@@ -12919,7 +14124,6 @@ msgstr "Sectie hernoemen"
 msgid "Renew for {price}"
 msgstr "Verlengen voor {price}"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -12929,6 +14133,10 @@ msgstr "Abonnement verlengen"
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Renews"
 msgstr "Verlengt op"
+
+#: apps/mobile/app/(settings)/billing.tsx
+msgid "Renews {date}"
+msgstr ""
 
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
@@ -13055,9 +14263,28 @@ msgstr "Verzoeken"
 msgid "Required fields: {0}"
 msgstr "Verplichte velden: {0}"
 
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Requires an active Pro, Org, or Agency plan."
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Research & writing"
 msgstr "Onderzoek & schrijven"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Resend code"
+msgstr ""
+
+#. placeholder {0}: formatEmailCodeCountdown(resendSeconds)
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Resend in {0}"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+msgid "Resend link"
+msgstr ""
 
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -13104,7 +14331,9 @@ msgid "Resets {date}."
 msgstr "Wordt gereset op {date}."
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 msgid "Resets in {reset}"
 msgstr "Wordt gereset over {reset}"
 
@@ -13158,6 +14387,10 @@ msgstr "Herstellen"
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 msgid "Restore {name}"
 msgstr "{name} herstellen"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Restore account"
+msgstr ""
 
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/web/src/components/computers/ComputerHomeVersions.tsx
@@ -13269,6 +14502,10 @@ msgstr "Terug naar postvak IN"
 msgid "Return to Jeenora Desk"
 msgstr "Terug naar Jeenora Desk"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Revenue split, last 30 days"
+msgstr ""
+
 #. placeholder {0}: bot.name
 #. placeholder {0}: row.name
 #: apps/mobile/app/(settings)/agent-import.tsx
@@ -13375,7 +14612,6 @@ msgstr "Routine gestart"
 msgid "Routines"
 msgstr "Routines"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Routines that run while you're away"
 msgstr "Routines die draaien terwijl je weg bent"
@@ -13416,6 +14652,11 @@ msgstr "Uitvoeren in de chat"
 msgid "Run now"
 msgstr "Nu uitvoeren"
 
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Run tasks, research, and workflows around the clock from one workspace."
+msgstr ""
+
 #: apps/mobile/lib/pages/page-routine-action.tsx
 #: apps/web/src/components/pages/use-page-routine-action.tsx
 msgid "Run this routine?"
@@ -13442,13 +14683,13 @@ msgstr "Bezig"
 msgid "Running"
 msgstr "Draait"
 
-#: apps/mobile/components/thread/thread-screen.tsx
-msgid "Running {name}…"
-msgstr "{name} wordt uitgevoerd…"
+#: packages/i18n/src/live-activity.ts
+msgid "Running {routine}…"
+msgstr ""
 
-#: apps/web/src/pages/shell/chat/transcript.tsx
-msgid "Running {workingRoutine}…"
-msgstr "{workingRoutine} wordt uitgevoerd…"
+#: packages/i18n/src/live-activity.ts
+msgid "Running checks…"
+msgstr ""
 
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Running…"
@@ -13466,6 +14707,10 @@ msgstr "Draait op je {0}-account."
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Runs when this bot receives a verified message from this provider."
 msgstr "Draait wanneer deze bot een geverifieerd bericht van deze aanbieder ontvangt."
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "SaaS control center"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -13509,6 +14754,7 @@ msgstr "Hetzelfde model voor elke bot"
 msgid "Same network"
 msgstr "Hetzelfde netwerk"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/shell/host-computer-prompt.tsx
 msgid "Sandbox"
 msgstr "Sandbox"
@@ -13531,7 +14777,6 @@ msgstr "zaterdag"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/mobile/components/thread/ask-block.tsx
@@ -13571,6 +14816,10 @@ msgstr "zaterdag"
 msgid "Save"
 msgstr "Opslaan"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Save {savingsPct}%"
+msgstr ""
+
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Save access"
 msgstr "Toegang opslaan"
@@ -13582,17 +14831,30 @@ msgstr "Toegang opslaan"
 msgid "Save and sign in"
 msgstr "Opslaan en aanmelden"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Save configuration"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Save credential"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Save default"
+msgstr ""
+
 #: apps/mobile/app/(settings)/memory-note.tsx
 msgid "Save mine"
 msgstr "Mijn versie opslaan"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Save plan"
+msgstr ""
+
 #: apps/web/src/components/computers/SaveScreenshotButton.tsx
 msgid "Save screenshot"
 msgstr "Schermafbeelding opslaan"
-
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-msgid "Save section name"
-msgstr "Sectienaam opslaan"
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Save session"
@@ -13607,6 +14869,10 @@ msgstr "Skill opslaan"
 msgid "Save to Vault"
 msgstr "Opslaan in kluis"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Save token rates"
+msgstr ""
+
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
@@ -13618,6 +14884,7 @@ msgstr "Opslaan in kluis"
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 #: apps/web/src/pages/model-settings/use-model-settings.ts
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -13632,9 +14899,17 @@ msgstr "{name} lokaal opgeslagen"
 msgid "Saved at"
 msgstr "Opgeslagen op"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Saved credentials and their usage appear here."
+msgstr ""
+
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 msgid "Saved model"
 msgstr "Opgeslagen model"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Saved pooled keys"
+msgstr ""
 
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/media/image-artifact-viewer.tsx
@@ -13671,6 +14946,10 @@ msgstr "Opgeslagen, maar deze server vult logins alleen in op hun eigen site."
 msgid "Saved."
 msgstr "Opgeslagen."
 
+#: packages/i18n/src/live-activity.ts
+msgid "Saving to memory…"
+msgstr ""
+
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Saving your workspace"
@@ -13698,6 +14977,11 @@ msgstr "Bezig met opslaan..."
 msgid "Saving…"
 msgstr "Bezig met opslaan…"
 
+#: apps/mobile/components/ui/app-mark.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+msgid "Say hi to Jeenora Desk"
+msgstr ""
+
 #: apps/web/src/lib/calls/call-session.ts
 msgid "Say yes or no, or answer in a sentence."
 msgstr "Zeg ja of nee, of antwoord in een zin."
@@ -13706,6 +14990,10 @@ msgstr "Zeg ja of nee, of antwoord in een zin."
 msgid "Scan or open {app} to send <0>{code}</0> to <1>{address}</1> within 10 minutes."
 msgstr "Scan de code of open {app} om <0>{code}</0> binnen 10 minuten naar <1>{address}</1> te sturen."
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Scan this QR code using your preferred UPI app and follow the instructions to pay."
+msgstr ""
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Scan with your phone on the same Wi-Fi. This code works once and expires in 5 minutes."
 msgstr "Scan de code met je telefoon op hetzelfde wifinetwerk. De code is eenmalig te gebruiken en verloopt na 5 minuten."
@@ -13713,10 +15001,6 @@ msgstr "Scan de code met je telefoon op hetzelfde wifinetwerk. De code is eenmal
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Scan with your phone to connect over HTTPS. This code works once and expires in 5 minutes."
 msgstr "Scan de code met je telefoon om via HTTPS verbinding te maken. De code is eenmalig te gebruiken en verloopt na 5 minuten."
-
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "Sjaal"
 
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
@@ -13743,10 +15027,6 @@ msgstr "Geplande uitvoering vertraagd"
 msgid "Scheduled"
 msgstr "Gepland"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Scheduled routines"
-msgstr "Geplande routines"
-
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Scheduled tasks"
 msgstr "Geplande taken"
@@ -13769,6 +15049,7 @@ msgstr "Scherm niet verbonden"
 #: apps/web/src/components/models/FoundModelPicker.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
@@ -13812,9 +15093,17 @@ msgstr "Bots, acties en instellingen zoeken"
 msgid "Search by domain"
 msgstr "Zoeken op domein"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Search customers"
+msgstr ""
+
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 msgid "Search integrations.sh"
 msgstr "integrations.sh doorzoeken"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Search LLM or provider"
+msgstr ""
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Search mail"
@@ -13831,6 +15120,22 @@ msgstr "E-mail doorzoeken…"
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "Search models"
 msgstr "Modellen zoeken"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Search name or email"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Search payment ID or email"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Search payments"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Search providers"
+msgstr ""
 
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 msgid "Search public MCP directory"
@@ -13867,6 +15172,10 @@ msgstr "Kluis doorzoeken"
 msgid "Search: {0}"
 msgstr "Zoeken: {0}"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Searching the web…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/mobile/app/search.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
@@ -13889,7 +15198,6 @@ msgstr "Sectie"
 msgid "Section actions for {name}"
 msgstr "Sectie-acties voor {name}"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/lib/pages/page-review-comments.tsx
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Section name"
@@ -13898,6 +15206,11 @@ msgstr "Sectienaam"
 #: apps/web/src/pages/shell/app-rail.tsx
 msgid "Sections"
 msgstr "Secties"
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Secured by Jeenora Desk"
+msgstr ""
 
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Security"
@@ -13924,6 +15237,10 @@ msgstr "Selecteren"
 msgid "Select a conversation to read"
 msgstr "Selecteer een gesprek om het te lezen"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Select all"
+msgstr ""
+
 #: apps/mobile/components/calls/VoiceChatCard.tsx
 #: apps/mobile/components/thread/message-row.tsx
 msgid "Select messages"
@@ -13945,10 +15262,6 @@ msgstr "Geselecteerde personen"
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Self-hosted"
 msgstr "Zelf gehost"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Self-hosting guide"
-msgstr "Handleiding voor self-hosten"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
@@ -14013,7 +15326,6 @@ msgstr "Verwijderingscode verzenden"
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Send feedback"
 msgstr "Feedback versturen"
 
@@ -14035,6 +15347,10 @@ msgstr "Antwoord verzenden"
 msgid "Send reset link"
 msgstr "Herstellingslink verzenden"
 
+#: apps/mobile/app/sign-in.tsx
+msgid "Send sign-in link"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Send this prompt to {assistantName}"
 msgstr "Stuur deze prompt naar {assistantName}"
@@ -14042,6 +15358,10 @@ msgstr "Stuur deze prompt naar {assistantName}"
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Send this prompt to your assistant"
 msgstr "Stuur deze prompt naar je assistent"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Send Verification Code"
+msgstr ""
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -14051,6 +15371,10 @@ msgstr "Verzenden met Enter"
 #: packages/i18n/src/routine-event-messages.ts
 msgid "sender"
 msgstr "afzender"
+
+#: apps/web/src/pages/shell/composer/use-composer-actions.ts
+msgid "Sending timed out. Check your connection and try again."
+msgstr ""
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/components/thread/failed-send-bubble.tsx
@@ -14072,6 +15396,11 @@ msgstr "Bezig met verzenden…"
 msgid "Sent"
 msgstr "Verzonden"
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Sent to"
+msgstr ""
+
 #: packages/i18n/src/routine-approval.ts
 msgid "Separately from this chat"
 msgstr "Los van deze chat"
@@ -14087,6 +15416,10 @@ msgstr "Server"
 #: apps/web/src/pages/auth/AdminPage.tsx
 msgid "Server defaults"
 msgstr "Serverstandaarden"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Server environment default"
+msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 msgid "Server integrations"
@@ -14142,6 +15475,10 @@ msgstr "Ingesteld door deze Space"
 msgid "Set date"
 msgstr "Datum instellen"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Set default"
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Set on {accountOfName}."
@@ -14166,6 +15503,7 @@ msgstr "Jeenora Desk instellen"
 #: apps/mobile/components/inbox/inbox-footer.tsx
 #: apps/mobile/components/inbox/inbox-render-item.tsx
 #: apps/web/src/components/call/CallCard.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -14354,6 +15692,11 @@ msgstr "Tonen"
 msgid "Show {0}"
 msgstr "{0} tonen"
 
+#. placeholder {0}: plan.name
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Show {0} to customers"
+msgstr ""
+
 #: apps/mobile/components/vault/login-fields-editor.tsx
 msgid "Show {field}"
 msgstr "{field} tonen"
@@ -14459,6 +15802,10 @@ msgstr "Webhooksleutel tonen"
 msgid "Showing last reading"
 msgstr "Laatste meting wordt getoond"
 
+#: apps/mobile/components/thread/thread-error-notice.tsx
+msgid "Showing the last loaded messages."
+msgstr ""
+
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Sidebar density"
 msgstr "Dichtheid van de zijbalk"
@@ -14468,6 +15815,7 @@ msgstr "Dichtheid van de zijbalk"
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 #: apps/mobile/components/integrations/connected-apps.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/lib/models/localized-provider-hint.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -14514,6 +15862,10 @@ msgstr "Aanmelden bij {0}"
 msgid "Sign in to {0} again"
 msgstr "Opnieuw aanmelden bij {0}"
 
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Sign in to continue to your workspace."
+msgstr ""
+
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to Jeenora Desk"
@@ -14523,17 +15875,30 @@ msgstr "Aanmelden bij Jeenora Desk"
 msgid "Sign in to the desktop app on a computer to let your bots use it."
 msgstr "Log op een computer in bij de desktopapp zodat je bots hem kunnen gebruiken."
 
+#: apps/mobile/app/paywall.tsx
+msgid "Sign in with an account that has an active plan, then tap Refresh."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Sign in with an admin account to access this section."
+msgstr ""
+
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in with demo account"
 msgstr "Aanmelden met demo-account"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Sign in with Email"
+msgstr ""
+
 #: apps/web/src/components/account/PasskeySignIn.tsx
 msgid "Sign in with passkey"
 msgstr "Inloggen met passkey"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
 msgid "Sign out"
 msgstr "Uitloggen"
 
@@ -14551,6 +15916,7 @@ msgid "Sign out of all accounts"
 msgstr "Uitloggen bij alle accounts"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign up"
 msgstr "Registreren"
@@ -14585,6 +15951,10 @@ msgstr "De aanmelding gaf geen sessie terug"
 msgid "Sign-in expired. Try again."
 msgstr "Inloggen verlopen. Probeer het opnieuw."
 
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+msgid "Sign-in link"
+msgstr ""
+
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Sign-in page"
 msgstr "Aanmeldpagina"
@@ -14602,6 +15972,14 @@ msgstr "ondertekend"
 msgid "Signed in as {email}"
 msgstr "Aangemeld als {email}"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Signed in as {email}. Sign in with an admin account to access this section."
+msgstr ""
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Signing in as"
+msgstr ""
+
 #: apps/mobile/lib/thread/send/unsent-send-warning.ts
 msgid "Signing in deletes unsent messages."
 msgstr "Aanmelden verwijdert onverzonden berichten."
@@ -14610,10 +15988,23 @@ msgstr "Aanmelden verwijdert onverzonden berichten."
 msgid "Signing out deletes unsent messages."
 msgstr "Uitloggen verwijdert onverzonden berichten."
 
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+msgid "Signing you in…"
+msgstr ""
+
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 msgid "Silence notifications"
 msgstr "Meldingen dempen"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Singapore"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Single Personal Agent mode (1 shared workspace cloud computer)."
+msgstr ""
 
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -14820,6 +16211,7 @@ msgstr "Sorteert nieuwe e-mail en schrijft conceptantwoorden"
 msgid "Sound for alerts that need attention"
 msgstr "Geluid voor meldingen die aandacht vragen"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Source"
 msgstr "Bron"
@@ -14872,6 +16264,11 @@ msgstr "Spaces die alleen deze persoon gebruikt, gaan naar jou over."
 msgid "Speak message"
 msgstr "Bericht voorlezen"
 
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Speak, Automate & Sync"
+msgstr ""
+
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Speaking"
 msgstr "Spreekt"
@@ -14891,6 +16288,10 @@ msgstr "Specifieke afzender"
 msgid "Speech model"
 msgstr "Spraakmodel"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "speech units"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/mobile/components/settings/spending-limit-row.tsx
@@ -14907,10 +16308,6 @@ msgstr "Gesplitste weergave"
 msgid "Sprout"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "Kiemplant"
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "SSO"
@@ -14920,6 +16317,8 @@ msgstr "SSO"
 msgid "SSO is temporarily unavailable. Try again."
 msgstr "SSO is tijdelijk niet beschikbaar. Probeer het opnieuw."
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Standard"
 msgstr "Standaard"
@@ -14929,34 +16328,23 @@ msgstr "Standaard"
 msgid "Standard hours by computer"
 msgstr "Standaarduren per computer"
 
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Star on GitHub"
-msgstr "Ster geven op GitHub"
-
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Starten"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Start {trialDays}-day free trial"
 msgstr "Start een gratis proefperiode van {trialDays} dagen"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Start free trial"
-msgstr "Start gratis proefperiode"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Start over"
 msgstr "Opnieuw beginnen"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Start plan"
 msgstr "Abonnement starten"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -14979,10 +16367,13 @@ msgstr "Aan de slag met Jeenora Desk"
 msgid "Start voice chat"
 msgstr "Stemchat starten"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Start your plan now?"
 msgstr "Je abonnement nu starten?"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Start your workspace with Google or an instant email code."
+msgstr ""
 
 #: packages/i18n/src/activity.ts
 msgid "Started {count}d late"
@@ -14995,6 +16386,15 @@ msgstr "{count}u te laat gestart"
 #: packages/i18n/src/activity.ts
 msgid "Started {count}m late"
 msgstr "{count}m te laat gestart"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Starter"
+msgstr ""
+
+#. placeholder {0}: billing.currency.toUpperCase()
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Starter credit wallet ({0})"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
@@ -15020,6 +16420,8 @@ msgstr "Provincie of regio"
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/components/cards/run-error-sheet.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 #: apps/web/src/pages/space/board-views.tsx
 #: apps/web/src/pages/space/Board.tsx
@@ -15029,9 +16431,27 @@ msgstr "Provincie of regio"
 msgid "Status"
 msgstr "Status"
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Step 1 of 2"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Step 2 of 2"
+msgstr ""
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "Steps"
 msgstr "Stappen"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Still hanging out here? Fill in your details and let's start!"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Still working…"
+msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Stock unknown"
@@ -15054,6 +16474,10 @@ msgstr "Stop met dicteren"
 #: packages/i18n/src/meeting-status.ts
 msgid "Stop joining this series"
 msgstr "Niet meer aan deze reeks deelnemen"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Stop poking me! Type your details before I fall over!"
+msgstr ""
 
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
 msgid "Stop reading aloud"
@@ -15093,6 +16517,10 @@ msgstr "Versleuteld opgeslagen"
 msgid "Stream replies"
 msgstr "Antwoorden streamen"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Street, city, postal code"
+msgstr ""
+
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
 msgid "subagent"
@@ -15118,9 +16546,10 @@ msgstr "Versturen"
 msgid "Submit a plugin"
 msgstr "Een plugin insturen"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Subscribe"
 msgstr "Abonneren"
@@ -15133,13 +16562,11 @@ msgstr "Abonneren voor {annualPrice} / jaar"
 msgid "Subscribe for {price} / month"
 msgstr "Abonneren voor {price} / maand"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Subscribe to AI included"
-msgstr "Abonneren op AI inbegrepen"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Subscribe with your own AI"
-msgstr "Abonneren met je eigen AI"
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Subscription"
+msgstr ""
 
 #: apps/mobile/lib/auth/use-subscription-sign-in.ts
 msgid "Subscription connected."
@@ -15148,6 +16575,10 @@ msgstr "Abonnement gekoppeld."
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Subscription required"
 msgstr "Abonnement vereist"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Subtotal"
+msgstr ""
 
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/web/src/pages/shell/bots/memory-suggestions-section.tsx
@@ -15164,6 +16595,7 @@ msgstr "Samenvattingen en feiten"
 
 #: apps/mobile/app/(settings)/bot-templates/share.tsx
 #: apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Summary"
 msgstr "Samenvatting"
 
@@ -15171,32 +16603,59 @@ msgstr "Samenvatting"
 msgid "Sunday"
 msgstr "zondag"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sunglasses"
-msgstr "Zonnebril"
-
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support for $25 / month"
 msgstr "Support voor $25 / maand"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Support grant or manual correction"
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support Jeenora Desk"
 msgstr "Jeenora Desk steunen"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Supported platform providers"
+msgstr ""
+
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Supports images"
 msgstr "Ondersteunt afbeeldingen"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspend"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspend account"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspend organization?"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspended"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspended accounts cannot run AI tasks until restored. Billing records remain intact."
+msgstr ""
+
 #. Switches the account's timezone to this device's
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/components/settings/space-bots-model.tsx
 #: apps/mobile/lib/i18n/device-timezone.ts
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/shell/timezone-prompt.tsx
 msgid "Switch"
 msgstr "Overstappen"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Switch account"
+msgstr ""
 
 #. placeholder {0}: email ?? name
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
@@ -15216,10 +16675,6 @@ msgstr "Model wisselen"
 msgid "Switch servers, signed in as {0}"
 msgstr "Server wisselen, aangemeld als {0}"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Switch to {name}?"
-msgstr "Overstappen naar {name}?"
-
 #. Asks whether to move the account's timezone to this device's, e.g. 'Switch to Tokyo time?'
 #: apps/mobile/lib/i18n/device-timezone.ts
 #: apps/web/src/pages/shell/timezone-prompt.tsx
@@ -15234,12 +16689,10 @@ msgstr "Overstappen naar {tierTargetName}?"
 msgid "Switch to Own computer to limit access."
 msgstr "Schakel over naar Eigen computer om de toegang te beperken."
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Switch to yearly"
 msgstr "Overstappen op jaarlijks"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Switch to yearly?"
 msgstr "Overstappen op jaarlijks?"
@@ -15256,6 +16709,10 @@ msgstr "Wisselen van server verwijdert onverzonden berichten."
 #: apps/web/src/pages/model-settings/space-bots-model.tsx
 msgid "Switching…"
 msgstr "Bezig met wisselen…"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Sync billing"
+msgstr ""
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
@@ -15282,6 +16739,14 @@ msgstr "Tabel"
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Take control"
 msgstr "Controle overnemen"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Taking a screenshot…"
+msgstr ""
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Tap or drag mascot"
+msgstr ""
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Tap Start within 10 minutes, or send {code} to {address}."
@@ -15320,6 +16785,18 @@ msgstr "Taken"
 msgid "Tasks view"
 msgstr "Takenweergave"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Tax (18% GST)"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Tax ID"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Tax ID type"
+msgstr ""
+
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Teach a task"
 msgstr "Een taak aanleren"
@@ -15345,9 +16822,22 @@ msgstr "Technische details"
 msgid "Template"
 msgstr "Sjabloon"
 
-#: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Templates"
+msgstr ""
+
+#: apps/mobile/components/legal/legal-links.tsx
+#: apps/web/src/components/legal/LegalLinks.tsx
 msgid "Terms"
 msgstr "Voorwaarden"
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Terms and policies"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Test"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
@@ -15357,10 +16847,6 @@ msgstr "Verbinding testen"
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Thanks for being an early user. Running Jeenora Desk in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
 msgstr "Bedankt dat je een vroege gebruiker bent. Jeenora Desk in de cloud draaien kost echt geld, dus het is nu betaald. Het blijft gratis als je het zelf <0>host</0>."
-
-#: apps/mobile/app/paywall.tsx
-msgid "Thanks for being an early user. Running Jeenora Desk in the cloud has real costs, so it's now paid. It's still free if you self-host."
-msgstr "Bedankt dat je een vroege gebruiker bent. Jeenora Desk in de cloud draaien kost echt geld, dus het is nu betaald. Het blijft gratis als je het zelf host."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -15379,6 +16865,10 @@ msgstr "Dit lijkt geen Jeenora Desk-koppellink."
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
 msgstr "Dat lijkt geen URL"
+
+#: apps/web/src/pages/shell/composer/use-composer-actions.ts
+msgid "That group is busy. Try again in a moment."
+msgstr ""
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a bot export from Jeenora Desk."
@@ -15577,7 +17067,6 @@ msgstr "Het aanmeldtoken is verlopen of ingetrokken. Koppel die modelaanbieder o
 msgid "The transcript will be removed from Jeenora Desk."
 msgstr "Het transcript wordt uit Jeenora Desk verwijderd."
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "The unused difference is credited to your next invoice."
 msgstr "Het ongebruikte verschil wordt verrekend met je volgende factuur."
@@ -15638,11 +17127,14 @@ msgstr "Denkt: {level}"
 msgid "Thinking: {thinkingLabel} ({name})"
 msgstr "Denkt: {thinkingLabel} ({name})"
 
-#: apps/mobile/components/thread/thread-screen.tsx
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
-#: apps/web/src/pages/shell/chat/transcript.tsx
+#: packages/i18n/src/live-activity.ts
 msgid "Thinking…"
 msgstr "Denkt na…"
+
+#: packages/i18n/src/user-error.ts
+msgid "This account has no active plan"
+msgstr ""
 
 #: packages/i18n/src/user-error.ts
 msgid "This account is deactivated"
@@ -15827,6 +17319,12 @@ msgstr "Dit item is geblokkeerd voor bots. Sta het toe in de kluis of sluit het 
 msgid "This limits only this Space's bots. Your other Spaces choose for their own."
 msgstr "Dit beperkt alleen de bots van deze space. Je andere spaces kiezen zelf voor hun eigen bots."
 
+#: apps/web/src/lib/auth/app-link.ts
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+#: packages/i18n/src/user-error.ts
+msgid "This link is invalid or expired"
+msgstr ""
+
 #: apps/web/src/pages/shell/host-computer-prompt.tsx
 msgid "this Mac"
 msgstr "deze Mac"
@@ -15858,6 +17356,11 @@ msgstr "Deze maand"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "This month's computer hours are used up."
 msgstr "De computeruren van deze maand zijn op."
+
+#: apps/mobile/components/settings/platform-token-rows.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "This month's usage is finished."
+msgstr ""
 
 #: apps/mobile/app/(settings)/memory-note.tsx
 msgid "This note changed"
@@ -15909,10 +17412,26 @@ msgstr "Deze koppelcode is ongeldig. Maak een nieuwe aan op je computer."
 msgid "This password appeared in a data breach. Choose another."
 msgstr "Dit wachtwoord is in een datalek opgedoken. Kies een ander."
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "This payment covers one month, until {renewalDate}. It does not renew on its own; pay again to continue."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "This payment covers one year, until {renewalDate}. It does not renew on its own; pay again to continue."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "This permanently deletes the encrypted secret from the vault and stops pooled routing through it."
+msgstr ""
+
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/routines.tsx
 msgid "This permanently deletes the routine and its run history."
 msgstr "Hiermee worden de routine en de uitvoergeschiedenis definitief verwijderd."
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "This permanently deletes their account, bots, chats, files, connected apps, and billing records. This cannot be undone."
+msgstr ""
 
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "This permanently deletes your account and data."
@@ -16042,6 +17561,11 @@ msgstr "Dit sjabloon is net bijgewerkt. Bekijk het opnieuw."
 msgid "This week"
 msgstr "Deze week"
 
+#: apps/mobile/components/settings/platform-token-rows.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "This week's usage is finished."
+msgstr ""
+
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 msgid "Thought"
 msgstr "Nagedacht"
@@ -16056,9 +17580,9 @@ msgstr "Thread"
 msgid "Thursday"
 msgstr "donderdag"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "Stropdas"
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tier"
+msgstr ""
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 msgid "Time"
@@ -16125,9 +17649,9 @@ msgstr "Zet dit uit met “Alle toestemmingen intrekken” in Account → AI-geg
 msgid "To:"
 msgstr "Aan:"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/mobile/components/thread/time-separator.tsx
 #: apps/web/src/components/views/calendar-view.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/chat/chat-context.tsx
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
@@ -16140,9 +17664,51 @@ msgstr "Vandaag"
 msgid "Toggle sidebar"
 msgstr "Zijbalk tonen/verbergen"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Token rates"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Token rates saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "tokens"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Tokens"
 msgstr "Tokens"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens (use negative to deduct)"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "tokens / month"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "tokens / week"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "tokens a week"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens left"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens updated"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens used"
+msgstr ""
 
 #: apps/mobile/lib/inbox/inbox-swipe.ts
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -16198,6 +17764,10 @@ msgstr "Tools"
 msgid "Tools for your bot."
 msgstr "Hulpmiddelen voor je bot."
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Top-up"
+msgstr ""
+
 #: apps/mobile/lib/bots/bot-template-copy.ts
 #: apps/web/src/components/bot-templates/bot-template-copy.ts
 msgid "Topic watch"
@@ -16207,6 +17777,26 @@ msgstr "Onderwerpradar"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Total"
 msgstr "Totaal"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Total customers"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Total due today"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Total paid"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Total revenue"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Total users"
+msgstr ""
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -16280,6 +17870,10 @@ msgstr "Proefperiode"
 #: packages/i18n/src/billing.ts
 msgid "Nlt+k3"
 msgstr "Proefperiode eindigt op {day}"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Trialing"
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -16373,9 +17967,17 @@ msgstr "Opnieuw proberen"
 msgid "Try again."
 msgstr "Probeer het opnieuw."
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Try another filter or search query."
+msgstr ""
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "Try it"
 msgstr "Proberen"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Try switching category tabs or clearing your search."
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "Tuesday"
@@ -16403,6 +18005,11 @@ msgstr "Aanzetten"
 msgid "Type"
 msgstr "Type"
 
+#. placeholder {0}: detailQuery.data.ownerEmail
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Type {0} to confirm"
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/index.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
 msgid "Type {name} to confirm"
@@ -16416,11 +18023,12 @@ msgstr "Typen zonder opname"
 msgid "Type your answer"
 msgstr "Typ je antwoord"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Ultra"
+msgstr ""
+
 #: apps/mobile/lib/inbox/inbox-spaces.ts
 #: apps/web/src/components/views/board-view.tsx
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 #: apps/web/src/pages/shell/sidebar/use-sidebar-view.ts
 msgid "Unassigned"
 msgstr "Niet toegewezen"
@@ -16446,14 +18054,22 @@ msgstr "Verwijderen"
 msgid "Unit"
 msgstr "Eenheid"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "United Arab Emirates"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "United Kingdom"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "United States"
+msgstr ""
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Unlink"
 msgstr "Koppeling verbreken"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Unlisted model"
-msgstr "Niet-vermeld model"
 
 #: apps/mobile/components/calls/CallCard.tsx
 #: apps/web/src/components/call/CallCard.tsx
@@ -16540,6 +18156,12 @@ msgstr "Niet geverifieerd"
 #: apps/mobile/components/computers/computer-keyboard-bar.tsx
 msgid "Up"
 msgstr "Omhoog"
+
+#. placeholder {0}: organization.maxWorkers ?? 2
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Up to {0} concurrent cloud worker sandboxes enabled."
+msgstr ""
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -16637,9 +18259,21 @@ msgstr "De computer van {0} bijwerken"
 msgid "Updating {name}’s Computer"
 msgstr "De computer van {name} bijwerken"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Updating files…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Updating schedule…"
+msgstr ""
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Updating server…"
 msgstr "Server bijwerken…"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Updating skills…"
+msgstr ""
 
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
@@ -16650,8 +18284,6 @@ msgstr "Teamcomputer bijwerken"
 msgid "Updating…"
 msgstr "Bijwerken…"
 
-#: apps/mobile/app/computer.tsx
-#: apps/mobile/components/computers/computer-size-row.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/computers/CloudComputerSizes.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -16660,10 +18292,31 @@ msgstr "Bijwerken…"
 msgid "Upgrade"
 msgstr "Upgraden"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Upgrade now"
 msgstr "Nu upgraden"
+
+#: apps/mobile/app/(settings)/account.tsx
+msgid "Upgrade to Pro or Max"
+msgstr ""
+
+#: apps/mobile/app/new-bot.tsx
+msgid "Upgrade to Pro or Max to create more bots."
+msgstr ""
+
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/new-organization.tsx
+#: apps/web/src/components/spaces/CreateOrganizationDialog.tsx
+msgid "Upgrade to Pro or Max to create organizations."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "UPI / QR / UPI Apps"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "UPI QR Code"
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Upload"
@@ -16679,6 +18332,8 @@ msgid "URL"
 msgstr "URL"
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Usage"
@@ -16716,14 +18371,14 @@ msgstr "Gebruik {oauthEnvReference} voor het toegangstoken."
 msgid "Use 2 to 64 characters"
 msgstr "Gebruik 2 tot 64 tekens"
 
-#: apps/mobile/app/sign-in.tsx
-msgid "Use a custom server"
-msgstr "Gebruik een eigen server"
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
 msgid "Use a dedicated API key and set a spending limit with your provider if available."
 msgstr "Gebruik een aparte API-sleutel en stel indien mogelijk een uitgavenlimiet in bij je aanbieder."
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Use a different name on invoices (optional)"
+msgstr ""
 
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
@@ -16747,6 +18402,15 @@ msgstr "Gebruik een account met hetzelfde e-mailadres"
 msgid "Use an http or https URL"
 msgstr "Gebruik een http- of https-URL"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Use another payment method"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Use another sign-in method"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "Use cloud only"
 msgstr "Alleen cloud gebruiken"
@@ -16754,6 +18418,11 @@ msgstr "Alleen cloud gebruiken"
 #: apps/mobile/app/server.tsx
 msgid "Use default server"
 msgstr "Gebruik de standaardserver"
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Use Google instead"
+msgstr ""
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -16781,6 +18450,10 @@ msgstr "Gebruik letters, cijfers en _, beginnend met een letter."
 #: apps/web/src/components/BotEmailAddressField.tsx
 msgid "Use letters, numbers, dots, dashes or underscores"
 msgstr "Gebruik letters, cijfers, punten, streepjes of underscores"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Use lowercase letters, numbers, hyphens, or underscores for the plan id."
+msgstr ""
 
 #: apps/web/src/pages/model-settings/space-bots-model.tsx
 msgid "Use main model"
@@ -16810,6 +18483,11 @@ msgstr "Gebruik maximaal {ROUTINE_EVENT_CONTAINS_MAX} woorden of zinnen van elk 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Use up to 512 letters, digits, _ or -."
 msgstr "Gebruik maximaal 512 letters, cijfers, _ of -."
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Use voice, schedule routines, and stay synced across web and mobile."
+msgstr ""
 
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
 msgid "Use your bots from scripts and other agents"
@@ -16842,6 +18520,10 @@ msgstr "{when} gebruikt door {bot}"
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Used this month"
 msgstr "Deze maand gebruikt"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Used tokens"
+msgstr ""
 
 #: packages/i18n/src/routine-event-messages.ts
 msgid "user"
@@ -16881,6 +18563,14 @@ msgstr "Gebruikt de eigen {hostCredentialSource}-gegevens van deze server om toe
 msgid "Uses this server's own {source} credentials to access {provider}."
 msgstr "Gebruikt de eigen {source}-gegevens van deze server om toegang te krijgen tot {provider}."
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Using env key"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Using vault key"
+msgstr ""
+
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Using your API key"
 msgstr "Je API-sleutel wordt gebruikt"
@@ -16898,6 +18588,10 @@ msgstr "Je eigen API-sleutel wordt gebruikt. Gratis abonnement eindigt op {freeU
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Value"
 msgstr "Waarde"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Value of 1 platform token ({currencyCode})"
+msgstr ""
 
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/mobile/lib/vault/vault.ts
@@ -16923,6 +18617,10 @@ msgstr "Variant (optioneel)"
 msgid "Variant must be at most {RESTOCK_VARIANT_MAX} characters"
 msgstr "Variant mag maximaal {RESTOCK_VARIANT_MAX} tekens bevatten"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "VAT ID"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/space.tsx
@@ -16936,10 +18634,23 @@ msgstr "Kluis"
 msgid "Vault full"
 msgstr "Kluis vol"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Verification failed"
+msgstr ""
+
+#. placeholder {0}: formatShortDate(item.lastVerifiedAt)
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Verified {0}"
+msgstr ""
+
 #: apps/mobile/components/models/cli-connection-section.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 msgid "Verify"
 msgstr "Verifiëren"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Verify & Continue"
+msgstr ""
 
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
@@ -16969,6 +18680,7 @@ msgid "Video model"
 msgstr "Videomodel"
 
 #: apps/mobile/components/integrations/integration-plugins.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 msgid "View all"
 msgstr "Alles bekijken"
@@ -17000,10 +18712,23 @@ msgstr "Transcript bekijken"
 msgid "View transcript: {platform}, {time}"
 msgstr "Transcript bekijken: {platform}, {time}"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Visible on pricing"
+msgstr ""
+
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 msgid "Visible to the bot"
 msgstr "Zichtbaar voor de bot"
+
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/components/account/FeedbackDialog.tsx
+msgid "Visit support"
+msgstr ""
+
+#: apps/mobile/app/(settings)/account.tsx
+msgid "Visit support or email {SUPPORT_EMAIL}."
+msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
@@ -17011,12 +18736,19 @@ msgstr "Zichtbaar voor de bot"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Voice"
 msgstr "Stem"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Voice & Calls"
+msgstr ""
 
 #: apps/mobile/lib/thread/thread-voice.ts
 msgid "Voice calls work best with a connected voice provider in Voice settings."
@@ -17029,6 +18761,10 @@ msgstr "Stemchat"
 #: apps/web/src/components/call/IncomingCall.tsx
 msgid "Voice chat isn’t ready on this device."
 msgstr "Stemchat is niet klaar op dit apparaat."
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Voice cost"
+msgstr ""
 
 #: apps/web/src/lib/calls/voice-consent.ts
 msgid "Voice data sharing was not allowed."
@@ -17056,6 +18792,11 @@ msgstr "Wacht op beoordeling door een beheerder."
 #: apps/mobile/components/thread/ask-block.tsx
 msgid "Waiting for this bot’s response."
 msgstr "Wachten op het antwoord van deze bot."
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+msgid "Waiting for UPI confirmation. If you just paid, tap verify again."
+msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
@@ -17093,11 +18834,14 @@ msgstr "Wekken"
 msgid "Wallet"
 msgstr "Wallet"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Web, desktop and mobile"
-msgstr "Web, desktop en mobiel"
+#: apps/mobile/app/sign-in.tsx
+msgid "We will email you a link to sign in."
+msgstr ""
 
-#: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "We will send a 6-digit verification code to your inbox."
+msgstr ""
+
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Web, desktop and mobile apps"
 msgstr "Web-, desktop- en mobiele apps"
@@ -17107,6 +18851,10 @@ msgstr "Web-, desktop- en mobiele apps"
 #: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
 msgid "Webhook"
 msgstr "Webhook"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Webhook secret"
+msgstr ""
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Website"
@@ -17132,10 +18880,16 @@ msgstr "Weekenden"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Weekly"
 msgstr "Wekelijks"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Weekly and monthly limits"
+msgstr ""
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
@@ -17143,7 +18897,6 @@ msgid "Welcome back"
 msgstr "Welkom terug"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Welcome to Jeenora Desk"
 msgstr "Welkom bij Jeenora Desk"
@@ -17151,6 +18904,10 @@ msgstr "Welkom bij Jeenora Desk"
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What about its memories?"
 msgstr "En zijn herinneringen?"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "What are you doing? Ready to launch your first AI bot?"
+msgstr ""
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What can this space use?"
@@ -17221,6 +18978,14 @@ msgstr "Wat je terugkrijgt"
 msgid "What your bots remember between chats."
 msgstr "Wat je bots onthouden tussen chats."
 
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Wheee! Drop me wherever you like!"
+msgstr ""
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Wheee! Ready when you are!"
+msgstr ""
+
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "When a webhook fires"
@@ -17277,10 +19042,6 @@ msgstr "Waar moeten bots draaien?"
 msgid "Where your bots pay from."
 msgstr "Waarmee je bots betalen."
 
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Which LLMs your bots use."
-msgstr "Welke LLM's je bots gebruiken."
-
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
 msgstr "Wie deze pagina kan openen"
@@ -17297,6 +19058,10 @@ msgstr "Wie kan gebruiken"
 #: apps/mobile/app/page-share.tsx
 msgid "Who can view"
 msgstr "Wie kan kijken"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Whoa! Everything is spinning, slow down!"
+msgstr ""
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "Withdraw"
@@ -17335,6 +19100,10 @@ msgstr "Wordt niet gedaan"
 msgid "Work"
 msgstr "Werk"
 
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Work seamlessly across web, desktop, and mobile anytime!"
+msgstr ""
+
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
@@ -17345,10 +19114,19 @@ msgstr "Bezig"
 msgid "Working instructions"
 msgstr "Werkinstructies"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Working on computer…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Working on it…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/inbox/inbox-rows.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 #: apps/web/src/lib/chat/roster-status.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -17364,14 +19142,14 @@ msgstr "Werkt zolang deze telefoon op hetzelfde wifinetwerk zit als je computer.
 msgid "Works with"
 msgstr "Werkt met"
 
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Works with your ChatGPT or Claude plan."
-msgstr "Werkt met je ChatGPT- of Claude-abonnement."
-
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Workspace"
 msgstr "Werkruimte"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Workspace execution"
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
@@ -17382,11 +19160,6 @@ msgstr "Werkruimtebestanden"
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Write a comment"
 msgstr "Schrijf een opmerking"
-
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Write a message"
-msgstr "Een bericht schrijven"
 
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "Write manually"
@@ -17400,14 +19173,9 @@ msgstr "Schrijf wat deze routine moet doen."
 msgid "year"
 msgstr "jaar"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 msgid "Yearly"
 msgstr "Jaarlijks"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Yearly −{percent}%"
-msgstr "Jaarlijks −{percent}%"
 
 #: apps/mobile/app/collections/index.tsx
 #: apps/web/src/components/views/board-view.tsx
@@ -17439,6 +19207,18 @@ msgstr "Gisteren"
 msgid "You"
 msgstr "Jij"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "You agree that Jeenora Desk will charge your selected payment method for this one-time credit pack."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "You agree that Jeenora Desk will charge your selected payment method in the amount above now and on a recurring basis until you cancel in your account settings."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "You agree that Jeenora Desk will charge your selected payment method the amount above once, for this period only."
+msgstr ""
+
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "You can close this tab if it does not redirect automatically."
 msgstr "Je kunt dit tabblad sluiten als het niet automatisch doorstuurt."
@@ -17465,9 +19245,31 @@ msgstr "Je hebt het gesprek beëindigd"
 msgid "You get a free month when they start their trial with a new card."
 msgstr "Jij krijgt een gratis maand zodra zij hun proefperiode met een nieuwe kaart starten."
 
+#: apps/mobile/app/(settings)/billing.tsx
+msgid "You keep access until {date}."
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "You keep access until the end of the paid period."
+msgstr ""
+
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "You keep access until the end of the paid period. Your plan will not renew."
+msgstr ""
+
 #: apps/mobile/app/paywall.tsx
 msgid "You're all set"
 msgstr "Alles staat klaar"
+
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+msgid "You're signed in"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "you@company.com"
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/profile.tsx
@@ -17477,6 +19279,11 @@ msgstr "Je account"
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Your account was created."
 msgstr "Je account is aangemaakt."
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Your AI Desk, Always On"
+msgstr ""
 
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Your answer"
@@ -17505,11 +19312,6 @@ msgstr "Je bot wordt verwijderd uit komende meetings in deze agenda."
 msgid "Your card is charged {annualPrice} today, less the unused part of this month."
 msgstr "Je kaart wordt vandaag belast met {annualPrice}, min het ongebruikte deel van deze maand."
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Your card is charged {price} today, less the unused part of this month."
-msgstr "Je kaart wordt vandaag belast met {price}, min het ongebruikte deel van deze maand."
-
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card is charged the prorated difference today."
 msgstr "Je kaart wordt vandaag belast met het naar rato berekende verschil."
@@ -17550,6 +19352,10 @@ msgstr "Je dag in één oogopslag, elke doordeweekse ochtend"
 msgid "Your devices"
 msgstr "Je apparaten"
 
+#: apps/mobile/app/sign-in.tsx
+msgid "your email"
+msgstr ""
+
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Your email address"
 msgstr "Jouw e-mailadres"
@@ -17558,14 +19364,18 @@ msgstr "Jouw e-mailadres"
 msgid "Your free trial has started"
 msgstr "Je gratis proefperiode is begonnen"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Your full name"
+msgstr ""
+
+#: apps/mobile/app/paywall.tsx
+msgid "Your last payment didn't go through. Once it's resolved, tap Refresh."
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Your model provider"
 msgstr "Jouw modelaanbieder"
-
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Your name"
-msgstr "Jouw naam"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -17581,21 +19391,9 @@ msgstr "Jouw OpenRouter"
 msgid "Your other spaces stay private"
 msgstr "Je andere spaces blijven privé"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Your own AI"
-msgstr "Je eigen AI"
-
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your plan becomes {annualPrice} / year when your trial ends."
 msgstr "Na je proefperiode kost je plan {annualPrice} per jaar."
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Your plan becomes {price} / year when your trial ends."
-msgstr "Na je proefperiode kost je plan {price} per jaar."
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Your plan becomes {price} when your trial ends."
-msgstr "Je abonnement wordt {price} wanneer je proefperiode eindigt."
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your plan becomes {tierTargetLabel} when your trial ends."
@@ -17636,21 +19434,24 @@ msgid "Your skills"
 msgstr "Je skills"
 
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your subscription or API key"
 msgstr "Je abonnement of API-sleutel"
 
-#: apps/mobile/app/sign-in.tsx
-msgid "Your team of AI bots"
-msgstr "Je team van AI-bots"
+#. placeholder {0}: isInr ? " (includes GST)" : ""
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Your subscription will auto-renew on {renewalDate}. You will be charged {formattedTotal}/month{0}."
+msgstr ""
 
-#: apps/mobile/app/(settings)/billing.tsx
+#. placeholder {0}: isInr ? " (includes GST)" : ""
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Your subscription will auto-renew on {renewalDate}. You will be charged {formattedTotal}/year{0}."
+msgstr ""
+
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your trial ends and your card is charged {price} today."
 msgstr "Je proefperiode eindigt en je kaart wordt vandaag met {price} belast."
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your trial ends and your card is charged today."
 msgstr "Je proefperiode eindigt en je kaart wordt vandaag belast."

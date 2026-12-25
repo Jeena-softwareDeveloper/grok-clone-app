@@ -18,6 +18,19 @@ msgstr ""
 msgid " (unread)"
 msgstr "（未読）"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid " / month"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid " / year"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "(Includes GST)"
+msgstr ""
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -143,6 +156,16 @@ msgstr "{0}（{1}を超えています）"
 msgid "{0} / {1} claimed"
 msgstr "{0} / {1} 件受け取り済み"
 
+#. placeholder {0}: data.activeAiCredentials
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} AI keys active"
+msgstr ""
+
+#. placeholder {0}: plan.name
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "{0} annual"
+msgstr ""
+
 #. placeholder {0}: block.name
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "{0} connection"
@@ -154,20 +177,37 @@ msgstr "{0}の接続"
 msgid "{0} draft"
 msgstr "{0}の下書き"
 
-#. placeholder {0}: usd(usage.extraUsd)
+#. placeholder {0}: money(usage.extraUsd)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} extra usage left"
 msgstr "追加使用量の残り: {0}"
+
+#. placeholder {0}: data.failedRunsLast24h
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} failed"
+msgstr ""
 
 #. placeholder {0}: parts.amount
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "{0} GB"
 msgstr "{0} GB"
 
+#. placeholder {0}: Math.round(detailQuery.data.tokenUsage.grantedTokens).toLocaleString()
+#. placeholder {1}: Math.round(detailQuery.data.tokenUsage.usedTokens).toLocaleString()
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} granted, {1} used"
+msgstr ""
+
 #. placeholder {0}: sender.name
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
 msgid "{0} handling"
 msgstr "{0}の対応方法"
+
+#. placeholder {0}: formatCreditCents(summary.outstandingCreditCents)
+#. placeholder {0}: formatCreditCents(visibleWalletCents)
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} in AI credits"
+msgstr ""
 
 #. placeholder {0}: formatBillingAmount(added, "USD", i18n.locale)
 #: apps/web/src/pages/auth/Redeem.tsx
@@ -197,7 +237,12 @@ msgstr "{0}は実行中です"
 msgid "{0} KB"
 msgstr "{0} KB"
 
-#. placeholder {0}: usd(creditsUsd)
+#. placeholder {0}: formatMinorMoney(data.revenueLast30dMinor, data.currency)
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} last 30d"
+msgstr ""
+
+#. placeholder {0}: money(creditsUsd)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} left"
 msgstr "残り{0}"
@@ -207,13 +252,18 @@ msgstr "残り{0}"
 msgid "{0} MB"
 msgstr "{0} MB"
 
+#. placeholder {0}: plan.name
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "{0} monthly"
+msgstr ""
+
 #. placeholder {0}: recurrence.count
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "{0} occurrences"
 msgstr "{0}回"
 
-#. placeholder {0}: usd(media.leftCents / 100)
-#. placeholder {1}: usd(media.limitCents / 100)
+#. placeholder {0}: money(media.leftCents / 100)
+#. placeholder {1}: money(media.limitCents / 100)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0} of {1} left"
 msgstr "残り{0}（{1}中）"
@@ -222,6 +272,24 @@ msgstr "残り{0}（{1}中）"
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 msgid "{0} options"
 msgstr "{0} のオプション"
+
+#. placeholder {0}: summary.paidCustomers
+#. placeholder {1}: summary.trialingCustomers
+#. placeholder {2}: summary.complimentaryCustomers
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} paid, {1} trialing, {2} complimentary"
+msgstr ""
+
+#. placeholder {0}: data.pastDueCustomers
+#. placeholder {1}: data.suspendedOrganizations
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} past due, {1} suspended"
+msgstr ""
+
+#. placeholder {0}: plan.name
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "{0} plan"
+msgstr ""
 
 #. placeholder {0}: draft.source
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
@@ -234,15 +302,49 @@ msgstr "{0}の返信"
 msgid "{0} rollup hours"
 msgstr "{0}のまとめ間隔（時間）"
 
+#. placeholder {0}: customers?.length ?? 0
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} showing"
+msgstr ""
+
 #. placeholder {0}: parts.amount
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "{0} TB"
 msgstr "{0} TB"
 
+#. placeholder {0}: data.trialingCustomers
+#. placeholder {1}: data.complimentaryCustomers
+#. placeholder {2}: data.freeUsers
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} trialing, {1} complimentary, {2} unpaid"
+msgstr ""
+
+#. placeholder {0}: tierLabel(plan.planTier)
+#. placeholder {1}: formatShortDate(plan.compExpiresAt)
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} until {1}"
+msgstr ""
+
+#. placeholder {0}: filterLabels[filter]
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{0} view"
+msgstr ""
+
+#. placeholder {0}: formatCreditCents(data.outstandingCreditCents)
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "{0} wallet balance"
+msgstr ""
+
 #. placeholder {0}: schedule(routine.crons)
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "{0}, paused until you turn it on"
 msgstr "{0}、オンにするまで一時停止中"
+
+#. placeholder {0}: service.name
+#. placeholder {1}: service.unit
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "{0}, price per {1} ({currencyCode})"
+msgstr ""
 
 #. placeholder {0}: entry.title
 #. placeholder {1}: entry.name
@@ -257,13 +359,13 @@ msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. placeholder {0}: dayLabel(point.date)
-#. placeholder {1}: number(point.totalTokens)
-#. placeholder {2}: cost(point.costUsd)
+#. placeholder {1}: number(point.modelCalls)
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "{0}: {1} tokens, {2}"
-msgstr "{0}: {1}トークン、{2}"
+msgid "{0}: {1} calls"
+msgstr ""
 
 #. placeholder {0}: Math.round(Math.max(0, 100 - used))
+#. placeholder {0}: limitLeftPercent(status.platformTokens.weekUsedPercent)
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{0}% left"
 msgstr "残り{0}%"
@@ -362,8 +464,8 @@ msgid "{bytes} B"
 msgstr "{bytes} B"
 
 #: apps/mobile/app/(settings)/account.tsx
-msgid "{calls} calls, {tokens} tokens"
-msgstr "{calls}回の呼び出し、{tokens}トークン"
+msgid "{calls} calls"
+msgstr ""
 
 #: apps/mobile/lib/platform/app-version.ts
 msgid "{channel} {id}"
@@ -478,17 +580,9 @@ msgstr "{count}時間前"
 msgid "{count}m ago"
 msgstr "{count}分前"
 
-#: apps/mobile/app/paywall.tsx
-msgid "{days} days free"
-msgstr "{days}日間無料"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{days} days free, then {price} / month. Cancel anytime."
-msgstr "{days}日間無料、その後は月額 {price}。いつでも解約できます。"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{days} days free, then {price} / year. Cancel anytime."
-msgstr "{days}日間無料、その後は年額 {price}。いつでも解約できます。"
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "{currencyCode} per US dollar"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminPage.tsx
 msgid "{daysBehind, plural, one {This server is # day behind {latestRelease}.} other {This server is # days behind {latestRelease}.}}"
@@ -568,6 +662,10 @@ msgstr "{label}、空"
 msgid "{left} of {limit} left"
 msgstr "残り{left}（{limit}中）"
 
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "{left}% left"
+msgstr ""
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "{moreSteps, plural, one {and # more} other {and # more}}"
 msgstr "{moreSteps, plural, other {他#件}}"
@@ -593,6 +691,7 @@ msgstr "{name}（コピー）"
 msgid "{name} (could not read)"
 msgstr "{name}（読み取れませんでした）"
 
+#: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "{name} (deleted)"
 msgstr "{name}（削除済み）"
@@ -667,14 +766,6 @@ msgstr "{name}が停止しました"
 msgid "{name} will be skipped in future turns"
 msgstr "{name}は今後のターンでスキップされます"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "{name}, {price} / month"
-msgstr "{name}、月額 {price}"
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "{name}, {price} / year"
-msgstr "{name}、年額 {price}"
-
 #: apps/mobile/lib/routines/routine.ts
 msgid "{name}, Off"
 msgstr "{name}、オフ"
@@ -737,38 +828,12 @@ msgid "{picked} of {total}"
 msgstr "{picked}/{total}"
 
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 msgid "{price} / month"
 msgstr "月額 {price}"
 
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / month begins"
-msgstr "月額 {price} の支払いを開始"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / month, {usage}"
-msgstr "{price} / 月、{usage}"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / month. Cancel anytime."
-msgstr "月額 {price}。いつでも解約できます。"
-
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 msgid "{price} / year"
 msgstr "年額 {price}"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / year begins"
-msgstr "年額 {price} の支払いを開始"
-
-#: apps/mobile/app/paywall.tsx
-msgid "{price} / year. Cancel anytime."
-msgstr "年額 {price}。いつでも解約できます。"
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "{price}, {usage}"
-msgstr "{price}、{usage}"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -870,6 +935,7 @@ msgid "{remaining} left"
 msgstr "残り{remaining}"
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{remaining}% left"
 msgstr "残り{remaining}%"
@@ -880,8 +946,8 @@ msgid "{reviews, plural, one {# review} other {# reviews}}"
 msgstr "{reviews, plural, other {#件のレビュー}}"
 
 #: apps/mobile/app/(settings)/account.tsx
-msgid "{runs} runs, {tokens} tokens"
-msgstr "{runs}回の実行、{tokens}トークン"
+msgid "{runs} runs"
+msgstr ""
 
 #: apps/mobile/components/bots/bot-template-adds.tsx
 msgid "{schedule}, paused until you turn it on"
@@ -976,6 +1042,14 @@ msgstr "{toolCount, plural, one {#個のツール} other {#個のツール}}"
 msgid "{used}% of this month's usage used"
 msgstr "今月の使用量の{used}%を使用済み"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "{value} h"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "{value} min"
+msgstr ""
+
 #: apps/mobile/components/vault/vault-item-editor.tsx
 msgid "{variable} is reserved. Choose another name."
 msgstr "{variable} は予約されています。別の名前を選んでください。"
@@ -983,6 +1057,11 @@ msgstr "{variable} は予約されています。別の名前を選んでくだ�
 #: packages/i18n/src/computer-usage.ts
 msgid "{vcpus} vCPU, {memoryGb} GB, {hours} computer hours a month"
 msgstr "{vcpus} vCPU、{memoryGb} GB、月 {hours} 時間のコンピューター"
+
+#. placeholder {0}: customers?.length ?? 0
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "{visibleRuns} runs across {0} customers"
+msgstr ""
 
 #. placeholder {0}: mention.name
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
@@ -1096,16 +1175,12 @@ msgstr "**木曜日**\n"
 "- 16時以降は小雨\n"
 "- フォロー中のトピックに関する記事が2件"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "/ month"
-msgstr "/ 月"
-
-#. placeholder {0}: nextStep.rewardCents
-#. placeholder {0}: step.rewardCents
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "+{0} credits"
-msgstr "+{0} クレジット"
+#. placeholder {0}: data.newUsersLast7d
+#. placeholder {0}: summary.newUsersLast7d
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "+{0} in last 7 days"
+msgstr ""
 
 #: apps/mobile/components/integrations/connected-apps.tsx
 msgid "1 connector"
@@ -1138,10 +1213,20 @@ msgstr "2. ログインコードを取得"
 msgid "3 hours"
 msgstr "3時間"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "30 days"
 msgstr "30日"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "30d AI credit burn"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "30d AI spend & runs"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "7 days"
 msgstr "7日"
@@ -1187,10 +1272,6 @@ msgstr "選択したワークスペースのファイルの一部をインポー
 msgid "A shared task list and kanban board your bots can work on"
 msgstr "ボットが作業できる共有タスクリストとかんばんボード"
 
-#: apps/mobile/app/paywall.tsx
-msgid "A subscription is required to use Jeenora Desk."
-msgstr "Jeenora Deskを利用するにはサブスクリプションが必要です。"
-
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "A unified calendar of dated records, routines, and meetings"
@@ -1217,10 +1298,18 @@ msgstr "{label}について"
 msgid "About you"
 msgstr "あなたについて"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Abuse or unpaid balance"
+msgstr ""
+
 #: apps/mobile/components/cards/ToolQuestionCard.tsx
 #: apps/web/src/components/messages/ToolQuestionCard.tsx
 msgid "Accept"
 msgstr "承認"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Access"
+msgstr ""
 
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Access key ID"
@@ -1243,6 +1332,7 @@ msgstr ""
 #: apps/mobile/app/paywall.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/components/inbox/inbox-toolbar.tsx
+#: apps/mobile/components/thread/header/chat-route-header.tsx
 #: apps/web/src/components/account/AccountMenu.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Account"
@@ -1291,6 +1381,15 @@ msgstr "アカウント"
 msgid "action"
 msgstr "アクション"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Action"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Actions"
+msgstr ""
+
 #. placeholder {0}: bot.name
 #. placeholder {0}: page.title
 #. placeholder {0}: section.name
@@ -1312,23 +1411,35 @@ msgstr "{label}の操作"
 msgid "Actions for {name}"
 msgstr "{name}の操作"
 
+#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/routine.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
+#: apps/web/src/pages/shell/chat/chat-header.tsx
 #: packages/i18n/src/routine-approval.ts
 msgid "Active"
 msgstr "有効"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Active customer default LLM"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Active payment gateway"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Active plans"
+msgstr ""
 
 #: apps/mobile/components/routines/routine-list.ios.tsx
 #: apps/mobile/components/routines/routine-list.tsx
 msgid "Active: {name}"
 msgstr "有効: {name}"
 
-#: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/mobile/lib/inbox/use-inbox-header.ts
 #: apps/web/src/components/vault/VaultItemActivity.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 msgid "Activity"
 msgstr "アクティビティ"
@@ -1444,6 +1555,10 @@ msgstr "アカウントを追加"
 msgid "Add account…"
 msgstr "アカウントを追加…"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Add AI model, payment gateway, or sandbox credentials to run your SaaS."
+msgstr ""
+
 #: apps/mobile/lib/models/model-settings.ts
 msgid "Add an AI model to keep chatting"
 msgstr "チャットを続けるにはAIモデルを追加してください"
@@ -1471,6 +1586,13 @@ msgstr "{name}をさらに追加"
 msgid "Add another account"
 msgstr "別のアカウントを追加"
 
+#. placeholder {0}: formatUsdCents(minRequiredCreditsCents)
+#. placeholder {1}: formatUsdCents(walletBalanceCents)
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Add at least {0} in wallet credits (current: {1}) before enabling Multi-Worker."
+msgstr ""
+
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "Add calendar event?"
 msgstr "カレンダーの予定を追加しますか？"
@@ -1479,8 +1601,14 @@ msgstr "カレンダーの予定を追加しますか？"
 msgid "Add client"
 msgstr "クライアントを追加"
 
-#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Add credential"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Add credits"
 msgstr "クレジットを追加"
 
@@ -1493,7 +1621,6 @@ msgstr "カスタムを追加"
 msgid "Add domain"
 msgstr "ドメインを追加"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Add extra usage"
 msgstr "追加使用量を購入"
@@ -1516,6 +1643,10 @@ msgstr "ヘッダーを追加"
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Add item"
 msgstr "項目を追加"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Add key"
+msgstr ""
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Add label"
@@ -1651,6 +1782,7 @@ msgstr "追加中…"
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -1667,11 +1799,31 @@ msgstr "住所2"
 msgid "Adds"
 msgstr "追加されるもの"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Adjust tokens"
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/pages/auth/AdminPage.tsx
 msgid "Admin"
 msgstr "管理者"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin access required"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin portal"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin sections"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Admin sidebar"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/bot-settings.tsx
@@ -1708,6 +1860,22 @@ msgstr "他のアプリのエージェント"
 msgid "Agent messages"
 msgstr "エージェントのメッセージ"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Agent runs (24h)"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Agree to recurring charges until you cancel"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Agree to this one-time credit pack charge"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Agree to this payment for one period"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/mobile/app/(settings)/general.tsx
@@ -1715,8 +1883,6 @@ msgid "AI data sharing"
 msgstr "AIデータ共有"
 
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "AI included"
 msgstr "AI込み"
@@ -1725,9 +1891,18 @@ msgstr "AI込み"
 msgid "AI included with Jeenora Desk"
 msgstr "Jeenora Desk付属のAI"
 
+#: apps/mobile/app/(settings)/models.tsx
+#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
+msgid "AI is included"
+msgstr ""
+
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "AI models"
 msgstr "AIモデル"
+
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "AI models are not configured yet on this deployment."
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
@@ -1742,6 +1917,9 @@ msgstr "今月のAI使用量"
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "All"
 msgstr "すべて"
@@ -1756,6 +1934,10 @@ msgstr "すべて"
 msgid "All bots"
 msgstr "すべてのボット"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "All customer chats run automatically on this model with no model selection shown inside the app."
+msgstr ""
+
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -1768,18 +1950,13 @@ msgstr "終日"
 msgid "All files"
 msgstr "すべてのファイル"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "All models"
-msgstr "すべてのモデル"
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "All payment options"
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "All public sites"
 msgstr "すべての公開サイト"
-
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "All set"
-msgstr "準備完了"
 
 #: apps/mobile/components/settings/space-availability.tsx
 #: apps/web/src/components/integrations/space-availability.tsx
@@ -1790,6 +1967,7 @@ msgstr "すべてのスペース"
 msgid "All Spaces"
 msgstr "すべてのスペース"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "All statuses"
 msgstr "すべてのステータス"
@@ -1909,6 +2087,10 @@ msgstr "許可するドメイン"
 msgid "Allowed in this space"
 msgstr "このスペースで許可しました"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Allowed models (optional: blank allows all)"
+msgstr ""
+
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -1920,6 +2102,7 @@ msgid "Already connected"
 msgstr "接続済み"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Already have an account?"
 msgstr "すでにアカウントをお持ちですか？"
@@ -1977,6 +2160,7 @@ msgstr "{site} を常に開く"
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "Amount"
 msgstr "金額"
 
@@ -2013,6 +2197,14 @@ msgstr "他{more}件"
 #: apps/mobile/lib/notifications/live-notifications.ts
 msgid "Android blocked notifications."
 msgstr "Androidで通知がブロックされています。"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Annual"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Annual price"
+msgstr ""
 
 #: packages/i18n/src/activity-preview.ts
 msgid "Another agent"
@@ -2103,6 +2295,10 @@ msgstr "このキーを使っているものはすべて動作しなくなりま
 msgid "API key"
 msgstr "APIキー"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "API key / secret"
+msgstr ""
+
 #: packages/i18n/src/import-need.ts
 msgid "API key for {provider}"
 msgstr "{provider}のAPIキー"
@@ -2152,6 +2348,7 @@ msgstr "次回の起動時に適用されます。"
 
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
 msgid "Apply"
 msgstr "適用"
 
@@ -2159,6 +2356,14 @@ msgstr "適用"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Apply now"
 msgstr "今すぐ適用"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Apply token adjustment"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+msgid "Apply worker limit"
+msgstr ""
 
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
@@ -2225,6 +2430,11 @@ msgstr "承認中…"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Apps"
 msgstr "アプリ"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Apps & Tools"
+msgstr ""
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
@@ -2387,6 +2597,10 @@ msgstr "参加者: {names}"
 msgid "Attended by {names} and possibly others"
 msgstr "参加者: {names} ほか"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Attention needed"
+msgstr ""
+
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Authentication"
@@ -2415,6 +2629,10 @@ msgstr "認証サーバー"
 msgid "Authorize"
 msgstr "承認"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Authorize payment with your app"
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Authorize this server so agents can use its tools. A popup opens."
 msgstr "このサーバーを承認すると、エージェントがそのツールを使えるようになります。ポップアップが開きます。"
@@ -2435,6 +2653,10 @@ msgstr "自動参加"
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
 msgid "Automated senders"
 msgstr "自動送信者"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Automatic"
+msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Available after saving"
@@ -2523,6 +2745,10 @@ msgstr "戻る・進む"
 msgid "Back to {email}"
 msgstr "{email}に戻る"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Back to app"
+msgstr ""
+
 #: apps/web/src/components/pages/PageNotice.tsx
 msgid "Back to chat"
 msgstr "チャットに戻る"
@@ -2550,10 +2776,21 @@ msgstr "一覧に戻る"
 msgid "Back to meetings"
 msgstr "会議に戻る"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Back to plans"
+msgstr ""
+
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
+#: apps/web/src/pages/auth/AppLinkPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Back to sign in"
 msgstr "ログインに戻る"
+
+#. placeholder {0}: Math.round( detailQuery.data.tokenUsage.remainingTokens, ).toLocaleString()
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Balance: {0} tokens"
+msgstr ""
 
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -2576,10 +2813,6 @@ msgstr "Basic認証（{username}）"
 msgid "Beanie"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "ニット帽"
-
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Bearer"
 msgstr "Bearer"
@@ -2601,8 +2834,17 @@ msgstr "Bearerトークン"
 msgid "Bearer token (optional)"
 msgstr "Bearerトークン（任意）"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Billed monthly"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Billed yearly"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Billing"
 msgstr "請求"
@@ -2614,10 +2856,26 @@ msgstr "請求"
 msgid "Billing address"
 msgstr "請求先住所"
 
-#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Billing information"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Billing not connected"
+msgstr ""
+
 #: apps/web/src/components/billing/PlanControls.tsx
 msgid "Billing period"
 msgstr "請求期間"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Billing synced"
+msgstr ""
+
+#. placeholder {0}: data.activeBillingProvider
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Billing: {0}"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -2645,6 +2903,10 @@ msgstr "ブロック中"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Board"
 msgstr "ボード"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Boing! Looking sharp today!"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -2696,6 +2958,10 @@ msgstr "ボット"
 #: apps/mobile/app/bot-profile.tsx
 msgid "Bot actions"
 msgstr "ボットの操作"
+
+#: apps/mobile/app/bot-settings.tsx
+msgid "Bot appearance"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminDefaultsPage.tsx
 msgid "Bot computers"
@@ -2750,7 +3016,6 @@ msgstr "ボットのスタイル"
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "Bot templates"
 msgstr "ボットのテンプレート"
@@ -2774,10 +3039,6 @@ msgstr "両方"
 #: apps/web/src/pages/settings/SpaceSettingsPanel.tsx
 msgid "Bots"
 msgstr "ボット"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Bots and browser automation"
-msgstr "ボットとブラウザ自動化"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-disconnect.ts
@@ -2806,10 +3067,6 @@ msgstr "あなたが離れている間も、専用のコンピューターで働
 msgid "Bots use the accounts of whoever messages them"
 msgstr "ボットはメッセージを送った人のアカウントを使用します"
 
-#: apps/mobile/app/paywall.tsx
-msgid "Bots with their own computer"
-msgstr "専用のコンピューターを持つボット"
-
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Bots with their own computer and browser"
 msgstr "専用のコンピューターとブラウザを持つボット"
@@ -2821,10 +3078,6 @@ msgstr "独自のモデルを使うボット"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "ボットに割り当て済み"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "蝶ネクタイ"
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -2839,6 +3092,11 @@ msgstr "Brainラベル"
 msgid "branch"
 msgstr "ブランチ"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Bring your own key"
+msgstr ""
+
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "Browse"
@@ -2848,6 +3106,11 @@ msgstr "探す"
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "Browse MCP servers"
 msgstr "MCPサーバーを探す"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Browse the web, read files, and run tools safely in your own sandbox."
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "Browse through this computer"
@@ -2876,20 +3139,29 @@ msgstr "バグ"
 msgid "Bug report sent"
 msgstr "バグレポートを送信しました"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Building page…"
+msgstr ""
+
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Built-in"
 msgstr "組み込み"
 
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Built-in Cloud Computer"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Business name"
+msgstr ""
+
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
 msgstr "ボタン「{button}」· ページから読み取り、未確認"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Cached"
-msgstr "キャッシュ"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -2976,6 +3248,10 @@ msgstr "着信中…"
 msgid "Calling…"
 msgstr "発信中…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "calls"
+msgstr ""
+
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Calls"
 msgstr "呼び出し"
@@ -3023,7 +3299,6 @@ msgstr "画像を読み取れません"
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/mobile/app/(settings)/archived-bots.tsx
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
@@ -3062,7 +3337,6 @@ msgstr "画像を読み取れません"
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
-#: apps/mobile/components/computers/computer-size-row.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/pinned-pages-section.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
@@ -3072,11 +3346,13 @@ msgstr "画像を読み取れません"
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/mobile/components/native/form-modal-sheet.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/mobile/components/settings/space-bots-model.tsx
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/mobile/components/thread/selection-bar.tsx
 #: apps/mobile/components/thread/thread-pins.ts
+#: apps/mobile/components/ui/android-action-sheet.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
@@ -3110,6 +3386,9 @@ msgstr "画像を読み取れません"
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -3156,6 +3435,17 @@ msgstr "ペアリングをキャンセルし、編集を終えてから、ペア
 msgid "Cancel reply"
 msgstr "返信をキャンセル"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "Cancel subscription"
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "Cancel subscription?"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Canceled"
 msgstr "キャンセル済み"
@@ -3183,15 +3473,23 @@ msgstr "キャンセル済み"
 msgid "Cancelled trials have no computer hours."
 msgstr "キャンセルしたトライアルにはコンピューター時間がありません。"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Cap"
-msgstr "キャップ"
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Captured"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Captured payments and refunds appear here automatically."
+msgstr ""
 
 #: apps/mobile/lib/vault/secret-destination.ts
 #: apps/mobile/lib/vault/vault.ts
 #: apps/web/src/components/vault/kinds.tsx
 msgid "Card"
 msgstr "カード"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Card / Netbanking"
+msgstr ""
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -3210,6 +3508,7 @@ msgid "Cards"
 msgstr "カード"
 
 #: apps/mobile/app/(settings)/integrations.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Category"
 msgstr "カテゴリ"
 
@@ -3220,6 +3519,11 @@ msgstr "Cc"
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Cc:"
 msgstr "Cc:"
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Change"
+msgstr ""
 
 #. placeholder {0}: titles[role]
 #: apps/web/src/pages/model-settings/media-model-settings.tsx
@@ -3255,17 +3559,12 @@ msgstr "{name}のモデルを変更"
 msgid "Change password"
 msgstr "パスワードを変更"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Change plan"
-msgstr "プランを変更"
-
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Change server"
 msgstr "サーバを変更"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/DesktopUpdates.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Changelog"
 msgstr "変更履歴"
 
@@ -3289,6 +3588,11 @@ msgstr "チャートを表示できませんでした: {error}"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Chat"
 msgstr "チャット"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Chat & Tasks"
+msgstr ""
 
 #: apps/mobile/components/thread/header/thread-header-right.tsx
 msgid "Chat actions"
@@ -3376,6 +3680,11 @@ msgstr "アップデートを確認"
 msgid "Check in."
 msgstr "状況を確認してください。"
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Check spam or promotions if not in inbox"
+msgstr ""
+
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Check the MCP event arguments"
 msgstr "MCPイベントの引数を確認してください"
@@ -3414,9 +3723,18 @@ msgstr "接続を確認中…"
 msgid "Checking local CLI…"
 msgstr "ローカル CLI を確認中…"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Checking memory…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Checking network…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 #: apps/web/src/components/DesktopUpdates.tsx
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
@@ -3442,6 +3760,10 @@ msgstr "ボットを選択"
 msgid "Choose a bot shape, color, or upload an image"
 msgstr "ボットの形や色を選ぶか、画像をアップロード"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Choose a country or region."
+msgstr ""
+
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/mobile/components/models/media-model-settings.tsx
@@ -3462,14 +3784,14 @@ msgstr "画面を認識できるモデルを選択"
 msgid "Choose a new password"
 msgstr "新しいパスワードを設定"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Choose a plan"
-msgstr "プランを選択"
-
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Choose a provider"
 msgstr "プロバイダーを選択"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Choose a provider."
+msgstr ""
 
 #: apps/mobile/lib/pages/page-review-comments.tsx
 #: apps/web/src/components/pages/PageReviewComments.tsx
@@ -3499,6 +3821,10 @@ msgstr "MCPサーバーを選択"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Choose another file"
 msgstr "別のファイルを選択"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Choose any enabled method at checkout"
+msgstr ""
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Choose at most {max} bots at a time."
@@ -3583,6 +3909,11 @@ msgstr "{address}を取得しました"
 msgid "Claude subscription"
 msgstr "Claudeサブスクリプション"
 
+#. placeholder {0}: formatCreditCents(previewQuery.data.estimatedCreditClawbackCents)
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Claw back proportional unused AI credits (est. {0})"
+msgstr ""
+
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/pages/shell/computers/computer-panel.tsx
 msgid "Clean up"
@@ -3591,6 +3922,7 @@ msgstr "整理する"
 #: apps/mobile/app/search.tsx
 #: apps/mobile/lib/bots/bot-lifecycle.ts
 #: apps/web/src/components/messages/SecretAskCard.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Clear"
 msgstr "クリア"
@@ -3712,8 +4044,11 @@ msgstr "MCPサーバーを閉じる"
 msgid "Close memory settings"
 msgstr "メモリ設定を閉じる"
 
+#: apps/mobile/components/ui/android-action-sheet.tsx
+msgid "Close menu"
+msgstr ""
+
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
-#: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Close model settings"
 msgstr "モデル設定を閉じる"
 
@@ -3726,6 +4061,7 @@ msgid "Close page"
 msgstr "ページを閉じる"
 
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
+#: apps/web/src/pages/shell/chat/chat-header.tsx
 #: apps/web/src/pages/shell/side-panel.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Close panel"
@@ -3761,11 +4097,20 @@ msgstr "クラウド"
 msgid "Cloud agent"
 msgstr "クラウドエージェント"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Cloud computer"
 msgstr "クラウドコンピューター"
 
-#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Cloud computer cost"
+msgstr ""
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Cloud PC"
+msgstr ""
+
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/web/src/components/account/ConfirmIdentityDialog.tsx
@@ -3799,6 +4144,10 @@ msgstr "{0}を折りたたむ"
 msgid "Collapse {name}"
 msgstr "{name}を折りたたむ"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Collected"
+msgstr ""
+
 #: apps/mobile/components/bots/bot-look-picker.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Color"
@@ -3819,6 +4168,10 @@ msgstr "列 {index}"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Comfortable"
 msgstr "ゆったり"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Comfy spot! Sitting right here!"
+msgstr ""
 
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -3855,9 +4208,17 @@ msgstr "コメント"
 msgid "Communication"
 msgstr "コミュニケーション"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Comp access months"
+msgstr ""
+
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Compact"
 msgstr "コンパクト"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Company (optional)"
+msgstr ""
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -3874,6 +4235,14 @@ msgstr "リマインダーを完了しますか？"
 msgid "Completed"
 msgstr "完了"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Completed checkout payments appear here."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Complimentary"
+msgstr ""
+
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Compose"
 msgstr "メールを作成"
@@ -3883,6 +4252,7 @@ msgstr "メールを作成"
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/computers/computer-mode-picker.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Computer"
 msgstr "コンピューター"
@@ -3930,6 +4300,7 @@ msgstr "コンピューターのキーボード"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
 #: apps/web/src/components/computers/CloudComputerSizes.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Computer size"
 msgstr "コンピューターのサイズ"
@@ -3961,6 +4332,18 @@ msgstr "コンピューターが利用可能になりました。再読み込み
 msgid "Computers are off on this server."
 msgstr "このサーバーではコンピューターは無効です。"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Configuration saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Configure"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Configure your plan"
+msgstr ""
+
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 msgid "Configured models"
 msgstr "設定済みのモデル"
@@ -3980,6 +4363,10 @@ msgstr "本人確認"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Confirm password"
 msgstr "パスワードの確認"
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Confirm refund"
+msgstr ""
 
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -4070,11 +4457,6 @@ msgstr "先に音声プロバイダーを接続してください。"
 msgid "Connect a voice provider that transcribes, or turn off automatic language detection in Voice settings."
 msgstr "文字起こしに対応した音声プロバイダーを接続するか、音声設定で言語の自動検出をオフにしてください。"
 
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Connect an app"
-msgstr "アプリを接続"
-
 #: apps/web/src/pages/auth/McpConsent.tsx
 msgid "Connect an MCP client"
 msgstr "MCPクライアントを接続"
@@ -4107,10 +4489,6 @@ msgstr "MCPサーバー「{name}」を接続"
 msgid "Connect MCP server {name}"
 msgstr "MCPサーバー{name}を接続"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Connect my own"
-msgstr "自分のキーを接続"
-
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Connect OAuth"
 msgstr "OAuthを接続"
@@ -4120,9 +4498,9 @@ msgstr "OAuthを接続"
 msgid "Connect this model's provider first."
 msgstr "先にこのモデルのプロバイダーを接続してください。"
 
-#: apps/mobile/app/paywall.tsx
-msgid "Connect your AI"
-msgstr "AIを接続"
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Connect your email, calendar, docs, and chat apps in one place!"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -4158,6 +4536,10 @@ msgstr "{0}を接続しました"
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Connected from {0}"
 msgstr "接続元: {0}"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Connected service"
+msgstr ""
 
 #: apps/mobile/components/cards/McpApprovalCard.tsx
 msgid "Connected."
@@ -4209,6 +4591,10 @@ msgstr "接続待ち"
 msgid "Connection to {0} is still pending. You can close this and check again."
 msgstr "{0}への接続はまだ保留中です。閉じてから後で再確認できます。"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Connection verified"
+msgstr ""
+
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
@@ -4247,7 +4633,6 @@ msgstr "コンテキスト上限"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/mobile/app/paywall.tsx
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
 #: apps/mobile/components/thread/ask-block.tsx
@@ -4311,6 +4696,14 @@ msgstr "コンテキストの保存と参照のために、会話、名前、検
 #: apps/mobile/lib/settings/ai-consent.ts
 msgid "Conversations, names, memories, searches and bot and Space IDs are sent to store and recall context."
 msgstr "コンテキストの保存と参照のために、会話、名前、メモリ、検索内容、ボットとSpaceのIDが送信されます。"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Cooool..."
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Coordinating with team…"
+msgstr ""
 
 #: apps/mobile/components/bots/bot-email.tsx
 #: apps/mobile/components/cards/AppConnectCard.tsx
@@ -4462,9 +4855,9 @@ msgstr "テキストをコピー"
 msgid "Copy URL"
 msgstr "URLをコピー"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Cost"
-msgstr "コスト"
+#: packages/i18n/src/app-icon.ts
+msgid "Coral"
+msgstr ""
 
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Could not add"
@@ -4496,6 +4889,10 @@ msgstr "スキルを追加できませんでした"
 #: apps/mobile/components/integrations/use-custom-source-form.ts
 msgid "Could not add source"
 msgstr "ソースを追加できませんでした"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not adjust tokens."
+msgstr ""
 
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Could not approve plugin"
@@ -4556,6 +4953,10 @@ msgstr "言語を変更できませんでした"
 msgid "Could not change password"
 msgstr "パスワードを変更できませんでした"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Could not change plan availability."
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/members.tsx
 msgid "Could not change role"
 msgstr "役割を変更できませんでした"
@@ -4584,9 +4985,18 @@ msgstr "このページを閲覧できる人を変更できませんでした。
 msgid "Could not check admin access"
 msgstr "管理者権限を確認できませんでした"
 
+#: apps/mobile/app/paywall.tsx
+msgid "Could not check billing"
+msgstr ""
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not check for updates"
 msgstr "アップデートを確認できませんでした"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+msgid "Could not check payment status yet. Please try again."
+msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Could not check teaching status. Refresh the view to continue."
@@ -4786,6 +5196,14 @@ msgstr "アカウントを削除できませんでした"
 msgid "Could not delete bot"
 msgstr "ボットを削除できませんでした"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not delete credential."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not delete customer."
+msgstr ""
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Could not delete entry"
 msgstr "予定を削除できませんでした"
@@ -4824,7 +5242,6 @@ msgstr "レコードを削除できませんでした"
 msgid "Could not delete routine"
 msgstr "ルーティンを削除できませんでした"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Could not delete section"
@@ -4970,6 +5387,10 @@ msgstr "プラグインをインストールできませんでした"
 msgid "Could not invite"
 msgstr "招待できませんでした"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Could not issue refund."
+msgstr ""
+
 #: apps/mobile/app/space-members.tsx
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 msgid "Could not leave space"
@@ -5063,14 +5484,31 @@ msgstr "コンピューター時間を読み込めませんでした"
 msgid "Could not load computer settings"
 msgstr "コンピューターの設定を読み込めませんでした"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Could not load configuration."
+msgstr ""
+
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Could not load credentials."
 msgstr "認証情報を読み込めませんでした。"
 
 #: apps/mobile/app/collections/index.tsx
 msgid "Could not load CRM."
 msgstr "CRMを読み込めませんでした。"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not load customer."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not load customers."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Could not load dashboard metrics."
+msgstr ""
 
 #: apps/mobile/lib/thread/thread-paging.ts
 msgid "Could not load earlier messages"
@@ -5161,6 +5599,10 @@ msgstr "ペアリング済みのスマートフォンを読み込めませんで
 msgid "Could not load paired phones."
 msgstr "ペアリング済みのスマートフォンを読み込めませんでした。"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Could not load payments."
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
@@ -5174,6 +5616,10 @@ msgstr "権限を読み込めませんでした"
 msgid "Could not load permissions."
 msgstr "権限を読み込めませんでした。"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Could not load plans."
+msgstr ""
+
 #: apps/mobile/app/(settings)/plugin.tsx
 msgid "Could not load plugin"
 msgstr "プラグインを読み込めませんでした"
@@ -5181,6 +5627,14 @@ msgstr "プラグインを読み込めませんでした"
 #: apps/mobile/app/collections/index.tsx
 msgid "Could not load records."
 msgstr "レコードを読み込めませんでした。"
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Could not load refund details."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Could not load revenue split."
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 msgid "Could not load routine"
@@ -5251,12 +5705,17 @@ msgstr "このファイルを読み込めませんでした。"
 msgid "Could not load this page."
 msgstr "このページを読み込めませんでした。"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Could not load token rates."
+msgstr ""
+
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
 msgid "Could not load transcript"
 msgstr "文字起こしを読み込めませんでした"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Could not load usage."
 msgstr "使用量を読み込めませんでした。"
@@ -5286,8 +5745,8 @@ msgstr "ログアウトできませんでした。もう一度お試しくださ
 msgid "Could not move the task"
 msgstr "タスクを移動できませんでした"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
@@ -5315,6 +5774,10 @@ msgstr "メッセージを開けませんでした"
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Could not open security settings. Try again."
 msgstr "セキュリティ設定を開けませんでした。もう一度お試しください。"
+
+#: apps/web/src/lib/auth/app-link.ts
+msgid "Could not open the app"
+msgstr ""
 
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Could not open the bot"
@@ -5600,6 +6063,10 @@ msgstr "ブラウザーの経路を保存できませんでした"
 msgid "Could not save computer settings"
 msgstr "コンピューターの設定を保存できませんでした"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not save credential."
+msgstr ""
+
 #: apps/mobile/app/group-settings.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Could not save group"
@@ -5627,6 +6094,10 @@ msgstr "組織モデルを保存できませんでした"
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Could not save permission"
 msgstr "権限を保存できませんでした"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Could not save plan."
+msgstr ""
 
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -5706,6 +6177,10 @@ msgstr "サーバーURLを保存できませんでした"
 msgid "Could not save this choice"
 msgstr "この選択を保存できませんでした"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Could not save token rates."
+msgstr ""
+
 #: apps/mobile/lib/api/user-error.ts
 #: apps/mobile/lib/auth/api-auth.ts
 #: apps/mobile/lib/auth/passkey.ts
@@ -5756,6 +6231,10 @@ msgstr "送信できませんでした"
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
 msgid "Could not send the message"
 msgstr "メッセージを送信できませんでした"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not set default key."
+msgstr ""
 
 #: apps/mobile/components/media/audio-attachment.tsx
 #: apps/mobile/components/media/video-attachment.tsx
@@ -5900,6 +6379,10 @@ msgstr "サーバーを切り替えられませんでした"
 msgid "Could not switch spaces"
 msgstr "スペースを切り替えられませんでした"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not sync billing."
+msgstr ""
+
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx
 msgid "Could not take control"
 msgstr "操作を引き継げませんでした"
@@ -5930,6 +6413,10 @@ msgstr "更新できませんでした"
 msgid "Could not update access"
 msgstr "アクセス権を更新できませんでした"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not update account status."
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 msgid "Could not update allowed domains"
@@ -5937,6 +6424,7 @@ msgstr "許可するドメインを更新できませんでした"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Could not update billing"
 msgstr "請求情報を更新できませんでした"
 
@@ -5961,9 +6449,17 @@ msgstr "チャットを更新できませんでした"
 msgid "Could not update computer"
 msgstr "コンピューターを更新できませんでした"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Could not update configuration."
+msgstr ""
+
 #: apps/mobile/app/mail/index.tsx
 msgid "Could not update conversation"
 msgstr "会話を更新できませんでした"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Could not update customer default model."
+msgstr ""
 
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Could not update entry"
@@ -5995,6 +6491,10 @@ msgstr "スマートフォンのアクセス設定を更新できませんでし
 msgid "Could not update pin"
 msgstr "サイドバーのピン留めを更新できませんでした"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Could not update plan."
+msgstr ""
+
 #: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "Could not update reaction"
@@ -6012,6 +6512,11 @@ msgstr "デフォルトのメモリ範囲を更新できませんでした"
 #: apps/mobile/app/(settings)/wallet.tsx
 msgid "Could not update wallet"
 msgstr "ウォレットを更新できませんでした"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Could not update workspace mode."
+msgstr ""
 
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 msgid "Could not verify computer setup ({failureMessage}). Fix the connection, then check again."
@@ -6103,10 +6608,6 @@ msgstr "ウォレットを読み込めませんでした"
 msgid "Couldn't open {app}. Send the code manually."
 msgstr "{app}を開けませんでした。コードを手動で送信してください。"
 
-#: apps/mobile/components/thread/thread-error-notice.tsx
-msgid "Couldn't refresh. Showing the last loaded messages."
-msgstr "更新できませんでした。最後に読み込んだメッセージを表示しています。"
-
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Couldn't send email"
 msgstr "メールを送信できませんでした"
@@ -6166,11 +6667,14 @@ msgstr "ウォレットを更新できませんでした"
 msgid "Country"
 msgstr "国"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Country or region"
+msgstr ""
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-group.tsx
 #: apps/mobile/app/new-organization.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/lib/board/new-ticket-sheet.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
@@ -6237,16 +6741,6 @@ msgstr "CRMリストを作成してください。対象: "
 msgid "Create a personal access token"
 msgstr "個人アクセストークンを作成"
 
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Create a routine"
-msgstr "ルーティンを作成"
-
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Create a second bot"
-msgstr "2つ目のボットを作成"
-
 #. placeholder {0}: bot.name
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Create a section and move {0} into it."
@@ -6289,7 +6783,6 @@ msgid "Create routine"
 msgstr "ルーティンを作成"
 
 #: apps/mobile/app/new-section.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 msgid "Create section"
 msgstr "セクションを作成"
 
@@ -6305,6 +6798,10 @@ msgstr "スペースを作成"
 msgid "Create your account"
 msgstr "アカウントを作成"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Create your first subscription tier or AI credit pack."
+msgstr ""
+
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Created"
@@ -6314,6 +6811,10 @@ msgstr "作成済み"
 #: apps/web/src/pages/shell/chat/routine-event-row.tsx
 msgid "Created routine \"{name}\""
 msgstr "ルーティン「{name}」を作成しました"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Creating a chart…"
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
@@ -6338,9 +6839,29 @@ msgstr "認証情報"
 msgid "Credential providers"
 msgstr "認証情報プロバイダー"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credential removed"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credential saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credential test failed."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Credentials"
+msgstr ""
+
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Credentials are encrypted and never sent to the model."
 msgstr "認証情報は暗号化され、モデルに送信されることはありません。"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Credentials vault"
+msgstr ""
 
 #: packages/i18n/src/import-need.ts
 msgid "Credentials: {names}"
@@ -6350,9 +6871,14 @@ msgstr "認証情報: {names}"
 msgid "Credit links"
 msgstr "クレジットリンク"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Credit pack"
+msgstr ""
+
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Credits"
 msgstr "クレジット"
 
@@ -6385,6 +6911,7 @@ msgstr "Cron式"
 
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Currency"
 msgstr "通貨"
 
@@ -6392,16 +6919,17 @@ msgstr "通貨"
 msgid "Current"
 msgstr "現在"
 
+#. placeholder {0}: formatCreditCents(detailQuery.data.creditBalanceCents)
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Current balance: {0}"
+msgstr ""
+
 #: apps/mobile/app/(settings)/change-password.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Current password"
 msgstr "現在のパスワード"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Current plan"
-msgstr "現在のプラン"
 
 #: apps/web/src/pages/shell/bots/avatar-pack-picker.tsx
 msgid "Custom"
@@ -6416,22 +6944,55 @@ msgstr "カスタムコネクタ"
 msgid "Custom header"
 msgstr "カスタムヘッダー"
 
-#: apps/mobile/app/sign-in.tsx
-msgid "Custom server"
-msgstr "カスタムサーバー"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "Custom server {host}"
-msgstr "カスタムサーバー {host}"
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Custom model IDs (comma-separated, optional)"
+msgstr ""
 
 #: apps/mobile/components/bots/avatar-pack-picker.tsx
 msgid "Custom…"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Customer"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Customer AI wallet"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Customer default model"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Customer default model updated"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Customer deleted"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Customer details"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Customer request"
 msgstr ""
 
 #: apps/mobile/app/new-space.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Customer support"
 msgstr "カスタマーサポート"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Customer workspace mode"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Customers"
+msgstr ""
 
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Customize"
@@ -6465,6 +7026,10 @@ msgstr "未完了の作業を毎日確認"
 msgid "Dark"
 msgstr "ダーク"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Dashboard"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
 msgid "Data"
@@ -6476,10 +7041,12 @@ msgstr "データ"
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/web/src/components/views/table-view.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 msgid "Date"
 msgstr "日付"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Date range"
 msgstr "期間"
@@ -6492,10 +7059,6 @@ msgstr "日"
 #: packages/i18n/src/cron.ts
 msgid "day"
 msgstr "日"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Day {days}"
-msgstr "{days}日目"
 
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Day-to-day work"
@@ -6529,6 +7092,7 @@ msgstr "拒否済み"
 #: apps/mobile/components/bots/bot-look-picker.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
@@ -6550,13 +7114,38 @@ msgstr "Hermesの初期設定"
 msgid "Default from OpenClaw"
 msgstr "OpenClawの初期設定"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Default hosted model ID"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Default hosted provider"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Default LLM updated for customers"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 msgid "Default model"
 msgstr "デフォルトのモデル"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Default provider"
+msgstr ""
+
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Default scope"
 msgstr "デフォルトの範囲"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Default starter plan"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Defaults"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
@@ -6671,10 +7260,22 @@ msgstr "アカウントを削除"
 msgid "Delete calendar entry?"
 msgstr "カレンダーの予定を削除しますか？"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Delete credential"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Delete customer"
+msgstr ""
+
 #: apps/mobile/app/group-settings.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Delete group"
 msgstr "グループを削除"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Delete key"
+msgstr ""
 
 #. placeholder {0}: label.name
 #: apps/web/src/pages/space/Mail.tsx
@@ -6725,7 +7326,6 @@ msgstr "レコードを削除しますか？"
 msgid "Delete routine"
 msgstr "ルーティンを削除"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/inbox-render-item.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
 msgid "Delete section"
@@ -6740,6 +7340,10 @@ msgstr "スペースを削除"
 #: apps/web/src/components/vault/VaultImport.tsx
 msgid "Delete the exported file now. It holds your passwords unencrypted."
 msgstr "エクスポートしたファイルを今すぐ削除してください。パスワードが暗号化されずに含まれています。"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Delete this customer?"
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/routines.tsx
@@ -6786,6 +7390,7 @@ msgstr "削除済み"
 msgid "Deleted account"
 msgstr "削除されたアカウント"
 
+#: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/chat/transcript-member-name.ts
 msgid "Deleted bot"
@@ -6799,6 +7404,7 @@ msgstr "ルーティン「{name}」を削除しました"
 #: apps/mobile/components/bots/bot-deletion-progress.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -6893,17 +7499,29 @@ msgstr "音声入力に失敗しました。"
 msgid "Did you mean {email}?"
 msgstr "{email} のことですか？"
 
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Did you mean <0>{emailSuggestion}</0>?"
-msgstr "<0>{emailSuggestion}</0> のことですか？"
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
+msgid "Did you mean <0>{suggestion}</0>?"
+msgstr ""
 
 #: apps/web/src/lib/calls/dictation.ts
 msgid "Didn't catch that."
 msgstr "聞き取れませんでした。"
 
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Didn’t get the code?"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+msgid "Didn’t get the email?"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Disable a tool"
 msgstr "ツールを無効にする"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Disabled"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -7035,9 +7653,7 @@ msgstr "切断中…"
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/mobile/components/cards/ChoiceCard.tsx
 #: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
 #: apps/mobile/components/thread/ask-block.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -7051,6 +7667,10 @@ msgstr "閉じる"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Dismiss error"
 msgstr "エラーを閉じる"
+
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+msgid "Dismiss Jeenora Desk greeting"
+msgstr ""
 
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -7070,7 +7690,12 @@ msgstr "閉じました"
 msgid "Dismissed. Reconnect anytime from MCP settings."
 msgstr "閉じました。MCP設定からいつでも再接続できます。"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Display currency"
+msgstr ""
+
 #: apps/mobile/components/integrations/add-custom-integration.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Display name"
 msgstr "表示名"
 
@@ -7079,16 +7704,13 @@ msgstr "表示名"
 msgid "DJ"
 msgstr ""
 
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
-msgid "Docs"
-msgstr "ドキュメント"
-
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Document changed. Reopen to edit the latest version."
 msgstr "ドキュメントが変更されました。最新版を編集するには開き直してください。"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Don’t have an account?"
 msgstr "アカウントをお持ちでないですか？"
@@ -7135,7 +7757,6 @@ msgstr "「完了」を押すと、コピーした内容がクリップボード
 msgid "Down"
 msgstr "下"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Downgrade at renewal"
 msgstr "更新時にダウングレード"
@@ -7196,6 +7817,10 @@ msgstr "描画"
 msgid "Duplicate"
 msgstr "複製"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "e.g. gpt-4o-mini"
+msgstr ""
+
 #: apps/mobile/components/integrations/mcp-server-account-screen.tsx
 #: apps/web/src/pages/integrations/McpServerAccountForm.tsx
 msgid "e.g. Work"
@@ -7224,6 +7849,7 @@ msgstr "以前の改訂版"
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -7243,6 +7869,10 @@ msgstr "アバターを編集"
 msgid "Edit client for {0}"
 msgstr "{0}のクライアントを編集"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Edit credential"
+msgstr ""
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Edit entry"
 msgstr "予定を編集"
@@ -7260,6 +7890,10 @@ msgstr "名前を編集"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Edit OAuth client"
 msgstr "OAuthクライアントを編集"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Edit plan"
+msgstr ""
 
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "Edit Profile"
@@ -7288,6 +7922,8 @@ msgstr "提案を編集"
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Email"
@@ -7353,6 +7989,26 @@ msgstr "組み込み"
 msgid "Enable {0}"
 msgstr "{0}を有効にする"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Enable free starter plan on signup"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/mobile/lib/inbox/create-chooser.ts
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#: apps/web/src/pages/shell/bots/bot-picker.tsx
+msgid "Enable Multi-Worker"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Enable Multi-Worker mode?"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enabled"
+msgstr ""
+
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Enabled models"
 msgstr "有効なモデル"
@@ -7387,6 +8043,7 @@ msgstr "エンドユーザーID"
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/components/routines/routine-end-date.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Ends"
@@ -7405,13 +8062,29 @@ msgstr "{day}に終了"
 msgid "Ends in {reset}"
 msgstr "{reset}後に終了"
 
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Enjoying Jeenora Desk?"
-msgstr "Jeenora Deskを気に入っていただけましたか？"
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Enter 6-Digit Code"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enter a label."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Enter a non-zero token adjustment."
+msgstr ""
 
 #: packages/i18n/src/user-error.ts
 msgid "Enter a password"
 msgstr "パスワードを入力してください"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Enter a plan id and name."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Enter a price greater than zero."
+msgstr ""
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Enter a server URL"
@@ -7420,6 +8093,10 @@ msgstr "サーバーのURLを入力してください"
 #: packages/i18n/src/user-error.ts
 msgid "Enter a valid email"
 msgstr "有効なメールアドレスを入力してください"
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Enter a valid refund amount."
+msgstr ""
 
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Enter a whole number from 1 to {MAX_MODEL_CONTEXT_WINDOW} for the context limit."
@@ -7454,14 +8131,34 @@ msgstr "HTTPSのURLを入力してください"
 msgid "Enter an https:// address, such as https://mac.tail1234.ts.net"
 msgstr "https://mac.tail1234.ts.net のように、https:// で始まるアドレスを入力してください"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Enter at least one month of access."
+msgstr ""
+
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Enter each site as an HTTPS address a login can be saved for."
 msgstr "各サイトは、ログインを保存できるHTTPSアドレスで入力してください。"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Enter included tokens greater than zero."
+msgstr ""
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Enter Password"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enter the API key or secret."
+msgstr ""
+
 #: apps/web/src/pages/auth/Redeem.tsx
 msgid "Enter the code sent to {email}"
 msgstr "{email}に送信されたコードを入力してください"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Enter the Key ID and the webhook secret."
+msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Enter this code at {host}"
@@ -7471,6 +8168,14 @@ msgstr "{host}でこのコードを入力"
 msgid "Enter up to 20 site names such as www.example.com."
 msgstr "www.example.com のようなサイト名を最大20件入力してください。"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Enter your address."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Enter your full name."
+msgstr ""
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Entry"
 msgstr "予定"
@@ -7478,6 +8183,10 @@ msgstr "予定"
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Entry title"
 msgstr "予定のタイトル"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Env key is the fallback"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -7504,6 +8213,10 @@ msgstr "エラー"
 #: apps/mobile/components/computers/computer-keyboard-bar.tsx
 msgid "Escape"
 msgstr "Escape"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Estimated margin"
+msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Event"
@@ -7547,6 +8260,10 @@ msgstr "{n}{unit}ごと"
 #: packages/i18n/src/cron.ts
 msgid "Every {n} hours at :{minute}"
 msgstr "{n}時間ごと、{minute}分"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Every bot gets its own memory, tools, and workspace computer!"
+msgstr ""
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -7725,6 +8442,11 @@ msgstr "外部"
 msgid "External conversation"
 msgstr "外部の会話"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid "Extra credits"
+msgstr ""
+
 #: packages/i18n/src/thinking-level.ts
 msgid "Extra high"
 msgstr "非常に高い"
@@ -7738,6 +8460,8 @@ msgid "Extra large (uses {rate}× hours)"
 msgstr "特大（{rate}倍の時間を消費）"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 msgid "Extra usage left"
 msgstr "追加使用量の残り"
 
@@ -7751,8 +8475,11 @@ msgstr "失敗"
 msgid "Failed"
 msgstr "失敗"
 
+#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "Failed"
 msgstr "失敗"
 
@@ -7771,6 +8498,10 @@ msgstr "停止できませんでした"
 msgid "Failed."
 msgstr "失敗しました。"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Features (one per line)"
+msgstr ""
+
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
 msgid "Feedback"
@@ -7780,10 +8511,6 @@ msgstr "フィードバック"
 #: apps/web/src/pages/shell/chat/message-view.tsx
 msgid "Feedback sent"
 msgstr "フィードバックを送信しました"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Feet"
-msgstr "足"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
@@ -7854,6 +8581,10 @@ msgstr "ページを検索"
 msgid "Find in chat"
 msgstr "チャット内を検索"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Finding products…"
+msgstr ""
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -7902,10 +8633,6 @@ msgstr "MCP接続を完了しています…"
 msgid "Flower"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "花"
-
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Focus message"
 msgstr "メッセージ欄に移動"
@@ -7931,8 +8658,7 @@ msgstr "メインモデルに従う"
 msgid "Forgot password?"
 msgstr "パスワードをお忘れですか？"
 
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Free"
 msgstr "無料"
 
@@ -7949,6 +8675,14 @@ msgstr "無料月数"
 msgid "Free plan ends {day}"
 msgstr "無料プランは{day}に終了します"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Free starter tier off"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Free starter tier on"
+msgstr ""
+
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Free trial"
 msgstr "無料トライアル"
@@ -7958,8 +8692,8 @@ msgid "Free until"
 msgstr "無料期間の終了日"
 
 #: apps/mobile/app/paywall.tsx
-msgid "Free until {date}"
-msgstr "{date}まで無料"
+msgid "Free until {freeUntil}"
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "Friday"
@@ -7988,12 +8722,9 @@ msgstr "{0}から"
 msgid "From GitHub"
 msgstr "GitHubから"
 
-#: apps/mobile/app/paywall.tsx
-msgid "Full access, nothing to pay"
-msgstr "すべての機能を無料で利用"
-
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Full name"
@@ -8008,11 +8739,19 @@ msgstr "フルスクリーン"
 msgid "Gardener"
 msgstr ""
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Gateway annual plan ID"
+msgstr ""
+
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Gateway ID"
 msgstr "ゲートウェイID"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Gateway monthly plan ID"
+msgstr ""
 
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Gateway token"
@@ -8039,6 +8778,10 @@ msgstr ""
 
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Generate a portrait"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "generations"
 msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
@@ -8073,20 +8816,18 @@ msgid "Get permission to record and share the transcript with this Space."
 msgstr "録音と、このスペースへの文字起こしの共有について許可を得てください。"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Get started"
 msgstr "はじめる"
-
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
-msgid "Get the mobile app"
-msgstr "モバイルアプリを入手"
 
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Getting ready"
 msgstr "準備中"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Getting ready…"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -8127,6 +8868,10 @@ msgstr "ホームへ"
 msgid "Go to bot"
 msgstr "ボットに移動"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min"
+msgstr ""
+
 #: apps/mobile/lib/api/client-update.ts
 msgid "Google Play"
 msgstr "Google Play"
@@ -8134,6 +8879,10 @@ msgstr "Google Play"
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Grant"
 msgstr "付与"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Granted tokens"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Granting…"
@@ -8283,10 +9032,6 @@ msgstr "ログイン後の見出し"
 msgid "Headphones"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "ヘッドホン"
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Headwear"
@@ -8308,6 +9053,10 @@ msgstr "こんにちは、{bot}です。"
 #: apps/web/src/pages/shell/shell-overlays.tsx
 msgid "Help me create a new skill for "
 msgstr "次の用途の新しいスキル作成を手伝ってください: "
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Hey! Thala suthudhu, stop clicking so fast!"
+msgstr ""
 
 #: apps/mobile/app/bot-settings.tsx
 msgid "Hi, I'm {name}."
@@ -8398,6 +9147,11 @@ msgstr "Webhookキーを非表示"
 msgid "High"
 msgstr "高"
 
+#: apps/mobile/components/ui/app-mark.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+msgid "Hii!"
+msgstr ""
+
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Hold to add to your draft"
 msgstr "長押しで下書きに追加"
@@ -8414,6 +9168,14 @@ msgstr "長押しで話し、離すと送信"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Home"
 msgstr "自宅"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Hosted SaaS (No user keys)"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Hosted SaaS mode"
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "hour"
@@ -8489,12 +9251,24 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "I am Jeenora Desk AI, your smart workspace teammate!"
+msgstr ""
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "I run scheduled routines, research, and daily tasks for you!"
+msgstr ""
+
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/pages/shell/computers/computer-release-actions.tsx
 msgid "I’m done"
 msgstr "完了しました"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "I’ve completed payment"
+msgstr ""
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
@@ -8523,6 +9297,14 @@ msgstr "無視"
 #: apps/web/src/pages/shell/chat/message-pins.tsx
 msgid "Image"
 msgstr "画像"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Image and video"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Image and video cost"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -8592,9 +9374,17 @@ msgstr "インポート済み"
 msgid "Importing…"
 msgstr "インポート中…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "in"
+msgstr ""
+
 #: packages/i18n/src/phone-call.ts
 msgid "In call · {clock}"
 msgstr "通話中 · {clock}"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "In Hosted SaaS mode, users log in with instant access to pooled platform models and never see API key setup screens."
+msgstr ""
 
 #: apps/mobile/lib/board/board.ts
 #: apps/mobile/lib/collections/crm-sheets.tsx
@@ -8667,13 +9457,25 @@ msgstr "ステータスフィールドを追加"
 msgid "Included"
 msgstr "付属"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Included platform tokens a month"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Included tokens"
+msgstr ""
+
 #: apps/web/src/components/call/VoiceChatCard.tsx
 msgid "Incoming call"
 msgstr "着信"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Input"
-msgstr "入力"
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "India"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "India (IN GST)"
+msgstr ""
 
 #: apps/web/src/components/pages/PageAppButton.tsx
 #: apps/web/src/pages/PageAppPage.tsx
@@ -8702,6 +9504,10 @@ msgstr "組織にインストール"
 msgid "Install update"
 msgstr "アップデートをインストール"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Installing packages…"
+msgstr ""
+
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 msgid "Installing…"
 msgstr "インストール中…"
@@ -8709,6 +9515,10 @@ msgstr "インストール中…"
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Instance API key"
 msgstr "インスタンスのAPIキー"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Instant OTP · No password needed"
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
@@ -8752,6 +9562,10 @@ msgstr "このルームへの指示"
 msgid "Instructions updated"
 msgstr "指示を更新しました"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Integration cost"
+msgstr ""
+
 #: apps/web/src/pages/plugins/domain-search.tsx
 msgid "Integration domain"
 msgstr "連携ドメイン"
@@ -8759,6 +9573,7 @@ msgstr "連携ドメイン"
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/components/inbox/inbox-toolbar.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "Integrations"
 msgstr "連携"
@@ -8839,6 +9654,10 @@ msgstr "分離"
 msgid "Isolated preview: no access to your account"
 msgstr "分離されたプレビュー: アカウントにはアクセスできません"
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Issue payment refund"
+msgstr ""
+
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "It can:"
 msgstr "できること:"
@@ -8893,6 +9712,7 @@ msgstr "共有リンクは使えなくなり、チャット内のカードは削
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
 msgid "Jeenora Desk"
 msgstr "Jeenora Desk"
 
@@ -8935,6 +9755,12 @@ msgstr "この会議に参加"
 #: packages/i18n/src/meeting-status.ts
 msgid "Join this series"
 msgstr "このシリーズに参加"
+
+#. placeholder {0}: formatShortDate(detailQuery.data.createdAt)
+#. placeholder {1}: detailQuery.data.botsCount
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Joined {0}, {1} bots"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting-status.ts
@@ -8988,10 +9814,23 @@ msgstr "テキストのまま"
 msgid "Keep memories"
 msgstr "メモリを保持"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "Keep subscription"
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Keep tool results whole"
 msgstr "ツールの結果をそのまま保持"
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Key"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Key ID / publishable identifier"
+msgstr ""
 
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
 msgid "Key name"
@@ -9012,6 +9851,7 @@ msgid "Keys"
 msgstr "キー"
 
 #: apps/mobile/app/(settings)/vault.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Kind"
 msgstr "種類"
 
@@ -9019,6 +9859,7 @@ msgstr "種類"
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/LoginFieldsInput.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Label"
 msgstr "ラベル"
 
@@ -9050,6 +9891,7 @@ msgstr "言語"
 msgid "Laptop"
 msgstr ""
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Large"
 msgstr "大"
@@ -9155,6 +9997,7 @@ msgstr "ボットにこのコンピューターの使用を許可"
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
+#: packages/i18n/src/app-icon.ts
 msgid "Light"
 msgstr "ライト"
 
@@ -9230,6 +10073,10 @@ msgstr "聞いています"
 msgid "Listening…"
 msgstr "聞いています…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Live computer time"
+msgstr ""
+
 #: apps/web/src/pages/space/Board.tsx
 msgid "Live task updates are unavailable."
 msgstr "タスクのリアルタイム更新は利用できません。"
@@ -9241,6 +10088,18 @@ msgstr "ライブアップデート設定"
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Live working status"
 msgstr "作業状況をライブ表示"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "LLM"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "LLM & AI Models"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "LLM cost"
+msgstr ""
 
 #: apps/mobile/components/thread/thread-list-controls.tsx
 #: apps/web/src/pages/shell/chat/transcript.tsx
@@ -9305,10 +10164,6 @@ msgstr "メモリ設定を読み込み中…"
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 msgid "Loading model catalog…"
 msgstr "モデルカタログを読み込み中…"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Loading model name…"
-msgstr "モデル名を読み込み中…"
 
 #: apps/web/src/components/pages/PageNotice.tsx
 msgid "Loading page…"
@@ -9397,7 +10252,12 @@ msgstr "ローカルコンピューターへのアクセスには最新のデス
 msgid "Local network (HTTP)"
 msgstr "ローカルネットワーク (HTTP)"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Locked for customers"
+msgstr ""
+
 #: apps/web/src/components/account/AccountMenu.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Log out"
 msgstr "ログアウト"
@@ -9534,6 +10394,7 @@ msgstr "共有にする"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Manage"
 msgstr "管理"
@@ -9547,13 +10408,15 @@ msgstr "{0} を管理"
 msgid "Manage access"
 msgstr "アクセスを管理"
 
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Manage billing"
 msgstr "請求を管理"
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Manage keys"
+msgstr ""
 
 #: apps/web/src/pages/plugins/add-menu.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
@@ -9575,6 +10438,10 @@ msgstr "他のボットを管理"
 msgid "Manage provider"
 msgstr "プロバイダーを管理"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Manage refunds"
+msgstr ""
+
 #: apps/web/src/pages/plugins/domain-search.tsx
 msgid "Manual"
 msgstr "手動"
@@ -9582,6 +10449,10 @@ msgstr "手動"
 #: apps/web/src/pages/plugins/domain-search.tsx
 msgid "Manual setup required"
 msgstr "手動設定が必要"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Margin"
+msgstr ""
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -9637,9 +10508,15 @@ msgstr "マーケティング"
 msgid "Matte"
 msgstr ""
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: packages/i18n/src/thinking-level.ts
 msgid "Max"
 msgstr "最大"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Max workers"
+msgstr ""
 
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Maximize"
@@ -9659,6 +10536,10 @@ msgstr "最大出力トークン数"
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Maximum output tokens must be below the context limit."
 msgstr "最大出力トークン数はコンテキスト上限より小さくしてください。"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Maximum service cost of included tokens"
+msgstr ""
 
 #: apps/web/src/components/settings/McpClientsSettings.tsx
 msgid "MCP client"
@@ -9696,6 +10577,10 @@ msgstr "MCPサーバー"
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "MCP servers that use it"
 msgstr "このクライアントを使うMCPサーバー"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Media"
+msgstr ""
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: packages/i18n/src/thinking-level.ts
@@ -9915,6 +10800,10 @@ msgstr "メッセージ"
 msgid "Microphone failed"
 msgstr "マイクのエラー"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Midnight"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "avatar.pack.minimal"
@@ -9935,6 +10824,10 @@ msgstr "ボットを最小化"
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Minimize call"
 msgstr "通話を最小化"
+
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid "Minimum {minTopUpFormatted}"
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "minute"
@@ -9967,7 +10860,6 @@ msgstr "モード"
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 #: apps/web/src/pages/shell/composer/composer-model-picker.tsx
@@ -9981,13 +10873,10 @@ msgid "Model id"
 msgstr "モデルID"
 
 #: apps/mobile/app/(settings)/organization/models.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 msgid "Model ID"
 msgstr "モデルID"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Model name unavailable"
-msgstr "モデル名を取得できません"
 
 #: apps/web/src/components/models/FoundModelPicker.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
@@ -10003,6 +10892,10 @@ msgstr "チャットでのモデル選択"
 msgid "Model provider"
 msgstr "モデルプロバイダー"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Model tokens"
+msgstr ""
+
 #: apps/mobile/components/composer/composer-model-chip.tsx
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "Model: {model}"
@@ -10013,8 +10906,6 @@ msgid "Model: {model}, {detail}"
 msgstr "モデル: {model}、{detail}"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/mobile/app/(settings)/organization/index.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/components/models/connection-model-list.tsx
@@ -10022,7 +10913,6 @@ msgstr "モデル: {model}、{detail}"
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Models"
 msgstr "モデル"
@@ -10045,15 +10935,23 @@ msgid "Month"
 msgstr "月"
 
 #: apps/mobile/app/(settings)/account.tsx
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
-#: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: packages/i18n/src/cron.ts
 msgid "Monthly"
 msgstr "毎月"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Monthly / Pack"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Monthly / pack price"
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -10065,7 +10963,6 @@ msgstr "月間クレジットは更新時に失効します。追加購入分は
 msgid "Monthly on the 1st"
 msgstr "毎月1日"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 msgid "Monthly plan"
 msgstr "月額プラン"
@@ -10122,10 +11019,7 @@ msgstr "他のアシスタントから移行"
 msgid "Move them to your shared memory."
 msgstr "共有メモリに移動します。"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 #: apps/mobile/lib/board/board-list.ios.tsx
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "Move to"
 msgstr "移動先"
 
@@ -10143,6 +11037,20 @@ msgstr "受信トレイに移動 (e)"
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
 msgid "Move up"
 msgstr "上へ移動"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Multi-Worker"
+msgstr ""
+
+#. placeholder {0}: Number.isInteger(parsedTargetWorkers) ? parsedTargetWorkers : 2
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Multi-Worker provisions up to {0} separate cloud worker sandboxes instead of 1 shared computer. Cloud compute and credit burn multiply with each concurrent worker."
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+msgid "Multi-Worker provisions up to {target} separate cloud worker sandboxes instead of 1 shared computer. Cloud compute and credit burn multiply with each concurrent worker."
+msgstr ""
 
 #: apps/mobile/components/calls/CallCard.tsx
 #: apps/web/src/components/call/CallCard.tsx
@@ -10164,7 +11072,6 @@ msgstr "ミュート中"
 #: apps/mobile/app/new-section.tsx
 #: apps/mobile/app/new-space.tsx
 #: apps/mobile/app/routine.tsx
-#: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -10175,7 +11082,7 @@ msgstr "ミュート中"
 #: apps/web/src/components/spaces/CreateOrganizationDialog.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
-#: apps/web/src/pages/auth/Auth.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
@@ -10294,6 +11201,11 @@ msgstr "対応が必要"
 msgid "Needs: {names}"
 msgstr "必要: {names}"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Net revenue"
+msgstr ""
+
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 msgid "Never ask"
@@ -10314,6 +11226,10 @@ msgstr "新規"
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "New API key"
 msgstr "新しいAPIキー"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "New API key / secret (leave blank to keep existing)"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 msgid "New bearer token"
@@ -10410,6 +11326,10 @@ msgstr "新しい未完了の作業"
 msgid "New organization"
 msgstr "新しい組織"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "New organizations appear here after signup."
+msgstr ""
+
 #: apps/mobile/app/(settings)/change-password.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -10439,14 +11359,8 @@ msgid "New routine"
 msgstr "新しいルーティン"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
-#: apps/mobile/lib/inbox/create-chooser.ts
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
-#: apps/web/src/pages/shell/bots/bot-picker.tsx
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
-#: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "New section"
 msgstr "新しいセクション"
 
@@ -10550,11 +11464,6 @@ msgstr "AIサービスが設定されていません。"
 msgid "No answer"
 msgstr "応答なし"
 
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "No API key needed. AI usage included."
-msgstr "APIキーは不要です。AI使用量が含まれています。"
-
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
@@ -10614,6 +11523,10 @@ msgstr "まだコンピューター時間を使用していません"
 msgid "No configurable tools."
 msgstr "設定できるツールはありません。"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "No connected services yet. Add them in Credentials."
+msgstr ""
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 msgid "No conversations"
@@ -10624,6 +11537,14 @@ msgstr "会話はありません"
 msgid "No CRM lists yet"
 msgstr "CRMリストはまだありません"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "No customers yet"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "No encrypted vault keys yet"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "No headwear"
@@ -10633,6 +11554,10 @@ msgstr ""
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 msgid "No items yet."
 msgstr "項目はまだありません。"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "No key"
+msgstr ""
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "No local network IP was found. Connect this computer to Wi-Fi or Ethernet."
@@ -10670,6 +11595,10 @@ msgstr "このページに一致するアーティファクトはありません
 msgid "No matching bots"
 msgstr "一致するボットはありません"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "No matching customers"
+msgstr ""
+
 #: apps/mobile/components/models/connection-model-list.tsx
 #: apps/mobile/components/models/model-picker-list.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
@@ -10678,6 +11607,10 @@ msgstr "一致するボットはありません"
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "No matching models"
 msgstr "一致するモデルはありません"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "No matching providers"
+msgstr ""
 
 #: apps/web/src/components/views/list-view.tsx
 #: apps/web/src/components/views/table-view.tsx
@@ -10726,6 +11659,10 @@ msgstr "「{query}」に一致するページはありません。"
 msgid "No pages shared with you yet."
 msgstr "共有されたページはまだありません。"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "No paid subscription to sync"
+msgstr ""
+
 #: apps/mobile/app/(settings)/computers.tsx
 msgid "No paired computers"
 msgstr "ペアリング済みのコンピューターはありません"
@@ -10734,6 +11671,36 @@ msgstr "ペアリング済みのコンピューターはありません"
 #: packages/i18n/src/vault.ts
 msgid "No password"
 msgstr "パスワードなし"
+
+#: apps/mobile/app/sign-in.tsx
+msgid "No password needed"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "No payment records found"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "No payments recorded"
+msgstr ""
+
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "No plan is active."
+msgstr ""
+
+#: apps/mobile/app/paywall.tsx
+msgid "No plan yet"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "No plans are available right now."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "No plans configured"
+msgstr ""
 
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/media/video-preview.tsx
@@ -10785,6 +11752,10 @@ msgstr "このフィルターに一致する実行はありません。"
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "No runs yet"
 msgstr "実行はまだありません"
+
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "No saved keys"
+msgstr ""
 
 #: apps/web/src/components/views/board-view.tsx
 msgid "No select field for board view"
@@ -10936,7 +11907,6 @@ msgstr "プラグインカタログにありません"
 #: apps/mobile/lib/settings/ai-consent.ts
 #: apps/mobile/lib/thread/thread-voice.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
 msgid "Not now"
 msgstr "今はしない"
 
@@ -10985,9 +11955,17 @@ msgstr "未送信。タップして再試行"
 msgid "Not supported in Jeenora Desk"
 msgstr "Jeenora Deskでは未対応です"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Not tied to a saved key"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Not used by Jeenora Desk"
 msgstr "Jeenora Deskでは使用しません"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Not verified yet"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -11103,9 +12081,14 @@ msgid "OAuth connection failed"
 msgstr "OAuth接続に失敗しました"
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: packages/i18n/src/thinking-level.ts
 msgid "Off"
 msgstr "オフ"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Off by default: new accounts pick a paid plan immediately unless you toggle starter credits on."
+msgstr ""
 
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
@@ -11120,6 +12103,10 @@ msgstr "了解しました。{name}に切り替えます。"
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Older comments"
 msgstr "以前のコメント"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "On / off"
+msgstr ""
 
 #: apps/mobile/components/calls/CallCard.tsx
 msgid "On a call with {name}"
@@ -11164,6 +12151,10 @@ msgstr "1回限りの購入です。クレジットは失効しません。"
 msgid "One-time purchase. Used after your monthly usage and does not expire."
 msgstr "1回限りの購入です。月間の使用量を使い切った後に使われ、有効期限はありません。"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "One-time top-up purchase. Credits are added to your balance immediately and never expire."
+msgstr ""
+
 #: apps/web/src/pages/routines/routine-editor/access-note.tsx
 msgid "Only {name} can change this routine."
 msgstr "このルーティンを変更できるのは{name}のみです。"
@@ -11201,10 +12192,6 @@ msgstr "Webhookキーを表示できるのはボットの作成者のみです�
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Only the bot's creator can set its webhook key."
 msgstr "Webhookキーを設定できるのはボットの作成者のみです。"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Only the owner of this account can choose a plan."
-msgstr "プランを選択できるのはこのアカウントのオーナーのみです。"
 
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "Only these sites (optional)"
@@ -11273,15 +12260,6 @@ msgstr "{name}を開く"
 msgid "Open {title}"
 msgstr "{title} を開く"
 
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/components/account/FeedbackDialog.tsx
-msgid "Open a GitHub issue"
-msgstr "GitHubでIssueを作成"
-
-#: apps/mobile/app/(settings)/account.tsx
-msgid "Open a GitHub issue or email {SUPPORT_EMAIL}."
-msgstr "GitHubでIssueを作成するか、{SUPPORT_EMAIL}にメールしてください。"
-
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Open bot"
 msgstr "ボットを開く"
@@ -11340,6 +12318,7 @@ msgid "Open in new window"
 msgstr "新しいウィンドウで開く"
 
 #: apps/web/src/components/pages/PublicPageShell.tsx
+#: apps/web/src/pages/auth/AppLinkPage.tsx
 #: apps/web/src/pages/auth/Invite.tsx
 #: apps/web/src/pages/auth/JoinOrganization.tsx
 #: apps/web/src/pages/auth/Redeem.tsx
@@ -11351,9 +12330,21 @@ msgstr "Jeenora Desk を開く"
 msgid "Open link"
 msgstr "リンクを開く"
 
+#: apps/mobile/app/sign-in.tsx
+msgid "Open mail app"
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/chat-header.tsx
 msgid "Open navigation"
 msgstr "ナビゲーションを開く"
+
+#: apps/web/src/pages/shell/bots/bot-picker.tsx
+msgid "Open Organization settings to enable multiple bots, group chats, and spaces."
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/chat-header.tsx
+msgid "Open panel"
+msgstr ""
 
 #. placeholder {0}: index + 1
 #. placeholder {1}: images.length
@@ -11372,6 +12363,10 @@ msgstr "オープンソースライセンス"
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Open Source Licenses: Apache-2.0"
 msgstr "オープンソースライセンス: Apache-2.0"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Open straight into UPI QR, Google Pay, PhonePe or Paytm"
+msgstr ""
 
 #: apps/mobile/app/board.tsx
 #: apps/web/src/pages/space/Board.tsx
@@ -11420,6 +12415,10 @@ msgstr "ブラウザの印刷ダイアログを開きます。送信先に「PDF
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Optional"
 msgstr "任意"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Optional free starter tier"
+msgstr ""
 
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Optional header value"
@@ -11477,18 +12476,34 @@ msgstr "組織が見つかりません"
 msgid "Organization options"
 msgstr "組織のオプション"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Organization restored"
+msgstr ""
+
 #: apps/mobile/components/inbox/organization-menu.tsx
 msgid "Organization settings"
 msgstr "組織の設定"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Organization suspended"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Organizing workspace…"
+msgstr ""
+
+#: packages/i18n/src/app-icon.ts
+msgid "Original"
+msgstr "オリジナル"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Original"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Original"
-msgstr "オリジナル"
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Original charge"
+msgstr ""
 
 #: apps/mobile/components/thread/reply-line.tsx
 #: apps/web/src/pages/shell/chat/chat-context.tsx
@@ -11528,6 +12543,10 @@ msgstr "その他のコンピューター"
 msgid "Other model…"
 msgstr "その他のモデル…"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "out"
+msgstr ""
+
 #: apps/mobile/components/thread/products-block.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 #: apps/web/src/pages/shell/chat/products-block.tsx
@@ -11538,10 +12557,6 @@ msgstr "在庫切れ"
 #: packages/i18n/src/avatar-messages.ts
 msgid "Outfit"
 msgstr ""
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Output"
-msgstr "出力"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -11660,6 +12675,16 @@ msgstr "このグループが作成したページがここに表示されます
 msgid "Pages this group builds for you appear here. Ask for a dashboard, tracker or plan to make one."
 msgstr "このグループが作成したページがここに表示されます。ダッシュボード、トラッカー、計画などを頼むと作成されます。"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Paid"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Paid organizations"
+msgstr ""
+
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 msgid "Pair"
@@ -11681,7 +12706,6 @@ msgstr "先に「コンピューター」設定でこのコンピューターを
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/pair.tsx
 #: apps/mobile/app/server.tsx
-#: apps/mobile/app/sign-in.tsx
 msgid "Pair with computer"
 msgstr "コンピューターとペアリング"
 
@@ -11704,6 +12728,12 @@ msgstr "ペアリングは、お使いのコンピューターで実行中の Je
 #: apps/mobile/app/pair.tsx
 msgid "Pairing link"
 msgstr "ペアリングリンク"
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Partially refunded"
+msgstr ""
 
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
@@ -11764,6 +12794,7 @@ msgstr "パスワードを更新しました"
 msgid "Passwords do not match"
 msgstr "パスワードが一致しません"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Past due"
 msgstr "支払い期限超過"
@@ -11823,12 +12854,52 @@ msgstr "一時停止中"
 msgid "Paused until you turn it on"
 msgstr "有効にするまで一時停止"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Pay securely with Visa, Mastercard, RuPay or Netbanking"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Payment"
+msgstr ""
+
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Payment failed"
 msgstr "お支払いに失敗しました"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Payment fee"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Payment fees"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Payment method"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Payment status"
+msgstr ""
+
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Payments"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Payments & default model"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Payments & refunds"
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/messaging.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -11980,12 +13051,58 @@ msgstr "通常のHTTPではこのコンピューターをペアリングでき�
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Plan"
 msgstr "プラン"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Plan access & status"
+msgstr ""
+
+#. placeholder {0}: formatUsdCents(minRequiredCreditsCents)
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Plan allows 2 to {planMaxWorkers} workers. Minimum wallet: {0}."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Plan saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Plan updated"
+msgstr ""
 
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Planned"
 msgstr "予定あり"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Plans"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Plans & pricing"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Platform configuration"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Platform fee"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Platform fee (%)"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Platform tokens"
+msgstr ""
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
@@ -12035,6 +13152,7 @@ msgstr "プラグインのGitHub URL"
 msgid "Plugin submissions"
 msgstr "プラグインの申請"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Plugins"
 msgstr "プラグイン"
@@ -12061,6 +13179,10 @@ msgstr "確認で変更が見つからなかったときにチャットメッセ
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Post comment"
 msgstr "コメントを投稿"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Powered by Razorpay"
+msgstr ""
 
 #: apps/mobile/lib/bots/bot-template-copy.ts
 #: apps/web/src/components/bot-templates/bot-template-copy.ts
@@ -12146,7 +13268,12 @@ msgstr "前の設定セクション"
 msgid "Previously: {value}"
 msgstr "以前: {value}"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Price unavailable"
+msgstr ""
+
 #: apps/mobile/lib/board/new-ticket-sheet.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/space/board-views.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Priority"
@@ -12156,7 +13283,8 @@ msgstr "優先度"
 msgid "Priority support for $100 / month"
 msgstr "優先サポート 月額$100"
 
-#: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/legal/legal-links.tsx
+#: apps/web/src/components/legal/LegalLinks.tsx
 msgid "Privacy"
 msgstr "プライバシー"
 
@@ -12190,6 +13318,14 @@ msgstr "メンバーごとに非公開"
 #: apps/web/src/pages/shell/bots/bot-picker.tsx
 msgid "Private workspace with its own bots and groups."
 msgstr "専用のボットとグループを持つ非公開のワークスペースです。"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Pro"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Production key"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
@@ -12235,6 +13371,8 @@ msgstr "プロトコル"
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
@@ -12250,6 +13388,10 @@ msgstr "プロバイダーを接続しました。モデルを選択してくだ
 #: apps/mobile/components/cards/run-error-sheet.tsx
 msgid "Provider message"
 msgstr "プロバイダーからのメッセージ"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Provider price"
+msgstr ""
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
@@ -12292,10 +13434,6 @@ msgstr "プルリクエスト"
 #: apps/web/src/components/messages/CloudAgentCard.tsx
 msgid "Pull request"
 msgstr "プルリクエスト"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Put your bots to work"
-msgstr "ボットに仕事を任せましょう"
 
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "QR code to open {app}"
@@ -12392,19 +13530,34 @@ msgstr "返信を読み上げる"
 msgid "Read, reply to, and approve your bots' email conversations"
 msgstr "ボットのメールを読み、返信や承認を行えます"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Reading files…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Reading the web…"
+msgstr ""
+
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Reads"
 msgstr "読み取り"
 
+#: apps/mobile/app/(settings)/models.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Ready"
 msgstr "準備完了"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Reason"
 msgstr "理由"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Reason (optional)"
+msgstr ""
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall and write"
@@ -12445,6 +13598,10 @@ msgstr "受け取り済み"
 msgid "Recent"
 msgstr "最近"
 
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Recent customers"
+msgstr ""
+
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
 msgid "Recent meetings"
@@ -12452,6 +13609,7 @@ msgstr "最近の会議"
 
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
 msgid "Recent payments"
 msgstr "最近の支払い"
 
@@ -12506,6 +13664,10 @@ msgstr "再接続しても、この接続を使用しているメインモデル
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Record"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Recorded usage cost"
 msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
@@ -12577,6 +13739,7 @@ msgstr "リダイレクトURI"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/board.tsx
+#: apps/mobile/app/paywall.tsx
 #: apps/web/src/App.tsx
 #: apps/web/src/components/ErrorBoundary.tsx
 #: apps/web/src/pages/model-settings/models-in-use.tsx
@@ -12587,6 +13750,10 @@ msgstr "更新"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Refresh {0} allowance"
 msgstr "{0}の利用枠を更新"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Refresh allowance monthly"
+msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Refresh credits"
@@ -12611,6 +13778,39 @@ msgstr "表示を更新"
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Refreshing…"
 msgstr "更新中…"
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refund"
+msgstr ""
+
+#. placeholder {0}: previewQuery.data.currency.toUpperCase()
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refund amount ({0})"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refund processed"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Refundable balance"
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Refunded"
+msgstr ""
+
+#: apps/mobile/components/legal/legal-links.tsx
+#: apps/web/src/components/legal/LegalLinks.tsx
+msgid "Refunds"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Refunds (30d)"
+msgstr ""
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
@@ -12659,6 +13859,10 @@ msgstr "却下中…"
 #: apps/web/src/pages/shell/bots/instruction-settings.tsx
 msgid "Reload"
 msgstr "再読み込み"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Remaining tokens"
+msgstr ""
 
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
@@ -12809,6 +14013,10 @@ msgstr "変更トリガーを削除"
 msgid "Remove client for {0}"
 msgstr "{0}のクライアントを削除"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Remove credential?"
+msgstr ""
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Remove email trigger"
@@ -12905,11 +14113,8 @@ msgstr "削除中…"
 msgid "Rename"
 msgstr "名前を変更"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 #: apps/mobile/components/inbox/inbox-render-item.tsx
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
 msgid "Rename section"
@@ -12919,7 +14124,6 @@ msgstr "セクション名を変更"
 msgid "Renew for {price}"
 msgstr "{price}で更新"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -12929,6 +14133,10 @@ msgstr "プランを更新"
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Renews"
 msgstr "更新日"
+
+#: apps/mobile/app/(settings)/billing.tsx
+msgid "Renews {date}"
+msgstr ""
 
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
@@ -13055,9 +14263,28 @@ msgstr "リクエスト"
 msgid "Required fields: {0}"
 msgstr "必須フィールド: {0}"
 
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Requires an active Pro, Org, or Agency plan."
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Research & writing"
 msgstr "リサーチと執筆"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Resend code"
+msgstr ""
+
+#. placeholder {0}: formatEmailCodeCountdown(resendSeconds)
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Resend in {0}"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+msgid "Resend link"
+msgstr ""
 
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -13104,7 +14331,9 @@ msgid "Resets {date}."
 msgstr "{date}にリセットされます。"
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 msgid "Resets in {reset}"
 msgstr "{reset}後にリセット"
 
@@ -13158,6 +14387,10 @@ msgstr "復元"
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 msgid "Restore {name}"
 msgstr "{name}を復元"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Restore account"
+msgstr ""
 
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/web/src/components/computers/ComputerHomeVersions.tsx
@@ -13269,6 +14502,10 @@ msgstr "受信トレイに戻る"
 msgid "Return to Jeenora Desk"
 msgstr "Jeenora Deskに戻る"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Revenue split, last 30 days"
+msgstr ""
+
 #. placeholder {0}: bot.name
 #. placeholder {0}: row.name
 #: apps/mobile/app/(settings)/agent-import.tsx
@@ -13375,7 +14612,6 @@ msgstr "ルーティンを開始しました"
 msgid "Routines"
 msgstr "ルーティン"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Routines that run while you're away"
 msgstr "不在中に実行されるルーティン"
@@ -13416,6 +14652,11 @@ msgstr "チャットで実行"
 msgid "Run now"
 msgstr "今すぐ実行"
 
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Run tasks, research, and workflows around the clock from one workspace."
+msgstr ""
+
 #: apps/mobile/lib/pages/page-routine-action.tsx
 #: apps/web/src/components/pages/use-page-routine-action.tsx
 msgid "Run this routine?"
@@ -13442,13 +14683,13 @@ msgstr "実行中"
 msgid "Running"
 msgstr "実行中"
 
-#: apps/mobile/components/thread/thread-screen.tsx
-msgid "Running {name}…"
-msgstr "{name} を実行中…"
+#: packages/i18n/src/live-activity.ts
+msgid "Running {routine}…"
+msgstr ""
 
-#: apps/web/src/pages/shell/chat/transcript.tsx
-msgid "Running {workingRoutine}…"
-msgstr "{workingRoutine} を実行中…"
+#: packages/i18n/src/live-activity.ts
+msgid "Running checks…"
+msgstr ""
 
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Running…"
@@ -13466,6 +14707,10 @@ msgstr "あなたの{0}アカウントで実行されます。"
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Runs when this bot receives a verified message from this provider."
 msgstr "このボットがこのプロバイダーから検証済みのメッセージを受信したときに実行されます。"
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "SaaS control center"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -13509,6 +14754,7 @@ msgstr "すべてのボットで同じモデルを使用"
 msgid "Same network"
 msgstr "同じネットワーク"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/shell/host-computer-prompt.tsx
 msgid "Sandbox"
 msgstr "サンドボックス"
@@ -13531,7 +14777,6 @@ msgstr "土曜日"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/mobile/components/thread/ask-block.tsx
@@ -13571,6 +14816,10 @@ msgstr "土曜日"
 msgid "Save"
 msgstr "保存"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Save {savingsPct}%"
+msgstr ""
+
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Save access"
 msgstr "アクセスを保存"
@@ -13582,17 +14831,30 @@ msgstr "アクセスを保存"
 msgid "Save and sign in"
 msgstr "保存してログイン"
 
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Save configuration"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Save credential"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Save default"
+msgstr ""
+
 #: apps/mobile/app/(settings)/memory-note.tsx
 msgid "Save mine"
 msgstr "自分の版を保存"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Save plan"
+msgstr ""
+
 #: apps/web/src/components/computers/SaveScreenshotButton.tsx
 msgid "Save screenshot"
 msgstr "スクリーンショットを保存"
-
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-msgid "Save section name"
-msgstr "セクション名を保存"
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Save session"
@@ -13607,6 +14869,10 @@ msgstr "スキルを保存"
 msgid "Save to Vault"
 msgstr "保管庫に保存"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Save token rates"
+msgstr ""
+
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
@@ -13618,6 +14884,7 @@ msgstr "保管庫に保存"
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 #: apps/web/src/pages/model-settings/use-model-settings.ts
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -13632,9 +14899,17 @@ msgstr "{name}をローカルに保存しました"
 msgid "Saved at"
 msgstr "保存日時"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "Saved credentials and their usage appear here."
+msgstr ""
+
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 msgid "Saved model"
 msgstr "保存済みのモデル"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Saved pooled keys"
+msgstr ""
 
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/media/image-artifact-viewer.tsx
@@ -13671,6 +14946,10 @@ msgstr "保存しましたが、このサーバーはログインを本来のサ
 msgid "Saved."
 msgstr "保存しました。"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Saving to memory…"
+msgstr ""
+
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Saving your workspace"
@@ -13698,6 +14977,11 @@ msgstr "保存中..."
 msgid "Saving…"
 msgstr "保存中…"
 
+#: apps/mobile/components/ui/app-mark.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+msgid "Say hi to Jeenora Desk"
+msgstr ""
+
 #: apps/web/src/lib/calls/call-session.ts
 msgid "Say yes or no, or answer in a sentence."
 msgstr "「はい」か「いいえ」、または文章で答えてください。"
@@ -13706,6 +14990,10 @@ msgstr "「はい」か「いいえ」、または文章で答えてください
 msgid "Scan or open {app} to send <0>{code}</0> to <1>{address}</1> within 10 minutes."
 msgstr "QR コードを読み取るか{app}を開き、10分以内に<0>{code}</0>を<1>{address}</1>に送信してください。"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Scan this QR code using your preferred UPI app and follow the instructions to pay."
+msgstr ""
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Scan with your phone on the same Wi-Fi. This code works once and expires in 5 minutes."
 msgstr "同じ Wi-Fi に接続しているスマートフォンで読み取ってください。このコードは1回限り有効で、5分で期限切れになります。"
@@ -13713,10 +15001,6 @@ msgstr "同じ Wi-Fi に接続しているスマートフォンで読み取っ�
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Scan with your phone to connect over HTTPS. This code works once and expires in 5 minutes."
 msgstr "スマートフォンで読み取って HTTPS で接続してください。このコードは1回限り有効で、5分で期限切れになります。"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "マフラー"
 
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
@@ -13743,10 +15027,6 @@ msgstr "予定の実行が遅れています"
 msgid "Scheduled"
 msgstr "予定済み"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Scheduled routines"
-msgstr "スケジュール済みのルーティン"
-
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Scheduled tasks"
 msgstr "スケジュール済みのタスク"
@@ -13769,6 +15049,7 @@ msgstr "画面が接続されていません"
 #: apps/web/src/components/models/FoundModelPicker.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
@@ -13812,9 +15093,17 @@ msgstr "ボット、操作、設定を検索"
 msgid "Search by domain"
 msgstr "ドメインで検索"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Search customers"
+msgstr ""
+
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 msgid "Search integrations.sh"
 msgstr "integrations.shを検索"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Search LLM or provider"
+msgstr ""
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Search mail"
@@ -13831,6 +15120,22 @@ msgstr "メールを検索…"
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "Search models"
 msgstr "モデルを検索"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Search name or email"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Search payment ID or email"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Search payments"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Search providers"
+msgstr ""
 
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 msgid "Search public MCP directory"
@@ -13867,6 +15172,10 @@ msgstr "保管庫を検索"
 msgid "Search: {0}"
 msgstr "検索: {0}"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Searching the web…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/mobile/app/search.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
@@ -13889,7 +15198,6 @@ msgstr "セクション"
 msgid "Section actions for {name}"
 msgstr "{name}のセクション操作"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/lib/pages/page-review-comments.tsx
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Section name"
@@ -13898,6 +15206,11 @@ msgstr "セクション名"
 #: apps/web/src/pages/shell/app-rail.tsx
 msgid "Sections"
 msgstr "セクション"
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Secured by Jeenora Desk"
+msgstr ""
 
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Security"
@@ -13924,6 +15237,10 @@ msgstr "選択"
 msgid "Select a conversation to read"
 msgstr "読む会話を選択してください"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Select all"
+msgstr ""
+
 #: apps/mobile/components/calls/VoiceChatCard.tsx
 #: apps/mobile/components/thread/message-row.tsx
 msgid "Select messages"
@@ -13945,10 +15262,6 @@ msgstr "選択したユーザー"
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Self-hosted"
 msgstr "セルフホスト"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Self-hosting guide"
-msgstr "セルフホストガイド"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
@@ -14013,7 +15326,6 @@ msgstr "削除コードを送信"
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Send feedback"
 msgstr "フィードバックを送信"
 
@@ -14035,6 +15347,10 @@ msgstr "返信を送信"
 msgid "Send reset link"
 msgstr "リセットリンクを送信"
 
+#: apps/mobile/app/sign-in.tsx
+msgid "Send sign-in link"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Send this prompt to {assistantName}"
 msgstr "このプロンプトを{assistantName}に送信"
@@ -14042,6 +15358,10 @@ msgstr "このプロンプトを{assistantName}に送信"
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Send this prompt to your assistant"
 msgstr "このプロンプトをアシスタントに送信"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Send Verification Code"
+msgstr ""
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -14051,6 +15371,10 @@ msgstr "Enterで送信"
 #: packages/i18n/src/routine-event-messages.ts
 msgid "sender"
 msgstr "送信者"
+
+#: apps/web/src/pages/shell/composer/use-composer-actions.ts
+msgid "Sending timed out. Check your connection and try again."
+msgstr ""
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/components/thread/failed-send-bubble.tsx
@@ -14072,6 +15396,11 @@ msgstr "送信中…"
 msgid "Sent"
 msgstr "送信済み"
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Sent to"
+msgstr ""
+
 #: packages/i18n/src/routine-approval.ts
 msgid "Separately from this chat"
 msgstr "このチャットとは別に"
@@ -14087,6 +15416,10 @@ msgstr "サーバー"
 #: apps/web/src/pages/auth/AdminPage.tsx
 msgid "Server defaults"
 msgstr "サーバーのデフォルト"
+
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Server environment default"
+msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 msgid "Server integrations"
@@ -14142,6 +15475,10 @@ msgstr "このスペースで設定"
 msgid "Set date"
 msgstr "日付を設定"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Set default"
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Set on {accountOfName}."
@@ -14166,6 +15503,7 @@ msgstr "Jeenora Deskをセットアップ"
 #: apps/mobile/components/inbox/inbox-footer.tsx
 #: apps/mobile/components/inbox/inbox-render-item.tsx
 #: apps/web/src/components/call/CallCard.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -14354,6 +15692,11 @@ msgstr "表示"
 msgid "Show {0}"
 msgstr "{0}を表示"
 
+#. placeholder {0}: plan.name
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Show {0} to customers"
+msgstr ""
+
 #: apps/mobile/components/vault/login-fields-editor.tsx
 msgid "Show {field}"
 msgstr "{field}を表示"
@@ -14459,6 +15802,10 @@ msgstr "Webhookキーを表示"
 msgid "Showing last reading"
 msgstr "前回取得した値を表示しています"
 
+#: apps/mobile/components/thread/thread-error-notice.tsx
+msgid "Showing the last loaded messages."
+msgstr ""
+
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Sidebar density"
 msgstr "サイドバーの密度"
@@ -14468,6 +15815,7 @@ msgstr "サイドバーの密度"
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 #: apps/mobile/components/integrations/connected-apps.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/lib/models/localized-provider-hint.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -14514,6 +15862,10 @@ msgstr "{0}にログイン"
 msgid "Sign in to {0} again"
 msgstr "{0}に再ログイン"
 
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Sign in to continue to your workspace."
+msgstr ""
+
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to Jeenora Desk"
@@ -14523,17 +15875,30 @@ msgstr "Jeenora Deskにログイン"
 msgid "Sign in to the desktop app on a computer to let your bots use it."
 msgstr "ボットがコンピューターを使えるようにするには、そのコンピューターでデスクトップアプリにログインしてください。"
 
+#: apps/mobile/app/paywall.tsx
+msgid "Sign in with an account that has an active plan, then tap Refresh."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Sign in with an admin account to access this section."
+msgstr ""
+
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in with demo account"
 msgstr "デモアカウントでログイン"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Sign in with Email"
+msgstr ""
+
 #: apps/web/src/components/account/PasskeySignIn.tsx
 msgid "Sign in with passkey"
 msgstr "パスキーでログイン"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
 msgid "Sign out"
 msgstr "ログアウト"
 
@@ -14551,6 +15916,7 @@ msgid "Sign out of all accounts"
 msgstr "すべてのアカウントからログアウト"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/components/account/AuthAccountSwitch.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign up"
 msgstr "新規登録"
@@ -14585,6 +15951,10 @@ msgstr "ログインでセッションが返されませんでした"
 msgid "Sign-in expired. Try again."
 msgstr "ログインの有効期限が切れました。もう一度お試しください。"
 
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+msgid "Sign-in link"
+msgstr ""
+
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Sign-in page"
 msgstr "ログインページ"
@@ -14602,6 +15972,14 @@ msgstr "署名"
 msgid "Signed in as {email}"
 msgstr "{email}としてログイン中"
 
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Signed in as {email}. Sign in with an admin account to access this section."
+msgstr ""
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Signing in as"
+msgstr ""
+
 #: apps/mobile/lib/thread/send/unsent-send-warning.ts
 msgid "Signing in deletes unsent messages."
 msgstr "ログインすると未送信のメッセージが削除されます。"
@@ -14610,10 +15988,23 @@ msgstr "ログインすると未送信のメッセージが削除されます。
 msgid "Signing out deletes unsent messages."
 msgstr "ログアウトすると未送信のメッセージが削除されます。"
 
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+msgid "Signing you in…"
+msgstr ""
+
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 msgid "Silence notifications"
 msgstr "通知をミュート"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Singapore"
+msgstr ""
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Single Personal Agent mode (1 shared workspace cloud computer)."
+msgstr ""
 
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -14820,6 +16211,7 @@ msgstr "新着メールを仕分けて返信の下書きを作成"
 msgid "Sound for alerts that need attention"
 msgstr "要対応の通知音"
 
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Source"
 msgstr "ソース"
@@ -14872,6 +16264,11 @@ msgstr "このメンバーだけが使っているスペースはあなたに引
 msgid "Speak message"
 msgstr "メッセージを読み上げ"
 
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Speak, Automate & Sync"
+msgstr ""
+
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Speaking"
 msgstr "話しています"
@@ -14891,6 +16288,10 @@ msgstr "特定の送信者"
 msgid "Speech model"
 msgstr "音声モデル"
 
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "speech units"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/mobile/components/settings/spending-limit-row.tsx
@@ -14907,10 +16308,6 @@ msgstr "分割表示"
 msgid "Sprout"
 msgstr ""
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "新芽"
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "SSO"
@@ -14920,6 +16317,8 @@ msgstr "SSO"
 msgid "SSO is temporarily unavailable. Try again."
 msgstr "SSOは一時的に利用できません。もう一度お試しください。"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Standard"
 msgstr "標準"
@@ -14929,34 +16328,23 @@ msgstr "標準"
 msgid "Standard hours by computer"
 msgstr "コンピューター別の標準時間"
 
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Star on GitHub"
-msgstr "GitHubでスターを付ける"
-
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "起動"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Start {trialDays}-day free trial"
 msgstr "{trialDays}日間の無料トライアルを開始"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Start free trial"
-msgstr "無料トライアルを開始"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Start over"
 msgstr "最初からやり直す"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Start plan"
 msgstr "プランを開始"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -14979,10 +16367,13 @@ msgstr "Jeenora Deskを使い始める"
 msgid "Start voice chat"
 msgstr "音声チャットを開始"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Start your plan now?"
 msgstr "今すぐプランを開始しますか？"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Start your workspace with Google or an instant email code."
+msgstr ""
 
 #: packages/i18n/src/activity.ts
 msgid "Started {count}d late"
@@ -14995,6 +16386,15 @@ msgstr "{count}時間遅れて開始"
 #: packages/i18n/src/activity.ts
 msgid "Started {count}m late"
 msgstr "{count}分遅れて開始"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Starter"
+msgstr ""
+
+#. placeholder {0}: billing.currency.toUpperCase()
+#: apps/web/src/pages/admin/AdminConfigPage.tsx
+msgid "Starter credit wallet ({0})"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
@@ -15020,6 +16420,8 @@ msgstr "都道府県・地域"
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/components/cards/run-error-sheet.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 #: apps/web/src/pages/space/board-views.tsx
 #: apps/web/src/pages/space/Board.tsx
@@ -15029,9 +16431,27 @@ msgstr "都道府県・地域"
 msgid "Status"
 msgstr "ステータス"
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Step 1 of 2"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Step 2 of 2"
+msgstr ""
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "Steps"
 msgstr "手順"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Still hanging out here? Fill in your details and let's start!"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Still working…"
+msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Stock unknown"
@@ -15054,6 +16474,10 @@ msgstr "音声入力を停止"
 #: packages/i18n/src/meeting-status.ts
 msgid "Stop joining this series"
 msgstr "このシリーズへの参加をやめる"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Stop poking me! Type your details before I fall over!"
+msgstr ""
 
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
 msgid "Stop reading aloud"
@@ -15093,6 +16517,10 @@ msgstr "暗号化して保存済み"
 msgid "Stream replies"
 msgstr "返信をストリーミング"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Street, city, postal code"
+msgstr ""
+
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
 msgid "subagent"
@@ -15118,9 +16546,10 @@ msgstr "送信"
 msgid "Submit a plugin"
 msgstr "プラグインを申請"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Subscribe"
 msgstr "申し込む"
@@ -15133,13 +16562,11 @@ msgstr "年額 {annualPrice} で登録"
 msgid "Subscribe for {price} / month"
 msgstr "月額 {price} で登録"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Subscribe to AI included"
-msgstr "AI込みに申し込む"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Subscribe with your own AI"
-msgstr "自分の AI で申し込む"
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/ModelCredits.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Subscription"
+msgstr ""
 
 #: apps/mobile/lib/auth/use-subscription-sign-in.ts
 msgid "Subscription connected."
@@ -15148,6 +16575,10 @@ msgstr "サブスクリプションを接続しました。"
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Subscription required"
 msgstr "サブスクリプションが必要です"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Subtotal"
+msgstr ""
 
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/web/src/pages/shell/bots/memory-suggestions-section.tsx
@@ -15164,6 +16595,7 @@ msgstr "要約と事実"
 
 #: apps/mobile/app/(settings)/bot-templates/share.tsx
 #: apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Summary"
 msgstr "概要"
 
@@ -15171,32 +16603,59 @@ msgstr "概要"
 msgid "Sunday"
 msgstr "日曜日"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sunglasses"
-msgstr "サングラス"
-
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support for $25 / month"
 msgstr "サポート 月額$25"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Support grant or manual correction"
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support Jeenora Desk"
 msgstr "Jeenora Deskを支援"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Supported platform providers"
+msgstr ""
+
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Supports images"
 msgstr "画像に対応"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspend"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspend account"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspend organization?"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspended"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Suspended accounts cannot run AI tasks until restored. Billing records remain intact."
+msgstr ""
+
 #. Switches the account's timezone to this device's
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/components/settings/space-bots-model.tsx
 #: apps/mobile/lib/i18n/device-timezone.ts
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/shell/timezone-prompt.tsx
 msgid "Switch"
 msgstr "切り替え"
+
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Switch account"
+msgstr ""
 
 #. placeholder {0}: email ?? name
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
@@ -15216,10 +16675,6 @@ msgstr "モデルを切り替え"
 msgid "Switch servers, signed in as {0}"
 msgstr "サーバーを切り替え、{0}としてログイン中"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Switch to {name}?"
-msgstr "{name} に切り替えますか？"
-
 #. Asks whether to move the account's timezone to this device's, e.g. 'Switch to Tokyo time?'
 #: apps/mobile/lib/i18n/device-timezone.ts
 #: apps/web/src/pages/shell/timezone-prompt.tsx
@@ -15234,12 +16689,10 @@ msgstr "{tierTargetName} に切り替えますか？"
 msgid "Switch to Own computer to limit access."
 msgstr "アクセスを制限するには、「専用コンピューター」に切り替えてください。"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Switch to yearly"
 msgstr "年払いに切り替え"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Switch to yearly?"
 msgstr "年払いに切り替えますか？"
@@ -15256,6 +16709,10 @@ msgstr "サーバーを切り替えると未送信のメッセージが削除さ
 #: apps/web/src/pages/model-settings/space-bots-model.tsx
 msgid "Switching…"
 msgstr "切り替え中…"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Sync billing"
+msgstr ""
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
@@ -15282,6 +16739,14 @@ msgstr "テーブル"
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Take control"
 msgstr "操作を引き継ぐ"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Taking a screenshot…"
+msgstr ""
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Tap or drag mascot"
+msgstr ""
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Tap Start within 10 minutes, or send {code} to {address}."
@@ -15320,6 +16785,18 @@ msgstr "タスク"
 msgid "Tasks view"
 msgstr "タスクの表示"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Tax (18% GST)"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Tax ID"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Tax ID type"
+msgstr ""
+
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Teach a task"
 msgstr "タスクを教える"
@@ -15345,9 +16822,22 @@ msgstr "技術的な詳細"
 msgid "Template"
 msgstr "テンプレート"
 
-#: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+msgid "Templates"
+msgstr ""
+
+#: apps/mobile/components/legal/legal-links.tsx
+#: apps/web/src/components/legal/LegalLinks.tsx
 msgid "Terms"
 msgstr "利用規約"
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Terms and policies"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Test"
+msgstr ""
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
@@ -15357,10 +16847,6 @@ msgstr "接続をテスト"
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Thanks for being an early user. Running Jeenora Desk in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
 msgstr "早期からご利用いただきありがとうございます。Jeenora Deskをクラウドで運用するには実際の費用がかかるため、有料になりました。<0>セルフホスト</0>なら引き続き無料です。"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Thanks for being an early user. Running Jeenora Desk in the cloud has real costs, so it's now paid. It's still free if you self-host."
-msgstr "早期からご利用いただきありがとうございます。Jeenora Deskをクラウドで運用するには実際の費用がかかるため、有料になりました。セルフホストなら引き続き無料です。"
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -15379,6 +16865,10 @@ msgstr "Jeenora Desk のペアリングリンクではないようです。"
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
 msgstr "URLではないようです"
+
+#: apps/web/src/pages/shell/composer/use-composer-actions.ts
+msgid "That group is busy. Try again in a moment."
+msgstr ""
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a bot export from Jeenora Desk."
@@ -15577,7 +17067,6 @@ msgstr "ログイントークンの有効期限が切れたか、取り消され
 msgid "The transcript will be removed from Jeenora Desk."
 msgstr "文字起こしは Jeenora Desk から削除されます。"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "The unused difference is credited to your next invoice."
 msgstr "未使用分の差額は次回の請求書に充当されます。"
@@ -15638,11 +17127,14 @@ msgstr "思考: {level}"
 msgid "Thinking: {thinkingLabel} ({name})"
 msgstr "思考: {thinkingLabel} ({name})"
 
-#: apps/mobile/components/thread/thread-screen.tsx
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
-#: apps/web/src/pages/shell/chat/transcript.tsx
+#: packages/i18n/src/live-activity.ts
 msgid "Thinking…"
 msgstr "思考中…"
+
+#: packages/i18n/src/user-error.ts
+msgid "This account has no active plan"
+msgstr ""
 
 #: packages/i18n/src/user-error.ts
 msgid "This account is deactivated"
@@ -15827,6 +17319,12 @@ msgstr "この項目はボットに対してブロックされています。保
 msgid "This limits only this Space's bots. Your other Spaces choose for their own."
 msgstr "この設定はこのスペースのボットにのみ適用されます。他のスペースはそれぞれで選択します。"
 
+#: apps/web/src/lib/auth/app-link.ts
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+#: packages/i18n/src/user-error.ts
+msgid "This link is invalid or expired"
+msgstr ""
+
 #: apps/web/src/pages/shell/host-computer-prompt.tsx
 msgid "this Mac"
 msgstr "このMac"
@@ -15858,6 +17356,11 @@ msgstr "今月"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "This month's computer hours are used up."
 msgstr "今月のコンピューター時間を使い切りました。"
+
+#: apps/mobile/components/settings/platform-token-rows.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "This month's usage is finished."
+msgstr ""
 
 #: apps/mobile/app/(settings)/memory-note.tsx
 msgid "This note changed"
@@ -15909,10 +17412,26 @@ msgstr "このペアリングコードは無効です。コンピューターで
 msgid "This password appeared in a data breach. Choose another."
 msgstr "このパスワードはデータ漏洩で流出しています。別のパスワードを選んでください。"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "This payment covers one month, until {renewalDate}. It does not renew on its own; pay again to continue."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "This payment covers one year, until {renewalDate}. It does not renew on its own; pay again to continue."
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "This permanently deletes the encrypted secret from the vault and stops pooled routing through it."
+msgstr ""
+
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/routines.tsx
 msgid "This permanently deletes the routine and its run history."
 msgstr "ルーティンとその実行履歴が完全に削除されます。"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "This permanently deletes their account, bots, chats, files, connected apps, and billing records. This cannot be undone."
+msgstr ""
 
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "This permanently deletes your account and data."
@@ -16042,6 +17561,11 @@ msgstr "このテンプレートはたった今更新されました。もう一
 msgid "This week"
 msgstr "今週"
 
+#: apps/mobile/components/settings/platform-token-rows.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
+msgid "This week's usage is finished."
+msgstr ""
+
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 msgid "Thought"
 msgstr "思考完了"
@@ -16056,9 +17580,9 @@ msgstr "スレッド"
 msgid "Thursday"
 msgstr "木曜日"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "ネクタイ"
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tier"
+msgstr ""
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 msgid "Time"
@@ -16125,9 +17649,9 @@ msgstr "オフにするには、アカウント → AIデータ共有 で「す�
 msgid "To:"
 msgstr "宛先:"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/mobile/components/thread/time-separator.tsx
 #: apps/web/src/components/views/calendar-view.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/chat/chat-context.tsx
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
@@ -16140,9 +17664,51 @@ msgstr "今日"
 msgid "Toggle sidebar"
 msgstr "サイドバーの表示切り替え"
 
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Token rates"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Token rates saved"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
+msgid "tokens"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Tokens"
 msgstr "トークン"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens (use negative to deduct)"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "tokens / month"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "tokens / week"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "tokens a week"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens left"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens updated"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Tokens used"
+msgstr ""
 
 #: apps/mobile/lib/inbox/inbox-swipe.ts
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -16198,6 +17764,10 @@ msgstr "ツール"
 msgid "Tools for your bot."
 msgstr "ボット用のツールです。"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Top-up"
+msgstr ""
+
 #: apps/mobile/lib/bots/bot-template-copy.ts
 #: apps/web/src/components/bot-templates/bot-template-copy.ts
 msgid "Topic watch"
@@ -16207,6 +17777,26 @@ msgstr "トピックの追跡"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Total"
 msgstr "合計"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Total customers"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Total due today"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Total paid"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Total revenue"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
+msgid "Total users"
+msgstr ""
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -16280,6 +17870,10 @@ msgstr "トライアル"
 #: packages/i18n/src/billing.ts
 msgid "Nlt+k3"
 msgstr "{day}に試用期間終了"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Trialing"
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -16373,9 +17967,17 @@ msgstr "再試行"
 msgid "Try again."
 msgstr "もう一度お試しください。"
 
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Try another filter or search query."
+msgstr ""
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "Try it"
 msgstr "試す"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Try switching category tabs or clearing your search."
+msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "Tuesday"
@@ -16403,6 +18005,11 @@ msgstr "オンにする"
 msgid "Type"
 msgstr "種類"
 
+#. placeholder {0}: detailQuery.data.ownerEmail
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Type {0} to confirm"
+msgstr ""
+
 #: apps/mobile/app/(settings)/organization/index.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
 msgid "Type {name} to confirm"
@@ -16416,11 +18023,12 @@ msgstr "録画せずに入力"
 msgid "Type your answer"
 msgstr "回答を入力"
 
-#: apps/mobile/components/inbox/bot-organize-modal.tsx
-#: apps/mobile/components/inbox/chat-menu-items.ios.tsx
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Ultra"
+msgstr ""
+
 #: apps/mobile/lib/inbox/inbox-spaces.ts
 #: apps/web/src/components/views/board-view.tsx
-#: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 #: apps/web/src/pages/shell/sidebar/use-sidebar-view.ts
 msgid "Unassigned"
 msgstr "未割り当て"
@@ -16446,14 +18054,22 @@ msgstr "アンインストール"
 msgid "Unit"
 msgstr "単位"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "United Arab Emirates"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "United Kingdom"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "United States"
+msgstr ""
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Unlink"
 msgstr "リンクを解除"
-
-#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
-msgid "Unlisted model"
-msgstr "未掲載のモデル"
 
 #: apps/mobile/components/calls/CallCard.tsx
 #: apps/web/src/components/call/CallCard.tsx
@@ -16540,6 +18156,12 @@ msgstr "未確認"
 #: apps/mobile/components/computers/computer-keyboard-bar.tsx
 msgid "Up"
 msgstr "上"
+
+#. placeholder {0}: organization.maxWorkers ?? 2
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Up to {0} concurrent cloud worker sandboxes enabled."
+msgstr ""
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -16637,9 +18259,21 @@ msgstr "{0}のコンピューターを更新中"
 msgid "Updating {name}’s Computer"
 msgstr "{name}のコンピューターを更新中"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Updating files…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Updating schedule…"
+msgstr ""
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Updating server…"
 msgstr "サーバーをアップデート中…"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Updating skills…"
+msgstr ""
 
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
@@ -16650,8 +18284,6 @@ msgstr "チームのコンピューターを更新中"
 msgid "Updating…"
 msgstr "アップデート中…"
 
-#: apps/mobile/app/computer.tsx
-#: apps/mobile/components/computers/computer-size-row.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/computers/CloudComputerSizes.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -16660,10 +18292,31 @@ msgstr "アップデート中…"
 msgid "Upgrade"
 msgstr "アップグレード"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Upgrade now"
 msgstr "今すぐアップグレード"
+
+#: apps/mobile/app/(settings)/account.tsx
+msgid "Upgrade to Pro or Max"
+msgstr ""
+
+#: apps/mobile/app/new-bot.tsx
+msgid "Upgrade to Pro or Max to create more bots."
+msgstr ""
+
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/new-organization.tsx
+#: apps/web/src/components/spaces/CreateOrganizationDialog.tsx
+msgid "Upgrade to Pro or Max to create organizations."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "UPI / QR / UPI Apps"
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "UPI QR Code"
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Upload"
@@ -16679,6 +18332,8 @@ msgid "URL"
 msgstr "URL"
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/admin/AdminShellPage.tsx
+#: apps/web/src/pages/admin/AdminUsagePage.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Usage"
@@ -16716,14 +18371,14 @@ msgstr "アクセストークンには{oauthEnvReference}を使用してくだ�
 msgid "Use 2 to 64 characters"
 msgstr "2〜64文字で入力してください"
 
-#: apps/mobile/app/sign-in.tsx
-msgid "Use a custom server"
-msgstr "カスタムサーバーを使用"
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
 msgid "Use a dedicated API key and set a spending limit with your provider if available."
 msgstr "専用のAPIキーを使用し、可能であればプロバイダーで利用額上限を設定してください。"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Use a different name on invoices (optional)"
+msgstr ""
 
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
@@ -16747,6 +18402,15 @@ msgstr "同じメールアドレスのアカウントを使用してください
 msgid "Use an http or https URL"
 msgstr "http または https のURLを使用してください"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Use another payment method"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Use another sign-in method"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "Use cloud only"
 msgstr "クラウドのみを使用"
@@ -16754,6 +18418,11 @@ msgstr "クラウドのみを使用"
 #: apps/mobile/app/server.tsx
 msgid "Use default server"
 msgstr "デフォルトのサーバーを使用"
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Use Google instead"
+msgstr ""
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -16781,6 +18450,10 @@ msgstr "英字、数字、_ を使い、英字で始めてください。"
 #: apps/web/src/components/BotEmailAddressField.tsx
 msgid "Use letters, numbers, dots, dashes or underscores"
 msgstr "英字、数字、ピリオド、ハイフン、アンダースコアを使ってください"
+
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Use lowercase letters, numbers, hyphens, or underscores for the plan id."
+msgstr ""
 
 #: apps/web/src/pages/model-settings/space-bots-model.tsx
 msgid "Use main model"
@@ -16810,6 +18483,11 @@ msgstr "単語やフレーズは{ROUTINE_EVENT_CONTAINS_MAX}個まで、それ�
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Use up to 512 letters, digits, _ or -."
 msgstr "英数字、_、-のみで512文字以内で入力してください。"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Use voice, schedule routines, and stay synced across web and mobile."
+msgstr ""
 
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
 msgid "Use your bots from scripts and other agents"
@@ -16842,6 +18520,10 @@ msgstr "{bot}が{when}に使用"
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Used this month"
 msgstr "今月の使用量"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Used tokens"
+msgstr ""
 
 #: packages/i18n/src/routine-event-messages.ts
 msgid "user"
@@ -16881,6 +18563,14 @@ msgstr "このサーバー自身の{hostCredentialSource}認証情報を使用�
 msgid "Uses this server's own {source} credentials to access {provider}."
 msgstr "このサーバー自身の{source}認証情報を使って{provider}にアクセスします。"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Using env key"
+msgstr ""
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Using vault key"
+msgstr ""
+
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Using your API key"
 msgstr "APIキーを使用中"
@@ -16898,6 +18588,10 @@ msgstr "自分の API キーを使用中。無料プランは{freeUntil}に終�
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Value"
 msgstr "値"
+
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
+msgid "Value of 1 platform token ({currencyCode})"
+msgstr ""
 
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/mobile/lib/vault/vault.ts
@@ -16923,6 +18617,10 @@ msgstr "バリエーション（任意）"
 msgid "Variant must be at most {RESTOCK_VARIANT_MAX} characters"
 msgstr "バリエーションは{RESTOCK_VARIANT_MAX}文字以内にしてください"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "VAT ID"
+msgstr ""
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/space.tsx
@@ -16936,10 +18634,23 @@ msgstr "保管庫"
 msgid "Vault full"
 msgstr "保管庫がいっぱい"
 
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Verification failed"
+msgstr ""
+
+#. placeholder {0}: formatShortDate(item.lastVerifiedAt)
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Verified {0}"
+msgstr ""
+
 #: apps/mobile/components/models/cli-connection-section.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 msgid "Verify"
 msgstr "確認"
+
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "Verify & Continue"
+msgstr ""
 
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
@@ -16969,6 +18680,7 @@ msgid "Video model"
 msgstr "動画モデル"
 
 #: apps/mobile/components/integrations/integration-plugins.tsx
+#: apps/web/src/pages/admin/AdminDashboardPage.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 msgid "View all"
 msgstr "すべて表示"
@@ -17000,10 +18712,23 @@ msgstr "文字起こしを表示"
 msgid "View transcript: {platform}, {time}"
 msgstr "文字起こしを表示: {platform}, {time}"
 
+#: apps/web/src/pages/admin/AdminPlansPage.tsx
+msgid "Visible on pricing"
+msgstr ""
+
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 msgid "Visible to the bot"
 msgstr "ボットに表示"
+
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/components/account/FeedbackDialog.tsx
+msgid "Visit support"
+msgstr ""
+
+#: apps/mobile/app/(settings)/account.tsx
+msgid "Visit support or email {SUPPORT_EMAIL}."
+msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
@@ -17011,12 +18736,19 @@ msgstr "ボットに表示"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Voice"
 msgstr "音声"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Voice & Calls"
+msgstr ""
 
 #: apps/mobile/lib/thread/thread-voice.ts
 msgid "Voice calls work best with a connected voice provider in Voice settings."
@@ -17029,6 +18761,10 @@ msgstr "音声チャット"
 #: apps/web/src/components/call/IncomingCall.tsx
 msgid "Voice chat isn’t ready on this device."
 msgstr "このデバイスでは音声チャットの準備ができていません。"
+
+#: apps/web/src/pages/admin/AdminCustomersPage.tsx
+msgid "Voice cost"
+msgstr ""
 
 #: apps/web/src/lib/calls/voice-consent.ts
 msgid "Voice data sharing was not allowed."
@@ -17056,6 +18792,11 @@ msgstr "管理者の審査を待っています。"
 #: apps/mobile/components/thread/ask-block.tsx
 msgid "Waiting for this bot’s response."
 msgstr "このボットの応答を待っています。"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+msgid "Waiting for UPI confirmation. If you just paid, tap verify again."
+msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
@@ -17093,11 +18834,14 @@ msgstr "起動"
 msgid "Wallet"
 msgstr "ウォレット"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Web, desktop and mobile"
-msgstr "Web、デスクトップ、モバイル"
+#: apps/mobile/app/sign-in.tsx
+msgid "We will email you a link to sign in."
+msgstr ""
 
-#: apps/mobile/app/paywall.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "We will send a 6-digit verification code to your inbox."
+msgstr ""
+
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Web, desktop and mobile apps"
 msgstr "Web、デスクトップ、モバイルアプリ"
@@ -17107,6 +18851,10 @@ msgstr "Web、デスクトップ、モバイルアプリ"
 #: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
 msgid "Webhook"
 msgstr "Webhook"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Webhook secret"
+msgstr ""
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Website"
@@ -17132,10 +18880,16 @@ msgstr "週末"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
+#: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
+#: apps/web/src/components/billing/PlatformTokens.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Weekly"
 msgstr "毎週"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Weekly and monthly limits"
+msgstr ""
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
@@ -17143,7 +18897,6 @@ msgid "Welcome back"
 msgstr "おかえりなさい"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Welcome to Jeenora Desk"
 msgstr "Jeenora Deskへようこそ"
@@ -17151,6 +18904,10 @@ msgstr "Jeenora Deskへようこそ"
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What about its memories?"
 msgstr "メモリはどうしますか？"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "What are you doing? Ready to launch your first AI bot?"
+msgstr ""
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What can this space use?"
@@ -17221,6 +18978,14 @@ msgstr "得られる結果"
 msgid "What your bots remember between chats."
 msgstr "チャット間でボットが記憶する内容。"
 
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Wheee! Drop me wherever you like!"
+msgstr ""
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Wheee! Ready when you are!"
+msgstr ""
+
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "When a webhook fires"
@@ -17277,10 +19042,6 @@ msgstr "ボットをどこで実行しますか？"
 msgid "Where your bots pay from."
 msgstr "ボットの支払い元。"
 
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Which LLMs your bots use."
-msgstr "ボットが使用するLLM。"
-
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
 msgstr "このページを開けるユーザー"
@@ -17297,6 +19058,10 @@ msgstr "使用できるユーザー"
 #: apps/mobile/app/page-share.tsx
 msgid "Who can view"
 msgstr "閲覧できるユーザー"
+
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Whoa! Everything is spinning, slow down!"
+msgstr ""
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "Withdraw"
@@ -17335,6 +19100,10 @@ msgstr "対応しない"
 msgid "Work"
 msgstr "仕事"
 
+#: apps/web/src/components/account/TalkingMascot.tsx
+msgid "Work seamlessly across web, desktop, and mobile anytime!"
+msgstr ""
+
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
@@ -17345,10 +19114,19 @@ msgstr "作業中"
 msgid "Working instructions"
 msgstr "作業の指示"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Working on computer…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Working on it…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/inbox/inbox-rows.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 #: apps/web/src/lib/chat/roster-status.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -17364,14 +19142,14 @@ msgstr "このスマートフォンがコンピューターと同じ Wi-Fi に�
 msgid "Works with"
 msgstr "連携するアプリ"
 
-#: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Works with your ChatGPT or Claude plan."
-msgstr "ChatGPT または Claude のプランで使えます。"
-
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Workspace"
 msgstr "ワークスペース"
+
+#: apps/mobile/components/settings/organization-workspace-mode.tsx
+#: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+msgid "Workspace execution"
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
@@ -17382,11 +19160,6 @@ msgstr "ワークスペースのファイル"
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Write a comment"
 msgstr "コメントを書く"
-
-#: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/web/src/components/account/OnboardingChecklist.tsx
-msgid "Write a message"
-msgstr "メッセージを書く"
 
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "Write manually"
@@ -17400,14 +19173,9 @@ msgstr "このルーティンで行うことを書いてください。"
 msgid "year"
 msgstr "年"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 msgid "Yearly"
 msgstr "年払い"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Yearly −{percent}%"
-msgstr "年払い −{percent}%"
 
 #: apps/mobile/app/collections/index.tsx
 #: apps/web/src/components/views/board-view.tsx
@@ -17439,6 +19207,18 @@ msgstr "昨日"
 msgid "You"
 msgstr "あなた"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "You agree that Jeenora Desk will charge your selected payment method for this one-time credit pack."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "You agree that Jeenora Desk will charge your selected payment method in the amount above now and on a recurring basis until you cancel in your account settings."
+msgstr ""
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "You agree that Jeenora Desk will charge your selected payment method the amount above once, for this period only."
+msgstr ""
+
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "You can close this tab if it does not redirect automatically."
 msgstr "自動的にリダイレクトされない場合は、このタブを閉じてください。"
@@ -17465,9 +19245,31 @@ msgstr "通話を終了しました"
 msgid "You get a free month when they start their trial with a new card."
 msgstr "友だちが新しいカードでトライアルを始めると、あなたは1か月無料になります。"
 
+#: apps/mobile/app/(settings)/billing.tsx
+msgid "You keep access until {date}."
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "You keep access until the end of the paid period."
+msgstr ""
+
+#: apps/web/src/components/billing/SubscriptionControls.tsx
+msgid "You keep access until the end of the paid period. Your plan will not renew."
+msgstr ""
+
 #: apps/mobile/app/paywall.tsx
 msgid "You're all set"
 msgstr "準備が整いました"
+
+#: apps/web/src/pages/auth/AppLinkPage.tsx
+msgid "You're signed in"
+msgstr ""
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgid "you@company.com"
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/profile.tsx
@@ -17477,6 +19279,11 @@ msgstr "あなたのアカウント"
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Your account was created."
 msgstr "アカウントを作成しました。"
+
+#: apps/mobile/components/auth/welcome-hub-hero.tsx
+#: apps/web/src/components/account/WelcomeHubHero.tsx
+msgid "Your AI Desk, Always On"
+msgstr ""
 
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Your answer"
@@ -17505,11 +19312,6 @@ msgstr "このカレンダーの今後の会議からボットが外されます
 msgid "Your card is charged {annualPrice} today, less the unused part of this month."
 msgstr "本日カードに{annualPrice}が請求されます（今月の未使用分を差し引きます）。"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Your card is charged {price} today, less the unused part of this month."
-msgstr "本日カードに{price}が請求されます（今月の未使用分を差し引きます）。"
-
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card is charged the prorated difference today."
 msgstr "日割りの差額が本日カードに請求されます。"
@@ -17550,6 +19352,10 @@ msgstr "平日の朝ごとに、1日の予定をひと目で"
 msgid "Your devices"
 msgstr "あなたのデバイス"
 
+#: apps/mobile/app/sign-in.tsx
+msgid "your email"
+msgstr ""
+
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Your email address"
 msgstr "メールアドレス"
@@ -17558,14 +19364,18 @@ msgstr "メールアドレス"
 msgid "Your free trial has started"
 msgstr "無料トライアルが始まりました"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Your full name"
+msgstr ""
+
+#: apps/mobile/app/paywall.tsx
+msgid "Your last payment didn't go through. Once it's resolved, tap Refresh."
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Your model provider"
 msgstr "お使いのモデルプロバイダー"
-
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Your name"
-msgstr "名前"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -17581,21 +19391,9 @@ msgstr "お使いのOpenRouter"
 msgid "Your other spaces stay private"
 msgstr "他のスペースは非公開のままです"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Your own AI"
-msgstr "自分のAI"
-
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your plan becomes {annualPrice} / year when your trial ends."
 msgstr "トライアル終了後、プランは年額 {annualPrice} になります。"
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Your plan becomes {price} / year when your trial ends."
-msgstr "トライアル終了後、プランは年額 {price} になります。"
-
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Your plan becomes {price} when your trial ends."
-msgstr "トライアル終了後、プランは {price} になります。"
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your plan becomes {tierTargetLabel} when your trial ends."
@@ -17636,21 +19434,24 @@ msgid "Your skills"
 msgstr "あなたのスキル"
 
 #: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your subscription or API key"
 msgstr "自分のサブスクリプションまたはAPIキー"
 
-#: apps/mobile/app/sign-in.tsx
-msgid "Your team of AI bots"
-msgstr "あなたのAIボットチーム"
+#. placeholder {0}: isInr ? " (includes GST)" : ""
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Your subscription will auto-renew on {renewalDate}. You will be charged {formattedTotal}/month{0}."
+msgstr ""
 
-#: apps/mobile/app/(settings)/billing.tsx
+#. placeholder {0}: isInr ? " (includes GST)" : ""
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Your subscription will auto-renew on {renewalDate}. You will be charged {formattedTotal}/year{0}."
+msgstr ""
+
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your trial ends and your card is charged {price} today."
 msgstr "トライアルが終了し、本日カードに{price}が請求されます。"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your trial ends and your card is charged today."
 msgstr "トライアルが終了し、本日カードに請求されます。"
