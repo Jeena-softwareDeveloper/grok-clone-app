@@ -188,6 +188,26 @@ it("shows the hosted plan and payments but offers no way to pay", async () => {
   expect(sent("billing/quoteTopUp")).toHaveLength(0);
 });
 
+it("offers no cancel, resume or funding change for a managed subscription", async () => {
+  mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "me") return { saasMode: "byok" };
+    if (method === "billing/status")
+      return {
+        ...status,
+        funding: "byok",
+        balanceUsd: 5,
+        canCancel: true,
+        canResume: true,
+        currentPeriodEndsAt: "2027-01-20T00:00:00.000Z",
+      };
+    throw new Error(`Unexpected ${method}`);
+  });
+  await render();
+  await vi.waitFor(() => expect(container.textContent).toContain("Available credits"));
+  expect(container.querySelectorAll("button")).toHaveLength(0);
+  expect(sent("billing/cancelSubscription")).toHaveLength(0);
+});
+
 it("only says no plan is active when there is none", async () => {
   mocks.rpc.mockImplementation(async (method: string) => {
     if (method === "me") return { saasMode: "hosted_only" };

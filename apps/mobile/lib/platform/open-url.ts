@@ -1,5 +1,5 @@
 import { bestEffort } from "@rakazo/logging/best-effort";
-import { Linking } from "react-native";
+import { Linking, Platform } from "react-native";
 
 /**
  * Opens a link outside the app. The system can refuse even a web page (no default browser,
@@ -17,6 +17,22 @@ export async function openExternalUrl(url: string): Promise<void> {
   await bestEffort(
     "open link in browser",
     import("expo-web-browser").then((browser) => browser.openBrowserAsync(url)),
+  );
+}
+
+/**
+ * Opens the mail inbox, not a new message. Android `mailto:` starts the composer, so the
+ * native inbox intent is used there. iOS `message://` already lands on the inbox.
+ */
+export async function openMailInbox(): Promise<void> {
+  if (Platform.OS === "android") {
+    const { requireOptionalNativeModule } = await import("expo-modules-core");
+    requireOptionalNativeModule<{ openInbox(): boolean }>("RakazoMailInbox")?.openInbox();
+    return;
+  }
+  await bestEffort(
+    "open the mail inbox",
+    new Promise((resolve) => resolve(Linking.openURL("message://"))).then(() => true),
   );
 }
 

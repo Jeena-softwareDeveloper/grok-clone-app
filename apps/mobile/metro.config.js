@@ -17,7 +17,7 @@ config.transformer.getTransformOptions = async () => ({
 });
 config.resolver.sourceExts = [...config.resolver.sourceExts, "po"];
 const defaultResolveRequest = config.resolver.resolveRequest;
-const pinned = new Set(["react", "react/jsx-runtime", "react/jsx-dev-runtime", "react-native"]);
+const pinnedReact = new Set(["react", "react/jsx-runtime", "react/jsx-dev-runtime"]);
 
 function resolveFromApp(moduleName) {
   return require.resolve(moduleName, { paths: [projectRoot] });
@@ -30,7 +30,9 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   ) {
     return { type: "sourceFile", filePath: communityMenuShim };
   }
-  if (pinned.has(moduleName) || moduleName.startsWith("react-native/")) {
+  const isReactNativePin =
+    platform !== "web" && (moduleName === "react-native" || moduleName.startsWith("react-native/"));
+  if (pinnedReact.has(moduleName) || isReactNativePin) {
     try {
       return { type: "sourceFile", filePath: resolveFromApp(moduleName) };
     } catch {

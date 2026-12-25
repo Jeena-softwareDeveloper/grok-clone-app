@@ -21,7 +21,7 @@ export type AuthFlowState<C> = {
 
 export type AuthFlowEvent<C> =
   | { type: "load" }
-  | { type: "loaded"; capabilities: C }
+  | { type: "loaded"; capabilities: C; emailFirst?: boolean }
   | { type: "loadFailed" }
   | { type: "retry" }
   | { type: "switchMode"; mode: AuthMode }
@@ -52,7 +52,12 @@ export function authFlow<C>(state: AuthFlowState<C>, event: AuthFlowEvent<C>): A
         capabilities: { status: "loading" },
       };
     case "loaded":
-      return { ...state, capabilities: { status: "ready", value: event.capabilities } };
+      return {
+        ...state,
+        capabilities: { status: "ready", value: event.capabilities },
+        // A server that signs in by email alone has no chooser to stop at.
+        ...(event.emailFirst && state.step === "start" ? { step: "email" as const } : {}),
+      };
     case "loadFailed":
       return { ...state, capabilities: { status: "failed" } };
     case "retry":

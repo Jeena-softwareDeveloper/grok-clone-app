@@ -5,7 +5,30 @@ import {
   assertTopUpAmount,
   SUSPENDED_ORGANIZATION_MESSAGE,
   seedDefaultSaasPlans,
+  selfHostedCreditPurchases,
 } from "./saas-plans.js";
+
+describe("selfHostedCreditPurchases", () => {
+  const provider = {
+    listCreditPurchases: vi.fn().mockResolvedValue([{ id: "pay_1", amountCents: 4_000 }]),
+  };
+  const deployment = (saasMode: string) =>
+    ({
+      deploymentSettings: { findUnique: vi.fn().mockResolvedValue({ saasMode }) },
+    }) as unknown as PrismaClient;
+
+  it("leaves hosted rupee payments to the token grant instead of crediting paise as cents", async () => {
+    await expect(
+      selfHostedCreditPurchases(deployment("hosted_only"), provider, "cust_1"),
+    ).resolves.toEqual([]);
+  });
+
+  it("credits purchases at face value outside hosted mode", async () => {
+    await expect(selfHostedCreditPurchases(deployment("off"), provider, "cust_1")).resolves.toEqual(
+      [{ id: "pay_1", amountCents: 4_000 }],
+    );
+  });
+});
 
 describe("assertSpaceOrganizationNotSuspended", () => {
   it("allows work when the organization is active", async () => {

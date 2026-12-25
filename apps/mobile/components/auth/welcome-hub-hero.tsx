@@ -78,9 +78,9 @@ export function WelcomeHubHero() {
 
   const badgeMeta = {
     chat: { label: t`Chat & Tasks`, accent: tokens.success },
-    computer: { label: t`Cloud PC`, accent: tokens.link },
+    computer: { label: t`Cloud PC`, accent: tokens.primary },
     apps: { label: t`Apps & Tools`, accent: tokens.warning },
-    voice: { label: t`Voice & Calls`, accent: tokens.unread },
+    voice: { label: t`Voice & Calls`, accent: MASCOT.bodyDeep },
   };
 
   const slides = [
@@ -154,7 +154,7 @@ export function WelcomeHubHero() {
 
           <OrbitingRingDots
             topColor={tokens.success}
-            bottomColor={tokens.link}
+            bottomColor={tokens.primary}
             reducedMotion={Boolean(reducedMotion)}
           />
 
@@ -243,7 +243,7 @@ export function WelcomeHubHero() {
                 color: tokens.foreground,
               }}
             >
-              <Text style={{ color: tokens.link }}>JEENORA</Text>
+              <Text style={{ color: tokens.primary }}>JEENORA</Text>
               {" DESK"}
             </Text>
             <View
@@ -336,7 +336,7 @@ export function WelcomeHubHero() {
                 height: 6,
                 width: active ? 22 : 6,
                 borderRadius: 999,
-                backgroundColor: active ? tokens.link : tokens.border,
+                backgroundColor: active ? tokens.primary : tokens.border,
               }}
             />
           );

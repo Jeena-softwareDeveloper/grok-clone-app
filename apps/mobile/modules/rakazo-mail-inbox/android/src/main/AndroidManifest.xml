@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Lets the inbox intent see the default mail app, and Gmail if that intent is missing. -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.APP_EMAIL" />
+    </intent>
+    <package android:name="com.google.android.gm" />
+  </queries>
+</manifest>

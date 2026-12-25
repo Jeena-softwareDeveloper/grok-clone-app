@@ -50,7 +50,6 @@ vi.mock("react-native", () => {
     Linking: { openURL: vi.fn(async () => undefined) },
     Keyboard: { dismiss: vi.fn() },
     AccessibilityInfo: { announceForAccessibility: vi.fn() },
-    KeyboardAvoidingView: Container,
     TouchableWithoutFeedback: Container,
     ActivityIndicator: ({ accessibilityLabel }: { accessibilityLabel?: string }) => (
       <div role="progressbar" aria-label={accessibilityLabel} />
@@ -113,6 +112,9 @@ vi.mock("react-native", () => {
     useWindowDimensions: () => ({ width: 390, height: 844, scale: 1, fontScale: 1 }),
   };
 });
+vi.mock("react-native-keyboard-controller", () => ({
+  KeyboardAwareScrollView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+}));
 vi.mock("react-native-safe-area-context", () => ({
   SafeAreaView: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
@@ -388,8 +390,25 @@ it("drops the check-your-email step when the server changes", async () => {
   await act(async () => server.refocus());
   expect(button("Pair with computer")).toBeUndefined();
   expect(host.textContent).not.toContain("Check your email");
-  await press("Continue with email");
   expect(button("Send sign-in link")).toBeDefined();
+});
+
+it("asks only for the email when the server signs in by email, even with other providers", async () => {
+  vi.mocked(passwordResetCapabilities).mockResolvedValue({
+    ...capabilities,
+    emailCode: true,
+    sso: exampleSso,
+    providers: [{ id: "google", name: "Google" }],
+  });
+  await render();
+  expect(host.textContent).toContain("Your AI Desk, Always On");
+  expect(input("Email")).not.toBeNull();
+  expect(button("Send sign-in link")).toBeDefined();
+  expect(button("Continue with email")).toBeUndefined();
+  expect(button("Continue with Google")).toBeUndefined();
+  expect(button("Continue with Example")).toBeUndefined();
+  expect(button("Use Google instead")).toBeUndefined();
+  expect(button("Back")).toBeUndefined();
 });
 
 it("ignores a link sent by the previous server", async () => {
@@ -415,7 +434,6 @@ it.each(["in", "up"])("asks for an emailed link by default in %s mode", async (m
   await press("Send sign-in link");
   expect(startEmailLink).toHaveBeenCalledWith("ada@example.test");
   expect(host.textContent).toContain("Check your email");
-  expect(host.textContent).toContain("Step 2 of 2");
   expect(host.textContent).toContain("Resend in 02:00");
   expect(host.textContent).toContain("Check spam or promotions if not in inbox");
   expect(input("Code")).toBeNull();
@@ -498,8 +516,6 @@ it("hides password and forgot password when email code auth is enabled", async (
   expect(button("Forgot password?")).toBeUndefined();
   expect(input("Password")).toBeNull();
   expect(input("Name")).toBeNull();
-  expect(host.textContent).toContain("Step 1 of 2");
-  expect(host.textContent).toContain("No password needed");
   expect(button("Send sign-in link")).toBeDefined();
 });
 

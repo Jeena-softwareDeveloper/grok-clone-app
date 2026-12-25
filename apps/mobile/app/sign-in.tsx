@@ -14,8 +14,8 @@ import {
   suggestEmailCorrection,
 } from "@rakazo/core";
 import { fetchFresh } from "@rakazo/core/query";
-import { bestEffort } from "@rakazo/logging/best-effort";
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import type { ReactNode } from "react";
 import {
   useCallback,
   useContext,
@@ -25,21 +25,28 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+
 import {
   AccessibilityInfo,
   ActivityIndicator,
   Keyboard,
-  KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
-  ScrollView,
   Text,
   TextInput,
   TouchableWithoutFeedback,
   useWindowDimensions,
   View,
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { WelcomeHubHero } from "../components/auth/welcome-hub-hero";
@@ -68,11 +75,27 @@ import { CallKeyboardContext } from "../lib/calls/call-keyboard-context";
 import { hasIncomingShare } from "../lib/composer/incoming-share";
 import { FORM_COLUMN_WIDTH } from "../lib/layout/adaptive-layout";
 import { useMobileTokens } from "../lib/native/native";
+import { openMailInbox } from "../lib/platform/open-url";
 import { queryClient, rpcQuery } from "../lib/query/query";
 import { confirmUnsentSendLoss } from "../lib/thread/send/unsent-send-warning";
 
-/** The mail app's own address; a mail client opens even when no address is given. */
-const MAIL_APP_URL = Platform.OS === "ios" ? "message://" : "mailto:";
+/** Brings the email field up under the welcome graphic once it has settled. */
+function RiseIn({ children }: { children: ReactNode }) {
+  const reducedMotion = useReducedMotion();
+  const progress = useSharedValue(reducedMotion ? 1 : 0);
+  useEffect(() => {
+    if (reducedMotion) return;
+    progress.value = withDelay(
+      250,
+      withTiming(1, { duration: 650, easing: Easing.inOut(Easing.ease) }),
+    );
+  }, [progress, reducedMotion]);
+  const style = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ translateY: (1 - progress.value) * 24 }],
+  }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
 
 export default function SignIn() {
   const call = useContext(CallKeyboardContext);
@@ -141,7 +164,11 @@ export default function SignIn() {
     void passwordResetCapabilities()
       .then((capabilities) => {
         if (!active) return;
-        dispatch({ type: "loaded", capabilities });
+        dispatch({
+          type: "loaded",
+          capabilities,
+          emailFirst: Boolean(capabilities.passwordAuth && capabilities.emailCode),
+        });
         // A link to sign up lands on sign-in when this app cannot create accounts.
         if (
           !capabilities.passwordAuth ||
@@ -163,7 +190,10 @@ export default function SignIn() {
     }
   }, [flow.step, t]);
 
-  const providers = reset ? signInProviders(reset) : [];
+  // The app sells nothing: an account is made, and a plan paid, on the website the email link
+  // opens. Another sign-in would end in the app with no way to pay, so email is the only choice.
+  const emailOnly = Boolean(reset?.passwordAuth && reset.emailCode);
+  const providers = reset && !emailOnly ? signInProviders(reset) : [];
   const codeFlow = Boolean(reset?.passwordAuth && reset.emailCode && mode !== "forgot");
   // A blank password asks for an emailed code, so code-only accounts need no toggle.
   const codeStep = codeFlow && flow.step === "code";
@@ -172,6 +202,17 @@ export default function SignIn() {
     ready && !hasSession && codeStep && resendSeconds > 0 ? 1000 : null,
     resendSeconds,
   );
+  const usingCode = codeFlow && (codeStep || !password);
+  const capabilitiesLoading = !reset && !capabilityError;
+  const chooser = Boolean(reset?.passwordAuth && !emailStep && mode !== "forgot" && !codeStep);
+  const presented = Boolean(reset?.passwordAuth && mode !== "forgot" && !codeStep && !resetSent);
+  const showWelcomeHero =
+    chooser ||
+    (capabilitiesLoading && !emailStep && !codeStep && mode !== "forgot" && !resetSent) ||
+    (capabilityError && !emailStep && !codeStep && mode !== "forgot" && !resetSent);
+  const otpScreen = Boolean(codeFlow && !chooser && !resetSent && mode !== "forgot");
+  // The first screen of an email-only server: the welcome graphic with the email field beneath it.
+  const landing = otpScreen && !codeStep;
 
   // The website hands a code back through `jeenora://sign-in` once the person is signed in and
   // has a plan; only a link this device asked for is accepted.
@@ -210,17 +251,6 @@ export default function SignIn() {
     );
   }
   if (hasSession) return <Redirect href={hasIncomingShare() ? "/share" : "/"} />;
-
-  const usingCode = codeFlow && (codeStep || !password);
-  const capabilitiesLoading = !reset && !capabilityError;
-  const chooser = Boolean(reset?.passwordAuth && !emailStep && mode !== "forgot" && !codeStep);
-  const presented = Boolean(reset?.passwordAuth && mode !== "forgot" && !codeStep && !resetSent);
-  const showWelcomeHero =
-    chooser ||
-    (capabilitiesLoading && !emailStep && !codeStep && mode !== "forgot" && !resetSent) ||
-    (capabilityError && !emailStep && !codeStep && mode !== "forgot" && !resetSent);
-  const otpScreen = Boolean(codeFlow && !chooser && !resetSent && mode !== "forgot");
-  const googleProvider = providers.find((item) => item.id === "google");
 
   async function submit() {
     if (pending || codeStep || !reset?.passwordAuth) return;
@@ -282,7 +312,7 @@ export default function SignIn() {
 
   function openMailApp() {
     // Some devices have no mail app; the link is in the email either way.
-    void bestEffort("open the mail app", Linking.openURL(MAIL_APP_URL));
+    void openMailInbox();
   }
 
   async function resendLink() {
@@ -352,346 +382,585 @@ export default function SignIn() {
 
   return (
     <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: tokens.background }}>
-      <KeyboardAvoidingView
-        enabled={!call}
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-          <View style={{ flex: 1 }}>
-            <ScrollView
-              contentContainerStyle={{
-                flexGrow: 1,
-                justifyContent: "center",
-                width: "100%",
-                maxWidth: wideLayout ? FORM_COLUMN_WIDTH : undefined,
-                alignSelf: "center",
-                paddingHorizontal: wideLayout ? 24 : 20,
-                paddingVertical: otpScreen ? 12 : showWelcomeHero ? 12 : 16,
-              }}
-              keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
-              keyboardShouldPersistTaps="handled"
-            >
-              {otpScreen ? (
-                <View style={{ flex: 1, justifyContent: "space-between" }}>
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <View style={{ flex: 1 }}>
+          <KeyboardAwareScrollView
+            enabled={!call}
+            // Keeps the field and the button under it above the keyboard.
+            bottomOffset={96}
+            contentContainerStyle={{
+              flexGrow: 1,
+              justifyContent: "center",
+              width: "100%",
+              maxWidth: wideLayout ? FORM_COLUMN_WIDTH : undefined,
+              alignSelf: "center",
+              paddingHorizontal: wideLayout ? 24 : 20,
+              paddingVertical: otpScreen || showWelcomeHero ? 12 : 16,
+            }}
+            keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+            keyboardShouldPersistTaps="handled"
+          >
+            {landing ? (
+              <View style={{ flex: 1, justifyContent: "space-between" }}>
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    paddingVertical: compact ? 4 : 8,
+                  }}
+                >
+                  <WelcomeHubHero />
+                </View>
+                <RiseIn>
                   <View
                     style={{
+                      height: 52,
+                      borderRadius: 999,
+                      borderWidth: 1,
+                      borderColor: tokens.border,
+                      backgroundColor: tokens.popover,
                       flexDirection: "row",
                       alignItems: "center",
-                      justifyContent: "space-between",
+                      paddingHorizontal: 16,
+                      gap: 10,
                     }}
                   >
+                    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                      <Path
+                        d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm0 2 8 5 8-5"
+                        stroke={tokens.mutedForeground}
+                        strokeWidth={1.7}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </Svg>
+                    <TextInput
+                      accessibilityLabel={t`Email`}
+                      autoCapitalize="none"
+                      autoComplete="email"
+                      keyboardType="email-address"
+                      placeholder={t`you@company.com`}
+                      placeholderTextColor={tokens.mutedForeground}
+                      value={email}
+                      onChangeText={(value) => {
+                        setEmail(value);
+                        setEmailBlurred(false);
+                      }}
+                      onBlur={() => setEmailBlurred(true)}
+                      onSubmitEditing={() => void submit()}
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        fontSize: 15,
+                        color: tokens.foreground,
+                      }}
+                    />
+                  </View>
+                  {emailSuggestion && emailBlurred ? (
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={t`Back`}
-                      disabled={pending}
                       hitSlop={8}
-                      onPress={() => {
-                        setError(null);
-                        dispatch({ type: "back" });
-                      }}
+                      onPress={() => setEmail(emailSuggestion)}
+                      style={{ marginTop: 8, paddingHorizontal: 4 }}
+                    >
+                      <Text style={{ color: tokens.warning, fontSize: 14 }}>
+                        {t`Did you mean ${ph({ email: emailSuggestion })}?`}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                  {error ? (
+                    <Text
+                      accessibilityRole="alert"
+                      style={{ color: tokens.destructive, marginTop: 12, textAlign: "center" }}
+                    >
+                      {error}
+                    </Text>
+                  ) : null}
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={pending}
+                    onPress={() => void submit()}
+                    style={{
+                      marginTop: 14,
+                      height: 52,
+                      borderRadius: 999,
+                      backgroundColor: tokens.primary,
+                      opacity: pending ? 0.55 : 1,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                      paddingHorizontal: 20,
+                    }}
+                  >
+                    <Text
                       style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 20,
-                        borderWidth: 1,
-                        borderColor: tokens.border,
-                        backgroundColor: tokens.popover,
-                        alignItems: "center",
-                        justifyContent: "center",
-                        shadowColor: tokens.foreground,
-                        shadowOpacity: 0.05,
-                        shadowRadius: 6,
-                        shadowOffset: { width: 0, height: 2 },
-                        elevation: 1,
+                        color: tokens.primaryForeground,
+                        fontSize: 16,
+                        fontWeight: "600",
                       }}
                     >
-                      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                      {pending ? t`Working…` : t`Send sign-in link`}
+                    </Text>
+                    {!pending ? (
+                      <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
                         <Path
-                          d="M19 12H5m6-6-6 6 6 6"
-                          stroke={tokens.foreground}
-                          strokeWidth={1.9}
+                          d="M5 12h14m-6-6 6 6-6 6"
+                          stroke={tokens.primaryForeground}
+                          strokeWidth={2.1}
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
                       </Svg>
-                    </Pressable>
+                    ) : null}
+                  </Pressable>
+                </RiseIn>
+                <View
+                  style={{
+                    alignItems: "center",
+                    paddingTop: compact ? 20 : 32,
+                    paddingBottom: compact ? 4 : 12,
+                  }}
+                >
+                  <LegalLinks />
+                </View>
+              </View>
+            ) : otpScreen ? (
+              <View style={{ flex: 1, justifyContent: "space-between" }}>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t`Back`}
+                    disabled={pending}
+                    hitSlop={8}
+                    onPress={() => {
+                      setError(null);
+                      dispatch({ type: "back" });
+                    }}
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 20,
+                      borderWidth: 1,
+                      borderColor: tokens.border,
+                      backgroundColor: tokens.popover,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      shadowColor: tokens.foreground,
+                      shadowOpacity: 0.05,
+                      shadowRadius: 6,
+                      shadowOffset: { width: 0, height: 2 },
+                      elevation: 1,
+                    }}
+                  >
+                    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                      <Path
+                        d="M19 12H5m6-6-6 6 6 6"
+                        stroke={tokens.foreground}
+                        strokeWidth={1.9}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </Svg>
+                  </Pressable>
+                </View>
+
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    paddingVertical: compact ? 14 : 20,
+                  }}
+                >
+                  <View style={{ alignItems: "center", marginBottom: compact ? 16 : 22 }}>
                     <View
                       style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 6,
-                        paddingHorizontal: 12,
-                        paddingVertical: 6,
-                        borderRadius: 999,
+                        width: compact ? 60 : 72,
+                        height: compact ? 60 : 72,
+                        borderRadius: compact ? 30 : 36,
                         backgroundColor: tokens.muted,
-                        borderWidth: 1,
-                        borderColor: tokens.border,
+                        alignItems: "center",
+                        justifyContent: "center",
                       }}
                     >
                       <View
                         style={{
-                          width: 6,
-                          height: 6,
-                          borderRadius: 3,
-                          backgroundColor: codeStep ? tokens.success : tokens.unread,
-                        }}
-                      />
-                      <Text
-                        style={{
-                          fontSize: 12.5,
-                          fontWeight: "600",
-                          color: codeStep ? tokens.success : tokens.link,
+                          width: compact ? 44 : 52,
+                          height: compact ? 44 : 52,
+                          borderRadius: compact ? 14 : 16,
+                          borderWidth: 1,
+                          borderColor: tokens.border,
+                          backgroundColor: tokens.popover,
+                          alignItems: "center",
+                          justifyContent: "center",
+                          shadowColor: tokens.foreground,
+                          shadowOpacity: 0.08,
+                          shadowRadius: 10,
+                          shadowOffset: { width: 0, height: 4 },
+                          elevation: 2,
                         }}
                       >
-                        {codeStep ? t`Step 2 of 2` : t`Step 1 of 2`}
+                        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+                          <Path
+                            d="M12 3 5 6v6c0 4.5 3 8.2 7 9 4-.8 7-4.5 7-9V6l-7-3Zm-2.5 9 1.7 1.7 3.6-3.6"
+                            stroke={tokens.success}
+                            strokeWidth={1.9}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </Svg>
+                      </View>
+                    </View>
+                    <Text
+                      accessibilityRole="header"
+                      style={{
+                        marginTop: compact ? 12 : 18,
+                        fontSize: compact ? 24 : 28,
+                        fontWeight: "700",
+                        letterSpacing: -0.4,
+                        textAlign: "center",
+                        color: tokens.foreground,
+                      }}
+                    >
+                      {t`Check your email`}
+                    </Text>
+                    <View
+                      style={{
+                        marginTop: 8,
+                        flexDirection: "row",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 5,
+                      }}
+                    >
+                      <Text style={{ fontSize: 14.5, color: tokens.mutedForeground }}>
+                        {t`Sent to`}
                       </Text>
+                      <Text style={{ fontSize: 14.5, fontWeight: "600", color: tokens.foreground }}>
+                        {email.trim() || t`your email`}
+                      </Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={pending}
+                        hitSlop={8}
+                        onPress={() => {
+                          setError(null);
+                          dispatch({ type: "back" });
+                        }}
+                      >
+                        <Text style={{ fontSize: 14.5, fontWeight: "600", color: tokens.primary }}>
+                          {t`Change`}
+                        </Text>
+                      </Pressable>
                     </View>
                   </View>
 
                   <View
                     style={{
-                      flex: 1,
-                      justifyContent: "center",
-                      paddingVertical: compact ? 14 : 20,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      marginTop: 14,
                     }}
                   >
-                    <View style={{ alignItems: "center", marginBottom: compact ? 16 : 22 }}>
-                      {codeStep ? (
-                        <View
-                          style={{
-                            width: compact ? 60 : 72,
-                            height: compact ? 60 : 72,
-                            borderRadius: compact ? 30 : 36,
-                            backgroundColor: tokens.muted,
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          <View
-                            style={{
-                              width: compact ? 44 : 52,
-                              height: compact ? 44 : 52,
-                              borderRadius: compact ? 14 : 16,
-                              borderWidth: 1,
-                              borderColor: tokens.border,
-                              backgroundColor: tokens.popover,
-                              alignItems: "center",
-                              justifyContent: "center",
-                              shadowColor: tokens.foreground,
-                              shadowOpacity: 0.08,
-                              shadowRadius: 10,
-                              shadowOffset: { width: 0, height: 4 },
-                              elevation: 2,
-                            }}
-                          >
-                            <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-                              <Path
-                                d="M12 3 5 6v6c0 4.5 3 8.2 7 9 4-.8 7-4.5 7-9V6l-7-3Zm-2.5 9 1.7 1.7 3.6-3.6"
-                                stroke={tokens.success}
-                                strokeWidth={1.9}
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </Svg>
-                          </View>
-                        </View>
-                      ) : (
-                        <View
-                          style={{
-                            width: 56,
-                            height: 56,
-                            borderRadius: 16,
-                            borderWidth: 1,
-                            borderColor: tokens.border,
-                            backgroundColor: tokens.popover,
-                            alignItems: "center",
-                            justifyContent: "center",
-                            shadowColor: tokens.foreground,
-                            shadowOpacity: 0.08,
-                            shadowRadius: 12,
-                            shadowOffset: { width: 0, height: 4 },
-                            elevation: 3,
-                          }}
-                        >
-                          <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-                            <Path
-                              d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm0 2 8 5 8-5"
-                              stroke={tokens.unread}
-                              strokeWidth={1.9}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </Svg>
-                          <View
-                            style={{
-                              position: "absolute",
-                              top: -2,
-                              right: -2,
-                              width: 10,
-                              height: 10,
-                              borderRadius: 5,
-                              backgroundColor: tokens.workingDot,
-                              borderWidth: 2,
-                              borderColor: tokens.background,
-                            }}
-                          />
-                        </View>
-                      )}
+                    <Text style={{ fontSize: 13.5, color: tokens.mutedForeground }}>
+                      {t`Didn’t get the email?`}
+                    </Text>
+                    {resendSeconds > 0 ? (
                       <Text
-                        accessibilityRole="header"
                         style={{
-                          marginTop: compact ? 12 : 18,
-                          fontSize: compact ? 24 : 28,
-                          fontWeight: "700",
-                          letterSpacing: -0.4,
-                          textAlign: "center",
+                          fontSize: 13.5,
+                          fontWeight: "600",
                           color: tokens.foreground,
+                          fontVariant: ["tabular-nums"],
                         }}
                       >
-                        {codeStep ? t`Check your email` : t`Sign in with Email`}
+                        {t`Resend in ${formatEmailCodeCountdown(resendSeconds)}`}
                       </Text>
-                      {codeStep ? (
-                        <View
-                          style={{
-                            marginTop: 8,
-                            flexDirection: "row",
-                            flexWrap: "wrap",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            gap: 5,
-                          }}
-                        >
-                          <Text style={{ fontSize: 14.5, color: tokens.mutedForeground }}>
-                            {t`Sent to`}
-                          </Text>
-                          <Text
-                            style={{ fontSize: 14.5, fontWeight: "600", color: tokens.foreground }}
-                          >
-                            {email.trim() || t`your email`}
-                          </Text>
-                          <Pressable
-                            accessibilityRole="button"
-                            disabled={pending}
-                            hitSlop={8}
-                            onPress={() => {
-                              setError(null);
-                              dispatch({ type: "back" });
-                            }}
-                          >
-                            <Text style={{ fontSize: 14.5, fontWeight: "600", color: tokens.link }}>
-                              {t`Change`}
-                            </Text>
-                          </Pressable>
-                        </View>
-                      ) : (
-                        <Text
-                          style={{
-                            marginTop: 8,
-                            fontSize: 14.5,
-                            lineHeight: 20,
-                            textAlign: "center",
-                            color: tokens.mutedForeground,
-                            paddingHorizontal: 12,
-                          }}
-                        >
-                          {t`We will email you a link to sign in.`}
-                        </Text>
-                      )}
-                    </View>
-
-                    {codeStep ? (
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          marginTop: 14,
-                        }}
-                      >
-                        <Text style={{ fontSize: 13.5, color: tokens.mutedForeground }}>
-                          {t`Didn’t get the email?`}
-                        </Text>
-                        {resendSeconds > 0 ? (
-                          <Text
-                            style={{
-                              fontSize: 13.5,
-                              fontWeight: "600",
-                              color: tokens.foreground,
-                              fontVariant: ["tabular-nums"],
-                            }}
-                          >
-                            {t`Resend in ${formatEmailCodeCountdown(resendSeconds)}`}
-                          </Text>
-                        ) : (
-                          <Pressable
-                            accessibilityRole="button"
-                            disabled={pending}
-                            hitSlop={8}
-                            onPress={() => void resendLink()}
-                          >
-                            <Text style={{ fontSize: 13.5, fontWeight: "600", color: tokens.link }}>
-                              {t`Resend link`}
-                            </Text>
-                          </Pressable>
-                        )}
-                      </View>
                     ) : (
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={pending}
+                        hitSlop={8}
+                        onPress={() => void resendLink()}
+                      >
+                        <Text style={{ fontSize: 13.5, fontWeight: "600", color: tokens.primary }}>
+                          {t`Resend link`}
+                        </Text>
+                      </Pressable>
+                    )}
+                  </View>
+
+                  {error ? (
+                    <Text
+                      accessibilityRole="alert"
+                      style={{ color: tokens.destructive, marginTop: 12, textAlign: "center" }}
+                    >
+                      {error}
+                    </Text>
+                  ) : null}
+
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={pending}
+                    onPress={openMailApp}
+                    style={{
+                      marginTop: 20,
+                      height: 52,
+                      borderRadius: 999,
+                      backgroundColor: tokens.primary,
+                      opacity: pending ? 0.55 : 1,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      paddingHorizontal: 20,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: tokens.primaryForeground,
+                        fontSize: 16,
+                        fontWeight: "600",
+                      }}
+                    >
+                      {pending ? t`Working…` : t`Open mail app`}
+                    </Text>
+                  </Pressable>
+                </View>
+
+                <View style={{ alignItems: "center", gap: 6, paddingTop: 12 }}>
+                  <Text
+                    style={{
+                      color: tokens.mutedForeground,
+                      fontSize: 12.5,
+                      textAlign: "center",
+                    }}
+                  >
+                    {t`Check spam or promotions if not in inbox`}
+                  </Text>
+                  <LegalLinks />
+                </View>
+              </View>
+            ) : (
+              <View
+                style={
+                  presented && !chooser
+                    ? {
+                        marginTop: 8,
+                        borderWidth: 1,
+                        borderColor: tokens.border,
+                        backgroundColor: tokens.card,
+                        borderRadius: 20,
+                        paddingHorizontal: 20,
+                        paddingVertical: 24,
+                      }
+                    : showWelcomeHero
+                      ? { flex: 1 }
+                      : undefined
+                }
+              >
+                {presented && emailStep ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    onPress={() => {
+                      setError(null);
+                      dispatch({ type: "back" });
+                    }}
+                    style={{
+                      alignSelf: "flex-start",
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 2,
+                      minHeight: 32,
+                      marginBottom: 8,
+                    }}
+                  >
+                    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+                      <Path
+                        d="M15 6 9 12l6 6"
+                        stroke={tokens.mutedForeground}
+                        strokeWidth={1.8}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </Svg>
+                    <Text
+                      style={{ color: tokens.mutedForeground, fontSize: 15, fontWeight: "500" }}
+                    >
+                      {t`Back`}
+                    </Text>
+                  </Pressable>
+                ) : null}
+                {showWelcomeHero ? (
+                  <View
+                    style={{
+                      flex: 1,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      paddingVertical: compact ? 4 : 8,
+                    }}
+                  >
+                    <WelcomeHubHero />
+                  </View>
+                ) : (
+                  <>
+                    <View style={{ alignItems: "center", marginBottom: 16 }}>
+                      <AppMark size={72} />
+                    </View>
+                    <Text
+                      accessibilityRole="header"
+                      style={{
+                        color: tokens.foreground,
+                        fontSize: 32,
+                        fontWeight: "500",
+                        textAlign: "center",
+                      }}
+                    >
+                      {resetSent || codeStep
+                        ? t`Check your email`
+                        : presented && mode === "in"
+                          ? t`Welcome back`
+                          : presented && mode === "up"
+                            ? t`Create your account`
+                            : mode === "in"
+                              ? t`Sign in to Jeenora Desk`
+                              : mode === "up"
+                                ? t`Sign up for Jeenora Desk`
+                                : t`Reset your password`}
+                    </Text>
+                  </>
+                )}
+                {resetSent ? (
+                  <View style={{ alignItems: "center", marginTop: 28 }}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => {
+                        dispatch({ type: "backToSignIn" });
+                      }}
+                    >
+                      <Text style={{ color: tokens.foreground, fontSize: 15, fontWeight: "600" }}>
+                        {t`Back to sign in`}
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <>
+                    {capabilityError ? (
+                      <View
+                        accessibilityRole="alert"
+                        style={{ marginTop: 12, alignItems: "center", gap: 10 }}
+                      >
+                        <Text style={{ color: tokens.destructive, textAlign: "center" }}>
+                          {t`Could not load sign-in options`}
+                        </Text>
+                        <NativeActionButton
+                          label={t`Retry`}
+                          onPress={() => dispatch({ type: "retry" })}
+                        />
+                      </View>
+                    ) : !reset && !showWelcomeHero ? (
+                      <ActivityIndicator
+                        color={tokens.mutedForeground}
+                        accessibilityLabel={t`Loading…`}
+                        style={{ marginTop: 16 }}
+                      />
+                    ) : null}
+                    {reset && !reset.passwordAuth && mode !== "forgot" ? (
+                      <SocialSignInButtons
+                        providers={providers}
+                        disabled={pending}
+                        onPress={(providerId) => {
+                          const provider = providers.find((item) => item.id === providerId);
+                          if (provider) void startProvider(provider);
+                        }}
+                      />
+                    ) : null}
+                    {error && !reset?.passwordAuth ? (
+                      <Text
+                        accessibilityRole="alert"
+                        style={{ color: tokens.destructive, marginTop: 12 }}
+                      >
+                        {error}
+                      </Text>
+                    ) : null}
+                    {chooser ? null : reset?.passwordAuth &&
+                      mode === "forgot" &&
+                      (!reset.passwordReset || !reset.resetUrl) ? (
                       <>
                         <Text
                           style={{
-                            fontSize: 13.5,
-                            fontWeight: "600",
-                            color: tokens.foreground,
-                            marginBottom: 8,
+                            color: tokens.mutedForeground,
+                            fontSize: 15,
+                            lineHeight: 22,
+                            marginTop: 20,
+                            textAlign: "center",
                           }}
                         >
-                          {t`Email`}
+                          {t`Password reset emails aren’t enabled on this server because outgoing email isn’t configured.`}
+                        </Text>
+                        <Text
+                          style={{
+                            color: tokens.mutedForeground,
+                            fontSize: 15,
+                            lineHeight: 22,
+                            marginTop: 12,
+                            textAlign: "center",
+                          }}
+                        >
+                          {t`Ask your server administrator for help, or configure an email provider on the server to enable password resets.`}
                         </Text>
                         <View
                           style={{
-                            height: 52,
-                            borderRadius: 999,
-                            borderWidth: 1,
-                            borderColor: tokens.border,
-                            backgroundColor: tokens.popover,
                             flexDirection: "row",
+                            justifyContent: "center",
                             alignItems: "center",
-                            paddingHorizontal: 16,
-                            gap: 10,
+                            marginTop: 24,
                           }}
                         >
-                          <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                            <Path
-                              d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm0 2 8 5 8-5"
-                              stroke={tokens.mutedForeground}
-                              strokeWidth={1.7}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </Svg>
-                          <TextInput
-                            accessibilityLabel={t`Email`}
-                            autoCapitalize="none"
-                            autoComplete="email"
-                            keyboardType="email-address"
-                            placeholder={t`you@company.com`}
-                            placeholderTextColor={tokens.mutedForeground}
-                            value={email}
-                            onChangeText={(value) => {
-                              setEmail(value);
-                              setEmailBlurred(false);
+                          <Pressable
+                            accessibilityRole="button"
+                            hitSlop={8}
+                            onPress={() => {
+                              dispatch({ type: "switchMode", mode: "in" });
+                              setError(null);
                             }}
-                            onBlur={() => setEmailBlurred(true)}
-                            onSubmitEditing={() => void submit()}
-                            style={{
-                              flex: 1,
-                              minWidth: 0,
-                              fontSize: 15,
-                              color: tokens.foreground,
-                            }}
-                          />
+                          >
+                            <Text
+                              style={{
+                                color: tokens.foreground,
+                                fontSize: 15,
+                                fontWeight: "600",
+                              }}
+                            >
+                              {t`Back to sign in`}
+                            </Text>
+                          </Pressable>
                         </View>
+                      </>
+                    ) : reset?.passwordAuth ? (
+                      <>
+                        <TextInput
+                          autoCapitalize="none"
+                          autoComplete="email"
+                          keyboardType="email-address"
+                          placeholder={t`Email`}
+                          placeholderTextColor={tokens.mutedForeground}
+                          value={email}
+                          onChangeText={(value) => {
+                            setEmail(value);
+                            setEmailBlurred(false);
+                          }}
+                          onBlur={() => setEmailBlurred(true)}
+                          style={{
+                            marginTop: presented ? 20 : 28,
+                            backgroundColor: fieldBackground,
+                            borderRadius: 13,
+                            padding: 16,
+                            color: tokens.foreground,
+                          }}
+                        />
                         {emailSuggestion && emailBlurred ? (
                           <Pressable
                             accessibilityRole="button"
@@ -704,289 +973,98 @@ export default function SignIn() {
                             </Text>
                           </Pressable>
                         ) : null}
-                        <View
-                          style={{
-                            flexDirection: "row",
-                            alignItems: "center",
-                            gap: 6,
-                            marginTop: 12,
-                            paddingHorizontal: 4,
-                          }}
-                        >
-                          <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
-                            <Path
-                              d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"
-                              stroke={tokens.success}
-                              strokeWidth={2}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
+                        {mode !== "forgot" && !codeFlow ? (
+                          <View
+                            style={{
+                              marginTop: 12,
+                              flexDirection: "row",
+                              alignItems: "center",
+                              backgroundColor: fieldBackground,
+                              borderRadius: 13,
+                            }}
+                          >
+                            <TextInput
+                              autoComplete={mode === "in" ? "current-password" : "new-password"}
+                              textContentType={mode === "in" ? "password" : "newPassword"}
+                              passwordRules={mode === "in" ? undefined : PASSWORD_RULES}
+                              maxLength={MAX_PASSWORD_LENGTH}
+                              placeholder={t`Password`}
+                              placeholderTextColor={tokens.mutedForeground}
+                              returnKeyType="go"
+                              autoCapitalize="none"
+                              autoCorrect={false}
+                              secureTextEntry={!passwordVisible}
+                              value={password}
+                              onChangeText={setPassword}
+                              onSubmitEditing={() => void submit()}
+                              style={{
+                                flex: 1,
+                                minWidth: 0,
+                                padding: 16,
+                                color: tokens.foreground,
+                              }}
                             />
-                          </Svg>
-                          <Text style={{ fontSize: 12.5, color: tokens.mutedForeground }}>
-                            {t`No password needed`}
-                          </Text>
-                        </View>
-                      </>
-                    )}
-
-                    {error ? (
-                      <Text
-                        accessibilityRole="alert"
-                        style={{ color: tokens.destructive, marginTop: 12, textAlign: "center" }}
-                      >
-                        {error}
-                      </Text>
-                    ) : null}
-
-                    <Pressable
-                      accessibilityRole="button"
-                      disabled={pending}
-                      onPress={codeStep ? openMailApp : () => void submit()}
-                      style={{
-                        marginTop: 20,
-                        height: 52,
-                        borderRadius: 999,
-                        backgroundColor: tokens.unread,
-                        opacity: pending ? 0.55 : 1,
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 8,
-                        paddingHorizontal: 20,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: tokens.chatUserForeground,
-                          fontSize: 16,
-                          fontWeight: "600",
-                        }}
-                      >
-                        {pending ? t`Working…` : codeStep ? t`Open mail app` : t`Send sign-in link`}
-                      </Text>
-                      {!pending && !codeStep ? (
-                        <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
-                          <Path
-                            d="M5 12h14m-6-6 6 6-6 6"
-                            stroke={tokens.chatUserForeground}
-                            strokeWidth={2.1}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </Svg>
-                      ) : null}
-                    </Pressable>
-                  </View>
-
-                  <View style={{ alignItems: "center", gap: 6, paddingTop: 12 }}>
-                    {codeStep ? (
-                      <Text
-                        style={{
-                          color: tokens.mutedForeground,
-                          fontSize: 12.5,
-                          textAlign: "center",
-                        }}
-                      >
-                        {t`Check spam or promotions if not in inbox`}
-                      </Text>
-                    ) : googleProvider ? (
-                      <Pressable
-                        accessibilityRole="button"
-                        disabled={pending}
-                        hitSlop={8}
-                        onPress={() => void startProvider(googleProvider)}
-                      >
-                        <Text style={{ color: tokens.link, fontSize: 14, fontWeight: "600" }}>
-                          {t`Use Google instead`}
-                        </Text>
-                      </Pressable>
-                    ) : providers.length > 0 ? (
-                      <Pressable
-                        accessibilityRole="button"
-                        disabled={pending}
-                        hitSlop={8}
-                        onPress={() => {
-                          setError(null);
-                          dispatch({ type: "back" });
-                        }}
-                      >
-                        <Text style={{ color: tokens.link, fontSize: 14, fontWeight: "600" }}>
-                          {t`Use another sign-in method`}
-                        </Text>
-                      </Pressable>
-                    ) : null}
-                    <LegalLinks />
-                  </View>
-                </View>
-              ) : (
-                <View
-                  style={
-                    presented && !chooser
-                      ? {
-                          marginTop: 8,
-                          borderWidth: 1,
-                          borderColor: tokens.border,
-                          backgroundColor: tokens.card,
-                          borderRadius: 20,
-                          paddingHorizontal: 20,
-                          paddingVertical: 24,
-                        }
-                      : showWelcomeHero
-                        ? { flex: 1 }
-                        : undefined
-                  }
-                >
-                  {presented && emailStep ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      hitSlop={8}
-                      onPress={() => {
-                        setError(null);
-                        dispatch({ type: "back" });
-                      }}
-                      style={{
-                        alignSelf: "flex-start",
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 2,
-                        minHeight: 32,
-                        marginBottom: 8,
-                      }}
-                    >
-                      <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
-                        <Path
-                          d="M15 6 9 12l6 6"
-                          stroke={tokens.mutedForeground}
-                          strokeWidth={1.8}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </Svg>
-                      <Text
-                        style={{ color: tokens.mutedForeground, fontSize: 15, fontWeight: "500" }}
-                      >
-                        {t`Back`}
-                      </Text>
-                    </Pressable>
-                  ) : null}
-                  {showWelcomeHero ? (
-                    <View
-                      style={{
-                        flex: 1,
-                        alignItems: "center",
-                        justifyContent: "center",
-                        paddingVertical: compact ? 4 : 8,
-                      }}
-                    >
-                      <WelcomeHubHero />
-                    </View>
-                  ) : (
-                    <>
-                      <View style={{ alignItems: "center", marginBottom: 16 }}>
-                        <AppMark size={72} />
-                      </View>
-                      <Text
-                        accessibilityRole="header"
-                        style={{
-                          color: tokens.foreground,
-                          fontSize: 32,
-                          fontWeight: "500",
-                          textAlign: "center",
-                        }}
-                      >
-                        {resetSent || codeStep
-                          ? t`Check your email`
-                          : presented && mode === "in"
-                            ? t`Welcome back`
-                            : presented && mode === "up"
-                              ? t`Create your account`
-                              : mode === "in"
-                                ? t`Sign in to Jeenora Desk`
-                                : mode === "up"
-                                  ? t`Sign up for Jeenora Desk`
-                                  : t`Reset your password`}
-                      </Text>
-                    </>
-                  )}
-                  {resetSent ? (
-                    <View style={{ alignItems: "center", marginTop: 28 }}>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => {
-                          dispatch({ type: "backToSignIn" });
-                        }}
-                      >
-                        <Text style={{ color: tokens.foreground, fontSize: 15, fontWeight: "600" }}>
-                          {t`Back to sign in`}
-                        </Text>
-                      </Pressable>
-                    </View>
-                  ) : (
-                    <>
-                      {capabilityError ? (
-                        <View
-                          accessibilityRole="alert"
-                          style={{ marginTop: 12, alignItems: "center", gap: 10 }}
-                        >
-                          <Text style={{ color: tokens.destructive, textAlign: "center" }}>
-                            {t`Could not load sign-in options`}
-                          </Text>
-                          <NativeActionButton
-                            label={t`Retry`}
-                            onPress={() => dispatch({ type: "retry" })}
-                          />
-                        </View>
-                      ) : !reset && !showWelcomeHero ? (
-                        <ActivityIndicator
-                          color={tokens.mutedForeground}
-                          accessibilityLabel={t`Loading…`}
+                            <NativeActionButton
+                              accessibilityLabel={
+                                passwordVisible ? t`Hide password` : t`Show password`
+                              }
+                              icon={{
+                                ios: passwordVisible ? "eye.slash" : "eye",
+                                android: passwordVisible ? "eye-off-outline" : "eye-outline",
+                              }}
+                              prominence="quiet"
+                              onPress={() => setPasswordVisible((visible) => !visible)}
+                              style={{
+                                alignSelf: "center",
+                                minWidth: 44,
+                                minHeight: 44,
+                                marginRight: 4,
+                              }}
+                            />
+                          </View>
+                        ) : null}
+                        {error ? (
+                          <Text style={{ color: tokens.destructive, marginTop: 12 }}>{error}</Text>
+                        ) : null}
+                        <NativeActionButton
+                          disabled={pending}
+                          label={
+                            pending
+                              ? t`Working…`
+                              : usingCode
+                                ? t`Continue`
+                                : mode === "in"
+                                  ? t`Sign in`
+                                  : mode === "up"
+                                    ? t`Sign up`
+                                    : t`Send reset link`
+                          }
+                          onPress={() => void submit()}
                           style={{ marginTop: 16 }}
                         />
-                      ) : null}
-                      {reset && !reset.passwordAuth && mode !== "forgot" ? (
-                        <SocialSignInButtons
-                          providers={providers}
-                          disabled={pending}
-                          onPress={(providerId) => {
-                            const provider = providers.find((item) => item.id === providerId);
-                            if (provider) void startProvider(provider);
-                          }}
-                        />
-                      ) : null}
-                      {error && !reset?.passwordAuth ? (
-                        <Text
-                          accessibilityRole="alert"
-                          style={{ color: tokens.destructive, marginTop: 12 }}
-                        >
-                          {error}
-                        </Text>
-                      ) : null}
-                      {chooser ? null : reset?.passwordAuth &&
-                        mode === "forgot" &&
-                        (!reset.passwordReset || !reset.resetUrl) ? (
-                        <>
-                          <Text
-                            style={{
-                              color: tokens.mutedForeground,
-                              fontSize: 15,
-                              lineHeight: 22,
-                              marginTop: 20,
-                              textAlign: "center",
+                        {mode === "in" && !codeFlow ? (
+                          <Pressable
+                            accessibilityRole="button"
+                            hitSlop={8}
+                            onPress={() => {
+                              dispatch({ type: "switchMode", mode: "forgot" });
+                              setError(null);
                             }}
+                            style={{ alignSelf: "center", marginTop: 16 }}
                           >
-                            {t`Password reset emails aren’t enabled on this server because outgoing email isn’t configured.`}
-                          </Text>
-                          <Text
-                            style={{
-                              color: tokens.mutedForeground,
-                              fontSize: 15,
-                              lineHeight: 22,
-                              marginTop: 12,
-                              textAlign: "center",
-                            }}
-                          >
-                            {t`Ask your server administrator for help, or configure an email provider on the server to enable password resets.`}
-                          </Text>
+                            <Text
+                              style={{
+                                color: tokens.foreground,
+                                fontSize: 14,
+                                fontWeight: "600",
+                              }}
+                            >
+                              {t`Forgot password?`}
+                            </Text>
+                          </Pressable>
+                        ) : null}
+                        {/* Accounts are made on the website when this app cannot sell a plan. */}
+                        {mode === "in" && reset?.registrationOpen === false ? null : (
                           <View
                             style={{
                               flexDirection: "row",
@@ -995,13 +1073,24 @@ export default function SignIn() {
                               marginTop: 24,
                             }}
                           >
+                            <Text style={{ color: tokens.mutedForeground, fontSize: 15 }}>
+                              {mode === "in"
+                                ? t`Don’t have an account?`
+                                : mode === "up"
+                                  ? t`Already have an account?`
+                                  : ""}
+                            </Text>
                             <Pressable
                               accessibilityRole="button"
                               hitSlop={8}
                               onPress={() => {
-                                dispatch({ type: "switchMode", mode: "in" });
+                                dispatch({
+                                  type: "switchMode",
+                                  mode: mode === "in" ? "up" : "in",
+                                });
                                 setError(null);
                               }}
+                              style={{ marginLeft: 5 }}
                             >
                               <Text
                                 style={{
@@ -1010,281 +1099,113 @@ export default function SignIn() {
                                   fontWeight: "600",
                                 }}
                               >
-                                {t`Back to sign in`}
+                                {mode === "in"
+                                  ? t`Sign up`
+                                  : mode === "up"
+                                    ? t`Sign in`
+                                    : t`Back to sign in`}
                               </Text>
                             </Pressable>
                           </View>
-                        </>
-                      ) : reset?.passwordAuth ? (
-                        <>
-                          <TextInput
-                            autoCapitalize="none"
-                            autoComplete="email"
-                            keyboardType="email-address"
-                            placeholder={t`Email`}
-                            placeholderTextColor={tokens.mutedForeground}
-                            value={email}
-                            onChangeText={(value) => {
-                              setEmail(value);
-                              setEmailBlurred(false);
-                            }}
-                            onBlur={() => setEmailBlurred(true)}
-                            style={{
-                              marginTop: presented ? 20 : 28,
-                              backgroundColor: fieldBackground,
-                              borderRadius: 13,
-                              padding: 16,
-                              color: tokens.foreground,
-                            }}
-                          />
-                          {emailSuggestion && emailBlurred ? (
-                            <Pressable
-                              accessibilityRole="button"
-                              hitSlop={8}
-                              onPress={() => setEmail(emailSuggestion)}
-                              style={{ marginTop: 8, paddingHorizontal: 4 }}
-                            >
-                              <Text style={{ color: tokens.warning, fontSize: 14 }}>
-                                {t`Did you mean ${ph({ email: emailSuggestion })}?`}
-                              </Text>
-                            </Pressable>
-                          ) : null}
-                          {mode !== "forgot" && !codeFlow ? (
-                            <View
-                              style={{
-                                marginTop: 12,
-                                flexDirection: "row",
-                                alignItems: "center",
-                                backgroundColor: fieldBackground,
-                                borderRadius: 13,
-                              }}
-                            >
-                              <TextInput
-                                autoComplete={mode === "in" ? "current-password" : "new-password"}
-                                textContentType={mode === "in" ? "password" : "newPassword"}
-                                passwordRules={mode === "in" ? undefined : PASSWORD_RULES}
-                                maxLength={MAX_PASSWORD_LENGTH}
-                                placeholder={t`Password`}
-                                placeholderTextColor={tokens.mutedForeground}
-                                returnKeyType="go"
-                                autoCapitalize="none"
-                                autoCorrect={false}
-                                secureTextEntry={!passwordVisible}
-                                value={password}
-                                onChangeText={setPassword}
-                                onSubmitEditing={() => void submit()}
-                                style={{
-                                  flex: 1,
-                                  minWidth: 0,
-                                  padding: 16,
-                                  color: tokens.foreground,
-                                }}
-                              />
-                              <NativeActionButton
-                                accessibilityLabel={
-                                  passwordVisible ? t`Hide password` : t`Show password`
-                                }
-                                icon={{
-                                  ios: passwordVisible ? "eye.slash" : "eye",
-                                  android: passwordVisible ? "eye-off-outline" : "eye-outline",
-                                }}
-                                prominence="quiet"
-                                onPress={() => setPasswordVisible((visible) => !visible)}
-                                style={{
-                                  alignSelf: "center",
-                                  minWidth: 44,
-                                  minHeight: 44,
-                                  marginRight: 4,
-                                }}
-                              />
-                            </View>
-                          ) : null}
-                          {error ? (
-                            <Text style={{ color: tokens.destructive, marginTop: 12 }}>
-                              {error}
-                            </Text>
-                          ) : null}
-                          <NativeActionButton
-                            disabled={pending}
-                            label={
-                              pending
-                                ? t`Working…`
-                                : usingCode
-                                  ? t`Continue`
-                                  : mode === "in"
-                                    ? t`Sign in`
-                                    : mode === "up"
-                                      ? t`Sign up`
-                                      : t`Send reset link`
-                            }
-                            onPress={() => void submit()}
-                            style={{ marginTop: 16 }}
-                          />
-                          {mode === "in" && !codeFlow ? (
-                            <Pressable
-                              accessibilityRole="button"
-                              hitSlop={8}
-                              onPress={() => {
-                                dispatch({ type: "switchMode", mode: "forgot" });
-                                setError(null);
-                              }}
-                              style={{ alignSelf: "center", marginTop: 16 }}
-                            >
-                              <Text
-                                style={{
-                                  color: tokens.foreground,
-                                  fontSize: 14,
-                                  fontWeight: "600",
-                                }}
-                              >
-                                {t`Forgot password?`}
-                              </Text>
-                            </Pressable>
-                          ) : null}
-                          {/* Accounts are made on the website when this app cannot sell a plan. */}
-                          {mode === "in" && reset?.registrationOpen === false ? null : (
-                            <View
-                              style={{
-                                flexDirection: "row",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                marginTop: 24,
-                              }}
-                            >
-                              <Text style={{ color: tokens.mutedForeground, fontSize: 15 }}>
-                                {mode === "in"
-                                  ? t`Don’t have an account?`
-                                  : mode === "up"
-                                    ? t`Already have an account?`
-                                    : ""}
-                              </Text>
-                              <Pressable
-                                accessibilityRole="button"
-                                hitSlop={8}
-                                onPress={() => {
-                                  dispatch({
-                                    type: "switchMode",
-                                    mode: mode === "in" ? "up" : "in",
-                                  });
-                                  setError(null);
-                                }}
-                                style={{ marginLeft: 5 }}
-                              >
-                                <Text
-                                  style={{
-                                    color: tokens.foreground,
-                                    fontSize: 15,
-                                    fontWeight: "600",
-                                  }}
-                                >
-                                  {mode === "in"
-                                    ? t`Sign up`
-                                    : mode === "up"
-                                      ? t`Sign in`
-                                      : t`Back to sign in`}
-                                </Text>
-                              </Pressable>
-                            </View>
-                          )}
-                        </>
-                      ) : null}
-                    </>
-                  )}
-                </View>
-              )}
-            </ScrollView>
-            {chooser || (capabilitiesLoading && showWelcomeHero) ? (
-              <View
-                style={{
-                  width: "100%",
-                  maxWidth: wideLayout ? FORM_COLUMN_WIDTH : undefined,
-                  alignSelf: "center",
-                  paddingHorizontal: wideLayout ? 24 : 20,
-                  paddingTop: 4,
-                  paddingBottom: 8,
-                  minHeight: 116,
-                  justifyContent: "center",
-                }}
-              >
-                {chooser ? (
-                  <>
-                    <SocialSignInButtons
-                      providers={providers}
-                      disabled={pending}
-                      compact
-                      onEmail={() => {
-                        setError(null);
-                        dispatch({ type: "chooseEmail" });
-                      }}
-                      onPress={(providerId) => {
-                        const provider = providers.find((item) => item.id === providerId);
-                        if (provider) void startProvider(provider);
-                      }}
-                    />
-                    {error ? (
-                      <Text
-                        accessibilityRole="alert"
-                        style={{ color: tokens.destructive, marginTop: 12, textAlign: "center" }}
-                      >
-                        {error}
-                      </Text>
+                        )}
+                      </>
                     ) : null}
                   </>
-                ) : (
-                  <ActivityIndicator
-                    color={tokens.mutedForeground}
-                    accessibilityLabel={t`Loading…`}
-                  />
                 )}
               </View>
-            ) : null}
-            {returnTo ? (
-              <Pressable
-                accessibilityRole="button"
-                disabled={pending}
-                hitSlop={12}
-                onPress={() => void returnToAccount()}
-                style={{ alignItems: "center", paddingHorizontal: 24, paddingTop: 8 }}
-              >
-                <Text style={{ color: tokens.mutedForeground, fontSize: 13 }}>
-                  {t`Back to ${ph({ email: returnTo.email })}`}
-                </Text>
-              </Pressable>
-            ) : null}
-            {showWelcomeHero || (otpScreen && !codeStep) ? (
-              <View
+            )}
+          </KeyboardAwareScrollView>
+          {chooser || (capabilitiesLoading && showWelcomeHero) ? (
+            <View
+              style={{
+                width: "100%",
+                maxWidth: wideLayout ? FORM_COLUMN_WIDTH : undefined,
+                alignSelf: "center",
+                paddingHorizontal: wideLayout ? 24 : 20,
+                paddingTop: 4,
+                paddingBottom: 8,
+                minHeight: 116,
+                justifyContent: "center",
+              }}
+            >
+              {chooser ? (
+                <>
+                  <SocialSignInButtons
+                    providers={providers}
+                    disabled={pending}
+                    compact
+                    onEmail={() => {
+                      setError(null);
+                      dispatch({ type: "chooseEmail" });
+                    }}
+                    onPress={(providerId) => {
+                      const provider = providers.find((item) => item.id === providerId);
+                      if (provider) void startProvider(provider);
+                    }}
+                  />
+                  {error ? (
+                    <Text
+                      accessibilityRole="alert"
+                      style={{ color: tokens.destructive, marginTop: 12, textAlign: "center" }}
+                    >
+                      {error}
+                    </Text>
+                  ) : null}
+                </>
+              ) : (
+                <ActivityIndicator
+                  color={tokens.mutedForeground}
+                  accessibilityLabel={t`Loading…`}
+                />
+              )}
+            </View>
+          ) : null}
+          {returnTo ? (
+            <Pressable
+              accessibilityRole="button"
+              disabled={pending}
+              hitSlop={12}
+              onPress={() => void returnToAccount()}
+              style={{ alignItems: "center", paddingHorizontal: 24, paddingTop: 8 }}
+            >
+              <Text style={{ color: tokens.mutedForeground, fontSize: 13 }}>
+                {t`Back to ${ph({ email: returnTo.email })}`}
+              </Text>
+            </Pressable>
+          ) : null}
+          {showWelcomeHero || landing ? (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 5,
+                paddingHorizontal: 24,
+                paddingTop: 4,
+                paddingBottom: 4,
+              }}
+            >
+              <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+                <Path
+                  d="M12 3 5 6v6c0 4.5 3 8.2 7 9 4-.8 7-4.5 7-9V6l-7-3Zm-2.5 9 1.7 1.7 3.6-3.6"
+                  stroke={tokens.success}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+              <Text
                 style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 5,
-                  paddingHorizontal: 24,
-                  paddingTop: 4,
-                  paddingBottom: 4,
+                  color: tokens.mutedForeground,
+                  fontSize: 12,
                 }}
               >
-                <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
-                  <Path
-                    d="M12 3 5 6v6c0 4.5 3 8.2 7 9 4-.8 7-4.5 7-9V6l-7-3Zm-2.5 9 1.7 1.7 3.6-3.6"
-                    stroke={tokens.success}
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-                <Text
-                  style={{
-                    color: tokens.mutedForeground,
-                    fontSize: 12,
-                  }}
-                >
-                  {t`Secured by Jeenora Desk`}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-        </TouchableWithoutFeedback>
-      </KeyboardAvoidingView>
+                {t`Secured by Jeenora Desk`}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      </TouchableWithoutFeedback>
     </SafeAreaView>
   );
 }

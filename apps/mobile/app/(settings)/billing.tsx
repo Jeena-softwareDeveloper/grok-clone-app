@@ -1,12 +1,10 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { BillingStatus } from "@rakazo/contracts";
 import { isCancelledTrial } from "@rakazo/contracts";
 import { ownKeySubscriptionCents, subscribedTier } from "@rakazo/core";
-import { writeSaved } from "@rakazo/core/query";
 import { formatBillingAmount, formatBillingDate } from "@rakazo/i18n/billing";
 import { computerUsageDetails, tierComputerDescription } from "@rakazo/i18n/computer-usage";
-import { useIsFocused, useRouter } from "expo-router";
+import { useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, Share, StyleSheet } from "react-native";
 import { PlatformTokenRows } from "../../components/settings/platform-token-rows";
@@ -20,21 +18,16 @@ import { currentPlan, planEndsAt } from "../../lib/billing/billing";
 import { rememberReferral } from "../../lib/billing/referral";
 import { useDateLocale } from "../../lib/i18n/i18n";
 import { useSideInsets } from "../../lib/layout/side-insets";
-import { analyticsClient } from "../../lib/native/analytics-surface";
-import type { SaveSend } from "../../lib/query/query";
-import { formRead, queryClient, rpcQuery, useSave } from "../../lib/query/query";
+import { formRead, rpcQuery } from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
-import type { SettingsTarget } from "../../lib/query/settings-target";
 
 export default function BillingScreen() {
   const sideInsets = useSideInsets();
   const stacked = useStackedSettings();
   const { t } = useLingui();
   const locale = useDateLocale();
-  const router = useRouter();
-  // This screen shows the Space it opened in; its reads and saves stay there.
+  // This screen shows the Space it opened in; its reads stay there.
   const [space] = useState(() => selectedSpaceId() ?? undefined);
-  const target: SettingsTarget | undefined = space ? { scope: "space", spaceId: space } : undefined;
   // What is offered here depends on the status as it is now, so each visit reads it afresh.
   const me = useScreenQuery(formRead(rpcQuery("me"))).data;
   const hostedOnly = me?.saasMode === "hosted_only";
@@ -63,24 +56,6 @@ export default function BillingScreen() {
   useEffect(() => {
     if (readError && focused.current) Alert.alert(t`Could not load billing`);
   }, [readError, errorUpdatedAt, t]);
-  type BillingChange = (send: SaveSend) => Promise<BillingStatus | undefined>;
-  const change = useSave({
-    target,
-    stale: [usageRead.queryKey],
-    save: async ({ work }: { work: BillingChange; failure?: string }, send) => {
-      const next = await work(send);
-      if (next) await writeSaved(queryClient, statusRead.queryKey, () => next);
-    },
-    onFailed: (error, { failure }) =>
-      Alert.alert(
-        failure ??
-          ((error as { status?: number }).status === 402
-            ? t`Your card was not charged`
-            : t`Could not update billing`),
-      ),
-  });
-  const pending = change.pending;
-  const action = (work: BillingChange, failure?: string) => change.run({ work, failure });
   if (!status) return null;
   const usageDetails =
     status.canManage && showComputerUsage ? computerUsageDetails(computerUsage, locale) : null;
@@ -238,25 +213,6 @@ export default function BillingScreen() {
               }).format(status.balanceUsd ?? 0)}
             />
           )}
-          {!hostedOnly &&
-          status.canManage &&
-          status.funding === "byok" &&
-          (status.balanceUsd ?? 0) > 0 ? (
-            <SettingsRow
-              title={t`Use Jeenora Desk credits`}
-              disabled={pending || !status.creditPurchasesEnabled}
-              onPress={() =>
-                action(async (send) => {
-                  await send("billing/selectFunding", {
-                    funding: "credits",
-                    ...analyticsClient(),
-                  });
-                  router.replace("/models");
-                  return undefined;
-                })
-              }
-            />
-          ) : null}
         </SettingsGroup>
       ) : null}
       {hostedOnly && status.recentPayments?.length ? (
@@ -281,48 +237,6 @@ export default function BillingScreen() {
               value={formatBillingAmount(payment.amountMinor, payment.currency, locale)}
             />
           ))}
-        </SettingsGroup>
-      ) : null}
-      {status.canManage && (status.canCancel || status.canResume) ? (
-        <SettingsGroup
-          footer={
-            status.cancelAtPeriodEnd && status.currentPeriodEndsAt
-              ? t`Ends ${ph({ date: formatDate(status.currentPeriodEndsAt) })}`
-              : status.currentPeriodEndsAt
-                ? t`Renews ${ph({ date: formatDate(status.currentPeriodEndsAt) })}`
-                : undefined
-          }
-        >
-          {status.canResume ? (
-            <SettingsRow
-              title={t`Keep subscription`}
-              disabled={pending}
-              onPress={() => action((send) => send("billing/resumeSubscription", undefined))}
-            />
-          ) : (
-            <SettingsRow
-              title={t`Cancel subscription`}
-              destructive
-              disabled={pending}
-              onPress={() =>
-                Alert.alert(
-                  t`Cancel subscription?`,
-                  status.currentPeriodEndsAt
-                    ? t`You keep access until ${ph({ date: formatDate(status.currentPeriodEndsAt) })}.`
-                    : t`You keep access until the end of the paid period.`,
-                  [
-                    { text: t`Keep subscription`, style: "cancel" },
-                    {
-                      text: t`Cancel subscription`,
-                      style: "destructive",
-                      onPress: () =>
-                        action((send) => send("billing/cancelSubscription", undefined)),
-                    },
-                  ],
-                )
-              }
-            />
-          )}
         </SettingsGroup>
       ) : null}
     </ScrollView>

@@ -1,11 +1,30 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { openExternalUrl } from "./open-url";
+import { openExternalUrl, openMailInbox } from "./open-url";
 
-const mocks = vi.hoisted(() => ({ openURL: vi.fn(), openBrowserAsync: vi.fn() }));
-vi.mock("react-native", () => ({ Linking: { openURL: mocks.openURL } }));
+const mocks = vi.hoisted(() => ({
+  openURL: vi.fn(),
+  openBrowserAsync: vi.fn(),
+  openInbox: vi.fn(() => true),
+  native: true,
+  os: "ios" as "ios" | "android",
+}));
+vi.mock("react-native", () => ({
+  Linking: { openURL: mocks.openURL },
+  Platform: {
+    get OS() {
+      return mocks.os;
+    },
+  },
+}));
 vi.mock("expo-web-browser", () => ({ openBrowserAsync: mocks.openBrowserAsync }));
+vi.mock("expo-modules-core", () => ({
+  requireOptionalNativeModule: () => (mocks.native ? { openInbox: mocks.openInbox } : null),
+}));
 
 beforeEach(() => {
+  mocks.os = "ios";
+  mocks.native = true;
+  mocks.openInbox.mockReset().mockReturnValue(true);
   mocks.openURL.mockReset().mockResolvedValue(true);
   mocks.openBrowserAsync.mockReset().mockResolvedValue({ type: "opened" });
 });
@@ -36,6 +55,18 @@ it("never hands another scheme to the system opener", async () => {
   await openExternalUrl("rakazo://auth/callback?token=secret");
   expect(mocks.openURL).not.toHaveBeenCalled();
   expect(mocks.openBrowserAsync).not.toHaveBeenCalled();
+});
+
+it("opens the mail inbox instead of a new message", async () => {
+  await openMailInbox();
+  expect(mocks.openURL).toHaveBeenCalledExactlyOnceWith("message://");
+  expect(mocks.openInbox).not.toHaveBeenCalled();
+
+  mocks.os = "android";
+  mocks.openURL.mockClear();
+  await openMailInbox();
+  expect(mocks.openInbox).toHaveBeenCalledOnce();
+  expect(mocks.openURL).not.toHaveBeenCalled();
 });
 
 it("settles without a browser fallback when nothing can open the link", async () => {

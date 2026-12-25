@@ -28,6 +28,19 @@ describe("authFlow", () => {
     });
   });
 
+  it("lands on the email form when the server signs in by email alone", () => {
+    const capabilities = { passwordAuth: true };
+    expect(run([{ type: "loaded", capabilities, emailFirst: true }]).step).toBe("email");
+    expect(run([{ type: "loaded", capabilities }]).step).toBe("start");
+    const code = run([
+      { type: "loaded", capabilities, emailFirst: true },
+      { type: "codeSent" },
+      { type: "back" },
+    ]);
+    expect(code.step).toBe("email");
+    expect(run([{ type: "load" }], code).step).toBe("start");
+  });
+
   it("returns from the code step to the email form, then the chooser", () => {
     const code = run([{ type: "chooseEmail" }, { type: "codeSent" }]);
     expect(code.step).toBe("code");

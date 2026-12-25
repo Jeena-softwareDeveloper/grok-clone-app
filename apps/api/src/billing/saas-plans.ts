@@ -313,13 +313,13 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
   const versions = payments.length > 0 ? await loadPlatformTokenRates(prisma) : [];
   const hostedPlans = await loadHostedPlans(prisma);
   for (const payment of payments) {
-    const purchase = await runAsSystem("check existing credit purchase", () =>
+    // Credited earlier at face value in US cents; re-granted below at the paid currency's rate.
+    const faceValueGrant = await runAsSystem("check existing credit purchase", () =>
       prisma.modelCreditEntry.findUnique({
         where: { source: `purchase:${payment.providerPaymentId}` },
         select: { id: true },
       }),
     );
-    if (purchase) continue;
     const hostedPlan = hostedPlanForPayment(payment, hostedPlans);
     let tokens = 0;
     let plan: Awaited<ReturnType<typeof findPlanForCheckout>> | null = null;
@@ -331,6 +331,7 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
       plan = paidPlan ? saasPlanDto(paidPlan) : null;
     }
     if (plan?.kind === "subscription" || hostedPlan) {
+      if (faceValueGrant) continue;
       const existing = await runAsSystem("check existing subscription token grant", () =>
         prisma.modelCreditEntry.findUnique({
           where: { source: `purchase:saas-payment:${payment.providerPaymentId}` },
@@ -352,7 +353,7 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
       const keptMinor = Math.max(0, payment.amountMinor - payment.refundedMinor);
       tokens = quoteTopUpTokens(keptMinor, payment.currency, rateAt(versions, payment.createdAt));
     }
-    if (tokens <= 0) continue;
+    if (tokens <= 0 && (plan?.kind === "subscription" || hostedPlan)) continue;
     const keptFraction =
       payment.amountMinor > 0
         ? Math.max(0, payment.amountMinor - payment.refundedMinor) / payment.amountMinor
@@ -367,7 +368,7 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
         : tokens;
     const amountMicros = platformTokensToMicros(grantedTokens, paymentRate.microsPerToken);
     await reconcileCreditPurchase(prisma, organizationId, {
-      id: `saas-payment:${payment.providerPaymentId}`,
+      id: faceValueGrant ? payment.providerPaymentId : `saas-payment:${payment.providerPaymentId}`,
       amountCents: Math.round(Number(amountMicros) / 10_000),
     });
   }
@@ -402,23 +403,17 @@ export function assertTopUpAmount(amountMinor: number, currency?: string): void 
   }
 }
 
-/** Hosted plan payments are not extra-credit purchases, even when Razorpay stored them as credit packs. */
-export async function creditPurchasesWithoutPlanPayments(
+/**
+ * Purchases credited at face value in US cents. Hosted payments are left to
+ * `grantSaasPlanTokens`, which converts them from the currency the customer paid in.
+ */
+export async function selfHostedCreditPurchases(
   prisma: PrismaClient,
-  provider: Pick<BillingProvider, "listCreditPurchases" | "listCustomerPayments">,
+  provider: Pick<BillingProvider, "listCreditPurchases">,
   customerId: string,
 ): Promise<{ id: string; amountCents: number }[]> {
-  if (!provider.listCreditPurchases) return [];
-  const purchases = await provider.listCreditPurchases(customerId);
-  if (!(await isHostedSaas(prisma)) || !provider.listCustomerPayments) return purchases;
-  const [payments, plans] = await Promise.all([
-    provider.listCustomerPayments(customerId),
-    loadHostedPlans(prisma),
-  ]);
-  const planPaymentIds = new Set(
-    payments.filter((payment) => hostedPlanForPayment(payment, plans)).map((payment) => payment.id),
-  );
-  return purchases.filter((purchase) => !planPaymentIds.has(purchase.id));
+  if (!provider.listCreditPurchases || (await isHostedSaas(prisma))) return [];
+  return provider.listCreditPurchases(customerId);
 }
 
 export async function hostedBillingDetails(
