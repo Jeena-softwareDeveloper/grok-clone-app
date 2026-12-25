@@ -67,4 +67,7 @@ export const ID_MESSAGES: Record<string, string> = {
     "{inviter} mengundang Anda untuk bergabung dengan {space} di Jeenora Desk.",
   "Join {space}": "Gabung ke {space}",
   "This invitation expires in 7 days.": "Undangan ini kedaluwarsa dalam 7 hari.",
+  "Sign in to Jeenora Desk": "Masuk ke Jeenora Desk",
+  "Continue to sign in or create your account, then return to the app.":
+    "Lanjutkan untuk masuk atau membuat akun, lalu kembali ke aplikasi.",
 };

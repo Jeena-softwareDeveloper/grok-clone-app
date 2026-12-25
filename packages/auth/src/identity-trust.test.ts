@@ -55,6 +55,7 @@ function fixture({
 } & Pick<
   AuthEnv,
   | "admitsSignup"
+  | "hasPlanAccess"
   | "blockDisposableEmails"
   | "afterDeleteSession"
   | "afterReplaceSession"
@@ -1575,5 +1576,78 @@ describe("ending sessions", () => {
     const [previous, next] = afterReplaceSession.mock.calls[0]!;
     expect(previous.id).toBe(ids[1]);
     expect(sessionIds(f.data.session!)).toEqual([next.id]);
+  });
+});
+
+describe("mobile email-link sign-in", () => {
+  const address = "phone@example.test";
+
+  async function requestLink(f: ReturnType<typeof fixture>, email = address) {
+    const started = await f.request("/mobile-email-link/start", { email });
+    expect(started.status).toBe(200);
+    const { verifier } = (await started.json()) as { success: boolean; verifier: string };
+    await vi.waitFor(() => expect(f.messages.length).toBeGreaterThan(0));
+    const token = f.messages.at(-1)!.text.match(/token=([\w-]+)/)![1]!;
+    return { verifier, token };
+  }
+
+  it("answers an address it cannot register like any other and sends no email", async () => {
+    const f = fixture();
+    f.policy.signupsEnabled = false;
+    const started = await f.request("/mobile-email-link/start", { email: address });
+    expect(started.status).toBe(200);
+    expect(await started.json()).toMatchObject({ success: true, verifier: expect.any(String) });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(f.messages).toHaveLength(0);
+  });
+
+  it("signs in on the website, then hands a one-time code to the asking app only", async () => {
+    let plan = false;
+    const f = fixture({ hasPlanAccess: async () => plan });
+    const { verifier, token } = await requestLink(f);
+
+    const accepted = await f.request("/mobile-email-link/accept", { token });
+    expect(accepted.status, await accepted.clone().text()).toBe(200);
+    expect(f.data.user).toHaveLength(1);
+    expect(f.data.user![0]).toMatchObject({ email: address, emailVerified: true });
+    const session = accepted.headers.get("set-auth-token")!;
+    expect(session).toBeTruthy();
+
+    const refused = await f.request("/mobile-email-link/handoff", { token }, session);
+    expect(refused.status).toBe(402);
+    expect(await refused.json()).toMatchObject({ code: "NO_ACTIVE_PLAN" });
+
+    plan = true;
+    const handoff = await f.request("/mobile-email-link/handoff", { token }, session);
+    expect(handoff.status).toBe(200);
+    const { code } = (await handoff.json()) as { code: string };
+
+    const wrong = await f.request("/mobile-email-link/exchange", {
+      code,
+      verifier: "x".repeat(43),
+    });
+    expect(wrong.status).toBe(400);
+    // A wrong verifier spends the code too.
+    const spent = await f.request("/mobile-email-link/exchange", { code, verifier });
+    expect(spent.status).toBe(400);
+
+    const second = await f.request("/mobile-email-link/handoff", { token }, session);
+    const next = ((await second.json()) as { code: string }).code;
+    const exchanged = await f.request("/mobile-email-link/exchange", { code: next, verifier });
+    expect(exchanged.status).toBe(200);
+    expect(exchanged.headers.get("set-auth-token")).toBeTruthy();
+    expect((await f.request("/mobile-email-link/exchange", { code: next, verifier })).status).toBe(
+      400,
+    );
+  });
+
+  it("refuses a hand-off by an account the link was not sent to", async () => {
+    const f = fixture();
+    const { token } = await requestLink(f);
+    const { token: other } = (await (await f.signup("other@example.test")).json()) as {
+      token: string;
+    };
+    const refused = await f.request("/mobile-email-link/handoff", { token }, other);
+    expect(refused.status).toBe(400);
   });
 });

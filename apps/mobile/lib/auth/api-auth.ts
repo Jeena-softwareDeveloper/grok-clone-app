@@ -8,6 +8,8 @@ import {
   SIGNUP_SURFACE_HEADER,
 } from "@rakazo/contracts";
 import { displayName, signupRequiresEmailVerification, textHash } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
+import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import type { PendingSignOut } from "../api/api";
 import {
@@ -115,27 +117,73 @@ export function signUp(email: string, password: string, name: string) {
     t`Sign-up did not return a session`,
   );
 }
-/** Always succeeds when the server accepts the request, whether or not an email was sent. */
-export async function sendSignInCode(email: string): Promise<void> {
-  const { response, body, invalidJson } = await postAuth("email-otp/send-verification-otp", {
-    email,
-    type: "sign-in",
-  });
-  if (!response.ok) throw new Error(authResponseErrorText(response.status, body, invalidJson));
+const EMAIL_LINK_KEY = "email-link-sign-in";
+/** The website finishes sign-in, and a plan may be paid there first, so the wait is long. */
+const EMAIL_LINK_WAIT_MS = 60 * 60_000;
+/**
+ * Emails a sign-in link, which opens the website. Always succeeds when the server accepts the
+ * request, whether or not an email was sent. The verifier the server returns stays on this device
+ * until the website hands a code back through `jeenora://sign-in`.
+ */
+export async function startEmailLink(email: string): Promise<void> {
+  const apiBase = currentApiBase();
+  const { response, body, invalidJson } = await postAuth(
+    "mobile-email-link/start",
+    { email },
+    apiBase,
+  );
+  const verifier = (body as { verifier?: unknown } | null)?.verifier;
+  if (!response.ok || invalidJson || typeof verifier !== "string" || !verifier) {
+    throw new Error(authResponseErrorText(response.status, body, invalidJson));
+  }
+  try {
+    await SecureStore.setItemAsync(
+      EMAIL_LINK_KEY,
+      JSON.stringify({ verifier, apiBase, expiresAt: Date.now() + EMAIL_LINK_WAIT_MS }),
+    );
+  } catch (error) {
+    throw new Error(sessionSaveErrorText(error));
+  }
 }
-/** Signs in with an emailed code, creating the account (with `name`) when none exists. */
-export async function signInWithCode(email: string, code: string, name?: string): Promise<void> {
+/**
+ * Trades the code the website handed back for a session. Resolves false when no link was
+ * requested from this server on this device, so a stray link is ignored.
+ */
+export async function finishEmailLink(code: string): Promise<boolean> {
+  const stored = await bestEffort(
+    "read the email link verifier",
+    SecureStore.getItemAsync(EMAIL_LINK_KEY),
+  );
+  if (!stored) return false;
+  let pending: { verifier?: unknown; apiBase?: unknown; expiresAt?: unknown };
+  try {
+    pending = JSON.parse(stored);
+  } catch {
+    return false;
+  }
+  if (
+    typeof pending.verifier !== "string" ||
+    pending.apiBase !== currentApiBase() ||
+    typeof pending.expiresAt !== "number" ||
+    pending.expiresAt < Date.now()
+  ) {
+    return false;
+  }
+  // The code works once, so the verifier goes with it.
+  await bestEffort("forget the email link verifier", SecureStore.deleteItemAsync(EMAIL_LINK_KEY));
   await authenticate(
-    "sign-in/email-otp",
-    { email, otp: code, ...(name ? { name } : {}) },
+    "mobile-email-link/exchange",
+    { code, verifier: pending.verifier },
     t`Sign-in did not return a session`,
   );
+  return true;
 }
 export type PasswordResetCapabilities = AuthCapabilities;
 export async function passwordResetCapabilities(): Promise<PasswordResetCapabilities> {
   const { response, body } = await fetchMobileJson<unknown>(
     `${currentApiBase()}/api/auth/capabilities`,
-    { headers: { origin: "jeenora://" } },
+    // The surface lets the server say whether this app may create accounts.
+    { headers: { origin: "jeenora://", [SIGNUP_SURFACE_HEADER]: Platform.OS } },
   );
   if (!response.ok) throw new Error(t`Could not load sign-in options`);
   return authCapabilitiesSchema.or(legacyAuthCapabilitiesSchema).parse(body);

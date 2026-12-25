@@ -22,7 +22,7 @@ const invalidCode = () =>
 export async function consumeSignInCode(
   ctx: GenericEndpointContext,
   prefix: string,
-  field: "cookies" | "token",
+  field: "cookies" | "token" | "userId",
 ) {
   const { code, verifier } = (ctx.body ?? {}) as { code?: unknown; verifier?: unknown };
   if (typeof code !== "string" || typeof verifier !== "string" || !code || !verifier)

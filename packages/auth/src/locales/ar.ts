@@ -64,4 +64,7 @@ export const AR_MESSAGES: Record<string, string> = {
     "دعاك {inviter} للانضمام إلى {space} على Jeenora Desk.",
   "Join {space}": "الانضمام إلى {space}",
   "This invitation expires in 7 days.": "تنتهي صلاحية هذه الدعوة خلال 7 أيام.",
+  "Sign in to Jeenora Desk": "سجّل الدخول إلى Jeenora Desk",
+  "Continue to sign in or create your account, then return to the app.":
+    "تابع لتسجيل الدخول أو إنشاء حسابك، ثم عُد إلى التطبيق.",
 };

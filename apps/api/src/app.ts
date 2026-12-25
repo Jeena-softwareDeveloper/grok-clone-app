@@ -116,9 +116,12 @@ import { scimDirectory } from "./auth/directory-route.js";
 import { preventSessionResponseCaching, requestSessions } from "./auth/request-session.js";
 import { createAuthResponseAudit } from "./auth/security-audit.js";
 import { accountDeletionRuntime } from "./auth/session-hooks.js";
+import { signupAdmitter } from "./auth/signup-admission.js";
 import { isTrustedOrigin, mobileAuthOrigins } from "./auth/trusted-origins.js";
 import { mountUserDeviceRoutes } from "./auth/user-devices.js";
+import { isBillingConfigured } from "./billing/billing-service.js";
 import { mountBillingRoutes } from "./billing/billing-webhook.js";
+import { userHasPlanAccess } from "./billing/plan-access.js";
 import { setupDeploymentBilling } from "./billing/setup-billing.js";
 import { mountBotAccess, prepareMcpAuthorization } from "./bot-access/public-api-routes.js";
 import { mountBotAvatarFiles } from "./bots/bot-avatar-file.js";
@@ -503,7 +506,13 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     signupsEnabled: env.signupsEnabled,
     signupAllowlist: env.signupAllowlist,
     blockDisposableEmails: env.blockDisposableEmails,
-    admitsSignup: env.desktopStackToken ? localSignupAdmitter(env.desktopStackToken) : undefined,
+    admitsSignup: signupAdmitter({
+      billed: isBillingConfigured(billing),
+      base: env.desktopStackToken ? localSignupAdmitter(env.desktopStackToken) : undefined,
+    }),
+    hasPlanAccess: isBillingConfigured(billing)
+      ? (userId) => userHasPlanAccess(prisma, billing!, userId)
+      : undefined,
     phonePairingEnabled: env.desktopPhonePairing === true,
     email,
     logger: authLibraryLogger("auth.request.failed"),

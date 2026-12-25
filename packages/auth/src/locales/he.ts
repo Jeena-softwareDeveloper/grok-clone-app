@@ -66,4 +66,7 @@ export const HE_MESSAGES: Record<string, string> = {
     "{inviter} הזמין/ה אותך להצטרף ל-{space} ב-Jeenora Desk.",
   "Join {space}": "הצטרפות ל-{space}",
   "This invitation expires in 7 days.": "ההזמנה תפוג בעוד 7 ימים.",
+  "Sign in to Jeenora Desk": "התחברות ל-Jeenora Desk",
+  "Continue to sign in or create your account, then return to the app.":
+    "אפשר להמשיך כדי להתחבר או ליצור חשבון, ואז לחזור לאפליקציה.",
 };

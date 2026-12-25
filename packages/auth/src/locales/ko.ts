@@ -68,4 +68,7 @@ export const KO_MESSAGES: Record<string, string> = {
     "{inviter}님이 Jeenora Desk의 {space}에 참여하도록 초대했습니다.",
   "Join {space}": "{space} 참여하기",
   "This invitation expires in 7 days.": "이 초대는 7일 후에 만료됩니다.",
+  "Sign in to Jeenora Desk": "Jeenora Desk에 로그인",
+  "Continue to sign in or create your account, then return to the app.":
+    "계속해서 로그인하거나 계정을 만든 다음 앱으로 돌아가세요.",
 };

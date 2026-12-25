@@ -68,4 +68,7 @@ export const JA_MESSAGES: Record<string, string> = {
     "{inviter}さんがJeenora Deskの{space}への参加にあなたを招待しました。",
   "Join {space}": "{space}に参加",
   "This invitation expires in 7 days.": "この招待は7日後に期限切れになります。",
+  "Sign in to Jeenora Desk": "Jeenora Deskにサインイン",
+  "Continue to sign in or create your account, then return to the app.":
+    "続行してサインインまたはアカウントを作成し、アプリに戻ってください。",
 };

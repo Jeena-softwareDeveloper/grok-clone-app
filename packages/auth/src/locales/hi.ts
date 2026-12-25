@@ -66,4 +66,7 @@ export const HI_MESSAGES: Record<string, string> = {
     "{inviter} ने आपको Jeenora Desk पर {space} से जुड़ने के लिए आमंत्रित किया है।",
   "Join {space}": "{space} से जुड़ें",
   "This invitation expires in 7 days.": "यह आमंत्रण 7 दिनों में समाप्त हो जाएगा।",
+  "Sign in to Jeenora Desk": "Jeenora Desk में साइन इन करें",
+  "Continue to sign in or create your account, then return to the app.":
+    "साइन इन करने या अपना खाता बनाने के लिए आगे बढ़ें, फिर ऐप पर लौटें।",
 };

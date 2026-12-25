@@ -37,14 +37,14 @@ import {
   changePassword,
   deleteAccount,
   fetchAccountSecurity,
+  finishEmailLink,
   passwordResetCapabilities,
   requestAccountDeletionCode,
   requestPasswordReset,
-  sendSignInCode,
   signIn,
-  signInWithCode,
   signOut,
   signUp,
+  startEmailLink,
   updateAccountName,
 } from "./api-auth.js";
 
@@ -266,7 +266,6 @@ describe("mobile API sign-in and account", () => {
   describe.each([
     ["sign-in", () => signIn("ada@example.test", "correct horse")],
     ["sign-up", () => signUp("ada@example.test", "correct horse", "Ada")],
-    ["sign-in code", () => signInWithCode("ada@example.test", "123456")],
   ])("a %s that finishes after a server change", (_name, authenticate) => {
     it.each([
       ["https://second.example.test", () => saveApiBase("https://second.example.test")],
@@ -484,63 +483,44 @@ describe("mobile API sign-in and account", () => {
     await resetApiBase();
   });
 
-  it("emails a sign-in code and persists the session the code returns", async () => {
+  it("keeps the verifier of an emailed link and trades the handed-back code for a session", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(jsonResponse({ success: true }))
-      .mockResolvedValueOnce(jsonResponse({ token: "code-token", user: {} }));
+      .mockResolvedValueOnce(jsonResponse({ success: true, verifier: "device-verifier" }))
+      .mockResolvedValueOnce(jsonResponse({ token: "link-token", user: {} }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await sendSignInCode("ada@example.test");
-    await signInWithCode("ada@example.test", "123456", "Ada");
-
+    await startEmailLink("ada@example.test");
     expect(fetchMock).toHaveBeenNthCalledWith(
       1,
-      "http://127.0.0.1:3100/api/auth/email-otp/send-verification-otp",
-      expect.objectContaining({
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          origin: "jeenora://",
-          "accept-language": "en",
-          "x-jeenora-signup-surface": "ios",
-        },
-        body: JSON.stringify({ email: "ada@example.test", type: "sign-in" }),
-      }),
+      "http://127.0.0.1:3100/api/auth/mobile-email-link/start",
+      expect.objectContaining({ body: JSON.stringify({ email: "ada@example.test" }) }),
     );
+    const [key, stored] = vi.mocked(SecureStore.setItemAsync).mock.calls[0] ?? [];
+    expect(key).toBe("email-link-sign-in");
+    vi.mocked(SecureStore.getItemAsync).mockImplementation(async (name) =>
+      name === "email-link-sign-in" ? (stored ?? null) : null,
+    );
+
+    expect(await finishEmailLink("handed-code")).toBe(true);
+
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,
-      "http://127.0.0.1:3100/api/auth/sign-in/email-otp",
+      "http://127.0.0.1:3100/api/auth/mobile-email-link/exchange",
       expect.objectContaining({
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          origin: "jeenora://",
-          "accept-language": "en",
-          "x-jeenora-signup-surface": "ios",
-        },
-        body: JSON.stringify({ email: "ada@example.test", otp: "123456", name: "Ada" }),
+        body: JSON.stringify({ code: "handed-code", verifier: "device-verifier" }),
       }),
     );
-    expect(SecureStore.setItemAsync).toHaveBeenCalledWith("rakazo.session_token", "code-token");
+    expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith("email-link-sign-in");
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith("rakazo.session_token", "link-token");
   });
 
-  it.each([
-    ["INVALID_OTP", 400, "Invalid code"],
-    ["OTP_EXPIRED", 400, "Request a new code"],
-    ["TOO_MANY_ATTEMPTS", 403, "Request a new code"],
-  ])("explains a rejected %s sign-in code", async (code, status, message) => {
-    const fetchMock = vi.fn(async () => jsonResponse({ code, message: code }, { status }));
+  it("ignores a handed-back code when this device asked for no link", async () => {
+    const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(signInWithCode("ada@example.test", "000000")).rejects.toThrow(message);
-    expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:3100/api/auth/sign-in/email-otp",
-      expect.objectContaining({
-        body: JSON.stringify({ email: "ada@example.test", otp: "000000" }),
-      }),
-    );
-    expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
+    expect(await finishEmailLink("stray-code")).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("loads password recovery capability and requests a server-approved redirect", async () => {

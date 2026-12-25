@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
+import { Linking } from "react-native";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import SignIn from "../../app/sign-in";
 import { rpc } from "../api/api";
@@ -13,16 +14,21 @@ import { settledSessionToken } from "../api/session";
 import type { NativeActionButtonProps } from "../native/native-controls";
 import { confirmUnsentSendLoss } from "../thread/send/unsent-send-warning";
 import {
+  finishEmailLink,
   passwordResetCapabilities,
-  sendSignInCode,
   signIn,
-  signInWithCode,
   signUp,
+  startEmailLink,
 } from "./api-auth";
 import { continueWithSso } from "./sso";
 
-const route = vi.hoisted(() => ({ mode: "in", waiting: false, redirect: vi.fn() }));
-const router = vi.hoisted(() => ({ replace: vi.fn() }));
+const route = vi.hoisted(() => ({
+  mode: "in",
+  code: undefined as string | undefined,
+  waiting: false,
+  redirect: vi.fn(),
+}));
+const router = vi.hoisted(() => ({ replace: vi.fn(), setParams: vi.fn() }));
 const server = vi.hoisted(() => ({ base: "https://example.invalid", refocus: () => {} }));
 
 vi.mock("expo-router", () => ({
@@ -40,6 +46,7 @@ vi.mock("react-native", () => {
   const Container = ({ children }: { children: ReactNode }) => <div>{children}</div>;
   return {
     Platform: { OS: "ios" },
+    Linking: { openURL: vi.fn(async () => undefined) },
     Keyboard: { dismiss: vi.fn() },
     AccessibilityInfo: { announceForAccessibility: vi.fn() },
     KeyboardAvoidingView: Container,
@@ -193,9 +200,9 @@ vi.mock("../api/session", () => ({
 vi.mock("./api-auth", () => ({
   passwordResetCapabilities: vi.fn(),
   requestPasswordReset: vi.fn(),
-  sendSignInCode: vi.fn(),
+  finishEmailLink: vi.fn(),
+  startEmailLink: vi.fn(),
   signIn: vi.fn(),
-  signInWithCode: vi.fn(),
   signUp: vi.fn(),
 }));
 vi.mock("../api/api-server", () => ({ switchAccount: vi.fn() }));
@@ -222,6 +229,7 @@ let root: Root;
 
 beforeEach(() => {
   route.mode = "in";
+  route.code = undefined;
   route.waiting = false;
   server.base = "https://example.invalid";
   vi.clearAllMocks();
@@ -366,80 +374,76 @@ it("hides SSO and computer pairing during password recovery", async () => {
   );
 });
 
-it("drops the code step when the server changes", async () => {
+it("drops the check-your-email step when the server changes", async () => {
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
-  vi.mocked(sendSignInCode).mockResolvedValue();
+  vi.mocked(startEmailLink).mockResolvedValue();
   await renderEmail();
   await type(input("Email")!, "ada@example.test");
-  await press("Send Verification Code");
+  await press("Send sign-in link");
   expect(button("Pair with computer")).toBeUndefined();
-  expect(input("Code")).not.toBeNull();
+  expect(host.textContent).toContain("Check your email");
 
   server.base = "https://other.invalid";
   await act(async () => server.refocus());
   expect(button("Pair with computer")).toBeUndefined();
-  expect(input("Code")).toBeNull();
+  expect(host.textContent).not.toContain("Check your email");
   await press("Continue with email");
-  expect(button("Send Verification Code")).toBeDefined();
+  expect(button("Send sign-in link")).toBeDefined();
 });
 
-it("ignores a code sent by the previous server", async () => {
+it("ignores a link sent by the previous server", async () => {
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
-  vi.mocked(sendSignInCode).mockImplementation(async () => {
+  vi.mocked(startEmailLink).mockImplementation(async () => {
     server.base = "https://other.invalid";
   });
   await renderEmail();
   await type(input("Email")!, "ada@example.test");
-  await press("Send Verification Code");
-  expect(input("Code")).toBeNull();
+  await press("Send sign-in link");
+  expect(host.textContent).not.toContain("Check your email");
 });
 
-it.each(["in", "up"])("signs in with an emailed code by default in %s mode", async (mode) => {
+it.each(["in", "up"])("asks for an emailed link by default in %s mode", async (mode) => {
   route.mode = mode;
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
-  vi.mocked(sendSignInCode).mockResolvedValue();
-  vi.mocked(signInWithCode).mockResolvedValue();
-  vi.mocked(rpc).mockResolvedValue({ needsSetup: false } as never);
+  vi.mocked(startEmailLink).mockResolvedValue();
   await renderEmail();
   expect(button("Use password")).toBeUndefined();
   expect(input("Name")).toBeNull();
   expect(input("Password")).toBeNull();
   await type(input("Email")!, " ada@example.test ");
-  await press("Send Verification Code");
-  expect(sendSignInCode).toHaveBeenCalledWith("ada@example.test");
-  expect(host.textContent).toContain("Enter 6-Digit Code");
+  await press("Send sign-in link");
+  expect(startEmailLink).toHaveBeenCalledWith("ada@example.test");
+  expect(host.textContent).toContain("Check your email");
   expect(host.textContent).toContain("Step 2 of 2");
   expect(host.textContent).toContain("Resend in 02:00");
   expect(host.textContent).toContain("Check spam or promotions if not in inbox");
+  expect(input("Code")).toBeNull();
 
-  const code = input("Code")!;
-  expect(code.dataset.textContentType).toBe("oneTimeCode");
-  expect(code.autocomplete).toBe("one-time-code");
-  expect(code.inputMode).toBe("numeric");
-  expect(code.maxLength).toBe(6);
-  await type(code, "123 45");
-  expect(signInWithCode).not.toHaveBeenCalled();
-  await type(code, "123456");
-  expect(signInWithCode).toHaveBeenCalledOnce();
-  expect(signInWithCode).toHaveBeenCalledWith(
-    "ada@example.test",
-    "123456",
-    mode === "up" ? "ada" : undefined,
-  );
-  expect(router.replace).toHaveBeenCalledWith("/");
+  await press("Open mail app");
+  expect(Linking.openURL).toHaveBeenCalledWith("message://");
 });
 
-it("returns from the code step with the email kept", async () => {
+it("returns from the check-your-email step with the email kept", async () => {
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
-  vi.mocked(sendSignInCode).mockResolvedValue();
+  vi.mocked(startEmailLink).mockResolvedValue();
   await renderEmail();
   await type(input("Email")!, "ada@example.test");
-  await press("Send Verification Code");
+  await press("Send sign-in link");
   await press("Back");
-  expect(input("Code")).toBeNull();
+  expect(host.textContent).not.toContain("Check your email");
   expect(input("Email")!.value).toBe("ada@example.test");
-  await press("Send Verification Code");
-  expect(sendSignInCode).toHaveBeenCalledTimes(2);
+  await press("Send sign-in link");
+  expect(startEmailLink).toHaveBeenCalledTimes(2);
+});
+
+it("hides sign up when the app cannot create accounts", async () => {
+  vi.mocked(passwordResetCapabilities).mockResolvedValue({
+    ...capabilities,
+    registrationOpen: false,
+  });
+  await renderEmail();
+  expect(button("Sign up")).toBeUndefined();
+  expect(host.textContent).not.toContain("account?");
 });
 
 it("asks before a sign-in deletes the queue a rejected session kept", async () => {
@@ -494,23 +498,28 @@ it("hides password and forgot password when email code auth is enabled", async (
   expect(input("Password")).toBeNull();
   expect(input("Name")).toBeNull();
   expect(host.textContent).toContain("Step 1 of 2");
-  expect(host.textContent).toContain("Instant OTP");
-  expect(button("Send Verification Code")).toBeDefined();
+  expect(host.textContent).toContain("No password needed");
+  expect(button("Send sign-in link")).toBeDefined();
 });
 
-it("sends the code and signs in via email OTP without password state", async () => {
+it("signs in with the code the website hands back, without password state", async () => {
+  route.code = "handed-code";
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
-  const sent = deferred();
-  vi.mocked(sendSignInCode).mockReturnValue(sent.promise);
-  vi.mocked(signInWithCode).mockResolvedValue();
+  vi.mocked(finishEmailLink).mockResolvedValue(true);
   vi.mocked(rpc).mockResolvedValue({ needsSetup: false } as never);
-  await renderEmail();
-  await type(input("Email")!, "ada@example.test");
-  await press("Send Verification Code");
-  await act(async () => sent.resolve());
-  await type(input("Code")!, "123456");
-  expect(signInWithCode).toHaveBeenCalledWith("ada@example.test", "123456", undefined);
+  await render();
+  expect(finishEmailLink).toHaveBeenCalledExactlyOnceWith("handed-code");
+  expect(router.setParams).toHaveBeenCalledWith({ code: undefined });
   expect(signIn).not.toHaveBeenCalled();
+  expect(router.replace).toHaveBeenCalledWith("/");
+});
+
+it("stays on sign-in when the handed-back code is not for this device", async () => {
+  route.code = "stray-code";
+  vi.mocked(finishEmailLink).mockResolvedValue(false);
+  await render();
+  expect(finishEmailLink).toHaveBeenCalledExactlyOnceWith("stray-code");
+  expect(router.replace).not.toHaveBeenCalled();
 });
 
 it("keeps the password form without code sign-in", async () => {
@@ -520,42 +529,22 @@ it("keeps the password form without code sign-in", async () => {
   expect(button("Use email code")).toBeUndefined();
 });
 
-it("sends the code on the first Continue but never submits an unfinished code", async () => {
+it("opens the app after link sign-in without server setup", async () => {
+  route.code = "handed-code";
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
-  await renderEmail();
-  await type(input("Email")!, "ada@example.test");
-  expect(button("Send Verification Code")!.disabled).toBe(false);
-  await press("Send Verification Code");
-  expect(sendSignInCode).toHaveBeenCalledTimes(1);
-  const code = input("Code")!;
-  await type(code, "12345");
-  expect(button("Verify & Continue")!.disabled).toBe(true);
-  await act(async () => {
-    code.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-  });
-  expect(signInWithCode).not.toHaveBeenCalled();
-  expect(sendSignInCode).toHaveBeenCalledTimes(1);
-});
-
-it("opens the app after code sign-in without server setup", async () => {
-  vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
+  vi.mocked(finishEmailLink).mockResolvedValue(true);
   vi.mocked(rpc).mockResolvedValue({ needsSetup: true } as never);
-  await renderEmail();
-  await type(input("Email")!, "ada@example.test");
-  await press("Send Verification Code");
-  await type(input("Code")!, "123456");
-  expect(signInWithCode).toHaveBeenCalledWith("ada@example.test", "123456", undefined);
+  await render();
   expect(rpc).not.toHaveBeenCalledWith("integrationSetup/get");
   expect(router.replace).toHaveBeenCalledWith("/");
 });
 
 it("asks the signup survey before opening the app", async () => {
+  route.code = "handed-code";
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
+  vi.mocked(finishEmailLink).mockResolvedValue(true);
   vi.mocked(rpc).mockResolvedValue({ needsSignupSurvey: true } as never);
-  await renderEmail();
-  await type(input("Email")!, "ada@example.test");
-  await press("Send Verification Code");
-  await type(input("Code")!, "123456");
+  await render();
   expect(rpc).toHaveBeenCalledWith("me", undefined, expect.anything());
   expect(router.replace).toHaveBeenCalledWith("/signup-survey");
 });

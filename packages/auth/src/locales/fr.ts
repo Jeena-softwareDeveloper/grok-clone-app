@@ -71,4 +71,7 @@ export const FR_MESSAGES: Record<string, string> = {
     "{inviter} vous a invité à rejoindre {space} sur Jeenora Desk.",
   "Join {space}": "Rejoindre {space}",
   "This invitation expires in 7 days.": "Cette invitation expire dans 7 jours.",
+  "Sign in to Jeenora Desk": "Connectez-vous à Jeenora Desk",
+  "Continue to sign in or create your account, then return to the app.":
+    "Continuez pour vous connecter ou créer votre compte, puis revenez dans l’app.",
 };

@@ -68,4 +68,7 @@ export const NL_MESSAGES: Record<string, string> = {
     "{inviter} heeft je uitgenodigd om lid te worden van {space} op Jeenora Desk.",
   "Join {space}": "Word lid van {space}",
   "This invitation expires in 7 days.": "Deze uitnodiging verloopt over 7 dagen.",
+  "Sign in to Jeenora Desk": "Log in bij Jeenora Desk",
+  "Continue to sign in or create your account, then return to the app.":
+    "Ga verder om in te loggen of je account aan te maken en keer dan terug naar de app.",
 };

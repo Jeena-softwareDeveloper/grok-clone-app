@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 import { AccountMenu } from "../../components/account/AccountMenu";
 import { CreditChoice } from "../../components/billing/CreditChoice";
+import { paymentReturnPath } from "../../lib/auth/app-link";
 import { useSignOut } from "../../lib/auth/sign-out";
 import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
 import type { RpcClient } from "../../lib/query/rpc";
@@ -62,7 +63,7 @@ function LegacyPaywallPage({ status, client }: { status: BillingStatus; client: 
       } else {
         await openBillingCheckout(await client.billing.checkout(), async () => {
           const next = await client.billing.refresh();
-          if (next.access) window.location.assign("/app");
+          if (next.access) window.location.assign(paymentReturnPath());
         });
       }
     } catch {

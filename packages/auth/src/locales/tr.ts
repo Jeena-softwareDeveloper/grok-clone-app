@@ -67,4 +67,7 @@ export const TR_MESSAGES: Record<string, string> = {
     "{inviter} sizi Jeenora Desk'da {space} alanına katılmaya davet etti.",
   "Join {space}": "{space} alanına katıl",
   "This invitation expires in 7 days.": "Bu davetin süresi 7 gün içinde dolar.",
+  "Sign in to Jeenora Desk": "Jeenora Desk’da oturum aç",
+  "Continue to sign in or create your account, then return to the app.":
+    "Oturum açmak veya hesabınızı oluşturmak için devam edin, ardından uygulamaya dönün.",
 };

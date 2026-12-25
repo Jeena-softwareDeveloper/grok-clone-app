@@ -14,6 +14,7 @@ import {
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { paymentReturnPath } from "../../lib/auth/app-link";
 import { useSignOut } from "../../lib/auth/sign-out";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
 import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
@@ -142,7 +143,8 @@ export function CreditChoice({
   }
   async function afterPaid() {
     const next = await client.billing.refresh();
-    if (next.access || (next.balanceUsd ?? 0) > (status.balanceUsd ?? 0) + 0.0001) go("/app");
+    if (next.access || (next.balanceUsd ?? 0) > (status.balanceUsd ?? 0) + 0.0001)
+      go(paymentReturnPath());
   }
   async function verifyQrPayment(silent = false) {
     if (!qrCheckout || typeof client.billing.refresh !== "function") return;
@@ -154,7 +156,7 @@ export function CreditChoice({
       const next = await client.billing.refresh();
       const funded = next.access || (next.balanceUsd ?? 0) > qrCheckout.beforeBalanceUsd + 0.0001;
       if (funded) {
-        go("/app");
+        go(paymentReturnPath());
         return;
       }
       if (!silent) {

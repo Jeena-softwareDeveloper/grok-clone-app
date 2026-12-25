@@ -64,4 +64,7 @@ export const ZH_CN_MESSAGES: Record<string, string> = {
     "{inviter} 邀请你加入 Jeenora Desk 上的 {space}。",
   "Join {space}": "加入 {space}",
   "This invitation expires in 7 days.": "此邀请将在 7 天后过期。",
+  "Sign in to Jeenora Desk": "登录 Jeenora Desk",
+  "Continue to sign in or create your account, then return to the app.":
+    "继续登录或创建账户，然后返回应用。",
 };

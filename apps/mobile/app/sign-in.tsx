@@ -14,12 +14,14 @@ import {
   suggestEmailCorrection,
 } from "@rakazo/core";
 import { fetchFresh } from "@rakazo/core/query";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import {
   useCallback,
   useContext,
   useEffect,
   useReducer,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -28,6 +30,7 @@ import {
   ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -52,12 +55,12 @@ import { settledSessionToken } from "../lib/api/session";
 import { credentialIssueText, errorText } from "../lib/api/user-error";
 import type { PasswordResetCapabilities } from "../lib/auth/api-auth";
 import {
+  finishEmailLink,
   passwordResetCapabilities,
   requestPasswordReset,
-  sendSignInCode,
   signIn,
-  signInWithCode,
   signUp,
+  startEmailLink,
 } from "../lib/auth/api-auth";
 import { initialAuthMode } from "../lib/auth/auth-routing";
 import { continueWithSso } from "../lib/auth/sso";
@@ -68,7 +71,8 @@ import { useMobileTokens } from "../lib/native/native";
 import { queryClient, rpcQuery } from "../lib/query/query";
 import { confirmUnsentSendLoss } from "../lib/thread/send/unsent-send-warning";
 
-const CODE_LENGTH = 6;
+/** The mail app's own address; a mail client opens even when no address is given. */
+const MAIL_APP_URL = Platform.OS === "ios" ? "message://" : "mailto:";
 
 export default function SignIn() {
   const call = useContext(CallKeyboardContext);
@@ -78,8 +82,10 @@ export default function SignIn() {
   const { width, height } = useWindowDimensions();
   const wideLayout = width >= 640;
   const compact = height < 720;
-  const narrow = width < 380;
-  const { mode: requestedMode } = useLocalSearchParams<{ mode?: string | string[] }>();
+  const { mode: requestedMode, code: handedCode } = useLocalSearchParams<{
+    mode?: string | string[];
+    code?: string | string[];
+  }>();
   const [flow, dispatch] = useReducer(
     authFlow<PasswordResetCapabilities>,
     initialAuthMode(requestedMode),
@@ -101,7 +107,6 @@ export default function SignIn() {
   const [ready, setReady] = useState(false);
   const [hasSession, setHasSession] = useState(false);
   const [apiBase, setApiBase] = useState(() => currentApiBase());
-  const [code, setCode] = useState("");
   const [resendSeconds, setResendSeconds] = useState(0);
   // Adding an account parks the one in use; until another signs in, it is one tap away.
   const parked = useSyncExternalStore(subscribeParkedAccounts, parkedAccounts);
@@ -133,12 +138,16 @@ export default function SignIn() {
   useEffect(() => {
     let active = true;
     dispatch({ type: "load" });
-    setCode("");
     void passwordResetCapabilities()
       .then((capabilities) => {
         if (!active) return;
         dispatch({ type: "loaded", capabilities });
-        if (!capabilities.passwordAuth) dispatch({ type: "switchMode", mode: "in" });
+        // A link to sign up lands on sign-in when this app cannot create accounts.
+        if (
+          !capabilities.passwordAuth ||
+          (capabilities.registrationOpen === false && initialAuthMode(requestedMode) === "up")
+        )
+          dispatch({ type: "switchMode", mode: "in" });
       })
       .catch(() => {
         if (active) dispatch({ type: "loadFailed" });
@@ -163,6 +172,28 @@ export default function SignIn() {
     ready && !hasSession && codeStep && resendSeconds > 0 ? 1000 : null,
     resendSeconds,
   );
+
+  // The website hands a code back through `jeenora://sign-in` once the person is signed in and
+  // has a plan; only a link this device asked for is accepted.
+  const linkCode = Array.isArray(handedCode) ? handedCode[0] : handedCode;
+  const finishing = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!linkCode || !ready || hasSession || finishing.current === linkCode) return;
+    finishing.current = linkCode;
+    router.setParams({ code: undefined });
+    setPending(true);
+    setError(null);
+    void (async () => {
+      try {
+        if (!(await confirmUnsentSendLoss("sign-in"))) return;
+        if (await finishEmailLink(linkCode)) await openApp();
+      } catch (err) {
+        setError(errorText(err, t`Could not continue`));
+      } finally {
+        setPending(false);
+      }
+    })();
+  }, [linkCode, ready, hasSession, router, t]);
 
   if (!ready) {
     return (
@@ -191,8 +222,8 @@ export default function SignIn() {
   const otpScreen = Boolean(codeFlow && !chooser && !resetSent && mode !== "forgot");
   const googleProvider = providers.find((item) => item.id === "google");
 
-  async function submit(enteredCode = code) {
-    if (pending || !reset?.passwordAuth) return;
+  async function submit() {
+    if (pending || codeStep || !reset?.passwordAuth) return;
     const issue = credentialIssue({
       email,
       password: mode === "forgot" || usingCode ? undefined : password,
@@ -209,8 +240,6 @@ export default function SignIn() {
       );
       return;
     }
-    // An unfinished code would spend one of the code's three attempts.
-    if (codeStep && enteredCode.length !== CODE_LENGTH) return;
     setPending(true);
     setError(null);
     try {
@@ -222,11 +251,10 @@ export default function SignIn() {
         dispatch({ type: "emailSent" });
         return;
       }
-      if (usingCode && !codeStep) {
+      if (usingCode) {
         const sentFrom = apiBase;
-        await sendSignInCode(email.trim());
+        await startEmailLink(email.trim());
         if (currentApiBase() !== sentFrom) return;
-        setCode("");
         setResendSeconds(EMAIL_CODE_RESEND_SECONDS);
         dispatch({ type: "codeSent" });
         return;
@@ -234,15 +262,7 @@ export default function SignIn() {
       // Everything past this point saves new credentials, which deletes the unsent
       // queue a server-rejected session kept; ask first, like a sign-out does.
       if (!(await confirmUnsentSendLoss("sign-in"))) return;
-      if (usingCode) {
-        const trimmedEmail = email.trim();
-        await signInWithCode(
-          trimmedEmail,
-          enteredCode,
-          // Only used when this creates the account.
-          mode === "up" ? trimmedEmail.split("@")[0] || "User" : undefined,
-        );
-      } else if (mode === "up") {
+      if (mode === "up") {
         const trimmedEmail = email.trim();
         const result = await signUp(trimmedEmail, password, trimmedEmail.split("@")[0] || "User");
         if (result.verificationRequired) {
@@ -260,15 +280,19 @@ export default function SignIn() {
     }
   }
 
-  async function resendCode() {
+  function openMailApp() {
+    // Some devices have no mail app; the link is in the email either way.
+    void bestEffort("open the mail app", Linking.openURL(MAIL_APP_URL));
+  }
+
+  async function resendLink() {
     if (pending || !codeStep || resendSeconds > 0 || !reset?.passwordAuth) return;
     setPending(true);
     setError(null);
     try {
       const sentFrom = apiBase;
-      await sendSignInCode(email.trim());
+      await startEmailLink(email.trim());
       if (currentApiBase() !== sentFrom) return;
-      setCode("");
       setResendSeconds(EMAIL_CODE_RESEND_SECONDS);
     } catch (err) {
       setError(errorText(err, t`Could not continue`));
@@ -364,7 +388,6 @@ export default function SignIn() {
                       hitSlop={8}
                       onPress={() => {
                         setError(null);
-                        if (codeStep) setCode("");
                         dispatch({ type: "back" });
                       }}
                       style={{
@@ -526,7 +549,7 @@ export default function SignIn() {
                           color: tokens.foreground,
                         }}
                       >
-                        {codeStep ? t`Enter 6-Digit Code` : t`Sign in with Email`}
+                        {codeStep ? t`Check your email` : t`Sign in with Email`}
                       </Text>
                       {codeStep ? (
                         <View
@@ -553,7 +576,6 @@ export default function SignIn() {
                             hitSlop={8}
                             onPress={() => {
                               setError(null);
-                              setCode("");
                               dispatch({ type: "back" });
                             }}
                           >
@@ -573,117 +595,47 @@ export default function SignIn() {
                             paddingHorizontal: 12,
                           }}
                         >
-                          {t`We will send a 6-digit verification code to your inbox.`}
+                          {t`We will email you a link to sign in.`}
                         </Text>
                       )}
                     </View>
 
                     {codeStep ? (
-                      <>
-                        <View
-                          style={{
-                            position: "relative",
-                            flexDirection: "row",
-                            justifyContent: "space-between",
-                            gap: narrow ? 6 : 8,
-                            height: compact ? 48 : 54,
-                          }}
-                        >
-                          {[0, 1, 2, 3, 4, 5].map((slot) => {
-                            const char = code[slot] ?? "";
-                            const active = slot === Math.min(code.length, CODE_LENGTH - 1);
-                            return (
-                              <View
-                                key={slot}
-                                style={{
-                                  flex: 1,
-                                  height: compact ? 48 : 54,
-                                  borderRadius: 14,
-                                  borderWidth: active ? 2 : 1,
-                                  borderColor: active ? tokens.unread : tokens.border,
-                                  backgroundColor: tokens.popover,
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                }}
-                              >
-                                <Text
-                                  style={{
-                                    fontSize: char ? 20 : 18,
-                                    fontWeight: "700",
-                                    color: char ? tokens.foreground : tokens.mutedForeground,
-                                  }}
-                                >
-                                  {char || "•"}
-                                </Text>
-                              </View>
-                            );
-                          })}
-                          <TextInput
-                            accessibilityLabel={t`Code`}
-                            autoComplete="one-time-code"
-                            autoFocus
-                            caretHidden
-                            keyboardType="number-pad"
-                            maxLength={CODE_LENGTH}
-                            placeholder={t`Code`}
-                            placeholderTextColor="transparent"
-                            textContentType="oneTimeCode"
-                            value={code}
-                            onChangeText={(value) => {
-                              const digits = value.replace(/\D/g, "").slice(0, CODE_LENGTH);
-                              setCode(digits);
-                              if (digits.length === CODE_LENGTH) void submit(digits);
-                            }}
-                            onSubmitEditing={() => void submit()}
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          marginTop: 14,
+                        }}
+                      >
+                        <Text style={{ fontSize: 13.5, color: tokens.mutedForeground }}>
+                          {t`Didn’t get the email?`}
+                        </Text>
+                        {resendSeconds > 0 ? (
+                          <Text
                             style={{
-                              position: "absolute",
-                              top: 0,
-                              right: 0,
-                              bottom: 0,
-                              left: 0,
-                              opacity: 0.01,
-                              color: "transparent",
+                              fontSize: 13.5,
+                              fontWeight: "600",
+                              color: tokens.foreground,
+                              fontVariant: ["tabular-nums"],
                             }}
-                          />
-                        </View>
-                        <View
-                          style={{
-                            flexDirection: "row",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            marginTop: 14,
-                          }}
-                        >
-                          <Text style={{ fontSize: 13.5, color: tokens.mutedForeground }}>
-                            {t`Didn’t get the code?`}
+                          >
+                            {t`Resend in ${formatEmailCodeCountdown(resendSeconds)}`}
                           </Text>
-                          {resendSeconds > 0 ? (
-                            <Text
-                              style={{
-                                fontSize: 13.5,
-                                fontWeight: "600",
-                                color: tokens.foreground,
-                                fontVariant: ["tabular-nums"],
-                              }}
-                            >
-                              {t`Resend in ${formatEmailCodeCountdown(resendSeconds)}`}
+                        ) : (
+                          <Pressable
+                            accessibilityRole="button"
+                            disabled={pending}
+                            hitSlop={8}
+                            onPress={() => void resendLink()}
+                          >
+                            <Text style={{ fontSize: 13.5, fontWeight: "600", color: tokens.link }}>
+                              {t`Resend link`}
                             </Text>
-                          ) : (
-                            <Pressable
-                              accessibilityRole="button"
-                              disabled={pending}
-                              hitSlop={8}
-                              onPress={() => void resendCode()}
-                            >
-                              <Text
-                                style={{ fontSize: 13.5, fontWeight: "600", color: tokens.link }}
-                              >
-                                {t`Resend code`}
-                              </Text>
-                            </Pressable>
-                          )}
-                        </View>
-                      </>
+                          </Pressable>
+                        )}
+                      </View>
                     ) : (
                       <>
                         <Text
@@ -771,7 +723,7 @@ export default function SignIn() {
                             />
                           </Svg>
                           <Text style={{ fontSize: 12.5, color: tokens.mutedForeground }}>
-                            {t`Instant OTP · No password needed`}
+                            {t`No password needed`}
                           </Text>
                         </View>
                       </>
@@ -788,14 +740,14 @@ export default function SignIn() {
 
                     <Pressable
                       accessibilityRole="button"
-                      disabled={pending || (codeStep && code.length < CODE_LENGTH)}
-                      onPress={() => void submit()}
+                      disabled={pending}
+                      onPress={codeStep ? openMailApp : () => void submit()}
                       style={{
                         marginTop: 20,
                         height: 52,
                         borderRadius: 999,
                         backgroundColor: tokens.unread,
-                        opacity: pending || (codeStep && code.length < CODE_LENGTH) ? 0.55 : 1,
+                        opacity: pending ? 0.55 : 1,
                         flexDirection: "row",
                         alignItems: "center",
                         justifyContent: "center",
@@ -810,23 +762,9 @@ export default function SignIn() {
                           fontWeight: "600",
                         }}
                       >
-                        {pending
-                          ? t`Working…`
-                          : codeStep
-                            ? t`Verify & Continue`
-                            : t`Send Verification Code`}
+                        {pending ? t`Working…` : codeStep ? t`Open mail app` : t`Send sign-in link`}
                       </Text>
-                      {!pending && codeStep ? (
-                        <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
-                          <Path
-                            d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-3-10 2 2 4-4"
-                            stroke={tokens.chatUserForeground}
-                            strokeWidth={2}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </Svg>
-                      ) : !pending && !codeStep ? (
+                      {!pending && !codeStep ? (
                         <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
                           <Path
                             d="M5 12h14m-6-6 6 6-6 6"
@@ -1023,57 +961,7 @@ export default function SignIn() {
                           {error}
                         </Text>
                       ) : null}
-                      {reset?.passwordAuth && codeStep ? (
-                        <>
-                          <TextInput
-                            accessibilityLabel={t`Code`}
-                            autoComplete="one-time-code"
-                            autoFocus
-                            keyboardType="number-pad"
-                            maxLength={CODE_LENGTH}
-                            placeholder={t`Code`}
-                            placeholderTextColor={tokens.mutedForeground}
-                            textContentType="oneTimeCode"
-                            value={code}
-                            onChangeText={(value) => {
-                              const digits = value.replace(/\D/g, "").slice(0, CODE_LENGTH);
-                              setCode(digits);
-                              // iOS offers the code from Mail; a complete code signs in at once.
-                              if (digits.length === CODE_LENGTH) void submit(digits);
-                            }}
-                            onSubmitEditing={() => void submit()}
-                            style={{
-                              marginTop: 28,
-                              backgroundColor: fieldBackground,
-                              borderRadius: 13,
-                              padding: 16,
-                              color: tokens.foreground,
-                            }}
-                          />
-                          {error ? (
-                            <Text style={{ color: tokens.destructive, marginTop: 12 }}>
-                              {error}
-                            </Text>
-                          ) : null}
-                          <NativeActionButton
-                            disabled={pending || code.length < CODE_LENGTH}
-                            label={pending ? t`Working…` : t`Continue`}
-                            onPress={() => void submit()}
-                            style={{ marginTop: 16 }}
-                          />
-                          <NativeActionButton
-                            label={t`Back`}
-                            prominence="quiet"
-                            disabled={pending}
-                            onPress={() => {
-                              dispatch({ type: "back" });
-                              setCode("");
-                              setError(null);
-                            }}
-                            style={{ alignSelf: "center", marginTop: 16 }}
-                          />
-                        </>
-                      ) : chooser ? null : reset?.passwordAuth &&
+                      {chooser ? null : reset?.passwordAuth &&
                         mode === "forgot" &&
                         (!reset.passwordReset || !reset.resetUrl) ? (
                         <>
@@ -1253,45 +1141,51 @@ export default function SignIn() {
                               </Text>
                             </Pressable>
                           ) : null}
-                          <View
-                            style={{
-                              flexDirection: "row",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              marginTop: 24,
-                            }}
-                          >
-                            <Text style={{ color: tokens.mutedForeground, fontSize: 15 }}>
-                              {mode === "in"
-                                ? t`Don’t have an account?`
-                                : mode === "up"
-                                  ? t`Already have an account?`
-                                  : ""}
-                            </Text>
-                            <Pressable
-                              accessibilityRole="button"
-                              hitSlop={8}
-                              onPress={() => {
-                                dispatch({ type: "switchMode", mode: mode === "in" ? "up" : "in" });
-                                setError(null);
+                          {/* Accounts are made on the website when this app cannot sell a plan. */}
+                          {mode === "in" && reset?.registrationOpen === false ? null : (
+                            <View
+                              style={{
+                                flexDirection: "row",
+                                justifyContent: "center",
+                                alignItems: "center",
+                                marginTop: 24,
                               }}
-                              style={{ marginLeft: 5 }}
                             >
-                              <Text
-                                style={{
-                                  color: tokens.foreground,
-                                  fontSize: 15,
-                                  fontWeight: "600",
-                                }}
-                              >
+                              <Text style={{ color: tokens.mutedForeground, fontSize: 15 }}>
                                 {mode === "in"
-                                  ? t`Sign up`
+                                  ? t`Don’t have an account?`
                                   : mode === "up"
-                                    ? t`Sign in`
-                                    : t`Back to sign in`}
+                                    ? t`Already have an account?`
+                                    : ""}
                               </Text>
-                            </Pressable>
-                          </View>
+                              <Pressable
+                                accessibilityRole="button"
+                                hitSlop={8}
+                                onPress={() => {
+                                  dispatch({
+                                    type: "switchMode",
+                                    mode: mode === "in" ? "up" : "in",
+                                  });
+                                  setError(null);
+                                }}
+                                style={{ marginLeft: 5 }}
+                              >
+                                <Text
+                                  style={{
+                                    color: tokens.foreground,
+                                    fontSize: 15,
+                                    fontWeight: "600",
+                                  }}
+                                >
+                                  {mode === "in"
+                                    ? t`Sign up`
+                                    : mode === "up"
+                                      ? t`Sign in`
+                                      : t`Back to sign in`}
+                                </Text>
+                              </Pressable>
+                            </View>
+                          )}
                         </>
                       ) : null}
                     </>

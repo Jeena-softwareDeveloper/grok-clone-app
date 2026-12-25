@@ -412,6 +412,28 @@ export function signInCodeEmail(
   );
 }
 
+export function mobileSignInLinkEmail(
+  email: string,
+  url: string,
+  locale = "en",
+): Promise<TransactionalEmail> {
+  const say = emailText(locale);
+  return message(
+    email,
+    locale,
+    say("Sign in to Jeenora Desk"),
+    <>
+      <Text>{say("Continue to sign in or create your account, then return to the app.")}</Text>
+      <Button href={url}>{say("Open Jeenora Desk")}</Button>
+      <FinePrint>
+        {say(
+          "This link expires in one hour. If you did not request this, you can ignore this email.",
+        )}
+      </FinePrint>
+    </>,
+  );
+}
+
 export function passwordResetEmail(
   user: { id: string; email: string; name: string },
   resetUrl: string,

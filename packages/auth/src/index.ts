@@ -64,10 +64,21 @@ import { createAppleClientSecretCache } from "./apple-client-secret.js";
 import { breachedPasswordCheck } from "./breached-password.js";
 import { DEACTIVATED_AT_FIELD } from "./directory.js";
 import type { EmailLocaleOf } from "./email.js";
-import { emailLocale, passwordResetEmail, signInCodeEmail, verificationEmail } from "./email.js";
+import {
+  emailLocale,
+  mobileSignInLinkEmail,
+  passwordResetEmail,
+  signInCodeEmail,
+  verificationEmail,
+} from "./email.js";
 import { EXACT_SIGN_IN_CODE_PREFIX, exactSignIn } from "./exact-sign-in.js";
 import { hasRecentIdentityConfirmation, identityConfirmation } from "./identity-confirmation.js";
 import type { mcpOAuthPlugins } from "./mcp-oauth.js";
+import {
+  MOBILE_LINK_CODE_PREFIX,
+  MOBILE_LINK_TOKEN_PREFIX,
+  mobileEmailLink,
+} from "./mobile-email-link.js";
 import { MOBILE_PASSKEY_CODE_PREFIX, mobilePasskeySignIn } from "./mobile-passkey.js";
 import type { OidcConfig } from "./oidc.js";
 import { isCurrentOidcAccount, oidcDiscovery } from "./oidc.js";
@@ -140,6 +151,11 @@ export interface AuthEnv {
   blockDisposableEmails?: boolean;
   /** When set, only a request it accepts may create an account, whatever the signup policy. */
   admitsSignup?: (headers: Headers | undefined) => boolean;
+  /**
+   * Whether the account may be handed to a mobile app by email link. Omitted when nothing is
+   * billed; otherwise the account needs an active plan, which it pays for on the website.
+   */
+  hasPlanAccess?: (userId: string) => Promise<boolean>;
   /** False on desktop `This computer` stacks while phone access is turned off. */
   phonePairingEnabled?: boolean;
   extraOrigins?: string[];
@@ -255,6 +271,10 @@ export function authRateLimitOptions(
       "/passkey/generate-authenticate-options": { window: 60, max: 30 },
       "/mobile-passkey/start": { window: 60, max: 30 },
       "/mobile-passkey/exchange": rule,
+      "/mobile-email-link/start": rule,
+      "/mobile-email-link/accept": rule,
+      "/mobile-email-link/handoff": { window: 60, max: 30 },
+      "/mobile-email-link/exchange": rule,
       "/phone-pairing/create": { window: 600, max: 10 },
       "/phone-pairing/exchange": rule,
     },
@@ -350,6 +370,8 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
           [BOTS_EXPORT_TOKEN_PREFIX]: "hashed",
           [EXACT_SIGN_IN_CODE_PREFIX]: "hashed",
           [MOBILE_PASSKEY_CODE_PREFIX]: "hashed",
+          [MOBILE_LINK_TOKEN_PREFIX]: "hashed",
+          [MOBILE_LINK_CODE_PREFIX]: "hashed",
           [PHONE_PAIRING_CODE_PREFIX]: "hashed",
         },
       },
@@ -576,6 +598,23 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
                   )
                   .catch((error) => env.onEmailError?.(error));
               },
+            }),
+            mobileEmailLink({
+              webOrigin: env.webOrigin,
+              sendLink: async (email, url, headers) => {
+                const locale = await emailLocaleOf({ email }, headers);
+                await env.email?.send(await mobileSignInLinkEmail(email, url, locale));
+              },
+              mayRegister: (email) => {
+                const policy = signupPolicyFromEnv(env);
+                return policy.enabled && signupEmailAllowed(email, policy.allowlist);
+              },
+              admitsNewAccount: (email, headers) => {
+                const policy = admission(headers);
+                return policy.enabled && signupEmailAllowed(email, policy.allowlist);
+              },
+              onEmailProven: (userId) => revokeUnprovenCredentials(prisma, userId),
+              hasPlanAccess: env.hasPlanAccess,
             }),
           ]
         : []),

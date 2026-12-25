@@ -23,6 +23,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MarkdownLinkPrompt } from "./components/messages/markdown-link-prompt";
 import { PageLoading } from "./components/PageLoading";
 import { isAddingAccount } from "./lib/auth/account-switching";
+import { APP_LINK_CONTINUE_PATH, APP_LINK_PATH } from "./lib/auth/app-link";
 import { authClient } from "./lib/auth/auth";
 import { fetchAuthCapabilities } from "./lib/auth/auth-capabilities";
 import { hasSignedInBefore, rememberSignedIn } from "./lib/auth/returning-user";
@@ -117,6 +118,12 @@ const CalendarPage = lazyComponent(() =>
 );
 const CollectionsPage = lazyComponent(() =>
   import("./pages/space/Collections").then((module) => module.CollectionsPage),
+);
+const AppLinkPage = lazyComponent(() =>
+  import("./pages/auth/AppLinkPage").then((module) => module.AppLinkPage),
+);
+const AppLinkContinuePage = lazyComponent(() =>
+  import("./pages/auth/AppLinkPage").then((module) => module.AppLinkContinuePage),
 );
 const MailPage = lazyComponent(() =>
   import("./pages/space/Mail").then((module) => module.MailPage),
@@ -348,6 +355,11 @@ function SessionApp() {
                 }
               />
               <Route path="/reset-password" element={<PasswordResetPage />} />
+              <Route path={APP_LINK_PATH} element={<AppLinkPage />} />
+              <Route
+                path={APP_LINK_CONTINUE_PATH}
+                element={user ? <AppLinkContinuePage /> : <Navigate to="/sign-in" replace />}
+              />
               {(
                 [
                   ["export", ACCOUNT_EXPORT_PAGE_PATH],

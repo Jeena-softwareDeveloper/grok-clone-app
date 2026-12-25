@@ -75,6 +75,8 @@ export function authErrorText(body: unknown, fallback: string): string {
     return t`Password must be ${ph({ max: MAX_PASSWORD_LENGTH })} characters or fewer`;
   if (code === "EMAIL_DELETION_UNAVAILABLE") return t`Could not continue`;
   if (code === "INVALID_OTP") return t`Invalid code`;
+  if (code === "INVALID_SIGN_IN_LINK") return t`This link is invalid or expired`;
+  if (code === "NO_ACTIVE_PLAN") return t`This account has no active plan`;
   if (code === "OTP_EXPIRED" || code === "TOO_MANY_ATTEMPTS") return t`Request a new code`;
   return authErrorMessage(body, {
     fallback,
