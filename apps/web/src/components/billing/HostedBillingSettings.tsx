@@ -6,7 +6,7 @@ import { Button, SectionHeading, Skeleton } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
-import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
+import { openBillingCheckout, shouldShowUpiQr } from "../../lib/billing/in-page-checkout";
 import { useUpiQrCheckout } from "../../lib/billing/use-upi-qr-checkout";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
@@ -102,8 +102,8 @@ export function HostedBillingSettings({
             interval: details.interval,
             paymentMethod: details.paymentMethod,
           });
-    // The QR is already made for the chosen method, so show it instead of the payment window.
-    if (details.paymentMethod === "upi" && result.checkout?.qrImageUrl) {
+    // Desktop scans the QR. A phone opens checkout and picks the UPI app.
+    if (shouldShowUpiQr(details.paymentMethod, result.checkout?.qrImageUrl)) {
       qr.begin(result, details.fullName);
       return true;
     }

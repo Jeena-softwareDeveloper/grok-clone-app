@@ -312,7 +312,8 @@ export default function SignIn() {
 
   function openMailApp() {
     // Some devices have no mail app; the link is in the email either way.
-    void openMailInbox();
+    setError(null);
+    void openMailInbox().catch((err) => setError(errorText(err, t`Could not continue`)));
   }
 
   async function resendLink() {

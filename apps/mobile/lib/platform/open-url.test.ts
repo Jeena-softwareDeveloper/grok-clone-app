@@ -69,6 +69,14 @@ it("opens the mail inbox instead of a new message", async () => {
   expect(mocks.openURL).not.toHaveBeenCalled();
 });
 
+it("opens Gmail when the Android inbox module is missing", async () => {
+  mocks.os = "android";
+  mocks.native = false;
+  await openMailInbox();
+  expect(mocks.openInbox).not.toHaveBeenCalled();
+  expect(mocks.openURL).toHaveBeenCalledExactlyOnceWith("https://gmail.app.goo.gl");
+});
+
 it("settles without a browser fallback when nothing can open the link", async () => {
   mocks.openURL.mockRejectedValue(new Error("No Activity found to handle Intent"));
   await expect(openExternalUrl("example")).resolves.toBeUndefined();

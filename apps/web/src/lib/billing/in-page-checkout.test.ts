@@ -5,6 +5,7 @@ import { openBillingCheckout } from "./in-page-checkout";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   document.documentElement.style.removeProperty("--primary");
   document.documentElement.style.removeProperty("--background");
   delete window.Razorpay;
@@ -63,16 +64,58 @@ it("filters Razorpay options to UPI only when requested", async () => {
 
   expect(options).toMatchObject({
     prefill: { name: "Jeena", method: "upi" },
+    readonly: { name: true },
+    hidden: { contact: true },
     config: {
       display: {
         blocks: {
           upi_block: {
-            name: "Pay via UPI QR",
+            name: "UPI",
             instruments: [{ method: "upi", flows: ["qr"] }],
           },
         },
         sequence: ["block.upi_block"],
         preferences: { show_default_blocks: false },
+      },
+    },
+  });
+});
+
+it("hides the contact step and opens UPI apps on a phone", async () => {
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Linux; Android 14)");
+  let options: Record<string, unknown> | undefined;
+  window.Razorpay = class {
+    constructor(next: Record<string, unknown>) {
+      options = next;
+    }
+    open() {
+      (options?.handler as () => void)?.();
+    }
+  } as never;
+
+  await openBillingCheckout(
+    {
+      url: "https://rzp.io/i/order_1",
+      checkout: {
+        keyId: "rzp_test_123",
+        orderId: "order_1",
+        name: "Pro",
+        email: "billing@example.test",
+      },
+    },
+    async () => undefined,
+    { customerName: "Jeena", paymentMethod: "upi" },
+  );
+
+  expect(options).toMatchObject({
+    prefill: { email: "billing@example.test", name: "Jeena", method: "upi" },
+    readonly: { email: true, name: true },
+    hidden: { contact: true, email: true },
+    config: {
+      display: {
+        blocks: {
+          upi_block: { instruments: [{ method: "upi" }] },
+        },
       },
     },
   });

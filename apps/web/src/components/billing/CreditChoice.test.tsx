@@ -51,7 +51,9 @@ vi.mock("@rakazo/ui-web", () => {
   }: ComponentProps<"button"> & { variant?: string; size?: string }) => (
     <button type="button" {...props} />
   );
-  const Container = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
+  const Container = ({ children, ...props }: ComponentProps<"div">) => (
+    <div {...props}>{children}</div>
+  );
   return {
     toast: { error: vi.fn() },
     SectionHeading: ({ children }: { children?: ReactNode }) => <h2>{children}</h2>,
@@ -195,6 +197,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
   accountMenuDisabled.length = 0;
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
@@ -356,6 +359,55 @@ it("opens hosted checkout on the same page with UPI config", async () => {
   expect(assign).not.toHaveBeenCalledWith("https://rzp.io/i/sub_1");
   expect(billing.refresh).toHaveBeenCalledOnce();
   expect(assign).toHaveBeenCalledWith("/app");
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("opens UPI checkout on a phone instead of a QR the phone cannot scan", async () => {
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Linux; Android 14)");
+  billing.startPlanCheckout.mockResolvedValue({
+    url: "https://rzp.io/i/plink_1",
+    checkout: {
+      keyId: "rzp_test_123",
+      orderId: "order_1",
+      amountMinor: 49900,
+      currency: "INR",
+      name: "Pro",
+      email: "billing@example.test",
+      qrCodeId: "qr_1",
+      qrImageUrl: "https://rzp.io/i/qr_1.png",
+    },
+  });
+  billing.refresh.mockResolvedValue({ access: true, balanceUsd: 4.99 });
+  const open = vi.fn();
+  let capturedOptions: Record<string, unknown> | undefined;
+  window.Razorpay = class {
+    constructor(options: Record<string, unknown>) {
+      capturedOptions = options;
+    }
+    open() {
+      open();
+      (capturedOptions?.handler as () => void)?.();
+    }
+  } as never;
+
+  const { container, root } = await renderChoice({ ...status, canManage: true });
+  const pickPlan = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await settle(() => pickPlan?.click());
+  fillCheckout(container);
+  const confirm = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await settle(() => confirm?.click());
+
+  expect(open).toHaveBeenCalledOnce();
+  expect(container.querySelector('img[src="https://rzp.io/i/qr_1.png"]')).toBeNull();
+  expect(capturedOptions).toMatchObject({
+    hidden: { contact: true, email: true },
+    prefill: { email: "billing@example.test", method: "upi" },
+  });
   act(() => root.unmount());
   container.remove();
 });

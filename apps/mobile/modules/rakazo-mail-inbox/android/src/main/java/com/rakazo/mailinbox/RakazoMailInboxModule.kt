@@ -9,19 +9,15 @@ class RakazoMailInboxModule : Module() {
     Name("RakazoMailInbox")
 
     Function("openInbox") {
-      val context = appContext.reactContext ?: return@Function false
-      val inbox =
-        Intent(Intent.ACTION_MAIN)
-          .addCategory(Intent.CATEGORY_APP_EMAIL)
-          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      if (inbox.resolveActivity(context.packageManager) != null) {
-        return@Function runCatching { context.startActivity(inbox) }.isSuccess
+      val context = appContext.currentActivity ?: appContext.reactContext ?: return@Function false
+      fun launch(intent: Intent): Boolean {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching { context.startActivity(intent) }.isSuccess
       }
-      val gmail =
-        context.packageManager.getLaunchIntentForPackage("com.google.android.gm")
-          ?: return@Function false
-      gmail.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      runCatching { context.startActivity(gmail) }.isSuccess
+      // Open Gmail's inbox first. The generic mail intent is the fallback for other mail apps.
+      val gmail = context.packageManager.getLaunchIntentForPackage("com.google.android.gm")
+      if (gmail != null && launch(gmail)) return@Function true
+      launch(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_EMAIL))
     }
   }
 }

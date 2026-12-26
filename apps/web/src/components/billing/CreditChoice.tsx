@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { paymentReturnPath } from "../../lib/auth/app-link";
 import { useSignOut } from "../../lib/auth/sign-out";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
-import { openBillingCheckout } from "../../lib/billing/in-page-checkout";
+import { openBillingCheckout, shouldShowUpiQr } from "../../lib/billing/in-page-checkout";
 import { desktopBridge } from "../../lib/platform/desktop";
 import type { RpcClient } from "../../lib/query/rpc";
 import { rpc } from "../../lib/query/rpc";
@@ -197,9 +197,10 @@ export function CreditChoice({
         interval: plan.kind === "credit_pack" ? "month" : details.interval,
         paymentMethod: details.paymentMethod,
       });
-      if (details.paymentMethod === "upi" && result.checkout?.qrImageUrl) {
+      const qrImageUrl = result.checkout?.qrImageUrl;
+      if (qrImageUrl && shouldShowUpiQr(details.paymentMethod, qrImageUrl)) {
         setQrCheckout({
-          qrImageUrl: result.checkout.qrImageUrl,
+          qrImageUrl,
           result,
           paymentMethod: details.paymentMethod,
           customerName: details.fullName,

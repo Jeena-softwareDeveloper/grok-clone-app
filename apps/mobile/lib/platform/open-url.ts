@@ -22,17 +22,42 @@ export async function openExternalUrl(url: string): Promise<void> {
 
 /**
  * Opens the mail inbox, not a new message. Android `mailto:` starts the composer, so the
- * native inbox intent is used there. iOS `message://` already lands on the inbox.
+ * native inbox intent is used there. A development reload can ship this JS before the
+ * native module is in the installed app; Gmail's verified app link then opens the Gmail app.
+ * iOS `message://` already lands on the inbox.
  */
 export async function openMailInbox(): Promise<void> {
   if (Platform.OS === "android") {
-    const { requireOptionalNativeModule } = await import("expo-modules-core");
-    requireOptionalNativeModule<{ openInbox(): boolean }>("RakazoMailInbox")?.openInbox();
-    return;
+    if (await openAndroidMailInbox()) return;
+    throw new Error("Could not open the mail app");
   }
-  await bestEffort(
+  const opened = await bestEffort(
     "open the mail inbox",
     new Promise((resolve) => resolve(Linking.openURL("message://"))).then(() => true),
+  );
+  if (!opened) throw new Error("Could not open the mail app");
+}
+
+async function openAndroidMailInbox(): Promise<boolean> {
+  const nativeOpened = await bestEffort(
+    "open the mail inbox",
+    import("expo-modules-core").then(
+      ({ requireOptionalNativeModule }) =>
+        requireOptionalNativeModule<{ openInbox(): boolean }>("RakazoMailInbox")?.openInbox() ===
+        true,
+    ),
+  );
+  if (nativeOpened) return true;
+  // googlegmail:// is not registered by Gmail on Android. The app link is.
+  return openUrl("https://gmail.app.goo.gl");
+}
+
+async function openUrl(url: string): Promise<boolean> {
+  return (
+    (await bestEffort(
+      "open Gmail",
+      new Promise((resolve) => resolve(Linking.openURL(url))).then(() => true),
+    )) === true
   );
 }
 

@@ -61,16 +61,29 @@ export type BillingCheckoutOverrides = {
   paymentMethod?: CheckoutPaymentPreference;
 };
 
+/** Phones pay UPI in an installed app. A QR on the same screen cannot be scanned. */
+export function checkoutUsesUpiApps(): boolean {
+  return typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+/** Desktop UPI shows the QR on our page. A phone opens checkout so the UPI apps can be chosen. */
+export function shouldShowUpiQr(
+  paymentMethod: CheckoutPaymentPreference | undefined,
+  qrImageUrl: string | undefined,
+): boolean {
+  return paymentMethod === "upi" && Boolean(qrImageUrl) && !checkoutUsesUpiApps();
+}
+
 function checkoutDisplayConfig(method: CheckoutPaymentPreference | undefined) {
   if (method === "upi") {
-    const isTouchPhone =
-      typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     return {
       display: {
         blocks: {
           upi_block: {
-            name: "Pay via UPI QR",
-            instruments: [isTouchPhone ? { method: "upi" } : { method: "upi", flows: ["qr"] }],
+            name: "UPI",
+            instruments: [
+              checkoutUsesUpiApps() ? { method: "upi" } : { method: "upi", flows: ["qr"] },
+            ],
           },
         },
         hide: [
@@ -118,6 +131,12 @@ function checkoutWidgetOptions(
     ...(prefillMethod ? { method: prefillMethod } : {}),
   };
   const config = checkoutDisplayConfig(overrides?.paymentMethod);
+  // UPI was already chosen on our page. The account email is enough; do not ask for a mobile number.
+  const hideContact = overrides?.paymentMethod === "upi";
+  const readonly = {
+    ...(checkout.email ? { email: true } : {}),
+    ...(overrides?.customerName ? { name: true } : {}),
+  };
   return {
     key: checkout.keyId,
     ...(checkout.subscriptionId ? { subscription_id: checkout.subscriptionId } : {}),
@@ -129,6 +148,10 @@ function checkoutWidgetOptions(
     image: new URL(CHECKOUT_LOGO, document.baseURI).href,
     theme: checkoutTheme(),
     ...(Object.keys(prefill).length > 0 ? { prefill } : {}),
+    ...(Object.keys(readonly).length > 0 ? { readonly } : {}),
+    ...(hideContact
+      ? { hidden: { contact: true, ...(checkout.email ? { email: true } : {}) } }
+      : {}),
     ...(config ? { config } : {}),
   };
 }
