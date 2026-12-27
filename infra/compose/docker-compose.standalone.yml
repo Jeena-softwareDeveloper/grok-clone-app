@@ -41,7 +41,7 @@ services:
       secrets:
         condition: service_completed_successfully
   computer:
-    image: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${JEENORA_COMPUTER_IMAGE_TAG:-latest}
+    image: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer}:${JEENORA_COMPUTER_IMAGE_TAG:-latest}
     pull_policy: missing
     command:
       - "true"
@@ -80,7 +80,7 @@ services:
     volumes:
       - appdata:/data
   supervisor:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-latest}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging:
       driver: local
@@ -105,7 +105,7 @@ services:
       SUPERVISOR_HOST: 0.0.0.0
       SUPERVISOR_PORT: "7091"
       DOCKER_SOCKET: /var/run/docker.sock
-      JEENORA_COMPUTER_IMAGE: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${JEENORA_COMPUTER_IMAGE_TAG:-latest}
+      JEENORA_COMPUTER_IMAGE: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer}:${JEENORA_COMPUTER_IMAGE_TAG:-latest}
       JEENORA_COMPUTER_MEMORY: ${JEENORA_COMPUTER_MEMORY:-2g}
       JEENORA_COMPUTER_SWAP: ${JEENORA_COMPUTER_SWAP:-0}
       JEENORA_COMPUTER_CPUS: ${JEENORA_COMPUTER_CPUS:-2}
@@ -158,7 +158,7 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   migrate:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-latest}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-latest}
     working_dir: /app/apps/api
     command:
       - pnpm
@@ -192,7 +192,7 @@ services:
     volumes:
       - secrets-migrate:/run/rakazo-secrets:ro
   api:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-latest}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging:
       driver: local
@@ -686,7 +686,7 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   worker:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-latest}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging:
       driver: local
@@ -1118,7 +1118,7 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   web:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-latest}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging:
       driver: local

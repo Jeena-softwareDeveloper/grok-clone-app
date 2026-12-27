@@ -1,11 +1,8 @@
 ---
-import { ANDROID_APP_STORE_URL } from "@rakazo/contracts/client-build";
 import Button from "./Button.astro";
 import Footer from "./Footer.astro";
-import ProductHuntBadge from "./ProductHuntBadge.astro";
 import GetStartedActions from "./GetStartedActions.astro";
 import Header from "./Header.astro";
-import { LandingBotAvatar } from "./LandingBotAvatar";
 import PhoneMockup from "./PhoneMockup.astro";
 import { ProductDemo } from "./ProductDemo";
 import { demoMessages, getDemoBots } from "../i18n/demo";
@@ -23,13 +20,7 @@ import slackLogo from "./brand-logos/slack.svg?raw";
 import telegramLogo from "./brand-logos/telegram.svg?raw";
 import teamsLogo from "./brand-logos/microsoftteams.svg?raw";
 import whatsappLogo from "./brand-logos/whatsapp.svg?raw";
-import wixLogo from "./brand-logos/wix.svg?raw";
-import jocoLogo from "./brand-logos/joco.svg?raw";
-import inboxZeroLogo from "./brand-logos/inboxzero.svg?raw";
-import screenshotOneLogo from "./brand-logos/screenshotone.svg?raw";
-import waybLogo from "./brand-logos/wayb.svg?raw";
 import githubLogo from "./brand-logos/github.svg?raw";
-import draftFantasyLogo from "./brand-logos/draftfantasy.png";
 import {
   HOME_CHANNELS,
   HOME_FEATURE_KINDS,
@@ -51,6 +42,7 @@ import {
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { homeStructuredData } from "../structured-data";
 import {
+  ANDROID_APP_URL,
   APP_URL,
   GITHUB_URL,
   IOS_APP_URL,
@@ -75,15 +67,6 @@ const desktopPlatforms = DESKTOP_PLATFORMS;
 const PLATFORM_NAMES = { mac: "macOS", windows: "Windows", linux: "Linux" } as const;
 // Official mark colors; the rest are black marks and follow the ink color.
 const PROVIDER_COLORS: Record<string, string> = { Claude: "#d97757", OpenRouter: "#6566f1" };
-// One hue per card, with no similar hues side by side, including where the marquee loops.
-const TESTIMONIAL_HUES = [
-  { avatar: "#6A6BF5", tint: "var(--indigo-soft)" },
-  { avatar: "#F5A03C", tint: "var(--amber-soft)" },
-  { avatar: "#3EC5A8", tint: "var(--teal-soft)" },
-  { avatar: "#D9508A", tint: "var(--rose-soft)" },
-  { avatar: "#3BAA45", tint: "var(--green-soft)" },
-  { avatar: "#F2622A", tint: "var(--coral-soft)" },
-];
 const CTA_BOTS = ["sales-outbound", "inbox-manager", "talent-scout", "coding-agent", "paid-media"];
 const PROVIDER_LOGOS: Record<string, string> = {
   Claude: claudeLogo,
@@ -154,7 +137,6 @@ const structuredData = homeStructuredData({
       </script>
 
       <section class="hero">
-        <ProductHuntBadge class="hero__badge" />
         <h1>{copy.hero.heading}</h1>
         <p class="lead">
           {copy.hero.lead}
@@ -186,30 +168,6 @@ const structuredData = homeStructuredData({
 
       <section id="demo">
         <ProductDemo bots={getDemoBots(locale)} strings={demoMessages(locale)} client:load />
-      </section>
-
-      <section class="social-proof">
-        <p class="social-proof__count">{copy.hero.usedBy}</p>
-        <div class="logo-marquee">
-          {
-            [0, 1, 2].map((copyIndex) => (
-              <ul class="logo-marquee__track" aria-hidden={copyIndex > 0 ? "true" : undefined}>
-                <li class="logo-marquee__logo logo-marquee__logo--wordmark"><Fragment set:html={wixLogo} /><span class="sr-only">Wix</span></li>
-                <li class="logo-marquee__logo logo-marquee__logo--wordmark logo-marquee__logo--compact"><Fragment set:html={inboxZeroLogo} /><span class="sr-only">Inbox Zero</span></li>
-                <li class="logo-marquee__logo">
-                  <span
-                    class="logo-marquee__mask"
-                    style={`--logo: url(${draftFantasyLogo.src}); aspect-ratio: ${draftFantasyLogo.width} / ${draftFantasyLogo.height}`}
-                  ></span>
-                  <span class="sr-only">Draft Fantasy</span>
-                </li>
-                <li class="logo-marquee__logo logo-marquee__logo--wordmark"><Fragment set:html={jocoLogo} /><span class="sr-only">JOCO</span></li>
-                <li class="logo-marquee__logo"><Fragment set:html={screenshotOneLogo} /><span>ScreenshotOne</span></li>
-                <li class="logo-marquee__logo"><Fragment set:html={waybLogo} /><span>wayb</span></li>
-              </ul>
-            ))
-          }
-        </div>
       </section>
 
       <section id="roster" class="section">
@@ -360,7 +318,7 @@ const structuredData = homeStructuredData({
                   <a href={IOS_APP_URL}>
                     <img src="/graphics/badges/app-store.svg" width="120" height="40" alt="Download on the App Store" loading="lazy" />
                   </a>
-                  <a href={ANDROID_APP_STORE_URL}>
+                  <a href={ANDROID_APP_URL}>
                     <img src="/graphics/badges/google-play.png" width="134" height="40" alt="Get it on Google Play" loading="lazy" />
                   </a>
                 </div>
@@ -369,64 +327,6 @@ const structuredData = homeStructuredData({
           </div>
           <div class="platforms__stage">
             <PhoneMockup locale={locale} />
-          </div>
-        </div>
-      </section>
-
-      <section id="testimonials" class="section testimonials" aria-labelledby="testimonials-heading">
-        <div class="section-intro testimonials__heading">
-          <h2 id="testimonials-heading" class="section-heading">{copy.testimonials.heading}</h2>
-          <button
-            class="testimonial-pause"
-            type="button"
-            aria-label={copy.testimonials.pause}
-            title={copy.testimonials.pause}
-            data-testimonial-pause
-            data-pause-label={copy.testimonials.pause}
-            data-play-label={copy.testimonials.play}
-          >
-            <svg class="testimonial-pause__pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" rx="1" /><rect x="9.5" y="3" width="2.5" height="10" rx="1" /></svg>
-            <svg class="testimonial-pause__play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.4v9.2a.8.8 0 0 0 1.2.7l7.4-4.6a.8.8 0 0 0 0-1.4L6.2 2.7A.8.8 0 0 0 5 3.4Z" /></svg>
-          </button>
-        </div>
-        <div
-          class="testimonial-viewport"
-          data-testimonial-marquee
-          tabindex="0"
-          role="region"
-          aria-labelledby="testimonials-heading"
-        >
-          <div class="testimonial-track">
-            {
-              [false, true].map((clone) => (
-                <div
-                  class="testimonial-group"
-                  aria-hidden={clone ? "true" : undefined}
-                  inert={clone ? true : undefined}
-                  data-testimonial-clone={clone ? "" : undefined}
-                >
-                  {copy.testimonials.items.map((item, index) => (
-                    <figure
-                      class:list={["testimonial-card", item.quote.length < 90 && "testimonial-card--short"]}
-                      lang="en"
-                      style={`--tint: ${TESTIMONIAL_HUES[index % TESTIMONIAL_HUES.length].tint}`}
-                    >
-                      <blockquote>
-                        <p>{item.quote}</p>
-                      </blockquote>
-                      <figcaption>
-                        <LandingBotAvatar
-                          color={TESTIMONIAL_HUES[index % TESTIMONIAL_HUES.length].avatar}
-                          size={40}
-                          className="testimonial-avatar"
-                        />
-                        <span>{item.attribution}</span>
-                      </figcaption>
-                    </figure>
-                  ))}
-                </div>
-              ))
-            }
           </div>
         </div>
       </section>
@@ -506,134 +406,4 @@ const structuredData = homeStructuredData({
       setupCopyLabel.textContent = failedLabel;
     }
   });
-
-  const marquee = document.querySelector<HTMLElement>("[data-testimonial-marquee]");
-  const marqueeGroup = marquee?.querySelector<HTMLElement>(".testimonial-group");
-  if (marquee && marqueeGroup) {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pixelsPerSecond = 18;
-    let frame = 0;
-    let last = 0;
-    let offset = 0;
-    const pauseButton = document.querySelector<HTMLButtonElement>("[data-testimonial-pause]");
-    const pauseLabel = pauseButton?.dataset.pauseLabel ?? "Pause";
-    const playLabel = pauseButton?.dataset.playLabel ?? "Play";
-    let hovering = false;
-    let focused = false;
-    let touching = false;
-    let held = false;
-    let onScreen = typeof IntersectionObserver === "undefined";
-
-    const reduced = () => motion.matches;
-    const paused = () => reduced() || held || !onScreen || hovering || focused || touching;
-
-    const loopWidth = () => marqueeGroup.offsetWidth;
-
-    const normalize = (value: number) => {
-      const width = loopWidth();
-      if (width <= 0) return 0;
-      const next = value % width;
-      return next < 0 ? next + width : next;
-    };
-
-    const stop = () => {
-      if (!frame) return;
-      window.cancelAnimationFrame(frame);
-      frame = 0;
-    };
-
-    const tick = (now: number) => {
-      if (paused()) {
-        stop();
-        return;
-      }
-      const delta = last === 0 ? 0 : Math.min(48, now - last);
-      last = now;
-      offset = normalize(offset + (pixelsPerSecond * delta) / 1000);
-      marquee.scrollLeft = offset;
-      frame = window.requestAnimationFrame(tick);
-    };
-
-    const resume = () => {
-      offset = normalize(marquee.scrollLeft);
-      if (frame || paused()) return;
-      last = 0;
-      frame = window.requestAnimationFrame(tick);
-    };
-
-    const sync = () => {
-      const animate = !reduced();
-      marquee.classList.toggle("is-animated", animate);
-      if (!animate) {
-        stop();
-        offset = 0;
-        marquee.scrollLeft = 0;
-        return;
-      }
-      resume();
-    };
-
-    marquee.addEventListener("pointerenter", () => {
-      hovering = true;
-      stop();
-    });
-    marquee.addEventListener("pointerleave", () => {
-      hovering = false;
-      touching = false;
-      resume();
-    });
-    marquee.addEventListener("pointerdown", () => {
-      touching = true;
-      stop();
-    });
-    marquee.addEventListener("pointerup", () => {
-      touching = false;
-      resume();
-    });
-    marquee.addEventListener("pointercancel", () => {
-      touching = false;
-      resume();
-    });
-    marquee.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-      const left = marquee.getBoundingClientRect().left;
-      const offsets = [...marquee.querySelectorAll<HTMLElement>(".testimonial-card")].map(
-        (card) => card.getBoundingClientRect().left - left,
-      );
-      const step =
-        event.key === "ArrowRight"
-          ? Math.min(...offsets.filter((delta) => delta > 1))
-          : Math.max(...offsets.filter((delta) => delta < -1));
-      event.preventDefault();
-      if (Number.isFinite(step)) marquee.scrollLeft += step;
-      offset = normalize(marquee.scrollLeft);
-    });
-    marquee.addEventListener("focusin", () => {
-      focused = true;
-      stop();
-    });
-    marquee.addEventListener("focusout", () => {
-      focused = false;
-      resume();
-    });
-    pauseButton?.addEventListener("click", () => {
-      held = !held;
-      pauseButton.classList.toggle("is-paused", held);
-      pauseButton.setAttribute("aria-label", held ? playLabel : pauseLabel);
-      pauseButton.title = held ? playLabel : pauseLabel;
-      if (held) stop();
-      else resume();
-    });
-    motion.addEventListener("change", sync);
-    const section = document.getElementById("testimonials");
-    if (section && typeof IntersectionObserver !== "undefined") {
-      const observer = new IntersectionObserver((entries) => {
-        onScreen = entries.some((entry) => entry.isIntersecting);
-        if (onScreen) resume();
-        else stop();
-      });
-      observer.observe(section);
-    }
-    sync();
-  }
 </script>

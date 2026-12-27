@@ -1,0 +1,25 @@
+---
+import Footer from "../../components/Footer.astro";
+import Header from "../../components/Header.astro";
+import { githubStarsLabel } from "../../github";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { APP_URL } from "../../site";
+
+const starsLabel = await githubStarsLabel();
+---
+
+<BaseLayout
+  title="Android | Jeenora Desk"
+  description="Get Jeenora Desk on Android."
+>
+  <div class="container">
+    <Header starsLabel={starsLabel} />
+    <main id="main" class="privacy-copy">
+      <h1>Jeenora Desk for Android</h1>
+      <p>The Android app uses the same Jeenora Desk account as the web app.</p>
+      <p><a href={APP_URL}>Open Jeenora Desk on the web</a></p>
+      <p><a href="/download/">See every download</a></p>
+    </main>
+    <Footer />
+  </div>
+</BaseLayout>

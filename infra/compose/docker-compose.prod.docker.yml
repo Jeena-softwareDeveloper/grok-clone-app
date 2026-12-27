@@ -58,7 +58,7 @@ services:
   # container with the project, which is how it finds the `web` screen proxy to
   # join each bot network.
   supervisor:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-local}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile

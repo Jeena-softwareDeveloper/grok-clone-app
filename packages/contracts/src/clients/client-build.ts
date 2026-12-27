@@ -27,8 +27,7 @@ export type MinimumClientBuilds = Partial<Record<ClientKind, string>>;
 
 export const IOS_APP_STORE_URL = "https://jeenora.com/download/ios";
 export const ANDROID_APK_URL = "https://jeenora.com/download/android";
-export const ANDROID_APP_STORE_URL =
-  "https://play.google.com/store/apps/details?id=com.jeenora.desk";
+export const ANDROID_APP_STORE_URL = "https://jeenora.com/download/android";
 export const CHANGELOG_URL = "https://jeenora.com/changelog/";
 export const FEEDBACK_ISSUE_URL = "https://jeenora.com/support/";
 export const SUPPORT_EMAIL = "support@jeenora.com";

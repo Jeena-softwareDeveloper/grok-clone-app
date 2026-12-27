@@ -1,24 +1,23 @@
-# Rakazo
+# Jeenora Desk
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
-[![GitHub stars](https://img.shields.io/github/stars/elie222/rakazo?labelColor=black&style=for-the-badge&color=2563EB)](https://github.com/elie222/rakazo/stargazers)
-[![加入 Discord 社区](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?labelColor=black&style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/RWwKa2Sn7h)
-[![在 App Store 下载 iPhone 版](https://img.shields.io/badge/App%20Store-Download%20for%20iPhone-black?labelColor=black&style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/rakazo/id6801531099)
-[![在 Google Play 下载 Android 版](https://img.shields.io/badge/Google%20Play-Get%20the%20app-black?labelColor=black&style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.rakazo.app)
+[![GitHub stars](https://img.shields.io/github/stars/Jeena-softwareDeveloper/grok-clone-app?labelColor=black&style=for-the-badge&color=2563EB)](https://github.com/Jeena-softwareDeveloper/grok-clone-app/stargazers)
+[![在 App Store 下载 iPhone 版](https://img.shields.io/badge/App%20Store-Download%20for%20iPhone-black?labelColor=black&style=for-the-badge&logo=apple&logoColor=white)](https://jeenora.com/download/ios)
+[![在 Google Play 下载 Android 版](https://img.shields.io/badge/Google%20Play-Get%20the%20app-black?labelColor=black&style=for-the-badge&logo=googleplay&logoColor=white)](https://jeenora.com/download/android)
 
-![Rakazo：由你掌控的 AI 队友](./docs/readme-hero.png)
+![Jeenora Desk：由你掌控的 AI 队友](./docs/readme-hero.png)
 
-Rakazo 是 Grok Bot 的开源、自托管替代方案。
+Jeenora Desk 是 Grok Bot 的开源、自托管替代方案。
 
 给每个 AI Bot 分配一份工作。每个 Bot 都有自己的记忆、例行任务、应用和计算机。在自己的机器上运行，模型随你选。
 
-可在[网页](https://desk.jeenora.com)、[桌面端](https://rakazo.com/download/)、[iPhone](https://apps.apple.com/app/rakazo/id6801531099) 和
-[Android](https://play.google.com/store/apps/details?id=com.rakazo.app) 上使用。
+可在[网页](https://desk.jeenora.com)、[桌面端](https://jeenora.com/download/)、[iPhone](https://jeenora.com/download/ios) 和
+[Android](https://jeenora.com/download/android) 上使用。
 
 它也是 Meta Muse、OpenAI Dots、Instinct、OpenClaw、Hermes Agent 和 Claude Duet 的替代方案。
 
-详情见 [rakazo.com](https://rakazo.com)。
+详情见 [jeenora.com](https://jeenora.com)。
 
 本文是 [英文 README](./README.md) 的简体中文译文。[自托管指南](./docs/zh-CN/self-host.md)已提供中文。
 
@@ -105,11 +104,11 @@ Gmail、Slack、GitHub、Notion、Linear 等数千个应用，以及你自己的
 
 ```bash
 mkdir -p rakazo && cd rakazo &&
-curl -fsSLO https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/install-images.sh &&
+curl -fsSLO https://raw.githubusercontent.com/Jeena-softwareDeveloper/grok-clone-app/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
-安装脚本会下载 Compose 文件，生成包含随机密钥的 `.env`，并启动 Rakazo。
+安装脚本会下载 Compose 文件，生成包含随机密钥的 `.env`，并启动 Jeenora Desk。
 再次运行时会保留已有的 `.env`。
 
 打开 [http://127.0.0.1:5173](http://127.0.0.1:5173)，创建账号并连接模型。
@@ -130,7 +129,7 @@ bash install-images.sh
 
 - [部署到 DigitalOcean](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy)（推荐链接）
 - [部署到 Railway](https://railway.com/new/template/rakazo-template)（[设置指南](./infra/railway/README.md)）
-- [部署到 Render](https://render.com/deploy?repo=https://github.com/elie222/rakazo)（[设置指南](./infra/render/README.md)）
+- [部署到 Render](https://render.com/deploy?repo=https://github.com/Jeena-softwareDeveloper/grok-clone-app)（[设置指南](./infra/render/README.md)）
 
 后端在服务器上运行时，机器人可以持续在线。在 2 vCPU、4 GB 内存的 VPS 上使用同一个安装脚本，
 然后通过桌面应用、移动应用或浏览器连接。
@@ -150,7 +149,7 @@ bash install-images.sh
 不支持 Node.js 25.x。
 
 ```bash
-git clone https://github.com/elie222/rakazo.git
+git clone https://github.com/Jeena-softwareDeveloper/grok-clone-app.git
 cd rakazo
 cp .env.example .env
 ```
@@ -239,9 +238,9 @@ Railway 沙箱按用量计费。
 
 ## 桌面端与移动端
 
-Electron 和 Expo 应用都是 Rakazo API 的客户端，与网页版使用同一套 API。
+Electron 和 Expo 应用都是 Jeenora Desk API 的客户端，与网页版使用同一套 API。
 
-Rakazo Exact 是基于 [Exact](https://github.com/expo/exact) 构建的客户端，目前处于 macOS、iOS 和网页端的 **alpha** 阶段。
+Jeenora Desk Exact 是基于 [Exact](https://github.com/expo/exact) 构建的客户端，目前处于 macOS、iOS 和网页端的 **alpha** 阶段。
 参见 [macOS alpha 打包说明](./apps/exact/README.md#build-a-macos-alpha-download) 或[从源码运行 Exact 客户端](./apps/exact/README.md#run-the-macos-alpha)。
 
 开发服务启动后，使用以下命令启动 Electron：
@@ -250,7 +249,7 @@ Rakazo Exact 是基于 [Exact](https://github.com/expo/exact) 构建的客户端
 pnpm --filter @rakazo/desktop dev
 ```
 
-首次运行时，桌面应用会询问是在这台电脑上运行 Rakazo，还是连接现有服务器。
+首次运行时，桌面应用会询问是在这台电脑上运行 Jeenora Desk，还是连接现有服务器。
 选择 **This computer**（这台电脑）时，搭载 Apple 芯片、运行 macOS 26 或更高版本且构建包含服务器包的 Mac
 可以不使用 Docker。全新设置默认采用此方式，由应用按需下载服务器和计算机运行时。
 已有 Docker 服务栈且 Docker 正在运行时，应用会询问是否迁移；选择 **Keep Docker** 会继续使用 Docker。
@@ -261,7 +260,7 @@ pnpm --filter @rakazo/desktop dev
 
 运行 `pnpm dev` 的开发者应选择 **Existing instance**（现有实例），地址填写终端打印的地址（默认为 `http://127.0.0.1:5173`）。
 公共服务器必须使用 HTTPS；只有回环地址和局域网私有地址允许 HTTP，不包括链路本地地址。
-应用会在保存地址前检查 Rakazo 的健康检查端点，之后启动时直接连接该实例。
+应用会在保存地址前检查 Jeenora Desk 的健康检查端点，之后启动时直接连接该实例。
 退出应用后，Docker 服务栈仍会继续运行；不使用 Docker 的服务器则随应用停止。
 应用菜单中的 **Quit and Stop Bots**（退出并停止 Bot）会停止受管服务栈并退出应用；切换到其他服务器时也会停止该服务栈。
 
@@ -269,14 +268,14 @@ pnpm --filter @rakazo/desktop dev
 `dlopen(): error loading libfuse.so.2`。请安装 FUSE 2 库（Fedora 上为 `fuse-libs`，Ubuntu 24.04 上为 `libfuse2t64`，较早的 Ubuntu 和 Debian 上为 `libfuse2`），或者不借助 FUSE 运行 AppImage：
 
 ```bash
-chmod +x Rakazo-*.AppImage
-./Rakazo-*.AppImage --appimage-extract-and-run
+chmod +x Jeenora Desk-*.AppImage
+./Jeenora Desk-*.AppImage --appimage-extract-and-run
 ```
 
 **This computer** 的 Docker 路径会查找 `docker` CLI，但不会自动识别 Podman。若要尝试另一个支持 `compose` 命令的
 Docker 兼容 CLI，请在启动应用前把 `JEENORA_DOCKER_BINARY` 设为该 CLI 的路径。
 
-使用应用菜单中的 **Change Rakazo Server…**（更换 Rakazo 服务器）重新选择服务器。
+使用应用菜单中的 **Change Jeenora Desk Server…**（更换 Jeenora Desk 服务器）重新选择服务器。
 关闭该窗口且不保存时，会返回之前的实例。
 开发自动化中，可以设置 `JEENORA_WEB_URL`，让桌面应用连接其他地址而不改变已保存的实例；
 也可以设置 `JEENORA_FORCE_SETUP=1`，再次运行设置流程。
@@ -346,18 +345,17 @@ pnpm test:e2e
 
 ## 与其他产品对比
 
-- [Grok Bot](https://rakazo.com/grok-bot-alternative/)
-- [Claude Duet](https://rakazo.com/claude-duet-alternative/)
-- [Muse](https://rakazo.com/muse-alternative/)
-- [Dots](https://rakazo.com/dots-alternative/)
-- [Instinct](https://rakazo.com/instinct-alternative/)
-- [OpenClaw](https://rakazo.com/openclaw-alternative/)
-- [Hermes Agent](https://rakazo.com/hermes-alternative/)
-- [全部比较](https://rakazo.com/alternatives/)
+- [Grok Bot](https://jeenora.com/grok-bot-alternative/)
+- [Claude Duet](https://jeenora.com/claude-duet-alternative/)
+- [Muse](https://jeenora.com/muse-alternative/)
+- [Dots](https://jeenora.com/dots-alternative/)
+- [Instinct](https://jeenora.com/instinct-alternative/)
+- [OpenClaw](https://jeenora.com/openclaw-alternative/)
+- [Hermes Agent](https://jeenora.com/hermes-alternative/)
+- [全部比较](https://jeenora.com/alternatives/)
 
 ## 致谢
 
-- [Inbox Zero](https://getinboxzero.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
 - [ConnectorMap](https://connectormap.luinbytes.dev/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
 - [CodeRabbit](https://www.coderabbit.ai/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
 - [Greptile](https://www.greptile.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
@@ -384,6 +382,6 @@ pnpm test:e2e
 欢迎贡献。提交 PR 前，请阅读 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 发现安全漏洞时，请按照 [SECURITY.md](./SECURITY.md) 的说明报告，勿提交公开 Issue。
 
-Rakazo 采用 [Apache License 2.0](./LICENSE) 许可证。
+Jeenora Desk 采用 [Apache License 2.0](./LICENSE) 许可证。
 
-欢迎在 [Rakazo Discord 社区](https://discord.gg/RWwKa2Sn7h)交流问题与想法。
+问题与想法请发到 [支持页面](https://jeenora.com/support/)。

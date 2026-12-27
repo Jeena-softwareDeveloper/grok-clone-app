@@ -155,6 +155,7 @@ import { databaseProbe, healthRoutes } from "./http/health.js";
 import { startHourlySweep } from "./http/hourly-sweep.js";
 import { trackInFlightRequests } from "./http/in-flight-requests.js";
 import { legacyHeaders } from "./http/legacy-headers.js";
+import { publicPlanRoutes } from "./http/public-plans.js";
 import { mountApiRequestBodyLimits } from "./http/request-body-limit.js";
 import { mountRpcRoute } from "./http/rpc-route.js";
 import { mountScriptAssets } from "./http/script-assets.js";
@@ -788,7 +789,8 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     "*",
     cors({
       origin: (origin, c) => {
-        if (isPublicPluginSubmissionPath(c.req.path)) return "*";
+        if (isPublicPluginSubmissionPath(c.req.path) || c.req.path === "/api/public/plans")
+          return "*";
         if (!origin) return env.webOrigin;
         return isTrustedOrigin(origin, env) ? origin : "";
       },
@@ -943,6 +945,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
         })
       : undefined;
 
+  app.route("/", publicPlanRoutes(prisma));
   app.route(
     "/",
     healthRoutes(

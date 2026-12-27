@@ -9,7 +9,7 @@ for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!
 
 readonly INSTALL_DIR="${JEENORA_INSTALL_DIR:-/opt/rakazo}"
 readonly SETTINGS_FILE="${JEENORA_SETTINGS_FILE:-/run/rakazo/settings.env}"
-readonly DOWNLOAD_BASE="${JEENORA_DOWNLOAD_BASE:-https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose}"
+readonly DOWNLOAD_BASE="${JEENORA_DOWNLOAD_BASE:-https://raw.githubusercontent.com/Jeena-softwareDeveloper/grok-clone-app/main/infra/compose}"
 readonly HTTPS_PROJECT="rakazo-https"
 # The same Caddy build as docker-compose.prod.yml.
 readonly CADDY_IMAGE="${CADDY_IMAGE:-caddy:2@sha256:df7f1c2fb114453b951de51a98efc010db1655a92c2e86be6706714e2417a78d}"

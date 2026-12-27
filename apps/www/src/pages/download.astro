@@ -1,0 +1,51 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { DESKTOP_PLATFORMS, desktopDownloadHref, githubStarsLabel } from "../github";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { downloadStructuredData } from "../structured-data";
+import { ANDROID_APP_URL, APP_URL, IOS_APP_URL } from "../site";
+
+const starsLabel = await githubStarsLabel();
+const desktopLabels = { mac: "macOS", windows: "Windows", linux: "Linux" } as const;
+const platforms = [
+  { operatingSystem: "Web", href: APP_URL },
+  { operatingSystem: "macOS", href: desktopDownloadHref("mac") },
+  { operatingSystem: "Windows", href: desktopDownloadHref("windows") },
+  { operatingSystem: "Linux", href: desktopDownloadHref("linux") },
+  { operatingSystem: "iOS", href: IOS_APP_URL },
+  { operatingSystem: "Android", href: ANDROID_APP_URL },
+];
+---
+
+<BaseLayout
+  title="Download | Jeenora Desk"
+  description="Download Jeenora Desk for web, desktop, iPhone, and Android."
+  structuredData={downloadStructuredData(platforms)}
+>
+  <div class="container">
+    <Header starsLabel={starsLabel} />
+    <main id="main" class="privacy-copy">
+      <h1>Download Jeenora Desk</h1>
+      <p>Use the web app now, or install the desktop and phone apps.</p>
+      <h2>Web</h2>
+      <p><a href={APP_URL}>Open Jeenora Desk</a></p>
+      <h2>Desktop</h2>
+      <ul>
+        {
+          DESKTOP_PLATFORMS.map((platform) => (
+            <li>
+              <a href={desktopDownloadHref(platform)}>{desktopLabels[platform]}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <h2>Phone</h2>
+      <ul>
+        <li><a href={IOS_APP_URL}>iPhone</a></li>
+        <li><a href={ANDROID_APP_URL}>Android</a></li>
+      </ul>
+    </main>
+    <Footer />
+  </div>
+</BaseLayout>

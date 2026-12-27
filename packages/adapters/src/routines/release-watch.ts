@@ -37,7 +37,7 @@ export const DEFAULT_RAKAZO_EMULATED_RELEASES: readonly EmulatedGithubRelease[] 
     name: "v0.4.2 — routine tools + connector emulators",
     body: "Routines can bind connector tools. Composio emulator covers GitHub releases offline.",
     publishedAt: "2026-08-28T12:00:00.000Z",
-    htmlUrl: "https://github.com/elie222/rakazo/releases/tag/v0.4.2",
+    htmlUrl: "https://github.com/Jeena-softwareDeveloper/grok-clone-app/releases/tag/v0.4.2",
   },
   {
     owner: "elie222",
@@ -46,7 +46,7 @@ export const DEFAULT_RAKAZO_EMULATED_RELEASES: readonly EmulatedGithubRelease[] 
     name: "v0.4.1 — computer + plugin guidance",
     body: "Prefer connected plugins over browsing when reading app data.",
     publishedAt: "2026-08-20T12:00:00.000Z",
-    htmlUrl: "https://github.com/elie222/rakazo/releases/tag/v0.4.1",
+    htmlUrl: "https://github.com/Jeena-softwareDeveloper/grok-clone-app/releases/tag/v0.4.1",
   },
 ];
 

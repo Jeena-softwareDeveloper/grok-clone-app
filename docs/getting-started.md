@@ -1,13 +1,13 @@
 # Getting started
 
-Rakazo gives you AI bots that each do a job for you. Each one has its own conversations, memory,
+Jeenora Desk gives you AI bots that each do a job for you. Each one has its own conversations, memory,
 routines, and computer, and you can reach it from the web, desktop, and mobile apps.
 
 ## Start with your first bot
 
 1. Sign in at [desk.jeenora.com](https://desk.jeenora.com), or run your own instance with the
    [self-hosting guide](./self-host.md).
-2. When you set up a new account, Rakazo creates your first bot, **Jeenu**. On the web and
+2. When you set up a new account, Jeenora Desk creates your first bot, **Jeenu**. On the web and
    desktop, Jeenu's chat opens automatically. On mobile, tap **Jeenu** in the bot list. If
    there isn't a bot in your current space, choose **New bot**.
 3. Tell the bot its job in plain words. It asks for anything else it needs.

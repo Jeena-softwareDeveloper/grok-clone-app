@@ -445,7 +445,7 @@ services:
 
   # Pull-only stub so `compose up` fetches the published desktop image without a checkout.
   computer:
-    image: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${JEENORA_COMPUTER_IMAGE_TAG:-latest}
+    image: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer}:${JEENORA_COMPUTER_IMAGE_TAG:-latest}
     # Keep locally cached rollback images; latest still refreshes when explicitly pulled.
     pull_policy: missing
     command: ["true"]
@@ -485,7 +485,7 @@ services:
   # Runs from the app image. Not published as its own image and not exposed on the host:
   # access to the supervisor is equivalent to control of the Docker host.
   supervisor:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-latest}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging: *logging
     command: ["pnpm", "--filter", "@rakazo/sandbox-supervisor", "start"]
@@ -502,7 +502,7 @@ services:
       SUPERVISOR_HOST: "0.0.0.0"
       SUPERVISOR_PORT: "7091"
       DOCKER_SOCKET: /var/run/docker.sock
-      JEENORA_COMPUTER_IMAGE: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${JEENORA_COMPUTER_IMAGE_TAG:-latest}
+      JEENORA_COMPUTER_IMAGE: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer}:${JEENORA_COMPUTER_IMAGE_TAG:-latest}
       JEENORA_COMPUTER_MEMORY: ${JEENORA_COMPUTER_MEMORY:-2g}
       JEENORA_COMPUTER_SWAP: ${JEENORA_COMPUTER_SWAP:-0}
       JEENORA_COMPUTER_CPUS: ${JEENORA_COMPUTER_CPUS:-2}
@@ -552,7 +552,7 @@ services:
   # container gets the owner login: the API and worker connect as rakazo_app, which row-level
   # security binds, so code running in either cannot find a login that bypasses it.
   migrate:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-latest}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-latest}
     working_dir: /app/apps/api
     command: ["pnpm", "db:deploy"]
     restart: "no"
@@ -573,7 +573,7 @@ services:
         condition: service_healthy
 
   api:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-latest}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging: *logging
     # Node runs directly, not through pnpm: pnpm does not pass SIGTERM on, so a stop would kill the
@@ -690,7 +690,7 @@ services:
       retries: 20
 
   worker:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-latest}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging: *logging
     # Directly, not through pnpm, so a stop reaches it (see the api command).
@@ -737,7 +737,7 @@ services:
         condition: service_healthy
 
   web:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-latest}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging: *logging
     # Directly, not through pnpm, so a stop reaches it (see the api command).
@@ -835,7 +835,7 @@ services:
   # Opt-in only: this process has root-equivalent Docker access, never a published port.
   updater:
     profiles: [updater]
-    image: ${JEENORA_UPDATER_IMAGE:-ghcr.io/elie222/rakazo/updater}:${JEENORA_UPDATER_IMAGE_TAG:-latest}
+    image: ${JEENORA_UPDATER_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/updater}:${JEENORA_UPDATER_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging: *logging
     # Allow a 10-minute pull, 90-minute recreate and 90-minute recovery, plus checks.
@@ -851,8 +851,8 @@ services:
       JEENORA_UPDATER_TOKEN: ${JEENORA_UPDATER_TOKEN:-}
       JEENORA_UPDATER_HOST: "0.0.0.0"
       JEENORA_UPDATER_PORT: "7092"
-      JEENORA_IMAGE: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}
-      JEENORA_COMPUTER_IMAGE: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}
+      JEENORA_IMAGE: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}
+      JEENORA_COMPUTER_IMAGE: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer}
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-rakazo}
       JEENORA_DEPLOY_DIR: ${JEENORA_DEPLOY_DIR:-/srv/rakazo}
       JEENORA_COMPOSE_FILE: ${JEENORA_COMPOSE_FILE:-docker-compose.images.yml}

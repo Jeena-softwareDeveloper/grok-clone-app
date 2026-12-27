@@ -20,7 +20,7 @@ async function fetchGithubStars(fetchImpl: typeof fetch = fetch): Promise<number
 }
 
 // Last known count, shown when the build cannot reach GitHub.
-const GITHUB_STARS_FALLBACK = 8_000;
+const GITHUB_STARS_FALLBACK = 0;
 let githubStars: Promise<number> | undefined;
 let latestReleaseVersion: Promise<string | null> | undefined;
 
@@ -91,7 +91,7 @@ async function fetchGithubJson<T>(
       fetchImpl(url, {
         headers: {
           Accept: "application/vnd.github+json",
-          "User-Agent": "rakazo-www",
+          "User-Agent": "jeenora-desk-www",
           // Optional: anonymous requests share a 60/hour limit per IP.
           ...(process.env.GITHUB_TOKEN
             ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }

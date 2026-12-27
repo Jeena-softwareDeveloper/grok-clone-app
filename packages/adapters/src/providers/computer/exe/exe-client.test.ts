@@ -155,7 +155,7 @@ describe("ExeSdkClient", () => {
     const created = await client.create(
       {
         name: "rakazo-box",
-        image: "ghcr.io/elie222/rakazo/computer:v1",
+        image: "ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer:v1",
         comment: "rakazo computer for bot bot-a",
         cpus: 4,
       },
@@ -167,7 +167,7 @@ describe("ExeSdkClient", () => {
     expect(argv).toEqual(
       expect.arrayContaining([
         "--name=rakazo-box",
-        "--image=ghcr.io/elie222/rakazo/computer:v1",
+        "--image=ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer:v1",
         "--sandbox",
         "--no-email",
         "--comment=rakazo computer for bot bot-a",

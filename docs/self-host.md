@@ -1,7 +1,7 @@
-# Self-hosting Rakazo
+# Self-hosting Jeenora Desk
 
 Run the API, worker, web app, database and bot computers on a machine you control.
-Other self-hosted AI agents are compared on the [self-hosted AI agent](https://rakazo.com/self-hosted-ai-agent/#other-agents) page.
+The self-hosting steps below are the install path for Jeenora Desk.
 
 The signed-in product is a long-running API, a Graphile Worker, Postgres, and a computer provider (Docker supervisor, E2B, Daytona, CreateOS, or Boat). It is not a static site. The marketing site in `apps/www` can be hosted separately.
 
@@ -11,13 +11,11 @@ English | [简体中文](./zh-CN/self-host.md)
 
 Choose a one-click deployment option.
 
-- [Deploy on DigitalOcean](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy) (referral link) to create a Droplet with Rakazo preinstalled.
-- [Deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](../infra/railway/README.md))
-- [Deploy on Render](https://render.com/deploy?repo=https://github.com/elie222/rakazo) ([setup guide](../infra/render/README.md))
+- [Deploy on Render](https://render.com/deploy?repo=https://github.com/Jeena-softwareDeveloper/grok-clone-app) ([setup guide](../infra/render/README.md))
 
 ## What you need
 
-- A server with 2 vCPUs and 4 GB of RAM. Rakazo itself uses about 1 GB; each running bot computer
+- A server with 2 vCPUs and 4 GB of RAM. Jeenora Desk itself uses about 1 GB; each running bot computer
   can use up to 2 GB (`JEENORA_COMPUTER_MEMORY`), so add memory for several busy bots or use a
   remote computer provider.
 - Docker Engine 26 or newer with the Compose plugin, curl and OpenSSL. On Linux, running the
@@ -28,12 +26,12 @@ Choose a one-click deployment option.
 
 ## Published images (no checkout)
 
-Pull Postgres and `ghcr.io/elie222/rakazo/app` into any empty folder. No clone or image build.
+Pull Postgres and `ghcr.io/jeena-softwaredeveloper/grok-clone-app/app` into any empty folder. No clone or image build.
 Requires Docker Engine 26+ (API 1.45+ for bot home volume subpaths), the Compose plugin, curl, and OpenSSL.
 
 ```bash
 mkdir -p rakazo && cd rakazo &&
-curl -fsSLO https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/install-images.sh &&
+curl -fsSLO https://raw.githubusercontent.com/Jeena-softwareDeveloper/grok-clone-app/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -47,7 +45,7 @@ When `JEENORA_IMAGE_TAG` is a release such as `v0.8.0`, the installer downloads 
 from that release instead of `main`.
 
 `SANDBOX_PROVIDER` defaults to `docker`. The images Compose file runs a sandbox supervisor
-(from the app image, on the internal network only) and pulls `ghcr.io/elie222/rakazo/computer`.
+(from the app image, on the internal network only) and pulls `ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer`.
 Signup and local Docker computers work without an E2B account. Optional remote providers: set
 `SANDBOX_PROVIDER` to `e2b`, `novita`, `daytona`, `createos`, `boat`, or `digitalocean` and add the matching API key. The published-images
 Compose stack requires `SANDBOX_SUPERVISOR_TOKEN` for every provider; leave it empty and `compose up` fails closed.
@@ -92,7 +90,7 @@ Server panels that deploy a Compose file from a URL (Hostinger's Docker Manager,
 and similar) need no shell, installer or `.env`. Paste:
 
 ```text
-https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/docker-compose.standalone.yml
+https://raw.githubusercontent.com/Jeena-softwareDeveloper/grok-clone-app/main/infra/compose/docker-compose.standalone.yml
 ```
 
 It is the images Compose file with one addition: on first start, a one-shot `secrets` service
@@ -103,7 +101,7 @@ generated one, so set it before the first start or not at all: a changed databas
 `ENCRYPTION_KEY` breaks an existing install.
 
 Set `JEENORA_PUBLIC_URL` to the address people open, such as `https://app.example.com`, whenever
-they reach Rakazo by anything but `127.0.0.1`: it sets `BETTER_AUTH_URL`, `WEB_ORIGIN` and `API_URL`
+they reach Jeenora Desk by anything but `127.0.0.1`: it sets `BETTER_AUTH_URL`, `WEB_ORIGIN` and `API_URL`
 and allows its host, and without it the app refuses that address. Optional variables:
 
 - `OPENROUTER_API_KEY`, or add a model in the app after signup.
@@ -111,7 +109,7 @@ and allows its host, and without it the app refuses that address. Optional varia
   When the panel's proxy reaches the `web` service on port 5173 over Docker's network, leave it.
   To open the app directly at the server's address, set `JEENORA_WEB_BIND=0.0.0.0` and
   `JEENORA_PUBLIC_URL=http://<server-address>:5173`. That serves sign-in over plain HTTP, so use it
-  only to try Rakazo and put TLS in front before real use.
+  only to try Jeenora Desk and put TLS in front before real use.
 
 The `secrets` volume holds `ENCRYPTION_KEY`, so back it up with the database: encrypted content
 cannot be read without it. Removing the stack's volumes deletes both.
@@ -129,12 +127,12 @@ If the installer, Compose downloads, or image pulls are blocked, use the
 Hosts such as DigitalOcean, Vultr, Akamai (Linode), Hetzner and Hostinger take a cloud-init
 "user data" script when you create a server. Create an Ubuntu 22.04 or newer server of the
 [size above](#what-you-need), paste [`infra/cloud-init/user-data.yaml`](../infra/cloud-init/user-data.yaml)
-into that field, and Rakazo installs itself into `/opt/rakazo` on first boot with no SSH.
+into that field, and Jeenora Desk installs itself into `/opt/rakazo` on first boot with no SSH.
 `/var/log/cloud-init-output.log` shows progress.
 
 Its two settings are optional. `OPENROUTER_API_KEY` gives everyone a model; user data stays readable
 from the host's metadata service, so you may prefer to connect a model in the app instead. Without
-`JEENORA_DOMAIN`, Rakazo listens only on the server's loopback: open an SSH tunnel with
+`JEENORA_DOMAIN`, Jeenora Desk listens only on the server's loopback: open an SSH tunnel with
 `ssh -N -L 5173:127.0.0.1:5173 root@SERVER_IP` and browse to `http://127.0.0.1:5173`.
 
 To serve it publicly, point a domain's DNS at the server and run:
@@ -309,7 +307,7 @@ node dist/cli/admin.js billing refund person@example.test EXAMPLE-0001 --confirm
 
 ## Reporting a problem
 
-Attach a diagnostics report to a [self-host issue](https://github.com/elie222/rakazo/issues/new?template=self-host.yml):
+Attach a diagnostics report to a [self-host issue](https://github.com/Jeena-softwareDeveloper/grok-clone-app/issues/new?template=self-host.yml):
 
 ```bash
 docker compose -f docker-compose.images.yml exec api node dist/cli/diagnostics.js
@@ -329,4 +327,4 @@ paths or message content; servers, bots and runs appear only as short hashes.
 
 When a user asks their bot to report a bug or send feedback, the report is saved on your server
 in the `feedback_reports` table, with the chat, bot and run it came from. Nothing is sent to the
-Rakazo project.
+Jeenora Desk project.

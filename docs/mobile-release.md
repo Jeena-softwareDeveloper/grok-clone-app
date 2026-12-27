@@ -1,10 +1,10 @@
 # Mobile builds and store releases
 
-Rakazo's public repository does not contain production App Store Connect,
+Jeenora Desk's public repository does not contain production App Store Connect,
 Google Play, Apple team, or private EAS submission identifiers. Those values
 belong in the release operator's private configuration.
 
-Self-hosters normally do not need to publish their own mobile app: the Rakazo
+Self-hosters normally do not need to publish their own mobile app: the Jeenora Desk
 client can select a compatible server from the sign-in screen. If you distribute
 your own branded build, use your own Expo and store accounts.
 
@@ -22,14 +22,14 @@ your own branded build, use your own Expo and store accounts.
    - `JEENORA_IOS_BUNDLE_ID`: your iOS bundle identifier. App extensions and the
      share extension's App Group (`group.<bundle identifier>`) follow it. When
      this differs from `app.json`'s bundle identifier and
-     `JEENORA_EXPO_PROJECT_ID` is unset, upstream's Expo project ID, owner, and
-     OTA updates are detached so the build cannot pull upstream bundles.
+     `JEENORA_EXPO_PROJECT_ID` is unset, Expo project ID, owner, and
+     OTA updates stay detached so the build cannot pull another project's bundles.
    - `JEENORA_APPLE_TEAM_ID`: your 10-character Apple Developer Team ID
      (`ios.appleTeamId`).
    - `JEENORA_EXPO_PROJECT_ID`: your Expo project ID for push tokens and OTA
      updates (`extra.eas.projectId` and `updates.url`).
    - `JEENORA_EXPO_OWNER`: optional Expo account or organization slug (`owner`).
-     When omitted alongside `JEENORA_EXPO_PROJECT_ID`, upstream's `owner` is
+     When omitted alongside `JEENORA_EXPO_PROJECT_ID`, `owner` is
      removed so EAS resolves ownership from the project ID.
 
    Keep these variables set for both `expo prebuild` and the native Xcode/EAS
@@ -44,8 +44,8 @@ From `apps/mobile`:
 
 ```sh
 eas project:init
-eas env:create --environment production --name EXPO_PUBLIC_API_URL --value https://app.example.com --visibility plaintext
-eas env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://app.example.com --visibility plaintext
+eas env:create --environment production --name EXPO_PUBLIC_API_URL --value https://desk.jeenora.com --visibility plaintext
+eas env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://desk.jeenora.com --visibility plaintext
 eas build --platform ios --profile production
 eas submit --platform ios --profile production --latest
 ```
@@ -110,7 +110,7 @@ scores once processed. Managed publishing can delay release after approval.
 
 ## Android APK
 
-Android users should install [Rakazo from Google Play](https://play.google.com/store/apps/details?id=com.rakazo.app).
+Android users should install [Jeenora Desk from Google Play](https://jeenora.com/download/android).
 For manual installation, an APK remains available.
 `release-mobile` publishes it, or run the `release-android-apk` workflow from
 `main` on its own. It builds the `android-apk` EAS profile, signed with the
@@ -118,7 +118,7 @@ project's managed keystore, and replaces the rolling `android` GitHub release,
 so the download link stays the same:
 
 ```text
-https://github.com/elie222/rakazo/releases/download/android/rakazo.apk
+https://github.com/Jeena-softwareDeveloper/grok-clone-app/releases/download/android/rakazo.apk
 ```
 
 The APK uses the production update channel, so JavaScript changes reach it

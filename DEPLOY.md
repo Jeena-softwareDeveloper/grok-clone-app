@@ -43,7 +43,7 @@ su - postgres -c "$PSQL -c 'ALTER ROLE <db_owner> WITH CREATEROLE;'"
 ## 3. Clone Repository & Configure `.env`
 
 ```bash
-git clone -b jeenora-core <your-git-repo-url> /www/wwwroot/desk.jeenora.com
+git clone -b main <your-git-repo-url> /www/wwwroot/desk.jeenora.com
 cd /www/wwwroot/desk.jeenora.com
 
 export NVM_DIR="$HOME/.nvm" && [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
@@ -83,6 +83,8 @@ AGENT_RUNTIME=pi
 WAKEUP_DRIVER=graphile
 SECRET_STORE=encrypted
 SIGNUPS_ENABLED=true
+# Keep public signup closed until launch. Comma-separated emails that may register.
+SIGNUP_ALLOWLIST=admin@example.com
 
 # First-account and verification mail
 EMAIL_PROVIDER=smtp
@@ -166,10 +168,21 @@ Start and verify:
 pm2 start /www/wwwroot/desk.jeenora.com/ecosystem.config.cjs
 pm2 save
 
+curl http://127.0.0.1:4910/health
 curl http://127.0.0.1:4910/internal/health
 curl -I http://127.0.0.1:4911
 pm2 list
 ```
+
+Hosted launch checks, after TLS is on:
+
+- `https://desk.jeenora.com/health` returns `{"ok":true}`
+- Sign-in page title is Jeenora Desk
+- `/admin` opens for `JEENORA_ADMIN_EMAILS`
+- Deployment settings stay on hosted billing (`saasMode` defaults to `hosted_only`)
+- Set the default model and token rates in admin before opening paid signup
+- Razorpay webhook is `https://desk.jeenora.com/api/v1/billing/webhook`
+- First bot reply and computer wake succeed on the hosted models and E2B key
 
 ---
 
@@ -220,7 +233,7 @@ cd /www/wwwroot/desk.jeenora.com
 export NVM_DIR="$HOME/.nvm" && [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 nvm use 26
 
-git pull origin jeenora-core
+git pull origin main
 pnpm install
 pnpm db:generate
 pnpm --filter @rakazo/api build
@@ -238,7 +251,7 @@ pm2 list
 - **Web UI only (`apps/web`):**
 
   ```bash
-  git pull origin jeenora-core && pnpm --filter @rakazo/web build && pm2 restart desk-web
+  git pull origin main && pnpm --filter @rakazo/web build && pm2 restart desk-web
   ```
 - **Environment `.env` changes only:**
 
@@ -256,7 +269,7 @@ On your local machine:
 git fetch upstream
 git log main..upstream/main --oneline
 
-# Pick a specific feature commit onto jeenora-core:
+# Pick a specific feature commit onto main:
 git cherry-pick <commit-hash>
 git push
 ```

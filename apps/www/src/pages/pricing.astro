@@ -1,0 +1,26 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { githubStarsLabel } from "../github";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { APP_URL } from "../site";
+
+const starsLabel = await githubStarsLabel();
+---
+
+<BaseLayout
+  title="Pricing | Jeenora Desk"
+  description="Jeenora Desk plans are set in the admin panel and shown in the app."
+>
+  <div class="container">
+    <Header starsLabel={starsLabel} />
+    <main id="main" class="privacy-copy">
+      <h1>Pricing</h1>
+      <p>
+        Hosted plans are set in the Jeenora Desk admin panel. Sign in at
+        <a href={APP_URL}>desk.jeenora.com</a> to see the current plans and prices.
+      </p>
+    </main>
+    <Footer />
+  </div>
+</BaseLayout>

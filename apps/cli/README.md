@@ -39,5 +39,5 @@ chat, or task commands for machine-readable output. For scripts, set
 `JEENORA_URL` and `JEENORA_API_KEY` to override the saved login.
 
 Run `jeenora --help` for command options. See the
-[Jeenora Desk API documentation](https://github.com/elie222/rakazo/blob/main/docs/bot-api.md)
+[Jeenora Desk API documentation](https://github.com/Jeena-softwareDeveloper/grok-clone-app/blob/main/docs/bot-api.md)
 for more on authentication, tasks, and callbacks.

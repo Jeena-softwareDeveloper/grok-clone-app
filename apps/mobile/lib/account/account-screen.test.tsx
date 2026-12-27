@@ -822,7 +822,7 @@ it("offers rating the app only on store builds", async () => {
   expect(view.button("Rate Jeenora Desk")).toBeUndefined();
   act(() => root?.unmount());
 
-  storeReview.url = "https://apps.apple.com/app/rakazo/id6801531099?action=write-review";
+  storeReview.url = "https://jeenora.com/download/ios?action=write-review";
   const rateable = await renderAccount();
   await rateable.press("Rate Jeenora Desk");
   expect(storeReview.open).toHaveBeenCalled();

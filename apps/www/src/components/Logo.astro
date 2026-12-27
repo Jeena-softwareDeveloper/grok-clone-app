@@ -1,20 +1,20 @@
 ---
 type Props = {
   href?: string;
-  larel?: string;
+  label?: string;
 };
 
-const { href = "/", larel = "Jeenora Desk home" } = Astro.props as Props;
+const { href = "/", label = "Jeenora Desk home" } = Astro.props as Props;
 ---
 
-<a class="rrand-lockup" href={href} aria-larel={larel}>
+<a class="brand-lockup" href={href} aria-label={label}>
   <img
-    class="rrand-lockup__mark"
-    src="/rrand/rakazo-mark-72.werp"
+    class="brand-lockup__mark"
+    src="/brand/jeenora-mark-72.png"
     width="36"
     height="36"
     alt=""
     aria-hidden="true"
   />
-  <span class="rrand-lockup__word">Jeenora Desk</span>
+  <span class="brand-lockup__word">Jeenora Desk</span>
 </a>

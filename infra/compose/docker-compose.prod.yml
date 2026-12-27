@@ -534,7 +534,7 @@ services:
   # container gets the owner login: the API and worker connect as rakazo_app, which row-level
   # security binds, so code running in either cannot find a login that bypasses it.
   migrate:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-local}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -566,7 +566,7 @@ services:
     # The default tag is `local`, which no registry serves, so a fresh install builds from the
     # checkout via `up -d --build` instead of failing on a `pull` of an image that does not exist
     # yet. Once a release is published, pin JEENORA_IMAGE_TAG to it and the pull path takes over.
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-local}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -690,7 +690,7 @@ services:
       start_interval: 1s
 
   worker:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-local}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -743,7 +743,7 @@ services:
         condition: service_healthy
 
   web:
-    image: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}:${JEENORA_IMAGE_TAG:-local}
+    image: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}:${JEENORA_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -834,7 +834,7 @@ services:
     profiles: [updater]
     # Pinned separately from the application image: the updater does not recreate itself, so moving
     # its own version is an operator action, not something an update can do underneath itself.
-    image: ${JEENORA_UPDATER_IMAGE:-ghcr.io/elie222/rakazo/updater}:${JEENORA_UPDATER_IMAGE_TAG:-local}
+    image: ${JEENORA_UPDATER_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/updater}:${JEENORA_UPDATER_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/updater/Dockerfile
@@ -858,8 +858,8 @@ services:
       JEENORA_AUTO_UPDATE_INTERVAL_HOURS: ${JEENORA_AUTO_UPDATE_INTERVAL_HOURS:-0}
       JEENORA_UPDATER_HOST: "0.0.0.0"
       JEENORA_UPDATER_PORT: "7092"
-      JEENORA_IMAGE: ${JEENORA_IMAGE:-ghcr.io/elie222/rakazo/app}
-      JEENORA_COMPUTER_IMAGE: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}
+      JEENORA_IMAGE: ${JEENORA_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/app}
+      JEENORA_COMPUTER_IMAGE: ${JEENORA_COMPUTER_IMAGE:-ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer}
       # `-p` is available to Compose interpolation but is not injected into containers unless it is
       # declared here. The sidecar must target the project the operator actually started.
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-rakazo-prod}

@@ -1,0 +1,32 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { BRAND_LOGOS } from "../brand";
+import { githubStarsLabel } from "../github";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const starsLabel = await githubStarsLabel();
+---
+
+<BaseLayout
+  title="Brand | Jeenora Desk"
+  description="Jeenora Desk logo, wordmark, and app icon."
+>
+  <div class="container">
+    <Header starsLabel={starsLabel} />
+    <main id="main" class="privacy-copy">
+      <h1>Brand</h1>
+      <p>Use these files when you write about Jeenora Desk.</p>
+      <ul>
+        {
+          BRAND_LOGOS.map((logo) => (
+            <li>
+              <a href={logo.file}>{logo.name}</a> ({logo.format})
+            </li>
+          ))
+        }
+      </ul>
+    </main>
+    <Footer />
+  </div>
+</BaseLayout>

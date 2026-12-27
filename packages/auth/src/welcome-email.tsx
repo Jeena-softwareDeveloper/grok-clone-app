@@ -54,8 +54,8 @@ export function welcomeEmail(
       <Text style={{ marginTop: 0 }}>
         {withNodes(copy("community"), {
           discord: (
-            <Link href="https://discord.gg/RWwKa2Sn7h" style={linkStyle}>
-              Discord
+            <Link href="https://jeenora.com/support/" style={linkStyle}>
+              support
             </Link>
           ),
         })}
@@ -66,7 +66,7 @@ export function welcomeEmail(
       <Text style={{ marginTop: 0 }}>
         {withNodes(copy("star"), {
           star: (
-            <Link href="https://github.com/elie222/rakazo" style={linkStyle}>
+            <Link href="https://jeenora.com/docs/" style={linkStyle}>
               {copy("starLink")}
             </Link>
           ),

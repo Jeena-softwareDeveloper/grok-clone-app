@@ -1,0 +1,23 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { githubStarsLabel } from "../github";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SUPPORT_EMAIL } from "../site";
+
+const starsLabel = await githubStarsLabel();
+---
+
+<BaseLayout
+  title="Support | Jeenora Desk"
+  description="Contact Jeenora Desk support."
+>
+  <div class="container">
+    <Header starsLabel={starsLabel} />
+    <main id="main" class="privacy-copy">
+      <h1>Support</h1>
+      <p>Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> and we will help with your Jeenora Desk account, billing, or apps.</p>
+    </main>
+    <Footer />
+  </div>
+</BaseLayout>

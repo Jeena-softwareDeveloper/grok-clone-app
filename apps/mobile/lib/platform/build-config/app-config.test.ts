@@ -238,7 +238,7 @@ describe("mobile app config", () => {
         ...passkeys.extra,
         eas: { projectId: "own-project", build: { keep: true } },
       },
-      updates: { url: "https://u.expo.dev/own-project", fallbackToCacheTimeout: 0 },
+      updates: { enabled: true, url: "https://u.expo.dev/own-project", fallbackToCacheTimeout: 0 },
     });
   });
 
@@ -261,7 +261,7 @@ describe("mobile app config", () => {
         ...passkeys.extra,
         eas: { projectId: "own-project" },
       },
-      updates: { url: "https://u.expo.dev/own-project" },
+      updates: { enabled: true, url: "https://u.expo.dev/own-project" },
     });
     expect(actual).not.toHaveProperty("owner");
   });
@@ -322,7 +322,7 @@ describe("mobile app config", () => {
           },
         },
       },
-      updates: { url: "https://u.expo.dev/own-project" },
+      updates: { enabled: true, url: "https://u.expo.dev/own-project" },
     });
     expect(actual).not.toHaveProperty("owner");
   });

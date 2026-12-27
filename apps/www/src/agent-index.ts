@@ -16,7 +16,7 @@ const AGENT_INSTRUCTIONS_INTRO = `# Jeenora Desk
 - [Website](https://jeenora.com/): product overview, supported models, and common questions.
 - [Website Markdown](https://jeenora.com/index.md): the English product overview as Markdown.
 - [Docs](https://jeenora.com/docs/): getting started, using Jeenora Desk, and self-hosting. Each page has a Markdown version.
-- [Source](https://github.com/elie222/rakazo)
+- [Source](https://github.com/Jeena-softwareDeveloper/grok-clone-app)
 `;
 
 function markdownPath(path: string): string {

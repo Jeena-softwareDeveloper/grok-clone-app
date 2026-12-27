@@ -75,7 +75,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...withoutOwner,
       ...(ownOwner ? { owner: ownOwner } : {}),
       extra: { ...result.extra, eas: { ...result.extra?.eas, projectId: ownProjectId } },
-      updates: { ...result.updates, url: `https://u.expo.dev/${ownProjectId}` },
+      updates: { ...result.updates, enabled: true, url: `https://u.expo.dev/${ownProjectId}` },
     };
   } else {
     if (movedOffUpstreamBundle) {

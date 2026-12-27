@@ -33,10 +33,6 @@ ${HOME_FEATURE_KINDS.map((kind) => `- **${home.features.items[kind].title}:** ${
 
 ${home.security.items.map((item) => `- **${item.title}:** ${item.body}`).join("\n")}
 
-## ${home.testimonials.heading}
-
-${home.testimonials.items.map((item) => `> ${item.quote}\n>\n> — ${item.attribution}`).join("\n\n")}
-
 ## ${home.selfHost.heading}
 
 ${home.selfHost.copy}
@@ -59,11 +55,11 @@ ${getHomeCopy("en")
 
 ${home.cta.copy}
 
-- [Agent setup prompt](https://github.com/elie222/rakazo/blob/main/SETUP_PROMPT.md)
+- [Agent setup prompt](https://jeenora.com/docs/)
 - [Self-hosting guide](https://jeenora.com/self-hosted-ai-agent/)
-- [Full self-hosting reference](https://github.com/elie222/rakazo/blob/main/docs/self-host.md)
+- [Full self-hosting reference](https://jeenora.com/docs/self-host/)
 - [OpenClaw comparison](https://jeenora.com/openclaw-alternative/)
-- [Source code](https://github.com/elie222/rakazo)
+- [Source code](https://github.com/Jeena-softwareDeveloper/grok-clone-app)
 
 ## Site index
 

@@ -140,7 +140,7 @@ describe("renderStackEnv", () => {
     expect(lines.some((line) => line.startsWith("JEENORA_IMAGE_TAG="))).toBe(false);
     expect(lines.some((line) => line.startsWith("JEENORA_COMPUTER_IMAGE_TAG="))).toBe(false);
     // Everything else, including the image names and empty optional keys, stays verbatim.
-    expect(lines).toContain("JEENORA_IMAGE=ghcr.io/elie222/rakazo/app");
+    expect(lines).toContain("JEENORA_IMAGE=ghcr.io/jeena-softwaredeveloper/grok-clone-app/app");
     expect(lines).toContain("SANDBOX_PROVIDER=docker");
     expect(lines).toContain("OPENROUTER_API_KEY=");
     expect(rendered.endsWith("\n")).toBe(template.endsWith("\n"));

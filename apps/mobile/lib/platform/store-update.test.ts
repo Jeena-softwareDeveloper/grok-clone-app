@@ -13,7 +13,7 @@ vi.mock("expo-application", () => ({
 }));
 vi.mock("react-native", () => ({ Linking: { openURL: state.openURL }, Platform: { OS: "ios" } }));
 vi.mock("@rakazo/contracts", () => ({
-  IOS_APP_STORE_URL: "https://apps.apple.com/app/rakazo/id6801531099",
+  IOS_APP_STORE_URL: "https://jeenora.com/download/ios",
 }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: vi.fn() }));
 vi.mock("../query/query", () => ({ queryClient: { getQueryData: state.getQueryData } }));
@@ -80,7 +80,7 @@ it("keeps the official listing as a fallback for the original bundle", () => {
   state.openURL.mockClear();
   openStoreListing();
   expect(state.openURL).toHaveBeenCalledExactlyOnceWith(
-    "https://apps.apple.com/app/rakazo/id6801531099",
+    "https://jeenora.com/download/ios",
   );
 });
 

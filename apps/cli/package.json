@@ -7,7 +7,7 @@
   "description": "Hand work to your Jeenora Desk bots from a terminal or script.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/elie222/rakazo.git",
+    "url": "git+https://github.com/Jeena-softwareDeveloper/grok-clone-app.git",
     "directory": "apps/cli"
   },
   "engines": {
