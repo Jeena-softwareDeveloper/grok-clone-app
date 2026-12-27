@@ -8,40 +8,57 @@ type RazorpayCheckout = {
   open: () => void;
 };
 
-type RazorpayConstructor = new (options: Record<string, unknown>) => RazorpayCheckout;
+type RazorpayGlobal = new (options: Record<string, unknown>) => unknown;
 
 declare global {
   interface Window {
-    Razorpay?: RazorpayConstructor;
+    Razorpay?: RazorpayGlobal;
   }
 }
 
-function loadCheckoutScript(): Promise<RazorpayConstructor> {
-  if (window.Razorpay) return Promise.resolve(window.Razorpay);
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(`script[src="${CHECKOUT_SCRIPT}"]`);
-    if (existing?.dataset.failed === "1") existing.remove();
-    const script =
-      existing?.dataset.failed === "1" || !existing ? document.createElement("script") : existing;
-    const done = () => {
-      if (window.Razorpay) resolve(window.Razorpay);
-      else reject(new Error("Checkout did not load"));
-    };
-    script.addEventListener("load", done, { once: true });
-    script.addEventListener(
-      "error",
-      () => {
-        script.dataset.failed = "1";
+const loadedFrom = new WeakMap<RazorpayGlobal, string>();
+const loads = new Map<string, Promise<RazorpayGlobal>>();
+
+/**
+ * Loads one of the provider's scripts. Both name their constructor `window.Razorpay`, so each
+ * keeps the one it defined and puts it back before use.
+ */
+export async function loadRazorpayScript(src: string): Promise<RazorpayGlobal> {
+  const current = window.Razorpay;
+  if (current && (loadedFrom.get(current) ?? src) === src) return current;
+  let load = loads.get(src);
+  if (!load) {
+    load = new Promise<RazorpayGlobal>((resolve, reject) => {
+      const script = document.createElement("script");
+      const fail = () => {
+        loads.delete(src);
+        script.remove();
         reject(new Error("Checkout did not load"));
-      },
-      { once: true },
-    );
-    if (!script.isConnected) {
-      script.src = CHECKOUT_SCRIPT;
+      };
+      script.addEventListener(
+        "load",
+        () => {
+          const loaded = window.Razorpay;
+          if (!loaded) return fail();
+          loadedFrom.set(loaded, src);
+          resolve(loaded);
+        },
+        { once: true },
+      );
+      script.addEventListener("error", fail, { once: true });
+      script.src = src;
       script.async = true;
       document.head.append(script);
-    }
-  });
+    });
+    loads.set(src, load);
+  }
+  const loaded = await load;
+  window.Razorpay = loaded;
+  return loaded;
+}
+
+export function checkoutLogoUrl(): string {
+  return new URL(CHECKOUT_LOGO, document.baseURI).href;
 }
 
 function checkoutTheme() {
@@ -102,21 +119,6 @@ function checkoutDisplayConfig(method: CheckoutPaymentPreference | undefined) {
       },
     };
   }
-  if (method === "card") {
-    return {
-      display: {
-        blocks: {
-          card_block: {
-            name: "Card & Netbanking",
-            instruments: [{ method: "card" }, { method: "netbanking" }],
-          },
-        },
-        hide: [{ method: "upi" }, { method: "wallet" }, { method: "emi" }, { method: "paylater" }],
-        sequence: ["block.card_block"],
-        preferences: { show_default_blocks: false },
-      },
-    };
-  }
   return undefined;
 }
 
@@ -142,7 +144,7 @@ function checkoutWidgetOptions(
     ...(checkout.currency ? { currency: checkout.currency } : {}),
     name: CHECKOUT_BRAND,
     ...(description ? { description } : {}),
-    image: new URL(CHECKOUT_LOGO, document.baseURI).href,
+    image: checkoutLogoUrl(),
     theme: checkoutTheme(),
     ...(Object.keys(prefill).length > 0 ? { prefill } : {}),
     ...(Object.keys(readonly).length > 0 ? { readonly } : {}),
@@ -158,7 +160,9 @@ async function openInPageCheckout(
   checkout: BillingInPageCheckout,
   overrides?: BillingCheckoutOverrides,
 ): Promise<boolean> {
-  const Razorpay = await loadCheckoutScript();
+  const Razorpay = (await loadRazorpayScript(CHECKOUT_SCRIPT)) as new (
+    options: Record<string, unknown>,
+  ) => RazorpayCheckout;
   return new Promise((resolve) => {
     let settled = false;
     const finish = (paid: boolean) => {

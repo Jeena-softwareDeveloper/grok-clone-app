@@ -249,7 +249,11 @@ export class RazorpayBillingProvider implements BillingProvider {
       }),
     );
     if (!sub.short_url) throw new Error("Razorpay subscription did not return a checkout url");
-    return this.subscriptionCheckout(sub.id, sub.short_url, input.planId ?? "SaaS Plan");
+    return this.subscriptionCheckout(sub.id, sub.short_url, {
+      name: input.planId ?? "SaaS Plan",
+      amountMinor: input.amountMinor,
+      currency: (input.currency ?? this.config.currency ?? "inr").toUpperCase(),
+    });
   }
 
   async createByokCheckout(input: BillingByokCheckoutRequest) {
@@ -285,12 +289,12 @@ export class RazorpayBillingProvider implements BillingProvider {
       }),
     );
     if (!sub.short_url) throw new Error("Razorpay subscription did not return a checkout url");
-    return this.subscriptionCheckout(
-      sub.id,
-      sub.short_url,
-      input.description ?? `Plan (${input.tier ?? "standard"})`,
-      input.customerEmail,
-    );
+    return this.subscriptionCheckout(sub.id, sub.short_url, {
+      name: input.description ?? `Plan (${input.tier ?? "standard"})`,
+      email: input.customerEmail,
+      amountMinor,
+      currency,
+    });
   }
 
   async createCreditCheckout(input: BillingCreditCheckoutRequest) {
@@ -386,11 +390,11 @@ export class RazorpayBillingProvider implements BillingProvider {
     return { ...qr, payload };
   }
 
+  /** A card typed on our page pays the subscription's first charge, so it carries the amount. */
   private subscriptionCheckout(
     id: string,
     url: string,
-    name: string,
-    email?: string,
+    details: { name: string; email?: string; amountMinor?: number; currency: string },
   ): BillingCheckoutSession {
     return {
       id,
@@ -398,8 +402,10 @@ export class RazorpayBillingProvider implements BillingProvider {
       checkout: {
         keyId: this.config.keyId,
         subscriptionId: id,
-        name,
-        ...(email ? { email } : {}),
+        name: details.name,
+        currency: details.currency,
+        ...(details.amountMinor ? { amountMinor: details.amountMinor } : {}),
+        ...(details.email ? { email: details.email } : {}),
       },
     };
   }

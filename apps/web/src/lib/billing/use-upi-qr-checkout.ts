@@ -2,9 +2,11 @@ import { useLingui } from "@lingui/react/macro";
 import type { BillingCheckoutResult, BillingStatus } from "@rakazo/contracts";
 import { followStream } from "@rakazo/core";
 import { toast } from "@rakazo/ui-web";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { RpcClient } from "../query/rpc";
 import { useEventListener } from "../use-event-listener";
+
+type QrSession = { result: BillingCheckoutResult; before: BillingStatus };
 
 /** A payment landed since `before`: access started, credits grew, or a new paid payment is listed. */
 function paymentLanded(before: BillingStatus, next: BillingStatus) {
@@ -31,22 +33,30 @@ export function useUpiQrCheckout({
   onPaid: () => Promise<void> | void;
 }) {
   const { t } = useLingui();
-  const [session, setSession] = useState<{
-    result: BillingCheckoutResult;
-    before: BillingStatus;
-  } | null>(null);
+  const [session, setSession] = useState<QrSession | null>(null);
+  // Checks overlap (a signal, focus, a click); only one may settle a session.
+  const current = useRef<QrSession | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
 
+  function show(next: QrSession | null) {
+    current.current = next;
+    setSession(next);
+    setNotice(null);
+  }
+
   async function verify(silent = false) {
-    if (!session) return;
+    const checked = current.current;
+    if (!checked) return;
     if (!silent) {
       setChecking(true);
       setNotice(null);
     }
     try {
-      if (paymentLanded(session.before, await client.billing.refresh())) {
-        setSession(null);
+      const next = await client.billing.refresh();
+      if (current.current !== checked) return;
+      if (paymentLanded(checked.before, next)) {
+        show(null);
         toast.success(t`Payment received`);
         await onPaid();
       } else if (!silent) {
@@ -81,14 +91,8 @@ export function useUpiQrCheckout({
     checking,
     qrImageUrl: session?.result.checkout?.qrImageUrl ?? null,
     qrPayload: session?.result.checkout?.upiQrPayload ?? null,
-    begin: (result: BillingCheckoutResult) => {
-      setNotice(null);
-      setSession({ result, before: status });
-    },
-    cancel: () => {
-      setSession(null);
-      setNotice(null);
-    },
+    begin: (result: BillingCheckoutResult) => show({ result, before: status }),
+    cancel: () => show(null),
     verify,
   };
 }

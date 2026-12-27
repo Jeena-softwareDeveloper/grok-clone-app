@@ -17,18 +17,18 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { paymentReturnPath } from "../../lib/auth/app-link";
 import { useSignOut } from "../../lib/auth/sign-out";
-import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
 import {
   openBillingCheckout,
   shouldShowUpiQr,
   staysOnDesktopUpiQr,
 } from "../../lib/billing/in-page-checkout";
+import { useUpiQrCheckout } from "../../lib/billing/use-upi-qr-checkout";
 import { desktopBridge } from "../../lib/platform/desktop";
 import type { RpcClient } from "../../lib/query/rpc";
 import { rpc } from "../../lib/query/rpc";
 import { AccountMenu } from "../account/AccountMenu";
 import { InfoTooltip } from "../InfoTooltip";
-import { formatSaasPrice, PlanCheckoutStep } from "./PlanCheckoutStep";
+import { formatSaasPrice, type PlanCheckoutDetails, PlanCheckoutStep } from "./PlanCheckoutStep";
 import { ByokIntervalToggle } from "./PlanControls";
 
 /** A checked line on a plan, with more about it behind an info button when it needs it. */
@@ -125,12 +125,6 @@ export function CreditChoice({
   const [chosenInterval, setByokInterval] = useState(initialInterval);
   const [saasPlans, setSaasPlans] = useState<SaasPlanSummary[] | null>(null);
   const [configuringPlan, setConfiguringPlan] = useState<SaasPlanSummary | null>(null);
-  const [qrCheckout, setQrCheckout] = useState<{
-    qrImageUrl: string;
-    qrPayload?: string;
-    beforeBalanceUsd: number;
-  } | null>(null);
-  const [qrNotice, setQrNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const { logOut, signingOut } = useSignOut("/sign-in", toast.error);
   const closed = useRef(false);
@@ -174,60 +168,25 @@ export function CreditChoice({
     if (next.access || (next.balanceUsd ?? 0) > (status.balanceUsd ?? 0) + 0.0001)
       go(paymentReturnPath());
   }
-  async function verifyQrPayment(silent = false) {
-    if (!qrCheckout || typeof client.billing.refresh !== "function") return;
-    if (!silent) {
-      setPending(true);
-      setQrNotice(null);
-    }
-    try {
-      const next = await client.billing.refresh();
-      const funded = next.access || (next.balanceUsd ?? 0) > qrCheckout.beforeBalanceUsd + 0.0001;
-      if (funded) {
-        go(paymentReturnPath());
-        return;
-      }
-      if (!silent) {
-        setQrNotice(t`Waiting for UPI confirmation. If you just paid, tap verify again.`);
-      }
-    } catch {
-      if (!silent) setQrNotice(t`Could not check payment status yet. Please try again.`);
-    } finally {
-      if (!silent) setPending(false);
-    }
-  }
-  useEffect(() => {
-    if (!qrCheckout) return;
-    const onFocusOrVisible = () => {
-      if (document.visibilityState === "visible") void verifyQrPayment(true);
-    };
-    window.addEventListener("focus", onFocusOrVisible);
-    document.addEventListener("visibilitychange", onFocusOrVisible);
-    return () => {
-      window.removeEventListener("focus", onFocusOrVisible);
-      document.removeEventListener("visibilitychange", onFocusOrVisible);
-    };
-  });
-  async function confirmConfiguredPlan(
-    plan: SaasPlanSummary,
-    details: { interval: ByokInterval; paymentMethod: CheckoutPaymentPreference },
-  ) {
+  const qr = useUpiQrCheckout({ status, client, onPaid: () => go(paymentReturnPath()) });
+  async function confirmConfiguredPlan(plan: SaasPlanSummary, details: PlanCheckoutDetails) {
     if (typeof client.billing.startPlanCheckout !== "function") return;
     setPending(true);
-    setQrNotice(null);
     try {
       const result = await client.billing.startPlanCheckout({
         planId: plan.id,
         interval: plan.kind === "credit_pack" ? "month" : details.interval,
         paymentMethod: details.paymentMethod,
       });
-      const qrImageUrl = result.checkout?.qrImageUrl;
-      if (qrImageUrl && shouldShowUpiQr(details.paymentMethod, qrImageUrl)) {
-        setQrCheckout({
-          qrImageUrl,
-          qrPayload: result.checkout?.upiQrPayload,
-          beforeBalanceUsd: status.balanceUsd ?? 0,
-        });
+      if (details.payByCard) {
+        setPending(false);
+        if (!(await details.payByCard(result))) return;
+        toast.success(t`Payment received`);
+        await afterPaid();
+        return;
+      }
+      if (shouldShowUpiQr(details.paymentMethod, result.checkout?.qrImageUrl)) {
+        qr.begin(result);
         return;
       }
       if (staysOnDesktopUpiQr(details.paymentMethod)) {
@@ -273,18 +232,14 @@ export function CreditChoice({
               : "month"
           }
           canManage={status.canManage}
-          pending={pending}
-          qrImageUrl={qrCheckout?.qrImageUrl}
-          qrPayload={qrCheckout?.qrPayload}
-          qrNotice={qrNotice}
-          onVerifyQr={() => void verifyQrPayment(false)}
-          onCancelQr={() => {
-            setQrCheckout(null);
-            setQrNotice(null);
-          }}
+          pending={pending || qr.checking}
+          qrImageUrl={qr.qrImageUrl}
+          qrPayload={qr.qrPayload}
+          qrNotice={qr.notice}
+          onVerifyQr={() => void qr.verify()}
+          onCancelQr={qr.cancel}
           onBack={() => {
-            setQrCheckout(null);
-            setQrNotice(null);
+            qr.cancel();
             setConfiguringPlan(null);
           }}
           onConfirm={(details) => void confirmConfiguredPlan(configuringPlan, details)}

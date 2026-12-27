@@ -1,11 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BillingStatus, ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
+import type { BillingStatus, SaasPlanSummary } from "@rakazo/contracts";
 import { topUpPresetAmounts } from "@rakazo/contracts";
 import { formatBillingAmount, formatBillingDate } from "@rakazo/i18n/billing";
 import { Button, SectionHeading, Skeleton, toast } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
 import {
   openBillingCheckout,
   shouldShowUpiQr,
@@ -15,7 +14,7 @@ import { useUpiQrCheckout } from "../../lib/billing/use-upi-qr-checkout";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { SettingsCard, SettingsGroup, SettingsRow } from "../settings/SettingsRows";
-import { formatSaasPrice, PlanCheckoutStep } from "./PlanCheckoutStep";
+import { formatSaasPrice, type PlanCheckoutDetails, PlanCheckoutStep } from "./PlanCheckoutStep";
 import { SubscriptionControls } from "./SubscriptionControls";
 
 export function HostedBillingSettings({
@@ -78,19 +77,15 @@ export function HostedBillingSettings({
 
   const qr = useUpiQrCheckout({
     status,
-    readStatus: () => client.billing.refresh(),
+    client,
     onPaid: async () => {
       await refresh();
       setConfiguring(null);
     },
   });
 
-  /** Returns true while a UPI QR is on screen, so the checkout step stays open for it. */
-  async function confirmCheckout(
-    rpc: RpcClient,
-    plan: SaasPlanSummary,
-    details: { interval: ByokInterval; paymentMethod: CheckoutPaymentPreference },
-  ) {
+  /** Returns true when the checkout step stays open: a UPI QR is on screen or a card can retry. */
+  async function confirmCheckout(rpc: RpcClient, plan: SaasPlanSummary, details: PlanCheckoutDetails) {
     const result =
       plan.kind === "credit_pack"
         ? await rpc.billing.startTopUpCheckout({
@@ -102,6 +97,12 @@ export function HostedBillingSettings({
             interval: details.interval,
             paymentMethod: details.paymentMethod,
           });
+    if (details.payByCard) {
+      if (!(await details.payByCard(result))) return true;
+      toast.success(t`Payment received`);
+      await refresh();
+      return false;
+    }
     // Desktop scans the QR. A phone opens checkout and picks the UPI app.
     if (shouldShowUpiQr(details.paymentMethod, result.checkout?.qrImageUrl)) {
       qr.begin(result);

@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
+import type { BillingCheckoutResult, ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
 import {
   Button,
   Checkbox,
@@ -9,13 +9,34 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  FieldError,
   FieldLabel,
+  Spinner,
 } from "@rakazo/ui-web";
 import { ArrowLeft, Check, CreditCard, Info, QrCode as QrCodeIcon } from "lucide-react";
 import { useState } from "react";
+import {
+  type CardForm,
+  cardDetails,
+  EMPTY_CARD_FORM,
+  invalidCardFields,
+} from "../../lib/billing/card-details";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
+import { useCardPayment } from "../../lib/billing/use-card-payment";
 import { LegalLinks, useLegalLinks } from "../legal/LegalLinks";
 import { QrCode } from "../QrCode";
+import { CardDetailsFields } from "./CardDetailsFields";
+import { CardVerifyDialog } from "./CardVerifyDialog";
+
+export type PlanCheckoutDetails = {
+  interval: ByokInterval;
+  paymentMethod: CheckoutPaymentPreference;
+  /**
+   * Pays the started checkout with the card typed on this step, resolving true once paid. The
+   * card stays inside this step: callers pass the checkout in and never see the card.
+   */
+  payByCard?: (result: BillingCheckoutResult) => Promise<boolean>;
+};
 
 const GST_RATE = 0.18;
 
@@ -73,10 +94,7 @@ export function PlanCheckoutStep({
   onVerifyQr?: () => void;
   onCancelQr?: () => void;
   onBack: () => void;
-  onConfirm: (details: {
-    interval: ByokInterval;
-    paymentMethod: CheckoutPaymentPreference;
-  }) => void;
+  onConfirm: (details: PlanCheckoutDetails) => void;
 }) {
   const { t, i18n } = useLingui();
   const legalLinks = useLegalLinks();
@@ -87,6 +105,11 @@ export function PlanCheckoutStep({
   const [interval, setInterval] = useState<ByokInterval>(hasAnnual ? initialInterval : "month");
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentPreference>("upi");
   const [agreed, setAgreed] = useState(false);
+  const [card, setCard] = useState<CardForm>(EMPTY_CARD_FORM);
+  const [checkedCard, setCheckedCard] = useState(false);
+  const cardPayment = useCardPayment();
+  const busy = pending || cardPayment.busy;
+  const invalidCard = checkedCard ? invalidCardFields(card) : [];
 
   const monthlyMinor = plan.monthlyPriceMinor ?? 0;
   const annualMinor = plan.annualPriceMinor ?? monthlyMinor;
@@ -108,15 +131,26 @@ export function PlanCheckoutStep({
   const formattedTotal = formatSaasPrice(activeMinor, plan.currency, locale);
 
   function confirm() {
-    if (pending || !agreed || !canManage) return;
-    onConfirm({ interval, paymentMethod });
+    if (busy || !agreed || !canManage) return;
+    if (paymentMethod !== "card") {
+      onConfirm({ interval, paymentMethod });
+      return;
+    }
+    setCheckedCard(true);
+    if (invalidCardFields(card).length) return;
+    const details = cardDetails(card);
+    onConfirm({
+      interval,
+      paymentMethod,
+      payByCard: (result) => cardPayment.pay(result, details),
+    });
   }
 
   return (
     <div data-testid="plan-configure-checkout" className="mx-auto w-full max-w-5xl px-6 py-8">
       <button
         type="button"
-        disabled={pending}
+        disabled={busy}
         onClick={onBack}
         className="mb-6 inline-flex items-center gap-2 text-body-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
@@ -213,8 +247,8 @@ export function PlanCheckoutStep({
                   },
                   {
                     id: "card" as const,
-                    title: t`Card / Netbanking`,
-                    subtitle: t`Pay securely with Visa, Mastercard, RuPay or Netbanking`,
+                    title: t`Credit or debit card`,
+                    subtitle: t`Pay securely with Visa, Mastercard or RuPay`,
                     icon: CreditCard,
                   },
                 ] as const
@@ -226,7 +260,7 @@ export function PlanCheckoutStep({
                     key={method.id}
                     type="button"
                     aria-pressed={selected}
-                    disabled={pending}
+                    disabled={busy}
                     onClick={() => setPaymentMethod(method.id)}
                     className={`flex w-full items-center gap-3.5 rounded-xl border p-3.5 text-left transition-colors ${
                       selected
@@ -248,6 +282,24 @@ export function PlanCheckoutStep({
                 );
               })}
             </div>
+            {paymentMethod === "card" ? (
+              <>
+                <CardDetailsFields
+                  value={card}
+                  onChange={setCard}
+                  invalid={invalidCard}
+                  disabled={busy}
+                />
+                {cardPayment.error ? <FieldError>{cardPayment.error}</FieldError> : null}
+                <CardVerifyDialog
+                  verification={cardPayment.verification}
+                  onSubmitOtp={cardPayment.submitOtp}
+                  onResendOtp={cardPayment.resendOtp}
+                  onContinueAtBank={cardPayment.continueAtBank}
+                  onCancel={cardPayment.cancel}
+                />
+              </>
+            ) : null}
           </section>
         </div>
 
@@ -328,15 +380,21 @@ export function PlanCheckoutStep({
                 <p className="mt-3 text-caption text-muted-foreground">
                   <Trans>Google Pay, PhonePe, Paytm or BHIM · Expires in 20 min</Trans>
                 </p>
+                <p className="mt-4 flex items-center gap-2 text-body-sm text-foreground">
+                  <Spinner aria-hidden="true" />
+                  <Trans>Waiting for your payment…</Trans>
+                </p>
                 {qrNotice ? (
                   <p role="status" className="mt-3 text-caption text-warning">
                     {qrNotice}
                   </p>
                 ) : null}
+                {/* Payment closes this by itself; the check is for when that signal is late. */}
                 <Button
                   type="button"
-                  size="xl"
-                  className="mt-4 w-full"
+                  variant="ghost"
+                  size="sm"
+                  className="mt-2"
                   disabled={pending}
                   onClick={onVerifyQr}
                 >
@@ -426,10 +484,10 @@ export function PlanCheckoutStep({
               type="button"
               size="xl"
               className="mt-5 w-full"
-              disabled={pending || !agreed || !canManage}
+              disabled={busy || !agreed || !canManage}
               onClick={confirm}
             >
-              {pending ? (
+              {busy ? (
                 <Trans>Working…</Trans>
               ) : isSubscription ? (
                 <Trans>Subscribe</Trans>
