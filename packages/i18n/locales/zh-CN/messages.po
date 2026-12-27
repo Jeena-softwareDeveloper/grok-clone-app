@@ -3485,13 +3485,14 @@ msgstr ""
 msgid "Card"
 msgstr "银行卡"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Card / Netbanking"
+#: apps/web/src/components/billing/CardDetailsFields.tsx
+msgid "Card details"
 msgstr ""
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/billing/CardDetailsFields.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Card number"
 msgstr "卡号"
@@ -4644,6 +4645,10 @@ msgstr "在后台继续"
 msgid "Continue to checkout"
 msgstr "继续结账"
 
+#: apps/web/src/components/billing/CardVerifyDialog.tsx
+msgid "Continue to your bank"
+msgstr ""
+
 #. placeholder {0}: provider.name
 #: apps/web/src/components/account/SocialSignInButtons.tsx
 msgid "Continue with {0}"
@@ -4979,7 +4984,6 @@ msgstr ""
 msgid "Could not check for updates"
 msgstr "无法检查更新"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/lib/billing/use-upi-qr-checkout.ts
 msgid "Could not check payment status yet. Please try again."
 msgstr ""
@@ -6857,6 +6861,10 @@ msgstr "凭据：{names}"
 msgid "Credit links"
 msgstr "额度链接"
 
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Credit or debit card"
+msgstr ""
+
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
 msgid "Credit pack"
 msgstr ""
@@ -8076,9 +8084,21 @@ msgstr ""
 msgid "Enter a server URL"
 msgstr "请输入服务器地址"
 
+#: apps/web/src/components/billing/CardDetailsFields.tsx
+msgid "Enter a valid card number"
+msgstr ""
+
 #: packages/i18n/src/user-error.ts
 msgid "Enter a valid email"
 msgstr "请输入有效的电子邮件地址"
+
+#: apps/web/src/components/billing/CardDetailsFields.tsx
+msgid "Enter a valid expiry date"
+msgstr ""
+
+#: apps/web/src/components/billing/CardDetailsFields.tsx
+msgid "Enter a valid mobile number"
+msgstr ""
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "Enter a valid refund amount."
@@ -8138,12 +8158,24 @@ msgstr ""
 msgid "Enter the API key or secret."
 msgstr ""
 
+#: apps/web/src/components/billing/CardVerifyDialog.tsx
+msgid "Enter the code from your bank"
+msgstr ""
+
 #: apps/web/src/pages/auth/Redeem.tsx
 msgid "Enter the code sent to {email}"
 msgstr "输入发送到 {email} 的验证码"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Enter the Key ID and the webhook secret."
+msgstr ""
+
+#: apps/web/src/components/billing/CardDetailsFields.tsx
+msgid "Enter the name on the card"
+msgstr ""
+
+#: apps/web/src/components/billing/CardDetailsFields.tsx
+msgid "Enter the security code"
 msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
@@ -8376,6 +8408,10 @@ msgstr "{expiry} 到期"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Expiry"
 msgstr "有效期"
+
+#: apps/web/src/components/billing/CardDetailsFields.tsx
+msgid "Expiry date"
+msgstr ""
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/components/audit/AuditLog.tsx
@@ -10815,6 +10851,14 @@ msgstr "分钟"
 msgid "Missed call"
 msgstr "未接来电"
 
+#: apps/web/src/components/billing/CardDetailsFields.tsx
+msgid "MM / YY"
+msgstr ""
+
+#: apps/web/src/components/billing/CardDetailsFields.tsx
+msgid "Mobile number"
+msgstr ""
+
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 msgid "Mode"
 msgstr "模式"
@@ -11076,6 +11120,7 @@ msgstr "名称"
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/billing/CardDetailsFields.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Name on card"
@@ -11652,6 +11697,10 @@ msgstr "没有密码"
 msgid "No payment records found"
 msgstr ""
 
+#: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+msgid "No payment yet. This closes by itself once your UPI app confirms it."
+msgstr ""
+
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
 msgid "No payments recorded"
 msgstr ""
@@ -12117,6 +12166,10 @@ msgstr "一次性"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "One-time (includes GST)"
+msgstr ""
+
+#: apps/web/src/components/billing/CardVerifyDialog.tsx
+msgid "One-time code"
 msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -12831,7 +12884,7 @@ msgid "Paused until you turn it on"
 msgstr "已暂停，等待你启用"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Pay securely with Visa, Mastercard, RuPay or Netbanking"
+msgid "Pay securely with Visa, Mastercard or RuPay"
 msgstr ""
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
@@ -12853,6 +12906,12 @@ msgstr ""
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Payment method"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+#: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+msgid "Payment received"
 msgstr ""
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
@@ -15195,6 +15254,7 @@ msgstr "安全与运维"
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
+#: apps/web/src/components/billing/CardDetailsFields.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Security code"
@@ -15273,6 +15333,7 @@ msgstr "请在 10 分钟内从 {app} 发送 <0>{code}</0>。"
 msgid "Send <0>{code}</0> to <1>{address}</1> from {app} within 10 minutes."
 msgstr "请在 10 分钟内从 {app} 向 <1>{address}</1> 发送 <0>{code}</0>。"
 
+#: apps/web/src/components/billing/CardVerifyDialog.tsx
 #: apps/web/src/pages/auth/Redeem.tsx
 msgid "Send a new code"
 msgstr "发送新验证码"
@@ -16811,6 +16872,10 @@ msgstr "感谢你的反馈"
 msgid "That address isn't available"
 msgstr "该地址不可用"
 
+#: apps/web/src/components/billing/CardVerifyDialog.tsx
+msgid "That code did not match. Try again."
+msgstr ""
+
 #: apps/mobile/app/pair.tsx
 msgid "That doesn’t look like a Jeenora Desk pairing link."
 msgstr "这似乎不是 Jeenora Desk 的配对链接。"
@@ -16939,6 +17004,10 @@ msgstr "所有者可能已关闭其链接或删除了它。"
 #: packages/i18n/src/page-review.ts
 msgid "The page and selected comment are sent to draft a revision."
 msgstr "页面和所选评论将被发送，用于起草修订。"
+
+#: apps/web/src/lib/billing/use-card-payment.ts
+msgid "The payment did not go through. Check the card details or try another card."
+msgstr ""
 
 #: apps/mobile/lib/cards/run-error-presentation.ts
 msgid "The provider couldn't serve the model selected for this bot."
@@ -18570,6 +18639,7 @@ msgid "Verified {0}"
 msgstr ""
 
 #: apps/mobile/components/models/cli-connection-section.tsx
+#: apps/web/src/components/billing/CardVerifyDialog.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 msgid "Verify"
 msgstr "验证"
@@ -18583,6 +18653,11 @@ msgstr ""
 msgid "Verify and add"
 msgstr "校验并添加"
 
+#: apps/web/src/components/billing/CardVerifyDialog.tsx
+msgid "Verify with your bank"
+msgstr ""
+
+#: apps/web/src/components/billing/CardVerifyDialog.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Verifying…"
 msgstr "正在校验…"
@@ -18719,11 +18794,6 @@ msgstr "等待管理员审核。"
 msgid "Waiting for this bot’s response."
 msgstr "正在等待这个 Bot 的回复。"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-#: apps/web/src/lib/billing/use-upi-qr-checkout.ts
-msgid "Waiting for UPI confirmation. If you just paid, tap verify again."
-msgstr ""
-
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
 msgstr "等待你登录"
@@ -18731,6 +18801,10 @@ msgstr "等待你登录"
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Waiting for you to sign in. The code expires in about {minutes} minutes."
 msgstr "等待你登录。验证码约 {minutes} 分钟后过期。"
+
+#: apps/web/src/components/billing/PlanCheckoutStep.tsx
+msgid "Waiting for your payment…"
+msgstr ""
 
 #: apps/mobile/lib/vault/credential-providers.ts
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
@@ -19214,6 +19288,14 @@ msgstr "你的 Anthropic"
 #: apps/web/src/pages/plugins/manage-view.tsx
 msgid "Your apps"
 msgstr "你的应用"
+
+#: apps/web/src/components/billing/CardVerifyDialog.tsx
+msgid "Your bank confirms this payment on its own page, in a new window."
+msgstr ""
+
+#: apps/web/src/components/billing/CardVerifyDialog.tsx
+msgid "Your bank sent a one-time code to the mobile number linked to this card."
+msgstr ""
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx

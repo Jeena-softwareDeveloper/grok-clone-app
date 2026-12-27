@@ -28,7 +28,8 @@ import type { RpcClient } from "../../lib/query/rpc";
 import { rpc } from "../../lib/query/rpc";
 import { AccountMenu } from "../account/AccountMenu";
 import { InfoTooltip } from "../InfoTooltip";
-import { formatSaasPrice, type PlanCheckoutDetails, PlanCheckoutStep } from "./PlanCheckoutStep";
+import type { PlanCheckoutDetails } from "./PlanCheckoutStep";
+import { formatSaasPrice, PlanCheckoutStep } from "./PlanCheckoutStep";
 import { ByokIntervalToggle } from "./PlanControls";
 
 /** A checked line on a plan, with more about it behind an info button when it needs it. */

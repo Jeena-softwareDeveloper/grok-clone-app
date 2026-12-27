@@ -14,7 +14,8 @@ import { useUpiQrCheckout } from "../../lib/billing/use-upi-qr-checkout";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { SettingsCard, SettingsGroup, SettingsRow } from "../settings/SettingsRows";
-import { formatSaasPrice, type PlanCheckoutDetails, PlanCheckoutStep } from "./PlanCheckoutStep";
+import type { PlanCheckoutDetails } from "./PlanCheckoutStep";
+import { formatSaasPrice, PlanCheckoutStep } from "./PlanCheckoutStep";
 import { SubscriptionControls } from "./SubscriptionControls";
 
 export function HostedBillingSettings({
@@ -85,7 +86,11 @@ export function HostedBillingSettings({
   });
 
   /** Returns true when the checkout step stays open: a UPI QR is on screen or a card can retry. */
-  async function confirmCheckout(rpc: RpcClient, plan: SaasPlanSummary, details: PlanCheckoutDetails) {
+  async function confirmCheckout(
+    rpc: RpcClient,
+    plan: SaasPlanSummary,
+    details: PlanCheckoutDetails,
+  ) {
     const result =
       plan.kind === "credit_pack"
         ? await rpc.billing.startTopUpCheckout({

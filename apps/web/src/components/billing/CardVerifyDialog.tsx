@@ -51,7 +51,9 @@ export function CardVerifyDialog({
                 <Trans>Enter the code from your bank</Trans>
               </DialogTitle>
               <DialogDescription>
-                <Trans>Your bank sent a one-time code to the mobile number linked to this card.</Trans>
+                <Trans>
+                  Your bank sent a one-time code to the mobile number linked to this card.
+                </Trans>
               </DialogDescription>
             </DialogHeader>
             <form

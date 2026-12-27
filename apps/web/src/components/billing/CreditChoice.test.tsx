@@ -60,9 +60,7 @@ vi.mock("@rakazo/ui-web", () => {
     Button,
     Field: Container,
     FieldGroup: Container,
-    FieldLabel: ({ children, ...props }: ComponentProps<"label">) => (
-      <label {...props}>{children}</label>
-    ),
+    FieldLabel: Container,
     FieldLegend: ({ children }: { children?: ReactNode }) => <legend>{children}</legend>,
     FieldSet: ({ children, ...props }: ComponentProps<"fieldset">) => (
       <fieldset {...props}>{children}</fieldset>
@@ -424,7 +422,9 @@ it("pays a card on the page with the bank's code typed here, never sending the c
     "Enter the code from your bank",
   );
 
-  await settle(() => type(container.querySelector('input[autocomplete="one-time-code"]'), "123456"));
+  await settle(() =>
+    type(container.querySelector('input[autocomplete="one-time-code"]'), "123456"),
+  );
   await settle(() => buttonWithText(container, "Verify")?.click());
 
   expect(submitOTP).toHaveBeenCalledWith("123456");

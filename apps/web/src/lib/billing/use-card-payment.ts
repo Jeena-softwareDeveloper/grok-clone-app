@@ -20,7 +20,9 @@ type CustomCheckout = {
 type CustomCheckoutConstructor = new (options: Record<string, unknown>) => CustomCheckout;
 
 /** What the bank asks for before it approves the card: a code typed here, or its own page. */
-export type CardVerification = { kind: "otp"; retry: boolean; submitting: boolean } | { kind: "bank" };
+export type CardVerification =
+  | { kind: "otp"; retry: boolean; submitting: boolean }
+  | { kind: "bank" };
 
 function paymentData(checkout: BillingInPageCheckout, card: CardDetails) {
   return {

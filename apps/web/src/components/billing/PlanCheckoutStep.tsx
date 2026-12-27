@@ -15,12 +15,8 @@ import {
 } from "@rakazo/ui-web";
 import { ArrowLeft, Check, CreditCard, Info, QrCode as QrCodeIcon } from "lucide-react";
 import { useState } from "react";
-import {
-  type CardForm,
-  cardDetails,
-  EMPTY_CARD_FORM,
-  invalidCardFields,
-} from "../../lib/billing/card-details";
+import type { CardForm } from "../../lib/billing/card-details";
+import { cardDetails, EMPTY_CARD_FORM, invalidCardFields } from "../../lib/billing/card-details";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
 import { useCardPayment } from "../../lib/billing/use-card-payment";
 import { LegalLinks, useLegalLinks } from "../legal/LegalLinks";

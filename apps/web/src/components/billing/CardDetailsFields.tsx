@@ -13,9 +13,9 @@ import {
 } from "@rakazo/ui-web";
 import { CreditCard } from "lucide-react";
 import { useId } from "react";
+import type { CardForm } from "../../lib/billing/card-details";
 import {
   CARD_NETWORK_NAMES,
-  type CardForm,
   cardNetwork,
   cvvLength,
   formatCardNumber,
