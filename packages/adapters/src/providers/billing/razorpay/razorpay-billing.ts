@@ -371,7 +371,8 @@ export class RazorpayBillingProvider implements BillingProvider {
           notes: input.notes,
         }),
       );
-    } catch {
+    } catch (error) {
+      await bestEffort("create razorpay upi qr", Promise.reject(error));
       return null;
     }
   }

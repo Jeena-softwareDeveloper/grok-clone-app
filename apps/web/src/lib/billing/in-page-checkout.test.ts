@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, expect, it, vi } from "vitest";
-import { openBillingCheckout } from "./in-page-checkout";
+import { openBillingCheckout, staysOnDesktopUpiQr } from "./in-page-checkout";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -79,6 +79,13 @@ it("filters Razorpay options to UPI only when requested", async () => {
       },
     },
   });
+});
+
+it("keeps desktop UPI on our page and lets a phone open checkout", () => {
+  expect(staysOnDesktopUpiQr("upi")).toBe(true);
+  expect(staysOnDesktopUpiQr("card")).toBe(false);
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Linux; Android 14)");
+  expect(staysOnDesktopUpiQr("upi")).toBe(false);
 });
 
 it("hides the contact step and opens UPI apps on a phone", async () => {

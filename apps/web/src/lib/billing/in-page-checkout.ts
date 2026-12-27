@@ -71,7 +71,12 @@ export function shouldShowUpiQr(
   paymentMethod: CheckoutPaymentPreference | undefined,
   qrImageUrl: string | undefined,
 ): boolean {
-  return paymentMethod === "upi" && Boolean(qrImageUrl) && !checkoutUsesUpiApps();
+  return staysOnDesktopUpiQr(paymentMethod) && Boolean(qrImageUrl);
+}
+
+/** Desktop already chose UPI, so checkout stays on our page until the QR is paid. */
+export function staysOnDesktopUpiQr(paymentMethod: CheckoutPaymentPreference | undefined): boolean {
+  return paymentMethod === "upi" && !checkoutUsesUpiApps();
 }
 
 function checkoutDisplayConfig(method: CheckoutPaymentPreference | undefined) {

@@ -215,6 +215,10 @@ it("re-enables the admin plan choice after the payment page opens outside", asyn
   expect(container.textContent).toContain("Configure your plan");
   expect(container.textContent).toContain("Total due today");
   fillCheckout(container);
+  const card = Array.from(container.querySelectorAll("button")).find((button) =>
+    button.textContent?.includes("Card / Netbanking"),
+  );
+  await settle(() => card?.click());
 
   const confirm = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
@@ -321,7 +325,7 @@ it("shows weekly and monthly limits on hosted plan cards", async () => {
   container.remove();
 });
 
-it("opens hosted checkout on the same page with UPI config", async () => {
+it("opens hosted checkout on the same page with card config", async () => {
   billing.startPlanCheckout.mockResolvedValue({
     url: "https://rzp.io/i/sub_1",
     checkout: { keyId: "rzp_test_123", subscriptionId: "sub_1", name: "Pro" },
@@ -345,15 +349,19 @@ it("opens hosted checkout on the same page with UPI config", async () => {
   expect(pickPlan).toBeDefined();
   await settle(() => pickPlan?.click());
   fillCheckout(container);
+  const card = Array.from(container.querySelectorAll("button")).find((button) =>
+    button.textContent?.includes("Card / Netbanking"),
+  );
+  await settle(() => card?.click());
   const confirm = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
   );
   await settle(() => confirm?.click());
   expect(open).toHaveBeenCalledOnce();
   expect(capturedOptions).toMatchObject({
-    prefill: { method: "upi" },
+    prefill: { method: "card" },
     config: {
-      display: { sequence: ["block.upi_block"], preferences: { show_default_blocks: false } },
+      display: { sequence: ["block.card_block"], preferences: { show_default_blocks: false } },
     },
   });
   expect(assign).not.toHaveBeenCalledWith("https://rzp.io/i/sub_1");
@@ -408,6 +416,42 @@ it("opens UPI checkout on a phone instead of a QR the phone cannot scan", async 
     hidden: { contact: true, email: true },
     prefill: { email: "billing@example.test", method: "upi" },
   });
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("does not open Razorpay when desktop UPI checkout returns no QR", async () => {
+  billing.startPlanCheckout.mockResolvedValue({
+    url: "https://rzp.io/i/plink_1",
+    checkout: {
+      keyId: "rzp_test_123",
+      orderId: "order_1",
+      amountMinor: 49900,
+      currency: "INR",
+      name: "Pro",
+    },
+  });
+  const open = vi.fn();
+  window.Razorpay = class {
+    open() {
+      open();
+    }
+  } as never;
+
+  const { container, root } = await renderChoice({ ...status, canManage: true });
+  const pickPlan = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await settle(() => pickPlan?.click());
+  fillCheckout(container);
+  const confirm = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "Subscribe",
+  );
+  await settle(() => confirm?.click());
+
+  expect(open).not.toHaveBeenCalled();
+  expect(container.querySelector('[data-testid="direct-upi-qr"] img')).toBeNull();
+  expect(toast.error).toHaveBeenCalledWith("Could not create the UPI QR. Try again.");
   act(() => root.unmount());
   container.remove();
 });

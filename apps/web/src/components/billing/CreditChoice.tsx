@@ -17,7 +17,11 @@ import { useEffect, useRef, useState } from "react";
 import { paymentReturnPath } from "../../lib/auth/app-link";
 import { useSignOut } from "../../lib/auth/sign-out";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
-import { openBillingCheckout, shouldShowUpiQr } from "../../lib/billing/in-page-checkout";
+import {
+  openBillingCheckout,
+  shouldShowUpiQr,
+  staysOnDesktopUpiQr,
+} from "../../lib/billing/in-page-checkout";
 import { desktopBridge } from "../../lib/platform/desktop";
 import type { RpcClient } from "../../lib/query/rpc";
 import { rpc } from "../../lib/query/rpc";
@@ -206,6 +210,10 @@ export function CreditChoice({
           customerName: details.fullName,
           beforeBalanceUsd: status.balanceUsd ?? 0,
         });
+        return;
+      }
+      if (staysOnDesktopUpiQr(details.paymentMethod)) {
+        toast.error(t`Could not create the UPI QR. Try again.`);
         return;
       }
       await openBillingCheckout(result, afterPaid, {

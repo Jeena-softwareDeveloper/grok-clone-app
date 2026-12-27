@@ -154,6 +154,60 @@ describe("RazorpayBillingProvider", () => {
     ).toEqual({ refundId: "rfnd_1", amountMinor: 49900, status: "processed" });
   });
 
+  it("keeps the credit checkout when Razorpay cannot create a UPI QR", async () => {
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const target = String(url);
+      if (target.endsWith("/v1/orders") && init?.method === "POST") {
+        return new Response(JSON.stringify({ id: "order_2", amount: 1000, currency: "INR" }), {
+          status: 200,
+        });
+      }
+      if (target.endsWith("/v1/payment_links")) {
+        return new Response(
+          JSON.stringify({ id: "plink_2", short_url: "https://rzp.io/i/plink_2" }),
+          { status: 200 },
+        );
+      }
+      if (target.endsWith("/v1/payments/qr_codes")) {
+        return new Response(
+          JSON.stringify({ error: { description: "QR Codes are not enabled" } }),
+          {
+            status: 400,
+          },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+    });
+
+    await expect(
+      provider.createCreditCheckout({
+        customerId: "cust_rzp_1",
+        amountCents: 1000,
+        monthly: false,
+        currency: "INR",
+        successUrl: "https://app.example.com/api/v1/billing/return",
+        cancelUrl: "https://app.example.com/app",
+      }),
+    ).resolves.toEqual({
+      id: "order_2",
+      url: "https://rzp.io/i/plink_2",
+      checkout: {
+        keyId: "rzp_test_123",
+        orderId: "order_2",
+        amountMinor: 1000,
+        currency: "INR",
+        name: "AI Workspace Credits",
+      },
+    });
+  });
+
   it("verifies HMAC webhook signatures and ignores unknown events", () => {
     const secret = "whsec_test_rzp";
     const body = JSON.stringify({

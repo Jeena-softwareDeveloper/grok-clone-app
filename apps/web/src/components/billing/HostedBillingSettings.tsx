@@ -2,11 +2,15 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { BillingStatus, ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
 import { topUpPresetAmounts } from "@rakazo/contracts";
 import { formatBillingAmount, formatBillingDate } from "@rakazo/i18n/billing";
-import { Button, SectionHeading, Skeleton } from "@rakazo/ui-web";
+import { Button, SectionHeading, Skeleton, toast } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
-import { openBillingCheckout, shouldShowUpiQr } from "../../lib/billing/in-page-checkout";
+import {
+  openBillingCheckout,
+  shouldShowUpiQr,
+  staysOnDesktopUpiQr,
+} from "../../lib/billing/in-page-checkout";
 import { useUpiQrCheckout } from "../../lib/billing/use-upi-qr-checkout";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
@@ -105,6 +109,10 @@ export function HostedBillingSettings({
     // Desktop scans the QR. A phone opens checkout and picks the UPI app.
     if (shouldShowUpiQr(details.paymentMethod, result.checkout?.qrImageUrl)) {
       qr.begin(result, details.fullName);
+      return true;
+    }
+    if (staysOnDesktopUpiQr(details.paymentMethod)) {
+      toast.error(t`Could not create the UPI QR. Try again.`);
       return true;
     }
     await openBillingCheckout(result, refresh, {
