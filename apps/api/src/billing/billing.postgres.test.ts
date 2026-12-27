@@ -3,7 +3,7 @@ import { BillingEmulator } from "@rakazo/adapters";
 import type { Actor, AnalyticsEvent, AnalyticsPersonProperties } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import { billingAccountForOrganization, createBillingAccount, createDb } from "@rakazo/db";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   BILLING_RETURN_PATH,
   createBillingService,
@@ -36,6 +36,13 @@ describePostgres("billing service (PostgreSQL)", () => {
     setPersonProperties: (userId, properties) => people.push([userId, properties]),
     flush: async () => {},
   };
+  /** The topics organization signals went to. */
+  const signals: string[] = [];
+  const realtime = {
+    publish: async (topic: string) => {
+      signals.push(topic);
+    },
+  };
   let prisma: PrismaClient;
   let close: () => Promise<void>;
   let billing: ReturnType<typeof createBillingService>;
@@ -47,7 +54,13 @@ describePostgres("billing service (PostgreSQL)", () => {
       await db.prisma.$disconnect();
       await db.pool.end();
     };
-    billing = createBillingService({ prisma, provider: emulator, webOrigin, analytics });
+    billing = createBillingService({
+      prisma,
+      provider: emulator,
+      webOrigin,
+      analytics,
+      realtime: realtime as never,
+    });
     const createdAt = new Date();
     for (const id of [ownerId, memberId]) {
       await prisma.user.create({
@@ -146,6 +159,20 @@ describePostgres("billing service (PostgreSQL)", () => {
     await billing.syncSeats(organizationId);
     const account = await billingAccountForOrganization(prisma, organizationId);
     expect(account?.seats).toBe(2);
+  });
+
+  it("signals every member after a provider event syncs billing", async () => {
+    const { customerId } = (await billingAccountForOrganization(prisma, organizationId))!;
+    signals.length = 0;
+    await billing.sync(customerId);
+    await vi.waitFor(() =>
+      expect(signals).toEqual(
+        expect.arrayContaining([
+          `organization-changes:${ownerId}`,
+          `organization-changes:${memberId}`,
+        ]),
+      ),
+    );
   });
 
   it("corrects a missed seat recount at the next billing sync", async () => {

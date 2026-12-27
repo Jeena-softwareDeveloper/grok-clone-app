@@ -1,27 +1,33 @@
 import { useLingui } from "@lingui/react/macro";
 import type { BillingCheckoutResult, BillingStatus } from "@rakazo/contracts";
-import { useEffect, useState } from "react";
+import { followStream } from "@rakazo/core";
+import { toast } from "@rakazo/ui-web";
+import { useEffect, useEffectEvent, useState } from "react";
+import type { RpcClient } from "../query/rpc";
+import { useEventListener } from "../use-event-listener";
 
-/** A payment landed since `before`: access started, credits grew, or a new payment is listed. */
-export function paymentLanded(before: BillingStatus, next: BillingStatus) {
+/** A payment landed since `before`: access started, credits grew, or a new paid payment is listed. */
+function paymentLanded(before: BillingStatus, next: BillingStatus) {
+  const latest = next.recentPayments?.[0];
   return (
     (next.access && !before.access) ||
     (next.balanceUsd ?? 0) > (before.balanceUsd ?? 0) + 0.0001 ||
-    (next.recentPayments?.[0]?.id ?? null) !== (before.recentPayments?.[0]?.id ?? null)
+    (latest?.status === "captured" && latest.id !== before.recentPayments?.[0]?.id)
   );
 }
 
 /**
- * A UPI QR shown on the page instead of the provider's payment window. Confirms on request and
- * whenever the tab regains focus, as the payment happens in another app.
+ * A UPI QR shown on the page instead of the provider's payment window. It closes by itself once
+ * paid: the server signals the organization when the provider reports the payment, and focus
+ * re-checks in case that signal was missed while the payment happened in another app.
  */
 export function useUpiQrCheckout({
   status,
-  readStatus,
+  client,
   onPaid,
 }: {
   status: BillingStatus;
-  readStatus: () => Promise<BillingStatus>;
+  client: Pick<RpcClient, "billing" | "notifications">;
   onPaid: () => Promise<void> | void;
 }) {
   const { t } = useLingui();
@@ -39,11 +45,12 @@ export function useUpiQrCheckout({
       setNotice(null);
     }
     try {
-      if (paymentLanded(session.before, await readStatus())) {
+      if (paymentLanded(session.before, await client.billing.refresh())) {
         setSession(null);
+        toast.success(t`Payment received`);
         await onPaid();
       } else if (!silent) {
-        setNotice(t`Waiting for UPI confirmation. If you just paid, tap verify again.`);
+        setNotice(t`No payment yet. This closes by itself once your UPI app confirms it.`);
       }
     } catch {
       if (!silent) setNotice(t`Could not check payment status yet. Please try again.`);
@@ -52,18 +59,22 @@ export function useUpiQrCheckout({
     }
   }
 
+  const recheck = useEffectEvent(() => void verify(true));
+  const open = session !== null;
   useEffect(() => {
-    if (!session) return;
-    const onFocusOrVisible = () => {
-      if (document.visibilityState === "visible") void verify(true);
-    };
-    window.addEventListener("focus", onFocusOrVisible);
-    document.addEventListener("visibilitychange", onFocusOrVisible);
-    return () => {
-      window.removeEventListener("focus", onFocusOrVisible);
-      document.removeEventListener("visibilitychange", onFocusOrVisible);
-    };
-  });
+    if (!open) return;
+    return followStream(
+      (signal) => client.notifications.subscribe(undefined, { signal }),
+      (frame) => {
+        if (frame.type === "organizations") recheck();
+      },
+    );
+  }, [open, client]);
+  const onVisible = () => {
+    if (document.visibilityState === "visible") recheck();
+  };
+  useEventListener(open ? window : null, "focus", onVisible);
+  useEventListener(open ? document : null, "visibilitychange", onVisible);
 
   return {
     notice,

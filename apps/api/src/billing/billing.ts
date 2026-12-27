@@ -912,6 +912,13 @@ export function createBillingService(deps: {
     async sync(customerId) {
       await pull(customerId);
       await reconcileSeats({ customerId });
+      // Provider events are rare and each may change access or payments, so members re-read
+      // billing on every one: an open payment QR closes once it is paid.
+      const account = await prisma.billingAccount.findUnique({
+        where: { customerId },
+        select: { organizationId: true },
+      });
+      if (account) await publishOrganizationChange(prisma, deps.realtime, account.organizationId);
     },
     async reportPartnerSales(customerId) {
       const account = await prisma.billingAccount.findUnique({
