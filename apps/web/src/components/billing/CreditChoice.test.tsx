@@ -55,13 +55,26 @@ vi.mock("@rakazo/ui-web", () => {
     <div {...props}>{children}</div>
   );
   return {
-    toast: { error: vi.fn() },
+    toast: { error: vi.fn(), success: vi.fn() },
     SectionHeading: ({ children }: { children?: ReactNode }) => <h2>{children}</h2>,
     Button,
     Field: Container,
-    FieldLabel: Container,
+    FieldGroup: Container,
+    FieldLabel: ({ children, ...props }: ComponentProps<"label">) => (
+      <label {...props}>{children}</label>
+    ),
+    FieldLegend: ({ children }: { children?: ReactNode }) => <legend>{children}</legend>,
+    FieldSet: ({ children, ...props }: ComponentProps<"fieldset">) => (
+      <fieldset {...props}>{children}</fieldset>
+    ),
     FieldError: ({ children }: { children?: ReactNode }) => <div role="alert">{children}</div>,
     Input: (props: ComponentProps<"input">) => <input {...props} />,
+    InputGroup: Container,
+    InputGroupAddon: ({ align: _align, ...props }: ComponentProps<"div"> & { align?: string }) => (
+      <div {...props} />
+    ),
+    InputGroupInput: (props: ComponentProps<"input">) => <input {...props} />,
+    Spinner: () => null,
     Checkbox: ({
       onCheckedChange,
       ...props
@@ -157,16 +170,57 @@ const adminPlan = {
 
 const assign = vi.fn();
 
+/** Sends one frame on the open notifications stream, as the server does after a write commits. */
+let sendFrame: ((frame: { type: string }) => void) | undefined;
+const notifications = {
+  subscribe: vi.fn(async (_input: unknown, { signal }: { signal: AbortSignal }) =>
+    (async function* () {
+      while (!signal.aborted) {
+        const frame = await new Promise<{ type: string } | null>((resolve) => {
+          sendFrame = resolve;
+          signal.addEventListener("abort", () => resolve(null), { once: true });
+        });
+        if (frame) yield frame;
+      }
+    })(),
+  ),
+};
+
 async function renderChoice(choice: object = status) {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
   await act(async () => {
-    root.render(<CreditChoice status={choice as never} client={{ billing } as never} />);
+    root.render(
+      <CreditChoice status={choice as never} client={{ billing, notifications } as never} />,
+    );
     await flush();
   });
   return { container, root };
+}
+
+function buttonWithText(container: HTMLElement, text: string) {
+  return Array.from(container.querySelectorAll("button")).find((button) =>
+    button.textContent?.includes(text),
+  );
+}
+
+function type(input: HTMLInputElement | null, value: string) {
+  if (!input) throw new Error("missing input");
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+async function enterCard(container: HTMLElement) {
+  await settle(() => buttonWithText(container, "Credit or debit card")?.click());
+  await settle(() => {
+    type(container.querySelector('input[autocomplete="cc-number"]'), "4111 1111 1111 1111");
+    type(container.querySelector('input[autocomplete="cc-exp"]'), "12 / 40");
+    type(container.querySelector('input[autocomplete="cc-csc"]'), "123");
+    type(container.querySelector('input[autocomplete="cc-name"]'), "Test Payer");
+    type(container.querySelector('input[autocomplete="tel"]'), "9123456780");
+  });
 }
 
 async function settle(action: () => void) {
@@ -205,10 +259,7 @@ it("re-enables the admin plan choice after the payment page opens outside", asyn
   expect(container.textContent).toContain("Configure your plan");
   expect(container.textContent).toContain("Total due today");
   fillCheckout(container);
-  const card = Array.from(container.querySelectorAll("button")).find((button) =>
-    button.textContent?.includes("Card / Netbanking"),
-  );
-  await settle(() => card?.click());
+  await enterCard(container);
 
   const confirm = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
@@ -315,49 +366,86 @@ it("shows weekly and monthly limits on hosted plan cards", async () => {
   container.remove();
 });
 
-it("opens hosted checkout on the same page with card config", async () => {
+it("pays a card on the page with the bank's code typed here, never sending the card to us", async () => {
   billing.startPlanCheckout.mockResolvedValue({
     url: "https://rzp.io/i/sub_1",
-    checkout: { keyId: "rzp_test_123", subscriptionId: "sub_1", name: "Pro" },
-  });
-  billing.refresh.mockResolvedValue({ access: true });
-  const open = vi.fn();
-  let capturedOptions: Record<string, unknown> | undefined;
-  window.Razorpay = class {
-    constructor(private readonly options: { handler: () => void } & Record<string, unknown>) {
-      capturedOptions = options;
-    }
-    open() {
-      open();
-      this.options.handler();
-    }
-  } as never;
-  const { container, root } = await renderChoice({ ...status, canManage: true });
-  const pickPlan = Array.from(container.querySelectorAll("button")).find(
-    (button) => button.textContent === "Subscribe",
-  );
-  expect(pickPlan).toBeDefined();
-  await settle(() => pickPlan?.click());
-  fillCheckout(container);
-  const card = Array.from(container.querySelectorAll("button")).find((button) =>
-    button.textContent?.includes("Card / Netbanking"),
-  );
-  await settle(() => card?.click());
-  const confirm = Array.from(container.querySelectorAll("button")).find(
-    (button) => button.textContent === "Subscribe",
-  );
-  await settle(() => confirm?.click());
-  expect(open).toHaveBeenCalledOnce();
-  expect(capturedOptions).toMatchObject({
-    prefill: { method: "card" },
-    hidden: { contact: true },
-    config: {
-      display: { sequence: ["block.card_block"], preferences: { show_default_blocks: false } },
+    checkout: {
+      keyId: "rzp_test_123",
+      subscriptionId: "sub_1",
+      name: "Pro",
+      amountMinor: 499_000,
+      currency: "INR",
     },
   });
-  expect(assign).not.toHaveBeenCalledWith("https://rzp.io/i/sub_1");
-  expect(billing.refresh).toHaveBeenCalledOnce();
+  billing.refresh.mockResolvedValue({ access: true });
+  const createPayment = vi.fn();
+  const submitOTP = vi.fn();
+  window.Razorpay = class {
+    handlers = new Map<string, (payload?: unknown) => void>();
+    on(event: string, handler: (payload?: unknown) => void) {
+      this.handlers.set(event, handler);
+    }
+    emit() {}
+    getCardFlows(_iin: string, callback: (flows: { otp: boolean }) => void) {
+      callback({ otp: true });
+    }
+    createPayment(data: unknown, options: unknown) {
+      createPayment(data, options);
+      this.handlers.get("payment.otp.required")?.();
+    }
+    submitOTP(otp: string) {
+      submitOTP(otp);
+      this.handlers.get("payment.success")?.({ razorpay_payment_id: "pay_1" });
+    }
+    resendOTP() {}
+  } as never;
+  const { container, root } = await renderChoice({ ...status, canManage: true });
+  await settle(() => buttonWithText(container, "Subscribe")?.click());
+  fillCheckout(container);
+  await enterCard(container);
+  await settle(() => buttonWithText(container, "Subscribe")?.click());
+
+  expect(JSON.stringify(billing.startPlanCheckout.mock.calls)).not.toContain("4111");
+  expect(createPayment).toHaveBeenCalledWith(
+    expect.objectContaining({
+      subscription_id: "sub_1",
+      amount: 499_000,
+      method: "card",
+      "card[number]": "4111111111111111",
+      "card[expiry_month]": "12",
+      "card[expiry_year]": "40",
+      "card[cvv]": "123",
+      "card[name]": "Test Payer",
+      contact: "9123456780",
+    }),
+    { nativeotp: true },
+  );
+  expect(container.querySelector('[data-testid="card-verify"]')?.textContent).toContain(
+    "Enter the code from your bank",
+  );
+
+  await settle(() => type(container.querySelector('input[autocomplete="one-time-code"]'), "123456"));
+  await settle(() => buttonWithText(container, "Verify")?.click());
+
+  expect(submitOTP).toHaveBeenCalledWith("123456");
+  expect(toast.success).toHaveBeenCalledWith("Payment received");
   expect(assign).toHaveBeenCalledWith("/app");
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("asks for the card fields it cannot use before starting checkout", async () => {
+  const { container, root } = await renderChoice({ ...status, canManage: true });
+  await settle(() => buttonWithText(container, "Subscribe")?.click());
+  fillCheckout(container);
+  await enterCard(container);
+  await settle(() =>
+    type(container.querySelector('input[autocomplete="cc-number"]'), "4111 1111 1111 1112"),
+  );
+  await settle(() => buttonWithText(container, "Subscribe")?.click());
+
+  expect(billing.startPlanCheckout).not.toHaveBeenCalled();
+  expect(container.textContent).toContain("Enter a valid card number");
   act(() => root.unmount());
   container.remove();
 });
@@ -496,7 +584,40 @@ it("draws the UPI QR on the same page without the provider's poster or popup", a
   container.remove();
 });
 
-it("refreshes billing when checkout closes after the order is already paid", async () => {
+it("closes the UPI QR by itself once the server signals the payment", async () => {
+  billing.startPlanCheckout.mockResolvedValue({
+    url: "https://rzp.io/i/plink_1",
+    checkout: {
+      keyId: "rzp_test_123",
+      orderId: "order_1",
+      amountMinor: 49900,
+      currency: "INR",
+      name: "Pro",
+      qrCodeId: "qr_1",
+      qrImageUrl: "https://rzp.io/i/qr_1.png",
+      upiQrPayload: "upi://pay?pa=desk@razorpay&am=499.00&tr=qr_1",
+    },
+  });
+  billing.refresh.mockResolvedValue({ access: true });
+  const { container, root } = await renderChoice({ ...status, canManage: true });
+  await settle(() => buttonWithText(container, "Subscribe")?.click());
+  fillCheckout(container);
+  await settle(() => buttonWithText(container, "Subscribe")?.click());
+  expect(container.querySelector('[data-testid="direct-upi-qr"] svg[role="img"]')).not.toBeNull();
+  expect(notifications.subscribe).toHaveBeenCalledOnce();
+
+  await settle(() => sendFrame?.({ type: "organizations" }));
+
+  expect(billing.refresh).toHaveBeenCalledOnce();
+  expect(toast.success).toHaveBeenCalledWith("Payment received");
+  expect(assign).toHaveBeenCalledWith("/app");
+  expect(container.querySelector('[data-testid="direct-upi-qr"] svg[role="img"]')).toBeNull();
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("refreshes billing when phone checkout closes after the order is already paid", async () => {
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Linux; Android 14)");
   billing.startPlanCheckout.mockResolvedValue({
     url: "https://rzp.io/i/plink_1",
     checkout: {
@@ -521,10 +642,6 @@ it("refreshes billing when checkout closes after the order is already paid", asy
   );
   await settle(() => pickPlan?.click());
   fillCheckout(container);
-  const card = Array.from(container.querySelectorAll("button")).find((button) =>
-    button.textContent?.includes("Card / Netbanking"),
-  );
-  await settle(() => card?.click());
   const confirm = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
   );

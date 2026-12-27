@@ -151,6 +151,8 @@ describe("RazorpayBillingProvider", () => {
         keyId: "rzp_test_123",
         subscriptionId: "sub_rzp_1",
         name: "Plan (pro)",
+        amountMinor: 49900,
+        currency: "INR",
       },
     });
 

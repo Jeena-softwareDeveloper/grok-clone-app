@@ -56,6 +56,7 @@ vi.mock("@rakazo/ui-web", () => {
     FieldLabel: Container,
     FieldError: ({ children }: { children?: ReactNode }) => <div role="alert">{children}</div>,
     Input: (props: ComponentProps<"input">) => <input {...props} />,
+    Spinner: () => null,
     Checkbox: ({
       onCheckedChange,
       ...props
