@@ -67,7 +67,10 @@ export const CUSTOMER_PLAN_SELECT = {
   },
 } as const;
 
-/** The plan a customer has now: a subscription first, then a running complimentary grant. */
+/**
+ * The plan a customer has now: a subscription first, raised by a running grant of a higher tier,
+ * then a running complimentary grant.
+ */
 export function customerPlan(
   org: CustomerPlanSource,
   now = new Date(),
@@ -79,21 +82,31 @@ export function customerPlan(
       : null;
   const subscribed = status !== null && SUBSCRIBED_STATUSES.includes(status);
   const comp = compUntil !== null && !subscribed;
-  const compTier = () =>
-    [...ByokTierSchema.options]
-      .reverse()
-      .find((tier) =>
-        org.modelCredits?.freeByokTiers.some(
-          (grant) => grant.tier === tier && grant.expiresAt > now,
-        ),
-      ) ?? "standard";
-  const planTier = hasBillingAccess(status)
-    ? org.billing?.creditAmountCents
-      ? "credits"
-      : (org.billing?.byokTier ?? "standard")
-    : comp
-      ? compTier()
-      : null;
+  const tiers = ByokTierSchema.options as readonly string[];
+  const grant = [...tiers]
+    .reverse()
+    .map((tier) =>
+      org.modelCredits?.freeByokTiers?.find(
+        (grant) => grant.tier === tier && grant.expiresAt > now,
+      ),
+    )
+    .find(Boolean);
+  const paidTier = org.billing?.creditAmountCents
+    ? "credits"
+    : (org.billing?.byokTier ?? "standard");
+  // A running admin grant above a paid tier raises that customer's limits until it ends.
+  const upgraded =
+    hasBillingAccess(status) &&
+    paidTier !== "credits" &&
+    grant !== undefined &&
+    tiers.indexOf(grant.tier) > tiers.indexOf(paidTier);
+  const planTier = upgraded
+    ? grant.tier
+    : hasBillingAccess(status)
+      ? paidTier
+      : comp
+        ? (grant?.tier ?? "standard")
+        : null;
   const planStatus = org.suspendedAt
     ? "suspended"
     : status === "trialing"
@@ -107,7 +120,8 @@ export function customerPlan(
             : status === "canceled"
               ? "canceled"
               : "free";
-  return { planStatus, planTier, compExpiresAt: compUntil?.toISOString() ?? null };
+  const grantEnds = upgraded ? grant.expiresAt : comp ? compUntil : null;
+  return { planStatus, planTier, compExpiresAt: grantEnds?.toISOString() ?? null };
 }
 
 /** Narrows the query to the filter; rows are still checked against `customerPlan`. */

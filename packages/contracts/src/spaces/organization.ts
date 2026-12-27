@@ -102,7 +102,6 @@ export function resolvePlanCapabilities(input: {
   };
 }
 
-export const MIN_MULTI_WORKER_CREDITS_CENTS = 500;
 export const ADMIN_MAX_WORKERS = 20;
 
 export function planMaxWorkersForTier(planTier: string | null | undefined, seats = 1): number {
@@ -139,7 +138,6 @@ export type UpdateWorkspaceModeInput = z.infer<typeof UpdateWorkspaceModeInputSc
 export const WorkspaceModeErrorCodeSchema = z.enum([
   "CONFIRMATION_REQUIRED",
   "PLAN_ENTITLEMENT_REQUIRED",
-  "INSUFFICIENT_CREDITS",
   "INVALID_MAX_WORKERS",
   "FORBIDDEN",
 ]);
@@ -149,9 +147,9 @@ export type WorkspaceModeValidationResult =
   | { ok: true; maxWorkers: number }
   | {
       ok: false;
-      status: 400 | 402 | 403;
+      status: 400 | 403;
       code: WorkspaceModeErrorCode;
-      field: "plan" | "walletBalance" | "maxWorkers" | "confirmed";
+      field: "plan" | "maxWorkers" | "confirmed";
       error: string;
     };
 
@@ -159,10 +157,7 @@ export type WorkspaceModeValidationResult =
 export function validateMultiWorkerActivation(input: {
   multiWorkerEligible: boolean;
   planMaxWorkers: number;
-  walletBalanceCents: number;
-  minRequiredCreditsCents: number;
   maxWorkers: number;
-  skipCreditCheck?: boolean;
 }): WorkspaceModeValidationResult {
   if (!input.multiWorkerEligible) {
     return {
@@ -171,15 +166,6 @@ export function validateMultiWorkerActivation(input: {
       code: "PLAN_ENTITLEMENT_REQUIRED",
       field: "plan",
       error: "Active Pro, Org, or Agency plan required to enable Multi-Worker mode.",
-    };
-  }
-  if (!input.skipCreditCheck && input.walletBalanceCents < input.minRequiredCreditsCents) {
-    return {
-      ok: false,
-      status: 402,
-      code: "INSUFFICIENT_CREDITS",
-      field: "walletBalance",
-      error: "Insufficient wallet balance to enable Multi-Worker mode.",
     };
   }
   if (
@@ -204,6 +190,7 @@ export const WorkspaceModeStateSchema = z.object({
   maxWorkers: z.number().int().min(1),
   multiWorkerEligible: z.boolean(),
   planMaxWorkers: z.number().int().min(1),
+  /** compat-shim(after v0.1.0): always 0, for mobile builds that still check a wallet minimum. */
   walletBalanceCents: z.number().int().nonnegative(),
   minRequiredCreditsCents: z.number().int().nonnegative(),
 });
@@ -230,6 +217,7 @@ export const OrganizationListSchema = z.object({
       maxWorkers: z.number().int().min(1).optional(),
       multiWorkerEligible: z.boolean().optional(),
       planMaxWorkers: z.number().int().min(1).optional(),
+      /** compat-shim(after v0.1.0): always 0, for mobile builds that still check a wallet minimum. */
       walletBalanceCents: z.number().int().nonnegative().optional(),
       minRequiredCreditsCents: z.number().int().nonnegative().optional(),
     }),

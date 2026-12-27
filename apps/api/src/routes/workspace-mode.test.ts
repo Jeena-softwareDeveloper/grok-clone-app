@@ -1,10 +1,9 @@
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { auditMock, homeOrgMock, creditMock } = vi.hoisted(() => ({
+const { auditMock, homeOrgMock } = vi.hoisted(() => ({
   auditMock: vi.fn(async () => undefined),
   homeOrgMock: vi.fn(async () => "org-1"),
-  creditMock: vi.fn(async () => ({ balanceMicros: 0n })),
 }));
 
 vi.mock("@rakazo/db", async (original) => {
@@ -13,7 +12,6 @@ vi.mock("@rakazo/db", async (original) => {
     ...actual,
     homeOrganizationId: homeOrgMock,
     recordAuditEvent: auditMock,
-    unexpiredCreditAccount: creditMock,
     runAsSystem: async <T>(_reason: string, run: () => Promise<T>) => run(),
   };
 });
@@ -26,7 +24,6 @@ function createTestHarness(initial?: {
   adminEmails?: string[];
   byokTier?: string | null;
   billingStatus?: string | null;
-  balanceMicros?: bigint;
   workspaceMode?: "single" | "multi_worker";
   maxWorkers?: number;
 }) {
@@ -43,12 +40,10 @@ function createTestHarness(initial?: {
       seats: 1,
     },
     modelCredits: {
-      balanceMicros: initial?.balanceMicros ?? 10_000_000n,
       byokFreeUntil: null as Date | null,
       freeByokTiers: [] as Array<{ tier: string; expiresAt: Date }>,
     },
   };
-  creditMock.mockImplementation(async () => ({ balanceMicros: state.modelCredits.balanceMicros }));
 
   const prisma = {
     member: {
@@ -121,31 +116,10 @@ describe("PUT & GET /api/workspace/mode", () => {
     expect(json).toMatchObject({ code: "CONFIRMATION_REQUIRED", field: "confirmed" });
   });
 
-  it("blocks low or zero wallet balance with 402 and preserves single mode", async () => {
+  it("blocks non-entitled standard/free plans with 403 and preserves single mode", async () => {
     const { request, getState } = createTestHarness({
-      byokTier: "pro",
-      billingStatus: "active",
-      balanceMicros: 2_000_000n, // $2.00 < $5.00 minRequiredCredits
-    });
-    const res = await request("PUT", {
-      workspaceMode: "multi_worker",
-      maxWorkers: 3,
-      confirmed: true,
-    });
-    expect(res.status).toBe(402);
-    expect(await res.json()).toMatchObject({
-      code: "INSUFFICIENT_CREDITS",
-      field: "walletBalance",
-    });
-    expect(getState().workspaceMode).toBe("single");
-    expect(getState().maxWorkers).toBe(1);
-  });
-
-  it("blocks non-entitled standard/free plans with 403", async () => {
-    const { request } = createTestHarness({
       byokTier: "standard",
       billingStatus: "free",
-      balanceMicros: 20_000_000n,
     });
     const res = await request("PUT", {
       workspaceMode: "multi_worker",
@@ -154,13 +128,13 @@ describe("PUT & GET /api/workspace/mode", () => {
     });
     expect(res.status).toBe(403);
     expect(await res.json()).toMatchObject({ code: "PLAN_ENTITLEMENT_REQUIRED", field: "plan" });
+    expect(getState().workspaceMode).toBe("single");
   });
 
   it("blocks invalid maxWorkers bounds (< 2 or > planMaxWorkers) with 400", async () => {
     const { request } = createTestHarness({
       byokTier: "pro", // planMaxWorkers = 5
       billingStatus: "active",
-      balanceMicros: 10_000_000n,
     });
     const tooLow = await request("PUT", {
       workspaceMode: "multi_worker",
@@ -182,11 +156,10 @@ describe("PUT & GET /api/workspace/mode", () => {
     });
   });
 
-  it("persists multi_worker on valid entitlement + wallet + confirmation and reads back on reload", async () => {
+  it("persists multi_worker on a Pro plan and confirmation and reads back on reload", async () => {
     const { request } = createTestHarness({
       byokTier: "pro",
       billingStatus: "active",
-      balanceMicros: 15_000_000n, // $15.00 >= $5.00
     });
     const putRes = await request("PUT", {
       workspaceMode: "multi_worker",

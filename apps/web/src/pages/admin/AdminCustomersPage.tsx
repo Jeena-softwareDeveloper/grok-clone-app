@@ -43,6 +43,7 @@ import { errorText } from "../../lib/query/user-error";
 import { AdminLayout, AdminStatCard } from "./AdminShellPage";
 import { useAdminBillingCurrency } from "./billing-currency";
 import { formatMinorMoney, formatShortDate } from "./format";
+import { planGrantEffect } from "./plan-grant-effect";
 
 const FILTERS: readonly AdminCustomerFilter[] = [
   "all",
@@ -77,7 +78,7 @@ function PlanStatus({
       <Badge variant={badgeForStatus(plan.planStatus)}>{statusLabels[plan.planStatus]}</Badge>
       {plan.planTier ? (
         <span className="text-body-xs text-muted-foreground">
-          {plan.compExpiresAt && plan.planStatus === "complimentary" ? (
+          {plan.compExpiresAt && plan.planStatus !== "suspended" ? (
             <Trans>
               {tierLabel(plan.planTier)} until {formatShortDate(plan.compExpiresAt)}
             </Trans>
@@ -103,6 +104,7 @@ export function AdminCustomersPage() {
   const [grantTier, setGrantTier] = useState<ByokTier>("standard");
   const [grantMonths, setGrantMonths] = useState("1");
   const [suspendReason, setSuspendReason] = useState("");
+  const [confirmPlanOpen, setConfirmPlanOpen] = useState(false);
   const [confirmSuspendOpen, setConfirmSuspendOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleteConfirmEmail, setDeleteConfirmEmail] = useState("");
@@ -183,7 +185,10 @@ export function AdminCustomersPage() {
       });
     },
     failed: t`Could not update plan.`,
-    onSaved: () => toast.success(t`Plan updated`),
+    onSaved: () => {
+      setConfirmPlanOpen(false);
+      toast.success(t`Plan updated`);
+    },
   });
 
   const syncSave = useSave<void, boolean>({
@@ -260,6 +265,7 @@ export function AdminCustomersPage() {
     ultra: t`Ultra`,
   };
   const tierLabel = (tier: string) => tierLabels[tier] ?? tier;
+  const planEffect = planGrantEffect(detailQuery.data, grantTier, grantMonths);
   const tokenCount = (value: number | undefined) =>
     value === undefined ? "—" : Math.round(value).toLocaleString();
 
@@ -628,8 +634,8 @@ export function AdminCustomersPage() {
                     <Button
                       size="sm"
                       className="rounded-lg bg-orange-600 text-white hover:bg-orange-700"
-                      disabled={planSave.pending}
-                      onClick={() => planSave.run()}
+                      disabled={planSave.pending || !planEffect}
+                      onClick={() => setConfirmPlanOpen(true)}
                     >
                       <Trans>Save plan</Trans>
                     </Button>
@@ -745,6 +751,49 @@ export function AdminCustomersPage() {
           ) : null}
         </DialogContent>
       </Dialog>
+
+      {planEffect && detailQuery.data ? (
+        <ConfirmDialog
+          open={confirmPlanOpen}
+          onCancel={() => setConfirmPlanOpen(false)}
+          title={
+            <Trans>
+              Give {detailQuery.data.ownerName || detailQuery.data.organizationName}{" "}
+              {tierLabel(grantTier)}?
+            </Trans>
+          }
+          description={
+            planEffect.kind === "raises" ? (
+              <Trans>
+                They keep paying for {tierLabel(planEffect.paidTier)}. {tierLabel(grantTier)} limits
+                start now and last until {formatShortDate(planEffect.endsAt)}, then their paid
+                plan's limits return. Nothing is charged and their payment plan does not change.
+              </Trans>
+            ) : planEffect.kind === "covered" ? (
+              <Trans>
+                Their paid {tierLabel(planEffect.paidTier)} plan stays ahead of this grant, so their
+                limits do not change. The grant is still saved until{" "}
+                {formatShortDate(planEffect.endsAt)}.
+              </Trans>
+            ) : planEffect.kind === "extends" ? (
+              <Trans>
+                {tierLabel(grantTier)} limits last until {formatShortDate(planEffect.endsAt)}, then
+                their paid plan's limits return. Nothing is charged and their payment plan does not
+                change.
+              </Trans>
+            ) : (
+              <Trans>
+                {tierLabel(grantTier)} access starts now and lasts until{" "}
+                {formatShortDate(planEffect.endsAt)}. Nothing is charged.
+              </Trans>
+            )
+          }
+          confirmLabel={<Trans>Save plan</Trans>}
+          variant="default"
+          busy={planSave.pending}
+          onConfirm={() => planSave.run()}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={confirmSuspendOpen}

@@ -179,6 +179,41 @@ dbTests("plan token unlock", () => {
     expect(Number(account.balanceMicros)).toBe(5_000 * rate.microsPerToken);
   });
 
+  it("raises a paid plan's limits to a running admin grant of a bigger plan", async () => {
+    const existing = await prisma.saasPlan.findUnique({ where: { id: "ultra" } });
+    const ultra =
+      existing ??
+      (await prisma.saasPlan.create({
+        data: {
+          id: "ultra",
+          name: "Ultra",
+          kind: "subscription",
+          monthlyPriceMinor: 199_900,
+          includedPlatformTokens: 80_000n,
+        },
+      }));
+    try {
+      await prisma.freeByokTier.create({
+        data: { organizationId, tier: "ultra", expiresAt: monthEnd },
+      });
+      const { window, lot } = await weekLot(periodStart);
+      expect(window?.monthlyLimitTokens).toBe(Number(ultra.includedPlatformTokens));
+      expect(window?.weekTokens).toBe(5_000);
+      const rate = await currentPlatformTokenRates(prisma, periodStart);
+      expect(Number(lot?.amountMicros)).toBe(5_000 * rate.microsPerToken);
+      const extra = await prisma.modelCreditEntry.findUnique({
+        where: { source: `purchase:${window?.upgrade?.purchaseId}` },
+      });
+      expect(window!.upgrade!.tokens).toBeGreaterThan(0);
+      // Lots are stored in whole cents.
+      expect(
+        Math.abs(Number(extra?.amountMicros) - window!.upgrade!.tokens * rate.microsPerToken),
+      ).toBeLessThanOrEqual(10_000);
+    } finally {
+      if (!existing) await prisma.saasPlan.delete({ where: { id: "ultra" } });
+    }
+  });
+
   it("keeps top-up tokens spendable after the week is gone and refuses a run", async () => {
     const rate = await currentPlatformTokenRates(prisma, periodStart);
     await unlockPlanTokens(prisma, organizationId, periodStart);

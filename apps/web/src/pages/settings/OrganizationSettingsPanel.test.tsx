@@ -22,6 +22,7 @@ const { organizations, wrote, toast, copy } = vi.hoisted(() => ({
 }));
 vi.mock("../../lib/query/rpc", async (original) => {
   const clientFor = (spaceId: string | null) => ({
+    me: async () => ({ saasMode: "byok" }),
     organizations: {
       list: organizations.list,
       vault: {
@@ -525,7 +526,7 @@ describe("Organization Multi-Worker toggle", () => {
     vi.unstubAllGlobals();
   });
 
-  it("blocks enabling Multi-Worker on low or zero wallet and keeps the toggle OFF", async () => {
+  it("blocks enabling Multi-Worker without an eligible plan and keeps the toggle OFF", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     organizations.list.mockReset().mockResolvedValue({
@@ -541,10 +542,8 @@ describe("Organization Multi-Worker toggle", () => {
           memberCount: 2,
           workspaceMode: "single",
           maxWorkers: 1,
-          multiWorkerEligible: true,
-          planMaxWorkers: 5,
-          walletBalanceCents: 0,
-          minRequiredCreditsCents: 500,
+          multiWorkerEligible: false,
+          planMaxWorkers: 1,
         },
       ],
     });
@@ -572,10 +571,10 @@ describe("Organization Multi-Worker toggle", () => {
 
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(container.querySelector('[role="alert"]')?.textContent).toContain("$5.00");
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("Active Pro");
   });
 
-  it("shows credit-burn confirmation and persists Multi-Worker when confirmed with valid balance", async () => {
+  it("shows credit-burn confirmation and persists Multi-Worker on an eligible plan with an empty wallet", async () => {
     let serverMode: "single" | "multi_worker" = "single";
     let serverMaxWorkers = 1;
     organizations.list.mockReset().mockImplementation(async () => ({
@@ -593,8 +592,6 @@ describe("Organization Multi-Worker toggle", () => {
           maxWorkers: serverMaxWorkers,
           multiWorkerEligible: true,
           planMaxWorkers: 5,
-          walletBalanceCents: 1500,
-          minRequiredCreditsCents: 500,
         },
       ],
     }));
@@ -614,8 +611,8 @@ describe("Organization Multi-Worker toggle", () => {
           maxWorkers: serverMaxWorkers,
           multiWorkerEligible: true,
           planMaxWorkers: 5,
-          walletBalanceCents: 1500,
-          minRequiredCreditsCents: 500,
+          walletBalanceCents: 0,
+          minRequiredCreditsCents: 0,
         }),
         { status: 200, headers: { "content-type": "application/json" } },
       );
@@ -710,8 +707,6 @@ describe("Organization Multi-Worker toggle", () => {
           maxWorkers: 1,
           multiWorkerEligible: true,
           planMaxWorkers: 5,
-          walletBalanceCents: 1000,
-          minRequiredCreditsCents: 500,
         },
       ],
     });
@@ -721,11 +716,11 @@ describe("Organization Multi-Worker toggle", () => {
         async () =>
           new Response(
             JSON.stringify({
-              error: "Insufficient wallet balance to enable Multi-Worker mode.",
-              code: "INSUFFICIENT_CREDITS",
-              field: "walletBalance",
+              error: "Active Pro, Org, or Agency plan required to enable Multi-Worker mode.",
+              code: "PLAN_ENTITLEMENT_REQUIRED",
+              field: "plan",
             }),
-            { status: 402, headers: { "content-type": "application/json" } },
+            { status: 403, headers: { "content-type": "application/json" } },
           ),
       ),
     );
@@ -755,7 +750,7 @@ describe("Organization Multi-Worker toggle", () => {
     await act(flush);
 
     expect(toggle.getAttribute("aria-checked")).toBe("false");
-    expect(container.querySelector('[role="alert"]')?.textContent).toContain("Insufficient wallet");
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("Active Pro");
     expect(toast.error).toHaveBeenCalled();
   });
 });

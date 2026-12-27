@@ -9,7 +9,6 @@ import type {
 import {
   ADMIN_MAX_WORKERS,
   isMultiWorkerEntitledTier,
-  MIN_MULTI_WORKER_CREDITS_CENTS,
   planMaxWorkersForTier,
   resolvePlanCapabilities,
   validateMultiWorkerActivation,
@@ -23,7 +22,6 @@ import {
   organizationRole,
   recordAuditEvent,
   runAsSystem,
-  unexpiredCreditAccount,
 } from "@rakazo/db";
 import { customerPlan } from "../admin/customers.js";
 import { isAdmin } from "../auth/admins.js";
@@ -32,10 +30,10 @@ import type { RouterDeps } from "../router.js";
 
 export class WorkspaceModeError extends Error {
   constructor(
-    readonly status: 400 | 402 | 403 | 404,
+    readonly status: 400 | 403 | 404,
     readonly code: WorkspaceModeErrorCode | "NOT_FOUND",
     message: string,
-    readonly field?: "plan" | "walletBalance" | "maxWorkers" | "confirmed",
+    readonly field?: "plan" | "maxWorkers" | "confirmed",
     readonly details?: Record<string, unknown>,
   ) {
     super(message);
@@ -63,12 +61,14 @@ const WORKSPACE_MODE_ORG_SELECT = {
   },
   modelCredits: {
     select: {
-      balanceMicros: true,
       byokFreeUntil: true,
       freeByokTiers: { select: { tier: true, expiresAt: true } },
     },
   },
 } as const;
+
+// compat-shim(after v0.1.0): mobile builds that still check a wallet minimum read these.
+const NO_WALLET_MINIMUM = { walletBalanceCents: 0, minRequiredCreditsCents: 0 };
 
 export function parseWorkspaceMode(value: string | null | undefined): WorkspaceMode {
   const parsed = WorkspaceModeSchema.safeParse(value);
@@ -84,9 +84,11 @@ async function effectiveOrgPlan(
   if (records && typeof records.findMany === "function") {
     const latestHosted = await latestHostedPlanPayment(prisma, org.id).catch(() => null);
     if (latestHosted?.period.plan.id) {
+      // A running admin grant above the paid tier raises the plan, as it raises its tokens.
+      const granted = base.planStatus === "paid" && base.compExpiresAt ? base.planTier : null;
       return {
         planStatus: org.suspendedAt ? "suspended" : "paid",
-        planTier: latestHosted.period.plan.id,
+        planTier: granted ?? latestHosted.period.plan.id,
       };
     }
   }
@@ -105,9 +107,6 @@ async function computeOrganizationWorkspaceState(
   });
   if (!org) return null;
 
-  const creditAccount = await unexpiredCreditAccount(deps.prisma, org.id).catch(() => null);
-  const balanceMicros = creditAccount?.balanceMicros ?? org.modelCredits?.balanceMicros ?? 0n;
-  const walletBalanceCents = Math.max(0, Math.floor(Number(balanceMicros) / 10_000));
   const { planStatus, planTier } = await effectiveOrgPlan(deps.prisma, org);
   const seats = org.billing?.seats ?? 1;
   const multiWorkerEligible = isMultiWorkerEntitledTier({
@@ -130,8 +129,7 @@ async function computeOrganizationWorkspaceState(
       maxWorkers: workspaceMode === "multi_worker" ? Math.max(2, org.maxWorkers) : 1,
       multiWorkerEligible,
       planMaxWorkers,
-      walletBalanceCents,
-      minRequiredCreditsCents: MIN_MULTI_WORKER_CREDITS_CENTS,
+      ...NO_WALLET_MINIMUM,
     },
   };
 }
@@ -156,8 +154,7 @@ export async function enrichOrganizationsWorkspaceState<
           maxWorkers: org.maxWorkers ?? 1,
           multiWorkerEligible: admin,
           planMaxWorkers: admin ? ADMIN_MAX_WORKERS : 1,
-          walletBalanceCents: 0,
-          minRequiredCreditsCents: MIN_MULTI_WORKER_CREDITS_CENTS,
+          ...NO_WALLET_MINIMUM,
         };
       }
       const { organizationId: _ignored, ...fields } = info.state;
@@ -255,10 +252,7 @@ export async function updateWorkspaceMode(
     const validation = validateMultiWorkerActivation({
       multiWorkerEligible: info.state.multiWorkerEligible,
       planMaxWorkers: info.state.planMaxWorkers,
-      walletBalanceCents: info.state.walletBalanceCents,
-      minRequiredCreditsCents: info.state.minRequiredCreditsCents,
       maxWorkers: requestedMaxWorkers,
-      skipCreditCheck: admin,
     });
     if (!validation.ok) {
       throw new WorkspaceModeError(
@@ -266,11 +260,7 @@ export async function updateWorkspaceMode(
         validation.code,
         validation.error,
         validation.field,
-        {
-          planMaxWorkers: info.state.planMaxWorkers,
-          walletBalanceCents: info.state.walletBalanceCents,
-          minRequiredCreditsCents: info.state.minRequiredCreditsCents,
-        },
+        { planMaxWorkers: info.state.planMaxWorkers },
       );
     }
 

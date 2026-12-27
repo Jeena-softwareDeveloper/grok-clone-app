@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { WorkspaceMode, WorkspaceModeState } from "@rakazo/contracts";
-import { MIN_MULTI_WORKER_CREDITS_CENTS, validateMultiWorkerActivation } from "@rakazo/contracts";
+import { validateMultiWorkerActivation } from "@rakazo/contracts";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, StyleSheet, Text } from "react-native";
 import { authHeaders, currentApiBase, fetchMobileJson } from "../../lib/api/api";
@@ -9,10 +9,6 @@ import { useThemedStyles } from "../../lib/native/native";
 import type { Organization } from "../../lib/spaces/organizations";
 import { refreshOrganizations } from "../../lib/spaces/organizations";
 import { SettingsGroup, SettingsInputRow, SettingsRow, SettingsSwitch } from "./settings-group";
-
-function formatUsdCents(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
-}
 
 async function putWorkspaceMode(input: {
   organizationId: string;
@@ -44,8 +40,8 @@ async function putWorkspaceMode(input: {
 }
 
 /**
- * Native Organization Multi-Worker toggle with client+server entitlement, wallet, and concurrency
- * checks plus an explicit credit-burn confirmation alert before leaving Single Personal mode.
+ * Native Organization Multi-Worker toggle with client+server entitlement and concurrency checks
+ * plus an explicit credit-burn confirmation alert before leaving Single Personal mode.
  */
 export function OrganizationWorkspaceModeSection({
   organization,
@@ -61,9 +57,6 @@ export function OrganizationWorkspaceModeSection({
   const isMultiWorker = workspaceMode === "multi_worker";
   const multiWorkerEligible = organization.multiWorkerEligible ?? false;
   const planMaxWorkers = organization.planMaxWorkers ?? 1;
-  const walletBalanceCents = organization.walletBalanceCents ?? 0;
-  const minRequiredCreditsCents =
-    organization.minRequiredCreditsCents ?? MIN_MULTI_WORKER_CREDITS_CENTS;
 
   const initialWorkers = String(
     isMultiWorker
@@ -101,18 +94,10 @@ export function OrganizationWorkspaceModeSection({
     const check = validateMultiWorkerActivation({
       multiWorkerEligible,
       planMaxWorkers,
-      walletBalanceCents,
-      minRequiredCreditsCents,
       maxWorkers: parsedWorkers,
     });
     if (!check.ok) {
-      if (check.code === "INSUFFICIENT_CREDITS") {
-        setError(
-          t`Add at least ${formatUsdCents(minRequiredCreditsCents)} in wallet credits (current: ${formatUsdCents(walletBalanceCents)}) before enabling Multi-Worker.`,
-        );
-      } else {
-        setError(check.error);
-      }
+      setError(check.error);
       return null;
     }
     return parsedWorkers;
@@ -149,7 +134,7 @@ export function OrganizationWorkspaceModeSection({
   }
 
   const footer = multiWorkerEligible
-    ? t`Plan allows 2 to ${planMaxWorkers} workers. Minimum wallet: ${formatUsdCents(minRequiredCreditsCents)}.`
+    ? t`Plan allows 2 to ${planMaxWorkers} workers.`
     : t`Requires an active Pro, Org, or Agency plan.`;
 
   return (

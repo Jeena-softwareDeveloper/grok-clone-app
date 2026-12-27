@@ -35,7 +35,40 @@ type PlanTokenWindow = {
   weekResetsAt: Date;
   monthResetsAt: Date;
   weekPurchaseId: string;
+  /** This week's extra tokens from an admin grant above the paid plan, in a lot of their own. */
+  upgrade?: { tokens: number; purchaseId: string };
 };
+
+/** The hosted plan an admin grant of each tier stands for. */
+const planIdForTier = (tier: string) => (tier === "standard" ? "base" : tier);
+
+/** The highest running admin grant's plan, when it includes more tokens than the paid plan. */
+async function grantedPlanAbove(
+  prisma: PrismaClient,
+  organizationId: string,
+  paidMonthlyTokens: number,
+  now: Date,
+) {
+  const grants = await runAsSystem("read admin plan grants for plan tokens", () =>
+    prisma.freeByokTier.findMany({
+      where: { organizationId, expiresAt: { gt: now } },
+      select: { tier: true },
+    }),
+  );
+  if (grants.length === 0) return null;
+  const plans = await runAsSystem("read granted SaaS plans", () =>
+    prisma.saasPlan.findMany({
+      where: { id: { in: grants.map((grant) => planIdForTier(grant.tier)) }, kind: "subscription" },
+    }),
+  );
+  let best: { id: string; monthlyTokens: number } | null = null;
+  for (const plan of plans) {
+    const monthlyTokens = includedPlanTokens(plan);
+    if (monthlyTokens > (best?.monthlyTokens ?? paidMonthlyTokens))
+      best = { id: plan.id, monthlyTokens };
+  }
+  return best;
+}
 
 function includedPlanTokens(plan: {
   includedPlatformTokens: bigint | null;
@@ -156,14 +189,18 @@ async function activePlanEntitlement(
         prisma.saasPlan.findUnique({ where: { id: planId } }),
       )
     : null;
-  const monthlyTokens = plan && plan.kind === "subscription" ? includedPlanTokens(plan) : 0;
-  if (monthlyTokens <= 0) return null;
+  const paidMonthlyTokens = plan && plan.kind === "subscription" ? includedPlanTokens(plan) : 0;
+  // An admin grant raises a paying customer's limits; the payment and its plan stay as they are.
+  if (paidMonthlyTokens <= 0) return null;
+  const granted = await grantedPlanAbove(prisma, organizationId, paidMonthlyTokens, now);
+  const monthlyTokens = granted?.monthlyTokens ?? paidMonthlyTokens;
 
   const keptFraction =
     payment && payment.amountMinor > 0
       ? Math.max(0, payment.amountMinor - payment.refundedMinor) / payment.amountMinor
       : 1;
-  const weekTokens = weekPlanTokens(monthlyTokens, week.index) * keptFraction;
+  const weekTokens = weekPlanTokens(paidMonthlyTokens, week.index) * keptFraction;
+  const weekPurchaseId = `${PLAN_WEEK_PREFIX}${organizationId}:${week.start.toISOString()}`;
   return {
     monthlyLimitTokens: monthlyTokens,
     weeklyLimitTokens: weeklyPlanTokens(monthlyTokens),
@@ -171,7 +208,17 @@ async function activePlanEntitlement(
     weekIndex: week.index,
     weekResetsAt: week.end,
     monthResetsAt: month.end,
-    weekPurchaseId: `${PLAN_WEEK_PREFIX}${organizationId}:${week.start.toISOString()}`,
+    weekPurchaseId,
+    ...(granted
+      ? {
+          upgrade: {
+            tokens:
+              weekPlanTokens(granted.monthlyTokens, week.index) -
+              weekPlanTokens(paidMonthlyTokens, week.index),
+            purchaseId: `${weekPurchaseId}:grant:${granted.id}`,
+          },
+        }
+      : {}),
   };
 }
 
@@ -189,20 +236,27 @@ export async function unlockPlanTokens(
   await freezeLegacyPlanLots(prisma, organizationId, now);
   await freezePlanPaymentTopUpLots(prisma, organizationId, now);
   const window = await activePlanEntitlement(prisma, organizationId, now);
-  if (!window || window.weekTokens <= 0) return window;
+  if (!window) return window;
   const versions = await loadPlatformTokenRates(prisma);
   const rate = rateAt(versions, now);
-  const amountMicros = platformTokensToMicros(window.weekTokens, rate.microsPerToken);
-  await reconcileCreditPurchase(
-    prisma,
-    organizationId,
-    {
-      id: window.weekPurchaseId,
-      amountCents: Math.round(Number(amountMicros) / 10_000),
-      expiresAt: window.weekResetsAt.toISOString(),
-    },
-    now,
-  );
+  const lots = [
+    { id: window.weekPurchaseId, tokens: window.weekTokens },
+    ...(window.upgrade ? [{ id: window.upgrade.purchaseId, tokens: window.upgrade.tokens }] : []),
+  ];
+  for (const lot of lots) {
+    if (lot.tokens <= 0) continue;
+    const amountMicros = platformTokensToMicros(lot.tokens, rate.microsPerToken);
+    await reconcileCreditPurchase(
+      prisma,
+      organizationId,
+      {
+        id: lot.id,
+        amountCents: Math.round(Number(amountMicros) / 10_000),
+        expiresAt: window.weekResetsAt.toISOString(),
+      },
+      now,
+    );
+  }
   return window;
 }
 

@@ -747,6 +747,15 @@ describe("customerPlan", () => {
     ).toMatchObject({ planStatus: "suspended" });
   });
 
+  it("raises a paid tier to a higher running grant until it ends", () => {
+    const billing = { status: "active", byokTier: "standard", creditAmountCents: null };
+    expect(customerPlan({ suspendedAt: null, billing, modelCredits: comp }, now)).toEqual({
+      planStatus: "paid",
+      planTier: "pro",
+      compExpiresAt: later.toISOString(),
+    });
+  });
+
   it("returns to free once the grant ends", () => {
     expect(
       customerPlan(

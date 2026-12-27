@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { WorkspaceMode, WorkspaceModeState } from "@rakazo/contracts";
-import { MIN_MULTI_WORKER_CREDITS_CENTS, validateMultiWorkerActivation } from "@rakazo/contracts";
+import { validateMultiWorkerActivation } from "@rakazo/contracts";
 import { Button, Input, toast } from "@rakazo/ui-web";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState } from "react";
@@ -15,10 +15,6 @@ import { useQueryUserId } from "../../lib/query/query";
 import { withSpaceHeaders } from "../../lib/query/rpc";
 import type { Organization } from "../../lib/spaces/organizations";
 import { organizationsQuery } from "../../lib/spaces/organizations";
-
-function formatUsdCents(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
-}
 
 async function putWorkspaceMode(input: {
   organizationId: string;
@@ -42,7 +38,7 @@ async function putWorkspaceMode(input: {
 }
 
 /**
- * Organization Multi-Worker toggle with client+server entitlement, wallet, and concurrency checks
+ * Organization Multi-Worker toggle with client+server entitlement and concurrency checks
  * plus an explicit credit-burn confirmation modal before leaving Single Personal Agent mode.
  */
 export function OrganizationWorkspaceModeSection({
@@ -63,9 +59,6 @@ export function OrganizationWorkspaceModeSection({
   const isMultiWorker = workspaceMode === "multi_worker";
   const multiWorkerEligible = organization.multiWorkerEligible ?? false;
   const planMaxWorkers = organization.planMaxWorkers ?? 1;
-  const walletBalanceCents = organization.walletBalanceCents ?? 0;
-  const minRequiredCreditsCents =
-    organization.minRequiredCreditsCents ?? MIN_MULTI_WORKER_CREDITS_CENTS;
 
   const [workersDraft, setWorkersDraft] = useState(() =>
     String(
@@ -107,8 +100,6 @@ export function OrganizationWorkspaceModeSection({
                   maxWorkers: next.maxWorkers,
                   multiWorkerEligible: next.multiWorkerEligible,
                   planMaxWorkers: next.planMaxWorkers,
-                  walletBalanceCents: next.walletBalanceCents,
-                  minRequiredCreditsCents: next.minRequiredCreditsCents,
                 }
               : item,
           ),
@@ -153,18 +144,10 @@ export function OrganizationWorkspaceModeSection({
     const check = validateMultiWorkerActivation({
       multiWorkerEligible,
       planMaxWorkers,
-      walletBalanceCents,
-      minRequiredCreditsCents,
       maxWorkers: parsedWorkers,
     });
     if (!check.ok) {
-      if (check.code === "INSUFFICIENT_CREDITS") {
-        setError(
-          t`Add at least ${formatUsdCents(minRequiredCreditsCents)} in wallet credits (current: ${formatUsdCents(walletBalanceCents)}) before enabling Multi-Worker.`,
-        );
-      } else {
-        setError(check.error);
-      }
+      setError(check.error);
       return;
     }
     setConfirmOpen(true);
@@ -177,8 +160,6 @@ export function OrganizationWorkspaceModeSection({
     const check = validateMultiWorkerActivation({
       multiWorkerEligible,
       planMaxWorkers,
-      walletBalanceCents,
-      minRequiredCreditsCents,
       maxWorkers: parsedWorkers,
     });
     if (!check.ok) {
@@ -226,10 +207,7 @@ export function OrganizationWorkspaceModeSection({
             labelFor={workersId}
             description={
               multiWorkerEligible ? (
-                <Trans>
-                  Plan allows 2 to {planMaxWorkers} workers. Minimum wallet:{" "}
-                  {formatUsdCents(minRequiredCreditsCents)}.
-                </Trans>
+                <Trans>Plan allows 2 to {planMaxWorkers} workers.</Trans>
               ) : (
                 <Trans>Requires an active Pro, Org, or Agency plan.</Trans>
               )
