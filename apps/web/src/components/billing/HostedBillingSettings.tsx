@@ -89,11 +89,7 @@ export function HostedBillingSettings({
   async function confirmCheckout(
     rpc: RpcClient,
     plan: SaasPlanSummary,
-    details: {
-      interval: ByokInterval;
-      fullName: string;
-      paymentMethod: CheckoutPaymentPreference;
-    },
+    details: { interval: ByokInterval; paymentMethod: CheckoutPaymentPreference },
   ) {
     const result =
       plan.kind === "credit_pack"
@@ -108,17 +104,14 @@ export function HostedBillingSettings({
           });
     // Desktop scans the QR. A phone opens checkout and picks the UPI app.
     if (shouldShowUpiQr(details.paymentMethod, result.checkout?.qrImageUrl)) {
-      qr.begin(result, details.fullName);
+      qr.begin(result);
       return true;
     }
     if (staysOnDesktopUpiQr(details.paymentMethod)) {
       toast.error(t`Could not create the UPI QR. Try again.`);
       return true;
     }
-    await openBillingCheckout(result, refresh, {
-      customerName: details.fullName || undefined,
-      paymentMethod: details.paymentMethod,
-    });
+    await openBillingCheckout(result, refresh, { paymentMethod: details.paymentMethod });
     return false;
   }
 
@@ -147,10 +140,7 @@ export function HostedBillingSettings({
           if (!current) return;
           checkout.run(async () => {
             qr.cancel();
-            await openBillingCheckout(current.result, refresh, {
-              customerName: current.customerName || undefined,
-              paymentMethod: "all",
-            });
+            await openBillingCheckout(current.result, refresh, { paymentMethod: "all" });
             setConfiguring(null);
           });
         }}

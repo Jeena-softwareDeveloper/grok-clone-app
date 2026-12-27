@@ -57,7 +57,6 @@ function checkoutTheme() {
 export type CheckoutPaymentPreference = "upi" | "card" | "all";
 
 export type BillingCheckoutOverrides = {
-  customerName?: string;
   paymentMethod?: CheckoutPaymentPreference;
 };
 
@@ -132,16 +131,12 @@ function checkoutWidgetOptions(
       : undefined;
   const prefill = {
     ...(checkout.email ? { email: checkout.email } : {}),
-    ...(overrides?.customerName ? { name: overrides.customerName } : {}),
     ...(prefillMethod ? { method: prefillMethod } : {}),
   };
   const config = checkoutDisplayConfig(overrides?.paymentMethod);
   // UPI was already chosen on our page. The account email is enough; do not ask for a mobile number.
   const hideContact = overrides?.paymentMethod === "upi";
-  const readonly = {
-    ...(checkout.email ? { email: true } : {}),
-    ...(overrides?.customerName ? { name: true } : {}),
-  };
+  const readonly = checkout.email ? { email: true } : {};
   return {
     key: checkout.keyId,
     ...(checkout.subscriptionId ? { subscription_id: checkout.subscriptionId } : {}),

@@ -1782,7 +1782,6 @@ msgstr "추가 중…"
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -2856,10 +2855,6 @@ msgstr "결제"
 msgid "Billing address"
 msgstr "청구지 주소"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Billing information"
-msgstr ""
-
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
 msgid "Billing not connected"
 msgstr ""
@@ -3154,10 +3149,6 @@ msgstr "기본 제공"
 msgid "Built-in Cloud Computer"
 msgstr ""
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Business name"
-msgstr ""
-
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
@@ -3435,12 +3426,10 @@ msgstr "페어링을 취소하고 편집을 마친 다음 페어링 링크를 �
 msgid "Cancel reply"
 msgstr "답장 취소"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Cancel subscription"
 msgstr ""
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Cancel subscription?"
 msgstr ""
@@ -3759,10 +3748,6 @@ msgstr "봇 선택"
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Choose a bot shape, color, or upload an image"
 msgstr "봇 모양과 색을 고르거나 이미지를 업로드하세요"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Choose a country or region."
-msgstr ""
 
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
@@ -4215,10 +4200,6 @@ msgstr ""
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Compact"
 msgstr "좁게"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Company (optional)"
-msgstr ""
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -5172,6 +5153,11 @@ msgstr "작업을 만들지 못했습니다"
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Could not create the bot"
 msgstr "Bot을 만들지 못했습니다"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid "Could not create the UPI QR. Try again."
+msgstr ""
 
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Could not create the webhook key"
@@ -6422,7 +6408,6 @@ msgstr ""
 msgid "Could not update allowed domains"
 msgstr "허용된 도메인을 업데이트하지 못했습니다"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Could not update billing"
@@ -6666,10 +6651,6 @@ msgstr "지갑을 업데이트하지 못했습니다"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Country"
 msgstr "국가"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Country or region"
-msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
@@ -7519,14 +7500,14 @@ msgstr ""
 msgid "Disable a tool"
 msgstr "도구 비활성화"
 
-#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
-msgid "Disabled"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Disabled"
 msgstr "비활성화됨"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Disabled"
+msgstr ""
 
 #: apps/mobile/lib/messages/routine-event-label.ts
 #: apps/web/src/pages/shell/chat/routine-event-row.tsx
@@ -8168,14 +8149,6 @@ msgstr "{host}에서 이 코드를 입력하세요"
 msgid "Enter up to 20 site names such as www.example.com."
 msgstr "www.example.com과 같은 사이트 이름을 최대 20개 입력하세요."
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Enter your address."
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Enter your full name."
-msgstr ""
-
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Entry"
 msgstr "일정"
@@ -8724,7 +8697,6 @@ msgstr "GitHub에서"
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Full name"
@@ -8869,7 +8841,7 @@ msgid "Go to bot"
 msgstr "Bot으로 이동"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min"
+msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 20 min"
 msgstr ""
 
 #: apps/mobile/lib/api/client-update.ts
@@ -9469,14 +9441,6 @@ msgstr ""
 msgid "Incoming call"
 msgstr "걸려온 전화"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "India"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "India (IN GST)"
-msgstr ""
-
 #: apps/web/src/components/pages/PageAppButton.tsx
 #: apps/web/src/pages/PageAppPage.tsx
 msgid "Install"
@@ -9814,7 +9778,6 @@ msgstr "텍스트로 유지"
 msgid "Keep memories"
 msgstr "기억은 유지"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Keep subscription"
 msgstr ""
@@ -11671,10 +11634,6 @@ msgstr "페어링된 컴퓨터가 없습니다"
 #: packages/i18n/src/vault.ts
 msgid "No password"
 msgstr "비밀번호 없음"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "No password needed"
-msgstr ""
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "No payment records found"
@@ -14134,10 +14093,6 @@ msgstr "플랜 갱신"
 msgid "Renews"
 msgstr "갱신일"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Renews {date}"
-msgstr ""
-
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "{day}에 갱신"
@@ -15887,7 +15842,6 @@ msgstr ""
 msgid "Sign in with demo account"
 msgstr "데모 계정으로 로그인"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in with Email"
 msgstr ""
@@ -15996,10 +15950,6 @@ msgstr ""
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 msgid "Silence notifications"
 msgstr "알림 끄기"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Singapore"
-msgstr ""
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
@@ -16431,12 +16381,10 @@ msgstr "시/도"
 msgid "Status"
 msgstr "상태"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Step 1 of 2"
 msgstr ""
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Step 2 of 2"
 msgstr ""
@@ -16516,10 +16464,6 @@ msgstr "암호화해 저장"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Stream replies"
 msgstr "답변 스트리밍"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Street, city, postal code"
-msgstr ""
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
@@ -16787,14 +16731,6 @@ msgstr "작업 보기"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Tax (18% GST)"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Tax ID"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Tax ID type"
 msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
@@ -18054,18 +17990,6 @@ msgstr "제거"
 msgid "Unit"
 msgstr "단위"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United Arab Emirates"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United Kingdom"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United States"
-msgstr ""
-
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Unlink"
@@ -18376,10 +18300,6 @@ msgstr "2~64자를 사용하세요"
 msgid "Use a dedicated API key and set a spending limit with your provider if available."
 msgstr "전용 API 키를 사용하고, 가능하면 제공업체에서 지출 한도를 설정하세요."
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Use a different name on invoices (optional)"
-msgstr ""
-
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -18406,7 +18326,6 @@ msgstr "http 또는 https URL을 사용하세요"
 msgid "Use another payment method"
 msgstr ""
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use another sign-in method"
 msgstr ""
@@ -18419,7 +18338,6 @@ msgstr "클라우드만 사용"
 msgid "Use default server"
 msgstr "기본 서버 사용"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use Google instead"
 msgstr ""
@@ -18433,7 +18351,6 @@ msgstr "이 봇에서 사용"
 msgid "Use it when: {when}"
 msgstr "사용 시점: {when}"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Use Jeenora Desk credits"
 msgstr "Jeenora Desk 크레딧 사용"
@@ -18616,10 +18533,6 @@ msgstr "옵션(선택 사항)"
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Variant must be at most {RESTOCK_VARIANT_MAX} characters"
 msgstr "옵션은 최대 {RESTOCK_VARIANT_MAX}자까지 입력할 수 있습니다"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "VAT ID"
-msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
@@ -18833,10 +18746,6 @@ msgstr "깨우기"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Wallet"
 msgstr "지갑"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "We will email you a link to sign in."
-msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "We will send a 6-digit verification code to your inbox."
@@ -19245,11 +19154,6 @@ msgstr "통화를 종료했습니다"
 msgid "You get a free month when they start their trial with a new card."
 msgstr "친구가 새 카드로 체험을 시작하면 나는 한 달 무료를 받아요."
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "You keep access until {date}."
-msgstr ""
-
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "You keep access until the end of the paid period."
 msgstr ""
@@ -19316,7 +19220,6 @@ msgstr "오늘 카드에서 {annualPrice}이 결제되며, 이번 달 사용하�
 msgid "Your card is charged the prorated difference today."
 msgstr "오늘 일할 계산된 차액이 카드로 청구됩니다."
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card was not charged"
 msgstr "카드로 결제되지 않았습니다"
@@ -19363,10 +19266,6 @@ msgstr "이메일 주소"
 #: apps/mobile/app/paywall.tsx
 msgid "Your free trial has started"
 msgstr "무료 체험이 시작되었습니다"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Your full name"
-msgstr ""
 
 #: apps/mobile/app/paywall.tsx
 msgid "Your last payment didn't go through. Once it's resolved, tap Refresh."

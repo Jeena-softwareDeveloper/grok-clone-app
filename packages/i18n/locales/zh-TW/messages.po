@@ -1783,7 +1783,6 @@ msgstr "正在新增…"
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -2857,10 +2856,6 @@ msgstr "帳務"
 msgid "Billing address"
 msgstr "帳單地址"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Billing information"
-msgstr ""
-
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
 msgid "Billing not connected"
 msgstr ""
@@ -3155,10 +3150,6 @@ msgstr "內建"
 msgid "Built-in Cloud Computer"
 msgstr ""
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Business name"
-msgstr ""
-
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
@@ -3436,12 +3427,10 @@ msgstr "請取消配對，完成編輯後再重新開啟配對連結。"
 msgid "Cancel reply"
 msgstr "取消回覆"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Cancel subscription"
 msgstr ""
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Cancel subscription?"
 msgstr ""
@@ -3760,10 +3749,6 @@ msgstr "選擇機器人"
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Choose a bot shape, color, or upload an image"
 msgstr "選擇機器人形狀和顏色，或上傳圖片"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Choose a country or region."
-msgstr ""
 
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
@@ -4216,10 +4201,6 @@ msgstr ""
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Compact"
 msgstr "緊湊"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Company (optional)"
-msgstr ""
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -5173,6 +5154,11 @@ msgstr "無法建立任務"
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Could not create the bot"
 msgstr "無法建立機器人"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid "Could not create the UPI QR. Try again."
+msgstr ""
 
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Could not create the webhook key"
@@ -6423,7 +6409,6 @@ msgstr ""
 msgid "Could not update allowed domains"
 msgstr "無法更新允許的網域"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Could not update billing"
@@ -6667,10 +6652,6 @@ msgstr "無法更新你的錢包"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Country"
 msgstr "國家/地區"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Country or region"
-msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
@@ -7520,14 +7501,14 @@ msgstr ""
 msgid "Disable a tool"
 msgstr "停用工具"
 
-#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
-msgid "Disabled"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Disabled"
 msgstr "已停用"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Disabled"
+msgstr ""
 
 #: apps/mobile/lib/messages/routine-event-label.ts
 #: apps/web/src/pages/shell/chat/routine-event-row.tsx
@@ -8169,14 +8150,6 @@ msgstr "在 {host} 輸入此驗證碼"
 msgid "Enter up to 20 site names such as www.example.com."
 msgstr "最多輸入 20 個網站名稱，例如 www.example.com。"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Enter your address."
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Enter your full name."
-msgstr ""
-
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Entry"
 msgstr "行程"
@@ -8725,7 +8698,6 @@ msgstr "從 GitHub 新增"
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Full name"
@@ -8870,7 +8842,7 @@ msgid "Go to bot"
 msgstr "前往機器人"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min"
+msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 20 min"
 msgstr ""
 
 #: apps/mobile/lib/api/client-update.ts
@@ -9470,14 +9442,6 @@ msgstr ""
 msgid "Incoming call"
 msgstr "來電"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "India"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "India (IN GST)"
-msgstr ""
-
 #: apps/web/src/components/pages/PageAppButton.tsx
 #: apps/web/src/pages/PageAppPage.tsx
 msgid "Install"
@@ -9815,7 +9779,6 @@ msgstr "保留在內文中"
 msgid "Keep memories"
 msgstr "保留記憶"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Keep subscription"
 msgstr ""
@@ -11672,10 +11635,6 @@ msgstr "沒有已配對的電腦"
 #: packages/i18n/src/vault.ts
 msgid "No password"
 msgstr "沒有密碼"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "No password needed"
-msgstr ""
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "No payment records found"
@@ -14135,10 +14094,6 @@ msgstr "續訂方案"
 msgid "Renews"
 msgstr "續訂日期"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Renews {date}"
-msgstr ""
-
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "於 {day} 續訂"
@@ -15888,7 +15843,6 @@ msgstr ""
 msgid "Sign in with demo account"
 msgstr "使用示範帳號登入"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in with Email"
 msgstr ""
@@ -15997,10 +15951,6 @@ msgstr ""
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 msgid "Silence notifications"
 msgstr "靜音通知"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Singapore"
-msgstr ""
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
@@ -16432,12 +16382,10 @@ msgstr "州或地區"
 msgid "Status"
 msgstr "狀態"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Step 1 of 2"
 msgstr ""
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Step 2 of 2"
 msgstr ""
@@ -16517,10 +16465,6 @@ msgstr "已加密儲存"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Stream replies"
 msgstr "串流回覆"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Street, city, postal code"
-msgstr ""
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
@@ -16788,14 +16732,6 @@ msgstr "任務檢視"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Tax (18% GST)"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Tax ID"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Tax ID type"
 msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
@@ -18055,18 +17991,6 @@ msgstr "解除安裝"
 msgid "Unit"
 msgstr "單位"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United Arab Emirates"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United Kingdom"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United States"
-msgstr ""
-
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Unlink"
@@ -18377,10 +18301,6 @@ msgstr "請使用 2 到 64 個字元"
 msgid "Use a dedicated API key and set a spending limit with your provider if available."
 msgstr "請使用專用的 API 金鑰，並在供應商支援時設定支出上限。"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Use a different name on invoices (optional)"
-msgstr ""
-
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -18407,7 +18327,6 @@ msgstr "請使用 http 或 https 地址"
 msgid "Use another payment method"
 msgstr ""
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use another sign-in method"
 msgstr ""
@@ -18420,7 +18339,6 @@ msgstr "僅使用雲端"
 msgid "Use default server"
 msgstr "使用預設伺服器"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use Google instead"
 msgstr ""
@@ -18434,7 +18352,6 @@ msgstr "在此機器人中使用"
 msgid "Use it when: {when}"
 msgstr "適用情況：{when}"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Use Jeenora Desk credits"
 msgstr "使用 Jeenora Desk 額度"
@@ -18617,10 +18534,6 @@ msgstr "款式（選填）"
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Variant must be at most {RESTOCK_VARIANT_MAX} characters"
 msgstr "款式最多 {RESTOCK_VARIANT_MAX} 個字元"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "VAT ID"
-msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
@@ -18834,10 +18747,6 @@ msgstr "喚醒"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Wallet"
 msgstr "錢包"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "We will email you a link to sign in."
-msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "We will send a 6-digit verification code to your inbox."
@@ -19246,11 +19155,6 @@ msgstr "你結束了通話"
 msgid "You get a free month when they start their trial with a new card."
 msgstr "對方用新卡開始試用後，你將獲得一個月免費。"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "You keep access until {date}."
-msgstr ""
-
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "You keep access until the end of the paid period."
 msgstr ""
@@ -19317,7 +19221,6 @@ msgstr "今天將從你的卡中扣款 {annualPrice}，並抵扣本月未使用�
 msgid "Your card is charged the prorated difference today."
 msgstr "今天將從你的卡片扣除按比例計算的差額。"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card was not charged"
 msgstr "你的卡片未被扣款"
@@ -19364,10 +19267,6 @@ msgstr "你的電子信箱"
 #: apps/mobile/app/paywall.tsx
 msgid "Your free trial has started"
 msgstr "你的免費試用已開始"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Your full name"
-msgstr ""
 
 #: apps/mobile/app/paywall.tsx
 msgid "Your last payment didn't go through. Once it's resolved, tap Refresh."

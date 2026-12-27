@@ -367,7 +367,8 @@ export class RazorpayBillingProvider implements BillingProvider {
           fixed_amount: true,
           payment_amount: Math.max(100, input.amountMinor),
           description: input.description,
-          close_by: Math.floor(this.now() / 1000) + 900,
+          // Razorpay rejects a close_by under 15 minutes ahead; the margin covers clock skew.
+          close_by: Math.floor(this.now() / 1000) + 1200,
           notes: input.notes,
         }),
       );

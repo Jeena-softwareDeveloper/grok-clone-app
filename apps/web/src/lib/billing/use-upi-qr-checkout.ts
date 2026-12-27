@@ -27,7 +27,6 @@ export function useUpiQrCheckout({
   const { t } = useLingui();
   const [session, setSession] = useState<{
     result: BillingCheckoutResult;
-    customerName: string;
     before: BillingStatus;
   } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -71,9 +70,9 @@ export function useUpiQrCheckout({
     notice,
     checking,
     qrImageUrl: session?.result.checkout?.qrImageUrl ?? null,
-    begin: (result: BillingCheckoutResult, customerName: string) => {
+    begin: (result: BillingCheckoutResult) => {
       setNotice(null);
-      setSession({ result, customerName, before: status });
+      setSession({ result, before: status });
     },
     cancel: () => {
       setSession(null);

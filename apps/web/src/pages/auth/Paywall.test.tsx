@@ -91,6 +91,12 @@ vi.mock("@rakazo/ui-web", () => {
     CardContent: Container,
     CardFooter: Container,
     CardHeader: Container,
+    Dialog: ({ open, children }: { open?: boolean; children?: ReactNode }) =>
+      open ? <div>{children}</div> : null,
+    DialogContent: Container,
+    DialogDescription: Container,
+    DialogHeader: Container,
+    DialogTitle: Container,
     Select: Container,
     SelectContent: Container,
     SelectGroup: Container,
@@ -195,16 +201,6 @@ it("sends the admin plan choice to the space whose prices it shows", async () =>
     await flush();
   });
   expect(page.container.textContent).toContain("Configure your plan");
-  for (const [id, value] of [
-    ["billing-full-name", "Jamie"],
-    ["billing-address", "1 Main Street"],
-  ] as const) {
-    const input = page.container.querySelector<HTMLInputElement>(`#${id}`);
-    if (!input) throw new Error(`Missing ${id}`);
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-    setter?.call(input, value);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  }
   page.container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
   const confirm = [...page.container.querySelectorAll("button")].find(
     (button) => button.textContent === "Subscribe",
@@ -311,16 +307,6 @@ it("shows the admin plan and checks out that plan", async () => {
     pickPlan?.click();
     await flush();
   });
-  for (const [id, value] of [
-    ["billing-full-name", "Jamie"],
-    ["billing-address", "1 Main Street"],
-  ] as const) {
-    const input = container.querySelector<HTMLInputElement>(`#${id}`);
-    if (!input) throw new Error(`Missing ${id}`);
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-    setter?.call(input, value);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  }
   container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
   const confirmBtn = [...container.querySelectorAll("button")].find((btn) =>
     btn.textContent?.includes("Subscribe"),

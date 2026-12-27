@@ -59,12 +59,11 @@ it("filters Razorpay options to UPI only when requested", async () => {
       checkout: { keyId: "rzp_test_123", subscriptionId: "sub_1", name: "Pro" },
     },
     async () => undefined,
-    { customerName: "Jeena", paymentMethod: "upi" },
+    { paymentMethod: "upi" },
   );
 
   expect(options).toMatchObject({
-    prefill: { name: "Jeena", method: "upi" },
-    readonly: { name: true },
+    prefill: { method: "upi" },
     hidden: { contact: true },
     config: {
       display: {
@@ -111,12 +110,12 @@ it("hides the contact step and opens UPI apps on a phone", async () => {
       },
     },
     async () => undefined,
-    { customerName: "Jeena", paymentMethod: "upi" },
+    { paymentMethod: "upi" },
   );
 
   expect(options).toMatchObject({
-    prefill: { email: "billing@example.test", name: "Jeena", method: "upi" },
-    readonly: { email: true, name: true },
+    prefill: { email: "billing@example.test", method: "upi" },
+    readonly: { email: true },
     hidden: { contact: true, email: true },
     config: {
       display: {

@@ -1782,7 +1782,6 @@ msgstr "Toevoegen…"
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -2856,10 +2855,6 @@ msgstr "Facturatie"
 msgid "Billing address"
 msgstr "Factuuradres"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Billing information"
-msgstr ""
-
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
 msgid "Billing not connected"
 msgstr ""
@@ -3154,10 +3149,6 @@ msgstr "Ingebouwd"
 msgid "Built-in Cloud Computer"
 msgstr ""
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Business name"
-msgstr ""
-
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
@@ -3435,12 +3426,10 @@ msgstr "Annuleer het koppelen, rond je wijzigingen af en open de koppellink daar
 msgid "Cancel reply"
 msgstr "Antwoord annuleren"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Cancel subscription"
 msgstr ""
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Cancel subscription?"
 msgstr ""
@@ -3759,10 +3748,6 @@ msgstr "Kies een bot"
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Choose a bot shape, color, or upload an image"
 msgstr "Kies een botvorm, kleur of upload een afbeelding"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Choose a country or region."
-msgstr ""
 
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
@@ -4215,10 +4200,6 @@ msgstr ""
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Compact"
 msgstr "Compact"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Company (optional)"
-msgstr ""
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -5172,6 +5153,11 @@ msgstr "Taak aanmaken mislukt"
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Could not create the bot"
 msgstr "Bot aanmaken mislukt"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid "Could not create the UPI QR. Try again."
+msgstr ""
 
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Could not create the webhook key"
@@ -6422,7 +6408,6 @@ msgstr ""
 msgid "Could not update allowed domains"
 msgstr "Kan toegestane domeinen niet bijwerken"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Could not update billing"
@@ -6666,10 +6651,6 @@ msgstr "Je wallet bijwerken mislukt"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Country"
 msgstr "Land"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Country or region"
-msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
@@ -7519,14 +7500,14 @@ msgstr ""
 msgid "Disable a tool"
 msgstr "Een tool uitschakelen"
 
-#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
-msgid "Disabled"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Disabled"
 msgstr "Uitgeschakeld"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Disabled"
+msgstr ""
 
 #: apps/mobile/lib/messages/routine-event-label.ts
 #: apps/web/src/pages/shell/chat/routine-event-row.tsx
@@ -8168,14 +8149,6 @@ msgstr "Voer deze code in op {host}"
 msgid "Enter up to 20 site names such as www.example.com."
 msgstr "Voer maximaal 20 sitenamen in, zoals www.example.com."
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Enter your address."
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Enter your full name."
-msgstr ""
-
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Entry"
 msgstr "Agenda-item"
@@ -8724,7 +8697,6 @@ msgstr "Van GitHub"
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Full name"
@@ -8869,7 +8841,7 @@ msgid "Go to bot"
 msgstr "Naar bot"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min"
+msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 20 min"
 msgstr ""
 
 #: apps/mobile/lib/api/client-update.ts
@@ -9469,14 +9441,6 @@ msgstr ""
 msgid "Incoming call"
 msgstr "Inkomend gesprek"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "India"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "India (IN GST)"
-msgstr ""
-
 #: apps/web/src/components/pages/PageAppButton.tsx
 #: apps/web/src/pages/PageAppPage.tsx
 msgid "Install"
@@ -9814,7 +9778,6 @@ msgstr "In de tekst laten"
 msgid "Keep memories"
 msgstr "Herinneringen bewaren"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Keep subscription"
 msgstr ""
@@ -11671,10 +11634,6 @@ msgstr "Geen gekoppelde computers"
 #: packages/i18n/src/vault.ts
 msgid "No password"
 msgstr "Geen wachtwoord"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "No password needed"
-msgstr ""
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "No payment records found"
@@ -14134,10 +14093,6 @@ msgstr "Abonnement verlengen"
 msgid "Renews"
 msgstr "Verlengt op"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Renews {date}"
-msgstr ""
-
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "Wordt verlengd op {day}"
@@ -15887,7 +15842,6 @@ msgstr ""
 msgid "Sign in with demo account"
 msgstr "Aanmelden met demo-account"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in with Email"
 msgstr ""
@@ -15996,10 +15950,6 @@ msgstr ""
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 msgid "Silence notifications"
 msgstr "Meldingen dempen"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Singapore"
-msgstr ""
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
@@ -16431,12 +16381,10 @@ msgstr "Provincie of regio"
 msgid "Status"
 msgstr "Status"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Step 1 of 2"
 msgstr ""
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Step 2 of 2"
 msgstr ""
@@ -16516,10 +16464,6 @@ msgstr "Versleuteld opgeslagen"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Stream replies"
 msgstr "Antwoorden streamen"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Street, city, postal code"
-msgstr ""
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
@@ -16787,14 +16731,6 @@ msgstr "Takenweergave"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Tax (18% GST)"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Tax ID"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Tax ID type"
 msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
@@ -18054,18 +17990,6 @@ msgstr "Verwijderen"
 msgid "Unit"
 msgstr "Eenheid"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United Arab Emirates"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United Kingdom"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United States"
-msgstr ""
-
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Unlink"
@@ -18376,10 +18300,6 @@ msgstr "Gebruik 2 tot 64 tekens"
 msgid "Use a dedicated API key and set a spending limit with your provider if available."
 msgstr "Gebruik een aparte API-sleutel en stel indien mogelijk een uitgavenlimiet in bij je aanbieder."
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Use a different name on invoices (optional)"
-msgstr ""
-
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -18406,7 +18326,6 @@ msgstr "Gebruik een http- of https-URL"
 msgid "Use another payment method"
 msgstr ""
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use another sign-in method"
 msgstr ""
@@ -18419,7 +18338,6 @@ msgstr "Alleen cloud gebruiken"
 msgid "Use default server"
 msgstr "Gebruik de standaardserver"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use Google instead"
 msgstr ""
@@ -18433,7 +18351,6 @@ msgstr "Gebruiken in deze bot"
 msgid "Use it when: {when}"
 msgstr "Gebruik het wanneer: {when}"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Use Jeenora Desk credits"
 msgstr "Jeenora Desk-tegoed gebruiken"
@@ -18616,10 +18533,6 @@ msgstr "Variant (optioneel)"
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Variant must be at most {RESTOCK_VARIANT_MAX} characters"
 msgstr "Variant mag maximaal {RESTOCK_VARIANT_MAX} tekens bevatten"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "VAT ID"
-msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
@@ -18833,10 +18746,6 @@ msgstr "Wekken"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Wallet"
 msgstr "Wallet"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "We will email you a link to sign in."
-msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "We will send a 6-digit verification code to your inbox."
@@ -19245,11 +19154,6 @@ msgstr "Je hebt het gesprek beëindigd"
 msgid "You get a free month when they start their trial with a new card."
 msgstr "Jij krijgt een gratis maand zodra zij hun proefperiode met een nieuwe kaart starten."
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "You keep access until {date}."
-msgstr ""
-
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "You keep access until the end of the paid period."
 msgstr ""
@@ -19316,7 +19220,6 @@ msgstr "Je kaart wordt vandaag belast met {annualPrice}, min het ongebruikte dee
 msgid "Your card is charged the prorated difference today."
 msgstr "Je kaart wordt vandaag belast met het naar rato berekende verschil."
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card was not charged"
 msgstr "Je kaart is niet belast"
@@ -19363,10 +19266,6 @@ msgstr "Jouw e-mailadres"
 #: apps/mobile/app/paywall.tsx
 msgid "Your free trial has started"
 msgstr "Je gratis proefperiode is begonnen"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Your full name"
-msgstr ""
 
 #: apps/mobile/app/paywall.tsx
 msgid "Your last payment didn't go through. Once it's resolved, tap Refresh."

@@ -9,10 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
-  FieldError,
   FieldLabel,
-  Input,
-  OptionSelect,
 } from "@rakazo/ui-web";
 import { ArrowLeft, Check, CreditCard, Info, QrCode, Wallet } from "lucide-react";
 import { useState } from "react";
@@ -20,12 +17,6 @@ import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checko
 import { LegalLinks, useLegalLinks } from "../legal/LegalLinks";
 
 const GST_RATE = 0.18;
-
-const TAX_TYPES = [
-  { value: "in_gst", placeholder: "22AAAAA0000A1Z5" },
-  { value: "eu_vat", placeholder: "VAT number" },
-  { value: "other", placeholder: "Tax ID" },
-] as const;
 
 export function formatSaasPrice(minor: number, currency: string, locale = "en-US"): string {
   const code = currency.toUpperCase();
@@ -82,7 +73,6 @@ export function PlanCheckoutStep({
   onBack: () => void;
   onConfirm: (details: {
     interval: ByokInterval;
-    fullName: string;
     paymentMethod: CheckoutPaymentPreference;
   }) => void;
 }) {
@@ -93,20 +83,8 @@ export function PlanCheckoutStep({
   const hasAnnual =
     isSubscription && plan.monthlyPriceMinor !== null && plan.annualPriceMinor !== null;
   const [interval, setInterval] = useState<ByokInterval>(hasAnnual ? initialInterval : "month");
-  const [fullName, setFullName] = useState("");
-  const [country, setCountry] = useState(plan.currency.toUpperCase() === "INR" ? "IN" : "US");
-  const [address, setAddress] = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [taxType, setTaxType] = useState<(typeof TAX_TYPES)[number]["value"]>(
-    plan.currency.toUpperCase() === "INR" ? "in_gst" : "other",
-  );
-  const [taxId, setTaxId] = useState("");
-  const [invoiceName, setInvoiceName] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentPreference>("upi");
   const [agreed, setAgreed] = useState(false);
-  const [nameTouched, setNameTouched] = useState(false);
-  const [addressTouched, setAddressTouched] = useState(false);
-  const [countryTouched, setCountryTouched] = useState(false);
 
   const monthlyMinor = plan.monthlyPriceMinor ?? 0;
   const annualMinor = plan.annualPriceMinor ?? monthlyMinor;
@@ -124,36 +102,12 @@ export function PlanCheckoutStep({
   const subtotalMinor = isInr ? Math.round(activeMinor / (1 + GST_RATE)) : activeMinor;
   const taxMinor = activeMinor - subtotalMinor;
   const savingsPct = hasAnnual ? annualSavingsPercent(monthlyMinor, annualMinor) : 0;
-  const selectedTaxType = TAX_TYPES.find((item) => item.value === taxType) ?? TAX_TYPES[0];
   const renewalDate = nextRenewalLabel(interval, locale);
   const formattedTotal = formatSaasPrice(activeMinor, plan.currency, locale);
-  const nameReady = fullName.trim().length > 0;
-  const addressReady = address.trim().length > 0;
-  const countryReady = country.trim().length > 0;
-  const detailsReady = nameReady && addressReady && countryReady;
-  const countries = [
-    { value: "IN", label: t`India` },
-    { value: "US", label: t`United States` },
-    { value: "GB", label: t`United Kingdom` },
-    { value: "SG", label: t`Singapore` },
-    { value: "AE", label: t`United Arab Emirates` },
-  ] as const;
-  const taxTypes = [
-    { value: "in_gst" as const, label: t`India (IN GST)` },
-    { value: "eu_vat" as const, label: t`VAT ID` },
-    { value: "other" as const, label: t`Tax ID` },
-  ];
 
   function confirm() {
-    setNameTouched(true);
-    setAddressTouched(true);
-    setCountryTouched(true);
-    if (!detailsReady || pending || !agreed || !canManage) return;
-    onConfirm({
-      interval,
-      fullName: invoiceName.trim() || fullName.trim(),
-      paymentMethod,
-    });
+    if (pending || !agreed || !canManage) return;
+    onConfirm({ interval, paymentMethod });
   }
 
   return (
@@ -241,107 +195,6 @@ export function PlanCheckoutStep({
               </div>
             ) : null}
           </div>
-
-          <section aria-labelledby="billing-info-heading" className="space-y-4">
-            <h2 id="billing-info-heading" className="text-body font-semibold text-foreground">
-              <Trans>Billing information</Trans>
-            </h2>
-            <Field data-invalid={nameTouched && !nameReady ? true : undefined}>
-              <FieldLabel htmlFor="billing-full-name">
-                <Trans>Full name</Trans>
-              </FieldLabel>
-              <Input
-                id="billing-full-name"
-                autoComplete="name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                onBlur={() => setNameTouched(true)}
-                placeholder={t`Your full name`}
-              />
-              {nameTouched && !nameReady ? (
-                <FieldError>{t`Enter your full name.`}</FieldError>
-              ) : null}
-            </Field>
-            <Field data-invalid={countryTouched && !countryReady ? true : undefined}>
-              <FieldLabel htmlFor="billing-country">
-                <Trans>Country or region</Trans>
-              </FieldLabel>
-              <OptionSelect
-                id="billing-country"
-                value={country}
-                onValueChange={(next) => {
-                  setCountry(next);
-                  setCountryTouched(true);
-                }}
-                options={countries}
-              />
-              {countryTouched && !countryReady ? (
-                <FieldError>{t`Choose a country or region.`}</FieldError>
-              ) : null}
-            </Field>
-            <Field data-invalid={addressTouched && !addressReady ? true : undefined}>
-              <FieldLabel htmlFor="billing-address">
-                <Trans>Address</Trans>
-              </FieldLabel>
-              <Input
-                id="billing-address"
-                autoComplete="street-address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                onBlur={() => setAddressTouched(true)}
-                placeholder={t`Street, city, postal code`}
-              />
-              {addressTouched && !addressReady ? (
-                <FieldError>{t`Enter your address.`}</FieldError>
-              ) : null}
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="billing-business">
-                <Trans>Business name</Trans>
-              </FieldLabel>
-              <Input
-                id="billing-business"
-                autoComplete="organization"
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                placeholder={t`Company (optional)`}
-              />
-            </Field>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field>
-                <FieldLabel htmlFor="billing-tax-type">
-                  <Trans>Tax ID type</Trans>
-                </FieldLabel>
-                <OptionSelect
-                  id="billing-tax-type"
-                  value={taxType}
-                  onValueChange={setTaxType}
-                  options={taxTypes}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="billing-tax-id">
-                  <Trans>Tax ID</Trans>
-                </FieldLabel>
-                <Input
-                  id="billing-tax-id"
-                  value={taxId}
-                  onChange={(e) => setTaxId(e.target.value)}
-                  placeholder={selectedTaxType.placeholder}
-                />
-              </Field>
-            </div>
-            <Field>
-              <FieldLabel htmlFor="billing-invoice-name">
-                <Trans>Use a different name on invoices (optional)</Trans>
-              </FieldLabel>
-              <Input
-                id="billing-invoice-name"
-                value={invoiceName}
-                onChange={(e) => setInvoiceName(e.target.value)}
-              />
-            </Field>
-          </section>
 
           <section aria-labelledby="payment-method-heading" className="space-y-3">
             <h2 id="payment-method-heading" className="text-body font-semibold text-foreground">
@@ -475,7 +328,7 @@ export function PlanCheckoutStep({
                   ) : null}
                 </div>
                 <p className="mt-3 text-caption text-muted-foreground">
-                  <Trans>Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min</Trans>
+                  <Trans>Google Pay, PhonePe, Paytm or BHIM · Expires in 20 min</Trans>
                 </p>
                 {qrNotice ? (
                   <p role="status" className="mt-3 text-caption text-warning">
@@ -585,7 +438,7 @@ export function PlanCheckoutStep({
               type="button"
               size="xl"
               className="mt-5 w-full"
-              disabled={pending || !agreed || !canManage || !detailsReady}
+              disabled={pending || !agreed || !canManage}
               onClick={confirm}
             >
               {pending ? (

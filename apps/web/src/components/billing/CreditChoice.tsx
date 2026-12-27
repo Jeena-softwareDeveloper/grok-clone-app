@@ -103,7 +103,6 @@ export function CreditChoice({
     qrImageUrl: string;
     result: Awaited<ReturnType<NonNullable<RpcClient["billing"]["startPlanCheckout"]>>>;
     paymentMethod: CheckoutPaymentPreference;
-    customerName: string;
     beforeBalanceUsd: number;
   } | null>(null);
   const [qrNotice, setQrNotice] = useState<string | null>(null);
@@ -186,11 +185,7 @@ export function CreditChoice({
   });
   async function confirmConfiguredPlan(
     plan: SaasPlanSummary,
-    details: {
-      interval: ByokInterval;
-      fullName: string;
-      paymentMethod: CheckoutPaymentPreference;
-    },
+    details: { interval: ByokInterval; paymentMethod: CheckoutPaymentPreference },
   ) {
     if (typeof client.billing.startPlanCheckout !== "function") return;
     setPending(true);
@@ -207,7 +202,6 @@ export function CreditChoice({
           qrImageUrl,
           result,
           paymentMethod: details.paymentMethod,
-          customerName: details.fullName,
           beforeBalanceUsd: status.balanceUsd ?? 0,
         });
         return;
@@ -216,10 +210,7 @@ export function CreditChoice({
         toast.error(t`Could not create the UPI QR. Try again.`);
         return;
       }
-      await openBillingCheckout(result, afterPaid, {
-        customerName: details.fullName || undefined,
-        paymentMethod: details.paymentMethod,
-      });
+      await openBillingCheckout(result, afterPaid, { paymentMethod: details.paymentMethod });
     } catch {
       toast.error(t`Could not open billing`);
     } finally {
@@ -270,10 +261,9 @@ export function CreditChoice({
             if (!qrCheckout) return;
             const current = qrCheckout;
             setPending(true);
-            void openBillingCheckout(current.result, afterPaid, {
-              customerName: current.customerName || undefined,
-              paymentMethod: "all",
-            }).finally(() => setPending(false));
+            void openBillingCheckout(current.result, afterPaid, { paymentMethod: "all" }).finally(
+              () => setPending(false),
+            );
           }}
           onBack={() => {
             setQrCheckout(null);

@@ -177,16 +177,6 @@ async function settle(action: () => void) {
 }
 
 function fillCheckout(container: HTMLElement) {
-  for (const [id, value] of [
-    ["billing-full-name", "Jamie"],
-    ["billing-address", "1 Main Street"],
-  ] as const) {
-    const input = container.querySelector<HTMLInputElement>(`#${id}`);
-    if (!input) throw new Error(`Missing ${id}`);
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-    setter?.call(input, value);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  }
   container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
 }
 

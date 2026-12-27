@@ -1777,7 +1777,6 @@ msgstr "Додаємо…"
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -2851,10 +2850,6 @@ msgstr "Оплата"
 msgid "Billing address"
 msgstr "Платіжна адреса"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Billing information"
-msgstr ""
-
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
 msgid "Billing not connected"
 msgstr ""
@@ -3149,10 +3144,6 @@ msgstr "Вбудований"
 msgid "Built-in Cloud Computer"
 msgstr ""
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Business name"
-msgstr ""
-
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
@@ -3430,12 +3421,10 @@ msgstr "Скасуйте спарювання, завершіть редагув
 msgid "Cancel reply"
 msgstr "Скасувати відповідь"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Cancel subscription"
 msgstr ""
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Cancel subscription?"
 msgstr ""
@@ -3754,10 +3743,6 @@ msgstr "Виберіть бота"
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Choose a bot shape, color, or upload an image"
 msgstr "Виберіть форму й колір бота або завантажте зображення"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Choose a country or region."
-msgstr ""
 
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
@@ -4210,10 +4195,6 @@ msgstr ""
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Compact"
 msgstr "Компактно"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Company (optional)"
-msgstr ""
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -5167,6 +5148,11 @@ msgstr "Не вдалося створити завдання"
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Could not create the bot"
 msgstr "Не вдалося створити бота"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/components/billing/HostedBillingSettings.tsx
+msgid "Could not create the UPI QR. Try again."
+msgstr ""
 
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Could not create the webhook key"
@@ -6417,7 +6403,6 @@ msgstr ""
 msgid "Could not update allowed domains"
 msgstr "Не вдалося оновити дозволені домени"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Could not update billing"
@@ -6661,10 +6646,6 @@ msgstr "Не вдалося оновити ваш гаманець"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Country"
 msgstr "Країна"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Country or region"
-msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
@@ -7514,14 +7495,14 @@ msgstr ""
 msgid "Disable a tool"
 msgstr "Вимкнути інструмент"
 
-#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
-msgid "Disabled"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Disabled"
 msgstr "Вимкнено"
+
+#: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+msgid "Disabled"
+msgstr ""
 
 #: apps/mobile/lib/messages/routine-event-label.ts
 #: apps/web/src/pages/shell/chat/routine-event-row.tsx
@@ -8163,14 +8144,6 @@ msgstr "Введіть цей код на {host}"
 msgid "Enter up to 20 site names such as www.example.com."
 msgstr "Введіть до 20 назв сайтів, наприклад www.example.com."
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Enter your address."
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Enter your full name."
-msgstr ""
-
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Entry"
 msgstr "Подія"
@@ -8719,7 +8692,6 @@ msgstr "З GitHub"
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Full name"
@@ -8864,7 +8836,7 @@ msgid "Go to bot"
 msgstr "Перейти до бота"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 15 min"
+msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 20 min"
 msgstr ""
 
 #: apps/mobile/lib/api/client-update.ts
@@ -9464,14 +9436,6 @@ msgstr ""
 msgid "Incoming call"
 msgstr "Вхідний виклик"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "India"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "India (IN GST)"
-msgstr ""
-
 #: apps/web/src/components/pages/PageAppButton.tsx
 #: apps/web/src/pages/PageAppPage.tsx
 msgid "Install"
@@ -9809,7 +9773,6 @@ msgstr "Залишити в тексті"
 msgid "Keep memories"
 msgstr "Зберегти спогади"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "Keep subscription"
 msgstr ""
@@ -11666,10 +11629,6 @@ msgstr "Немає спарованих комп'ютерів"
 #: packages/i18n/src/vault.ts
 msgid "No password"
 msgstr "Без пароля"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "No password needed"
-msgstr ""
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
 msgid "No payment records found"
@@ -14129,10 +14088,6 @@ msgstr "Поновити тариф"
 msgid "Renews"
 msgstr "Поновлюється"
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "Renews {date}"
-msgstr ""
-
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "Поновлюється {day}"
@@ -15882,7 +15837,6 @@ msgstr ""
 msgid "Sign in with demo account"
 msgstr "Увійти з демонстраційним обліковим записом"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in with Email"
 msgstr ""
@@ -15991,10 +15945,6 @@ msgstr ""
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
 msgid "Silence notifications"
 msgstr "Вимкнути сповіщення"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Singapore"
-msgstr ""
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
@@ -16426,12 +16376,10 @@ msgstr "Область або регіон"
 msgid "Status"
 msgstr "Статус"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Step 1 of 2"
 msgstr ""
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Step 2 of 2"
 msgstr ""
@@ -16511,10 +16459,6 @@ msgstr "Зберігається зашифрованим"
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Stream replies"
 msgstr "Потокові відповіді"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Street, city, postal code"
-msgstr ""
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
@@ -16782,14 +16726,6 @@ msgstr "Вигляд завдань"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Tax (18% GST)"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Tax ID"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Tax ID type"
 msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
@@ -18049,18 +17985,6 @@ msgstr "Видалити"
 msgid "Unit"
 msgstr "Одиниця"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United Arab Emirates"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United Kingdom"
-msgstr ""
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "United States"
-msgstr ""
-
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Unlink"
@@ -18371,10 +18295,6 @@ msgstr "Використовуйте від 2 до 64 символів"
 msgid "Use a dedicated API key and set a spending limit with your provider if available."
 msgstr "Використовуйте окремий ключ API і, якщо можливо, встановіть ліміт витрат у постачальника."
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Use a different name on invoices (optional)"
-msgstr ""
-
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -18401,7 +18321,6 @@ msgstr "Використайте URL http або https"
 msgid "Use another payment method"
 msgstr ""
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use another sign-in method"
 msgstr ""
@@ -18414,7 +18333,6 @@ msgstr "Використовувати лише хмару"
 msgid "Use default server"
 msgstr "Використати типовий сервер"
 
-#: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use Google instead"
 msgstr ""
@@ -18428,7 +18346,6 @@ msgstr "Використати в цьому боті"
 msgid "Use it when: {when}"
 msgstr "Використовувати, коли: {when}"
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Use Jeenora Desk credits"
 msgstr "Використати кредити Jeenora Desk"
@@ -18611,10 +18528,6 @@ msgstr "Варіант (необов'язково)"
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Variant must be at most {RESTOCK_VARIANT_MAX} characters"
 msgstr "Варіант має містити не більше {RESTOCK_VARIANT_MAX} символів"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "VAT ID"
-msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
@@ -18828,10 +18741,6 @@ msgstr "Розбудити"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Wallet"
 msgstr "Гаманець"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "We will email you a link to sign in."
-msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "We will send a 6-digit verification code to your inbox."
@@ -19240,11 +19149,6 @@ msgstr "Ви завершили виклик"
 msgid "You get a free month when they start their trial with a new card."
 msgstr "Ви отримаєте безплатний місяць, коли вони почнуть пробний період із новою карткою."
 
-#: apps/mobile/app/(settings)/billing.tsx
-msgid "You keep access until {date}."
-msgstr ""
-
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/SubscriptionControls.tsx
 msgid "You keep access until the end of the paid period."
 msgstr ""
@@ -19311,7 +19215,6 @@ msgstr "Сьогодні з вашої картки спишуть {annualPrice}
 msgid "Your card is charged the prorated difference today."
 msgstr "Сьогодні з вашої картки спишуть пропорційну різницю."
 
-#: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card was not charged"
 msgstr "З вашої картки нічого не списали"
@@ -19358,10 +19261,6 @@ msgstr "Ваша адреса електронної пошти"
 #: apps/mobile/app/paywall.tsx
 msgid "Your free trial has started"
 msgstr "Ваш безплатний пробний період почався"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Your full name"
-msgstr ""
 
 #: apps/mobile/app/paywall.tsx
 msgid "Your last payment didn't go through. Once it's resolved, tap Refresh."
