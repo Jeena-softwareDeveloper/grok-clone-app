@@ -18,13 +18,8 @@ msgstr ""
 msgid " (unread)"
 msgstr " (לא נקראה)"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
 msgid " / month"
-msgstr ""
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid " / year"
 msgstr ""
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
@@ -579,6 +574,14 @@ msgstr "לפני {count} שע׳"
 #: packages/i18n/src/activity.ts
 msgid "{count}m ago"
 msgstr "לפני {count} דק׳"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{currencyCode} / month"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{currencyCode} / year"
+msgstr ""
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
 msgid "{currencyCode} per US dollar"
@@ -1949,10 +1952,6 @@ msgstr "כל היום"
 msgid "All files"
 msgstr "כל הקבצים"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "All payment options"
-msgstr ""
-
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "All public sites"
 msgstr "כל האתרים הציבוריים"
@@ -2833,12 +2832,22 @@ msgstr "Bearer token"
 msgid "Bearer token (optional)"
 msgstr "Bearer token (אופציונלי)"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Billed monthly"
 msgstr ""
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Billed monthly (includes GST)"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Billed yearly"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Billed yearly (includes GST)"
 msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
@@ -3806,10 +3815,6 @@ msgstr "בחירת שרת MCP"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Choose another file"
 msgstr "בחירת קובץ אחר"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Choose any enabled method at checkout"
-msgstr ""
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Choose at most {max} bots at a time."
@@ -8300,6 +8305,10 @@ msgstr "כל מי שבמרחב של הבוט הזה יכול לקרוא את ה�
 msgid "Everyone's computers run on"
 msgstr "המחשבים של כולם פועלים על"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Everything in {previousName}, and:"
+msgstr ""
+
 #: apps/mobile/app/new-group.tsx
 msgid "Ex: Project Falcon"
 msgstr "לדוגמה: פרויקט פלקון"
@@ -11477,6 +11486,10 @@ msgstr "אין אפליקציית צ׳אט מחוברת"
 msgid "No comments yet."
 msgstr "עדיין אין תגובות."
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "No commitment · Cancel anytime"
+msgstr ""
+
 #: packages/i18n/src/computer-usage.ts
 msgid "No computer hours used yet"
 msgstr "עדיין לא נוצלו שעות מחשב"
@@ -12101,6 +12114,10 @@ msgstr "במחשב, יש לפתוח את הגדרות ← מחשבים וטלפ�
 #: packages/i18n/src/cron.ts
 msgid "One-time"
 msgstr "חד-פעמי"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "One-time (includes GST)"
+msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "One-time purchase. Credits do not expire."
@@ -18321,10 +18338,6 @@ msgstr "יש להשתמש בחשבון עם אותה כתובת אימייל"
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Use an http or https URL"
 msgstr "יש להשתמש בכתובת http או https"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Use another payment method"
-msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use another sign-in method"

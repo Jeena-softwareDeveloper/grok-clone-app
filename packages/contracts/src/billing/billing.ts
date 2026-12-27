@@ -161,6 +161,10 @@ export const BillingInPageCheckoutSchema = z.object({
   email: z.string().optional(),
   qrCodeId: z.string().min(1).optional(),
   qrImageUrl: z.string().url().optional(),
+  upiQrPayload: z
+    .string()
+    .regex(/^upi:\/\//i)
+    .optional(),
 });
 export type BillingInPageCheckout = z.infer<typeof BillingInPageCheckoutSchema>;
 

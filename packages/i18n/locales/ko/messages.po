@@ -18,13 +18,8 @@ msgstr ""
 msgid " (unread)"
 msgstr " (읽지 않음)"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
 msgid " / month"
-msgstr ""
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid " / year"
 msgstr ""
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
@@ -579,6 +574,14 @@ msgstr "{count}시간 전"
 #: packages/i18n/src/activity.ts
 msgid "{count}m ago"
 msgstr "{count}분 전"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{currencyCode} / month"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{currencyCode} / year"
+msgstr ""
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
 msgid "{currencyCode} per US dollar"
@@ -1949,10 +1952,6 @@ msgstr "종일"
 msgid "All files"
 msgstr "모든 파일"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "All payment options"
-msgstr ""
-
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "All public sites"
 msgstr "모든 공개 사이트"
@@ -2833,12 +2832,22 @@ msgstr "Bearer 토큰"
 msgid "Bearer token (optional)"
 msgstr "Bearer 토큰(선택 사항)"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Billed monthly"
 msgstr ""
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Billed monthly (includes GST)"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Billed yearly"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Billed yearly (includes GST)"
 msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
@@ -3806,10 +3815,6 @@ msgstr "MCP 서버 선택"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Choose another file"
 msgstr "다른 파일 선택"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Choose any enabled method at checkout"
-msgstr ""
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Choose at most {max} bots at a time."
@@ -8300,6 +8305,10 @@ msgstr "이 봇의 스페이스에 있는 모든 사람이 {app}에서 받은 �
 msgid "Everyone's computers run on"
 msgstr "모든 사용자의 컴퓨터를 실행할 서비스"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Everything in {previousName}, and:"
+msgstr ""
+
 #: apps/mobile/app/new-group.tsx
 msgid "Ex: Project Falcon"
 msgstr "예: Project Falcon"
@@ -11477,6 +11486,10 @@ msgstr "연결된 채팅 앱 없음"
 msgid "No comments yet."
 msgstr "아직 댓글이 없습니다."
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "No commitment · Cancel anytime"
+msgstr ""
+
 #: packages/i18n/src/computer-usage.ts
 msgid "No computer hours used yet"
 msgstr "아직 사용한 컴퓨터 시간이 없습니다"
@@ -12101,6 +12114,10 @@ msgstr "컴퓨터에서 설정 → 컴퓨터 및 휴대전화를 여세요. '휴
 #: packages/i18n/src/cron.ts
 msgid "One-time"
 msgstr "한 번"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "One-time (includes GST)"
+msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "One-time purchase. Credits do not expire."
@@ -18321,10 +18338,6 @@ msgstr "같은 이메일 주소의 계정을 사용하세요"
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Use an http or https URL"
 msgstr "http 또는 https URL을 사용하세요"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Use another payment method"
-msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use another sign-in method"

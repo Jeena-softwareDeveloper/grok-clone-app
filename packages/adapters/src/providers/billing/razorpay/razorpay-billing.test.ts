@@ -1,4 +1,6 @@
 import { createHmac } from "node:crypto";
+import sharp from "sharp";
+import { renderSVG } from "uqr";
 import { describe, expect, it, vi } from "vitest";
 import {
   mapRazorpaySubscriptionStatus,
@@ -34,8 +36,15 @@ describe("RazorpayBillingProvider", () => {
   });
 
   it("creates customers, credit orders, subscriptions, and executes refunds", async () => {
+    const upiQrPayload = "upi://pay?pa=desk@razorpay&am=500.00&tr=qr_1";
+    const qrPoster = await sharp(Buffer.from(renderSVG(upiQrPayload)))
+      .png()
+      .toBuffer();
     const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       const target = String(url);
+      if (target === "https://rzp.io/i/qr_1.png") {
+        return new Response(new Uint8Array(qrPoster), { status: 200 });
+      }
       if (target.endsWith("/v1/customers")) {
         return new Response(JSON.stringify({ id: "cust_rzp_1" }), { status: 200 });
       }
@@ -120,6 +129,7 @@ describe("RazorpayBillingProvider", () => {
         name: "AI Workspace Credits",
         qrCodeId: "qr_1",
         qrImageUrl: "https://rzp.io/i/qr_1.png",
+        upiQrPayload,
       },
     });
 
@@ -152,6 +162,44 @@ describe("RazorpayBillingProvider", () => {
         idempotencyKey: "rfnd_key_1",
       }),
     ).toEqual({ refundId: "rfnd_1", amountMinor: 49900, status: "processed" });
+  });
+
+  it("keeps the QR poster when its image cannot be read", async () => {
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const target = String(url);
+      if (target.endsWith("/v1/orders")) {
+        return new Response(JSON.stringify({ id: "order_3", amount: 1000, currency: "INR" }));
+      }
+      if (target.endsWith("/v1/payment_links")) {
+        return new Response(JSON.stringify({ id: "plink_3", short_url: "https://rzp.io/i/p3" }));
+      }
+      if (target.endsWith("/v1/payments/qr_codes")) {
+        return new Response(JSON.stringify({ id: "qr_3", image_url: "https://rzp.io/i/qr_3" }));
+      }
+      return new Response("not an image", { status: 200 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+    });
+
+    const session = await provider.createCreditCheckout({
+      customerId: "cust_rzp_1",
+      amountCents: 1000,
+      monthly: false,
+      currency: "INR",
+      successUrl: "https://app.example.com/api/v1/billing/return",
+      cancelUrl: "https://app.example.com/app",
+    });
+
+    expect(session.checkout).toMatchObject({
+      qrCodeId: "qr_3",
+      qrImageUrl: "https://rzp.io/i/qr_3",
+    });
+    expect(session.checkout).not.toHaveProperty("upiQrPayload");
   });
 
   it("keeps the credit checkout when Razorpay cannot create a UPI QR", async () => {

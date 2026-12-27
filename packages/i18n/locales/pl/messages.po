@@ -18,13 +18,8 @@ msgstr ""
 msgid " (unread)"
 msgstr " (nieprzeczytane)"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
 msgid " / month"
-msgstr ""
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid " / year"
 msgstr ""
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
@@ -579,6 +574,14 @@ msgstr "{count} godz. temu"
 #: packages/i18n/src/activity.ts
 msgid "{count}m ago"
 msgstr "{count} min temu"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{currencyCode} / month"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{currencyCode} / year"
+msgstr ""
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
 msgid "{currencyCode} per US dollar"
@@ -1949,10 +1952,6 @@ msgstr "Cały dzień"
 msgid "All files"
 msgstr "Wszystkie pliki"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "All payment options"
-msgstr ""
-
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "All public sites"
 msgstr "Wszystkie publiczne strony"
@@ -2833,12 +2832,22 @@ msgstr "Token Bearer"
 msgid "Bearer token (optional)"
 msgstr "Token Bearer (opcjonalnie)"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Billed monthly"
 msgstr ""
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Billed monthly (includes GST)"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Billed yearly"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Billed yearly (includes GST)"
 msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
@@ -3806,10 +3815,6 @@ msgstr "Wybierz serwer MCP"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Choose another file"
 msgstr "Wybierz inny plik"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Choose any enabled method at checkout"
-msgstr ""
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Choose at most {max} bots at a time."
@@ -8300,6 +8305,10 @@ msgstr "Wszyscy w przestrzeni tego bota mogą czytać czaty, które otrzymuje z 
 msgid "Everyone's computers run on"
 msgstr "Komputery wszystkich działają na"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Everything in {previousName}, and:"
+msgstr ""
+
 #: apps/mobile/app/new-group.tsx
 msgid "Ex: Project Falcon"
 msgstr "Np. Projekt Falcon"
@@ -11477,6 +11486,10 @@ msgstr "Brak połączonej aplikacji czatu"
 msgid "No comments yet."
 msgstr "Nie ma jeszcze komentarzy."
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "No commitment · Cancel anytime"
+msgstr ""
+
 #: packages/i18n/src/computer-usage.ts
 msgid "No computer hours used yet"
 msgstr "Nie wykorzystano jeszcze godzin pracy komputera"
@@ -12101,6 +12114,10 @@ msgstr "Na komputerze otwórz Ustawienia → Komputery i telefony. Włącz Dost�
 #: packages/i18n/src/cron.ts
 msgid "One-time"
 msgstr "Jednorazowo"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "One-time (includes GST)"
+msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "One-time purchase. Credits do not expire."
@@ -18321,10 +18338,6 @@ msgstr "Użyj konta z tym samym adresem e-mail"
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Use an http or https URL"
 msgstr "Użyj adresu http lub https"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Use another payment method"
-msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use another sign-in method"

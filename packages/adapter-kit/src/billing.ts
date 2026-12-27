@@ -167,6 +167,8 @@ export interface BillingInPageCheckout {
   email?: string;
   qrCodeId?: string;
   qrImageUrl?: string;
+  /** The `upi://` text inside the QR, so a client can draw the code without the provider's poster. */
+  upiQrPayload?: string;
 }
 
 export interface BillingCheckoutSession {

@@ -19,6 +19,7 @@ import { abortableDelay, ClientError, readBoundedJsonResponse, retry } from "@ra
 import { bestEffort } from "@rakazo/logging";
 import { z } from "zod";
 import { holdsBillingSubscription, pickBillingSubscription } from "../stripe/stripe-billing.js";
+import { readUpiQrPayload } from "./upi-qr-payload.js";
 
 const MAX_RETRIES = 2;
 const MAX_RETRY_DELAY_MS = 5_000;
@@ -349,6 +350,7 @@ export class RazorpayBillingProvider implements BillingProvider {
         name: description,
         ...(input.customerEmail ? { email: input.customerEmail } : {}),
         ...(qr ? { qrCodeId: qr.id, qrImageUrl: qr.image_url } : {}),
+        ...(qr?.payload ? { upiQrPayload: qr.payload } : {}),
       },
     };
   }
@@ -358,8 +360,9 @@ export class RazorpayBillingProvider implements BillingProvider {
     description: string;
     notes: Record<string, string>;
   }) {
+    let qr: z.infer<typeof qrCodeSchema>;
     try {
-      return qrCodeSchema.parse(
+      qr = qrCodeSchema.parse(
         await this.request("POST", "/v1/payments/qr_codes", {
           type: "upi_qr",
           name: "Jeenora Desk",
@@ -376,6 +379,11 @@ export class RazorpayBillingProvider implements BillingProvider {
       await bestEffort("create razorpay upi qr", Promise.reject(error));
       return null;
     }
+    const payload = await bestEffort(
+      "read razorpay upi qr",
+      readUpiQrPayload(qr.image_url, this.fetchImpl),
+    );
+    return { ...qr, payload };
   }
 
   private subscriptionCheckout(

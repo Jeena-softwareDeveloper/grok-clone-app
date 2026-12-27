@@ -132,18 +132,10 @@ export function HostedBillingSettings({
         canManage={status.canManage}
         pending={checkout.pending || qr.checking}
         qrImageUrl={qr.qrImageUrl}
+        qrPayload={qr.qrPayload}
         qrNotice={qr.notice}
         onVerifyQr={() => void qr.verify()}
         onCancelQr={qr.cancel}
-        onFallbackCheckout={() => {
-          const current = qr.session;
-          if (!current) return;
-          checkout.run(async () => {
-            qr.cancel();
-            await openBillingCheckout(current.result, refresh, { paymentMethod: "all" });
-            setConfiguring(null);
-          });
-        }}
         onBack={() => {
           qr.cancel();
           setConfiguring(null);

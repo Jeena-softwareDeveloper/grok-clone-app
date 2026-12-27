@@ -11,7 +11,8 @@ import {
   SectionHeading,
   toast,
 } from "@rakazo/ui-web";
-import { Check } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Check, Sprout, TreeDeciduous, Trees } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { paymentReturnPath } from "../../lib/auth/app-link";
@@ -33,37 +34,63 @@ import { ByokIntervalToggle } from "./PlanControls";
 /** A checked line on a plan, with more about it behind an info button when it needs it. */
 type PlanFeature = string | { text: string; info: { label: string; text: string } };
 
-/** One plan to choose: its name, price, what it includes and the button that picks it. */
+/** Each step up the plan list grows the plant a little. */
+const PLAN_ICONS = [Sprout, TreeDeciduous, Trees] as const;
+
+/** One plan to choose: its name, price, the button that picks it, then what it includes. */
 function PlanCard({
+  icon: Icon,
   title,
   titleAction,
-  price,
   detail,
-  features,
+  price,
+  priceNote,
   action,
-  highlighted = false,
+  actionNote,
+  featuresIntro,
+  features,
 }: {
+  icon: LucideIcon;
   title: ReactNode;
-  /** Beside the title, in a row as tall as a segmented toggle so cards side by side line up. */
+  /** Beside the icon, so cards side by side line up. */
   titleAction?: ReactNode;
-  price: ReactNode;
   detail?: ReactNode;
-  features: PlanFeature[];
+  price: ReactNode;
+  priceNote?: ReactNode;
   action: ReactNode;
-  highlighted?: boolean;
+  actionNote?: ReactNode;
+  featuresIntro?: ReactNode;
+  features: PlanFeature[];
 }) {
   return (
-    <Card className={highlighted ? "ring-2 ring-primary" : undefined}>
-      <CardHeader className="flex min-h-9 flex-wrap items-center justify-between gap-3">
-        <SectionHeading as="h2" variant="heading">
-          {title}
-        </SectionHeading>
-        {titleAction}
+    <Card>
+      <CardHeader className="flex flex-col gap-4">
+        <div className="flex min-h-9 w-full items-start justify-between gap-3">
+          <Icon aria-hidden className="size-8 text-muted-foreground" strokeWidth={1.25} />
+          {titleAction}
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <SectionHeading as="h2" variant="heading">
+            {title}
+          </SectionHeading>
+          {detail ? <p className="text-body-sm text-muted-foreground">{detail}</p> : null}
+        </div>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-4">
-        {price}
-        {detail ? <p className="text-body text-muted-foreground">{detail}</p> : null}
-        <ul className="space-y-3 text-body">
+      <CardContent className="flex flex-col gap-5">
+        <div className="flex min-h-20 flex-col gap-1">
+          {price}
+          {priceNote ? <p className="text-caption text-muted-foreground">{priceNote}</p> : null}
+        </div>
+        <div className="flex flex-col items-center gap-2">
+          {action}
+          {actionNote ? <p className="text-caption text-muted-foreground">{actionNote}</p> : null}
+        </div>
+      </CardContent>
+      <CardFooter className="flex flex-1 flex-col items-start gap-3 bg-transparent pt-5">
+        {featuresIntro ? (
+          <p className="text-body-sm text-muted-foreground">{featuresIntro}</p>
+        ) : null}
+        <ul className="space-y-2.5 text-body-sm">
           {features.map((feature) => {
             const text = typeof feature === "string" ? feature : feature.text;
             return (
@@ -77,8 +104,7 @@ function PlanCard({
             );
           })}
         </ul>
-      </CardContent>
-      <CardFooter className="border-t-0 bg-transparent">{action}</CardFooter>
+      </CardFooter>
     </Card>
   );
 }
@@ -101,8 +127,7 @@ export function CreditChoice({
   const [configuringPlan, setConfiguringPlan] = useState<SaasPlanSummary | null>(null);
   const [qrCheckout, setQrCheckout] = useState<{
     qrImageUrl: string;
-    result: Awaited<ReturnType<NonNullable<RpcClient["billing"]["startPlanCheckout"]>>>;
-    paymentMethod: CheckoutPaymentPreference;
+    qrPayload?: string;
     beforeBalanceUsd: number;
   } | null>(null);
   const [qrNotice, setQrNotice] = useState<string | null>(null);
@@ -200,8 +225,7 @@ export function CreditChoice({
       if (qrImageUrl && shouldShowUpiQr(details.paymentMethod, qrImageUrl)) {
         setQrCheckout({
           qrImageUrl,
-          result,
-          paymentMethod: details.paymentMethod,
+          qrPayload: result.checkout?.upiQrPayload,
           beforeBalanceUsd: status.balanceUsd ?? 0,
         });
         return;
@@ -251,19 +275,12 @@ export function CreditChoice({
           canManage={status.canManage}
           pending={pending}
           qrImageUrl={qrCheckout?.qrImageUrl}
+          qrPayload={qrCheckout?.qrPayload}
           qrNotice={qrNotice}
           onVerifyQr={() => void verifyQrPayment(false)}
           onCancelQr={() => {
             setQrCheckout(null);
             setQrNotice(null);
-          }}
-          onFallbackCheckout={() => {
-            if (!qrCheckout) return;
-            const current = qrCheckout;
-            setPending(true);
-            void openBillingCheckout(current.result, afterPaid, { paymentMethod: "all" }).finally(
-              () => setPending(false),
-            );
           }}
           onBack={() => {
             setQrCheckout(null);
@@ -278,12 +295,14 @@ export function CreditChoice({
   return (
     <div
       data-testid="billing-paywall"
-      className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-8 px-6 py-12"
+      className={`mx-auto flex min-h-dvh flex-col justify-center gap-8 px-6 py-12 ${
+        plans.length >= 3 ? "max-w-5xl" : "max-w-3xl"
+      }`}
     >
       {dismissible ? null : (
         <AccountMenu disabled={pending} signingOut={signingOut} onLogOut={() => void logOut()} />
       )}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col items-center gap-2 text-center">
         <h1 className="text-heading1 font-medium">
           <Trans>Choose how to use Jeenora Desk</Trans>
         </h1>
@@ -327,10 +346,16 @@ export function CreditChoice({
               plan.monthlyPriceMinor !== null &&
               plan.annualPriceMinor !== null;
             const tokenFeatures = plan.kind === "credit_pack" ? [] : [t`Weekly and monthly limits`];
+            const yearly = interval === "year" && Boolean(plan.annualPriceMinor);
+            const isInr = plan.currency.toUpperCase() === "INR";
+            const previous = idx > 0 ? plans[idx - 1] : undefined;
+            const previousName =
+              previous && previous.kind === plan.kind ? previous.name : undefined;
+            const currencyCode = plan.currency.toUpperCase();
             return (
               <PlanCard
                 key={plan.id}
-                highlighted={idx === 0}
+                icon={PLAN_ICONS[Math.min(idx, PLAN_ICONS.length - 1)] ?? Sprout}
                 title={plan.name}
                 titleAction={
                   hasAnnual && plan.monthlyPriceMinor && plan.annualPriceMinor ? (
@@ -342,25 +367,50 @@ export function CreditChoice({
                     />
                   ) : null
                 }
+                detail={plan.description ?? undefined}
                 price={
                   <p className="text-display font-medium tracking-tight tabular-nums">
                     {formatSaasPrice(priceMinor, plan.currency, i18n.locale)}
-                    {plan.kind === "subscription" ? (
-                      <span className="text-body-sm font-normal text-muted-foreground">
-                        {interval === "year" && plan.annualPriceMinor ? (
-                          <Trans> / year</Trans>
-                        ) : (
-                          <Trans> / month</Trans>
-                        )}
-                      </span>
-                    ) : null}
                   </p>
                 }
-                detail={plan.description ?? undefined}
-                features={[...tokenFeatures, ...plan.features]}
+                priceNote={
+                  plan.kind === "subscription" ? (
+                    <>
+                      {yearly ? (
+                        <Trans>{currencyCode} / year</Trans>
+                      ) : (
+                        <Trans>{currencyCode} / month</Trans>
+                      )}
+                      <br />
+                      {yearly ? (
+                        isInr ? (
+                          <Trans>Billed yearly (includes GST)</Trans>
+                        ) : (
+                          <Trans>Billed yearly</Trans>
+                        )
+                      ) : isInr ? (
+                        <Trans>Billed monthly (includes GST)</Trans>
+                      ) : (
+                        <Trans>Billed monthly</Trans>
+                      )}
+                    </>
+                  ) : isInr ? (
+                    <Trans>One-time (includes GST)</Trans>
+                  ) : null
+                }
+                actionNote={
+                  plan.kind === "subscription" ? (
+                    <Trans>No commitment · Cancel anytime</Trans>
+                  ) : null
+                }
+                featuresIntro={
+                  previousName ? <Trans>Everything in {previousName}, and:</Trans> : null
+                }
+                features={[...(previousName ? [] : tokenFeatures), ...plan.features]}
                 action={
                   <Button
                     className="w-full"
+                    size="lg"
                     variant={idx === 0 ? "default" : "secondary"}
                     disabled={
                       pending ||

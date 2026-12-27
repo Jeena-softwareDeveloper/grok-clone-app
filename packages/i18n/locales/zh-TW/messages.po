@@ -19,13 +19,8 @@ msgstr ""
 msgid " (unread)"
 msgstr "（未讀）"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
 msgid " / month"
-msgstr ""
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid " / year"
 msgstr ""
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
@@ -580,6 +575,14 @@ msgstr "{count} 小時前"
 #: packages/i18n/src/activity.ts
 msgid "{count}m ago"
 msgstr "{count} 分鐘前"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{currencyCode} / month"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{currencyCode} / year"
+msgstr ""
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
 msgid "{currencyCode} per US dollar"
@@ -1950,10 +1953,6 @@ msgstr "全天"
 msgid "All files"
 msgstr "所有檔案"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "All payment options"
-msgstr ""
-
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "All public sites"
 msgstr "所有公開網站"
@@ -2834,12 +2833,22 @@ msgstr "Bearer 權杖"
 msgid "Bearer token (optional)"
 msgstr "Bearer 權杖（選填）"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Billed monthly"
 msgstr ""
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Billed monthly (includes GST)"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Billed yearly"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Billed yearly (includes GST)"
 msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
@@ -3807,10 +3816,6 @@ msgstr "選擇 MCP 伺服器"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Choose another file"
 msgstr "選擇其他檔案"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Choose any enabled method at checkout"
-msgstr ""
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Choose at most {max} bots at a time."
@@ -8301,6 +8306,10 @@ msgstr "此機器人空間中的每個人都能閱讀它從 {app} 收到的聊�
 msgid "Everyone's computers run on"
 msgstr "所有人的電腦執行於"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Everything in {previousName}, and:"
+msgstr ""
+
 #: apps/mobile/app/new-group.tsx
 msgid "Ex: Project Falcon"
 msgstr "例如：獵鷹計畫"
@@ -11478,6 +11487,10 @@ msgstr "尚未連接聊天應用程式"
 msgid "No comments yet."
 msgstr "尚無留言。"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "No commitment · Cancel anytime"
+msgstr ""
+
 #: packages/i18n/src/computer-usage.ts
 msgid "No computer hours used yet"
 msgstr "尚未使用電腦時數"
@@ -12102,6 +12115,10 @@ msgstr "在電腦上開啟「設定 → 電腦與手機」。開啟「手機存�
 #: packages/i18n/src/cron.ts
 msgid "One-time"
 msgstr "一次性"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "One-time (includes GST)"
+msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "One-time purchase. Credits do not expire."
@@ -18322,10 +18339,6 @@ msgstr "請使用相同電子郵件地址的帳號"
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Use an http or https URL"
 msgstr "請使用 http 或 https 地址"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Use another payment method"
-msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use another sign-in method"

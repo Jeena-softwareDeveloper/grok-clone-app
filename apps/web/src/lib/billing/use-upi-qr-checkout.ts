@@ -66,10 +66,10 @@ export function useUpiQrCheckout({
   });
 
   return {
-    session,
     notice,
     checking,
     qrImageUrl: session?.result.checkout?.qrImageUrl ?? null,
+    qrPayload: session?.result.checkout?.upiQrPayload ?? null,
     begin: (result: BillingCheckoutResult) => {
       setNotice(null);
       setSession({ result, before: status });

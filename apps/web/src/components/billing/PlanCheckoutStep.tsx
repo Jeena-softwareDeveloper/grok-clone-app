@@ -11,10 +11,11 @@ import {
   Field,
   FieldLabel,
 } from "@rakazo/ui-web";
-import { ArrowLeft, Check, CreditCard, Info, QrCode, Wallet } from "lucide-react";
+import { ArrowLeft, Check, CreditCard, Info, QrCode as QrCodeIcon } from "lucide-react";
 import { useState } from "react";
 import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checkout";
 import { LegalLinks, useLegalLinks } from "../legal/LegalLinks";
+import { QrCode } from "../QrCode";
 
 const GST_RATE = 0.18;
 
@@ -54,10 +55,10 @@ export function PlanCheckoutStep({
   canManage,
   pending,
   qrImageUrl,
+  qrPayload,
   qrNotice,
   onVerifyQr,
   onCancelQr,
-  onFallbackCheckout,
   onBack,
   onConfirm,
 }: {
@@ -66,10 +67,11 @@ export function PlanCheckoutStep({
   canManage: boolean;
   pending: boolean;
   qrImageUrl?: string | null;
+  /** The `upi://` text to draw as a plain QR; the provider's poster image is the fallback. */
+  qrPayload?: string | null;
   qrNotice?: string | null;
   onVerifyQr?: () => void;
   onCancelQr?: () => void;
-  onFallbackCheckout?: () => void;
   onBack: () => void;
   onConfirm: (details: {
     interval: ByokInterval;
@@ -207,19 +209,13 @@ export function PlanCheckoutStep({
                     id: "upi" as const,
                     title: t`UPI / QR / UPI Apps`,
                     subtitle: t`Open straight into UPI QR, Google Pay, PhonePe or Paytm`,
-                    icon: QrCode,
+                    icon: QrCodeIcon,
                   },
                   {
                     id: "card" as const,
                     title: t`Card / Netbanking`,
                     subtitle: t`Pay securely with Visa, Mastercard, RuPay or Netbanking`,
                     icon: CreditCard,
-                  },
-                  {
-                    id: "all" as const,
-                    title: t`All payment options`,
-                    subtitle: t`Choose any enabled method at checkout`,
-                    icon: Wallet,
                   },
                 ] as const
               ).map((method) => {
@@ -323,8 +319,10 @@ export function PlanCheckoutStep({
               </DialogHeader>
               <div className="flex flex-col items-center text-center">
                 <div className="rounded-2xl border border-border bg-white p-3 shadow-xs">
-                  {qrImageUrl ? (
-                    <img src={qrImageUrl} alt={t`UPI QR Code`} className="size-48 object-contain" />
+                  {qrPayload ? (
+                    <QrCode value={qrPayload} label={t`UPI QR Code`} size={224} />
+                  ) : qrImageUrl ? (
+                    <img src={qrImageUrl} alt={t`UPI QR Code`} className="h-auto w-56" />
                   ) : null}
                 </div>
                 <p className="mt-3 text-caption text-muted-foreground">
@@ -344,16 +342,6 @@ export function PlanCheckoutStep({
                 >
                   {pending ? <Trans>Checking…</Trans> : <Trans>I’ve completed payment</Trans>}
                 </Button>
-                {onFallbackCheckout ? (
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={onFallbackCheckout}
-                    className="mt-3 text-caption font-medium text-link hover:underline"
-                  >
-                    <Trans>Use another payment method</Trans>
-                  </button>
-                ) : null}
                 <p className="mt-3 text-caption text-muted-foreground">
                   <Trans>Powered by Razorpay</Trans>
                 </p>

@@ -350,6 +350,7 @@ it("opens hosted checkout on the same page with card config", async () => {
   expect(open).toHaveBeenCalledOnce();
   expect(capturedOptions).toMatchObject({
     prefill: { method: "card" },
+    hidden: { contact: true },
     config: {
       display: { sequence: ["block.card_block"], preferences: { show_default_blocks: false } },
     },
@@ -446,7 +447,7 @@ it("does not open Razorpay when desktop UPI checkout returns no QR", async () =>
   container.remove();
 });
 
-it("renders direct UPI QR on the same page without opening the Razorpay popup", async () => {
+it("draws the UPI QR on the same page without the provider's poster or popup", async () => {
   billing.startPlanCheckout.mockResolvedValue({
     url: "https://rzp.io/i/plink_1",
     checkout: {
@@ -457,6 +458,7 @@ it("renders direct UPI QR on the same page without opening the Razorpay popup", 
       name: "Pro",
       qrCodeId: "qr_1",
       qrImageUrl: "https://rzp.io/i/qr_1.png",
+      upiQrPayload: "upi://pay?pa=desk@razorpay&am=499.00&tr=qr_1",
     },
   });
   billing.refresh.mockResolvedValue({ access: true, balanceUsd: 4.99 });
@@ -480,8 +482,8 @@ it("renders direct UPI QR on the same page without opening the Razorpay popup", 
   await settle(() => confirm?.click());
 
   expect(open).not.toHaveBeenCalled();
-  const qrImg = container.querySelector<HTMLImageElement>('[data-testid="direct-upi-qr"] img');
-  expect(qrImg?.getAttribute("src")).toBe("https://rzp.io/i/qr_1.png");
+  expect(container.querySelector('[data-testid="direct-upi-qr"] svg[role="img"]')).not.toBeNull();
+  expect(container.querySelector('[data-testid="direct-upi-qr"] img')).toBeNull();
 
   const paidBtn = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "I’ve completed payment",
@@ -503,8 +505,6 @@ it("refreshes billing when checkout closes after the order is already paid", asy
       amountMinor: 49900,
       currency: "INR",
       name: "Pro",
-      qrCodeId: "qr_1",
-      qrImageUrl: "https://rzp.io/i/qr_1.png",
     },
   });
   billing.refresh.mockResolvedValue({ access: true, balanceUsd: 4.99 });
@@ -521,15 +521,14 @@ it("refreshes billing when checkout closes after the order is already paid", asy
   );
   await settle(() => pickPlan?.click());
   fillCheckout(container);
+  const card = Array.from(container.querySelectorAll("button")).find((button) =>
+    button.textContent?.includes("Card / Netbanking"),
+  );
+  await settle(() => card?.click());
   const confirm = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "Subscribe",
   );
   await settle(() => confirm?.click());
-
-  const fallback = Array.from(container.querySelectorAll("button")).find(
-    (button) => button.textContent === "Use another payment method",
-  );
-  await settle(() => fallback?.click());
 
   expect(billing.refresh).toHaveBeenCalledOnce();
   expect(assign).toHaveBeenCalledWith("/app");

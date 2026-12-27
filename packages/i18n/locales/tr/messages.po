@@ -18,13 +18,8 @@ msgstr ""
 msgid " (unread)"
 msgstr " (okunmadı)"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
 msgid " / month"
-msgstr ""
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid " / year"
 msgstr ""
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
@@ -579,6 +574,14 @@ msgstr "{count} sa önce"
 #: packages/i18n/src/activity.ts
 msgid "{count}m ago"
 msgstr "{count} dk önce"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{currencyCode} / month"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{currencyCode} / year"
+msgstr ""
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
 msgid "{currencyCode} per US dollar"
@@ -1949,10 +1952,6 @@ msgstr "Tüm gün"
 msgid "All files"
 msgstr "Tüm dosyalar"
 
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "All payment options"
-msgstr ""
-
 #: apps/web/src/pages/shell/bots/browser-routing-setting.tsx
 msgid "All public sites"
 msgstr "Tüm herkese açık siteler"
@@ -2833,12 +2832,22 @@ msgstr "Bearer token"
 msgid "Bearer token (optional)"
 msgstr "Bearer token (isteğe bağlı)"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Billed monthly"
 msgstr ""
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Billed monthly (includes GST)"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
 msgid "Billed yearly"
+msgstr ""
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Billed yearly (includes GST)"
 msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
@@ -3806,10 +3815,6 @@ msgstr "Bir MCP sunucusu seç"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Choose another file"
 msgstr "Başka dosya seç"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Choose any enabled method at checkout"
-msgstr ""
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Choose at most {max} bots at a time."
@@ -8300,6 +8305,10 @@ msgstr "Bu botun alanındaki herkes {app} üzerinden aldığı sohbetleri okuyab
 msgid "Everyone's computers run on"
 msgstr "Herkesin bilgisayarlarının sağlayıcısı"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Everything in {previousName}, and:"
+msgstr ""
+
 #: apps/mobile/app/new-group.tsx
 msgid "Ex: Project Falcon"
 msgstr "Örn: Proje Falcon"
@@ -11477,6 +11486,10 @@ msgstr "Bağlı sohbet uygulaması yok"
 msgid "No comments yet."
 msgstr "Henüz yorum yok."
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "No commitment · Cancel anytime"
+msgstr ""
+
 #: packages/i18n/src/computer-usage.ts
 msgid "No computer hours used yet"
 msgstr "Henüz bilgisayar saati kullanılmadı"
@@ -12101,6 +12114,10 @@ msgstr "Bilgisayarında Ayarlar → Bilgisayarlar ve telefonlar bölümünü aç
 #: packages/i18n/src/cron.ts
 msgid "One-time"
 msgstr "Tek seferlik"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "One-time (includes GST)"
+msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "One-time purchase. Credits do not expire."
@@ -18321,10 +18338,6 @@ msgstr "Aynı e-posta adresine sahip bir hesap kullan"
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Use an http or https URL"
 msgstr "http veya https URL'si kullan"
-
-#: apps/web/src/components/billing/PlanCheckoutStep.tsx
-msgid "Use another payment method"
-msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Use another sign-in method"

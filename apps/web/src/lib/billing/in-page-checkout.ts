@@ -54,7 +54,7 @@ function checkoutTheme() {
   };
 }
 
-export type CheckoutPaymentPreference = "upi" | "card" | "all";
+export type CheckoutPaymentPreference = "upi" | "card";
 
 export type BillingCheckoutOverrides = {
   paymentMethod?: CheckoutPaymentPreference;
@@ -125,17 +125,14 @@ function checkoutWidgetOptions(
   overrides?: BillingCheckoutOverrides,
 ) {
   const description = checkout.description ?? checkout.name;
-  const prefillMethod =
-    overrides?.paymentMethod === "upi" || overrides?.paymentMethod === "card"
-      ? overrides.paymentMethod
-      : undefined;
+  const prefillMethod = overrides?.paymentMethod;
   const prefill = {
     ...(checkout.email ? { email: checkout.email } : {}),
     ...(prefillMethod ? { method: prefillMethod } : {}),
   };
-  const config = checkoutDisplayConfig(overrides?.paymentMethod);
-  // UPI was already chosen on our page. The account email is enough; do not ask for a mobile number.
-  const hideContact = overrides?.paymentMethod === "upi";
+  const config = checkoutDisplayConfig(prefillMethod);
+  // The method was already chosen on our page. The account email is enough; do not ask for a mobile number.
+  const hideContact = Boolean(prefillMethod);
   const readonly = checkout.email ? { email: true } : {};
   return {
     key: checkout.keyId,
