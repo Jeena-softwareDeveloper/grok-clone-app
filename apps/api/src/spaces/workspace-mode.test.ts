@@ -1,105 +1,76 @@
 import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
-import { assertCanCreateBotInSpace, assertCanCreateOrganization } from "./workspace-mode.js";
+import { resolveOrganizationPlanCapabilities } from "./workspace-mode.js";
 
-function hostedDeps(options: {
-  byokTier?: string | null;
-  billingStatus?: string | null;
-  activeBots?: number;
-}) {
+function hostedDeps(options: { byokTier: string; activeBots?: number; ownedTier?: string }) {
+  const organization = (id: string, byokTier: string) => ({
+    id,
+    suspendedAt: null,
+    billing: { status: "active", subscriptionId: `sub-${id}`, byokTier, creditAmountCents: null },
+    modelCredits: null,
+  });
+  const organizations = [
+    organization("org-1", options.byokTier),
+    ...(options.ownedTier ? [organization("org-2", options.ownedTier)] : []),
+  ];
   const prisma = {
     deploymentSettings: {
       findUnique: vi.fn().mockResolvedValue({ saasMode: "hosted_only" }),
     },
-    space: {
-      findUnique: vi.fn().mockResolvedValue({ organizationId: "org-1" }),
-    },
     member: {
-      findMany: vi.fn().mockResolvedValue([{ organizationId: "org-1" }]),
-      findUnique: vi.fn().mockResolvedValue({ role: "owner" }),
+      findMany: vi
+        .fn()
+        .mockResolvedValue(
+          options.ownedTier
+            ? [{ organizationId: "org-2", role: "owner" }]
+            : [{ organizationId: "org-1", role: "owner" }],
+        ),
     },
     organization: {
-      findFirst: vi.fn().mockResolvedValue({
-        id: "org-1",
-        name: "Personal",
-        workspaceMode: "single",
-        maxWorkers: 1,
-        suspendedAt: null,
-        billing: options.billingStatus
-          ? {
-              status: options.billingStatus,
-              byokTier: options.byokTier ?? null,
-              creditAmountCents: null,
-              seats: 1,
-            }
-          : null,
-        modelCredits: null,
-      }),
+      findMany: vi.fn(async ({ where }: { where: { id: { in: string[] } } }) =>
+        organizations.filter((org) => where.id.in.includes(org.id)),
+      ),
     },
-    bot: {
-      count: vi.fn().mockResolvedValue(options.activeBots ?? 0),
-    },
+    billingPaymentRecord: { findMany: vi.fn().mockResolvedValue([]) },
+    saasPlan: { findMany: vi.fn().mockResolvedValue([]) },
+    bot: { count: vi.fn().mockResolvedValue(options.activeBots ?? 0) },
   } as unknown as PrismaClient;
 
-  return {
-    prisma,
-    billing: {} as never,
-    env: { adminEmails: [] },
-  };
+  return { prisma, billing: {} as never, env: { adminEmails: [] } };
 }
 
-describe("plan-based organization and bot limits", () => {
-  it("blocks organization creation on Base and unlocks on Pro and Max", async () => {
-    await expect(
-      assertCanCreateOrganization(
-        hostedDeps({ byokTier: "standard", billingStatus: "active" }),
-        "user-1",
-      ),
-    ).rejects.toMatchObject({
-      code: "FORBIDDEN",
-      message: "Upgrade to Pro or Max to create organizations.",
-    });
-
-    await expect(
-      assertCanCreateOrganization(
-        hostedDeps({ byokTier: "pro", billingStatus: "active" }),
-        "user-1",
-      ),
-    ).resolves.toBeUndefined();
-
-    await expect(
-      assertCanCreateOrganization(
-        hostedDeps({ byokTier: "max", billingStatus: "active" }),
-        "user-1",
-      ),
-    ).resolves.toBeUndefined();
+const capabilities = (options: Parameters<typeof hostedDeps>[0]) =>
+  resolveOrganizationPlanCapabilities(hostedDeps(options), {
+    userId: "user-1",
+    organizationId: "org-1",
   });
 
-  it("allows the first bot on Base, blocks a second bot, and unlocks on Pro", async () => {
-    const actor = { userId: "user-1", spaceId: "space-1" };
-
-    await expect(
-      assertCanCreateBotInSpace(
-        hostedDeps({ byokTier: "standard", billingStatus: "active", activeBots: 0 }),
-        actor,
-      ),
-    ).resolves.toBeUndefined();
-
-    await expect(
-      assertCanCreateBotInSpace(
-        hostedDeps({ byokTier: "standard", billingStatus: "active", activeBots: 1 }),
-        actor,
-      ),
-    ).rejects.toMatchObject({
-      code: "FORBIDDEN",
-      message: "Upgrade to Pro or Max to create more bots.",
+describe("resolveOrganizationPlanCapabilities", () => {
+  it("holds Base to one bot across the organization and unlocks Pro", async () => {
+    expect(await capabilities({ byokTier: "standard", activeBots: 0 })).toMatchObject({
+      singleBotOnly: true,
+      botLimitReached: false,
+      canCreateOrganizations: false,
     });
+    expect(await capabilities({ byokTier: "standard", activeBots: 1 })).toMatchObject({
+      botLimitReached: true,
+    });
+    expect(await capabilities({ byokTier: "pro", activeBots: 3 })).toMatchObject({
+      planTier: "pro",
+      singleBotOnly: false,
+      botLimitReached: false,
+      canCreateOrganizations: true,
+    });
+  });
 
-    await expect(
-      assertCanCreateBotInSpace(
-        hostedDeps({ byokTier: "pro", billingStatus: "active", activeBots: 3 }),
-        actor,
-      ),
-    ).resolves.toBeUndefined();
+  it("allows new organizations from an owned organization's plan", async () => {
+    expect(await capabilities({ byokTier: "standard", ownedTier: "max" })).toMatchObject({
+      singleBotOnly: true,
+      canCreateOrganizations: true,
+    });
+    expect(await capabilities({ byokTier: "pro", ownedTier: "standard" })).toMatchObject({
+      singleBotOnly: false,
+      canCreateOrganizations: false,
+    });
   });
 });

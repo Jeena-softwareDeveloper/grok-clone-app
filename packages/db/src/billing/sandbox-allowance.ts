@@ -14,6 +14,9 @@ import { Prisma } from "../database/client.js";
 import { runAsSystem, runAsSystemInTransaction } from "../database/row-security.js";
 import type { FreeByokTiers } from "./billing.js";
 import { activeFreeByokTier, FREE_BYOK_ACCOUNT_SELECT, hasBillingAccess } from "./billing.js";
+import type { OrganizationPlanDb } from "./organization-plan.js";
+import { organizationPlans } from "./organization-plan.js";
+import { isHostedSaas } from "./platform-tokens.js";
 
 /**
  * The own-key tier an organization's computers get: a live own-key subscription's tier, whatever
@@ -270,8 +273,8 @@ export async function grantComputerAllowance(
   );
 }
 
-/** What `allowedComputerSizes` reads from an organization. */
-export const COMPUTER_SIZE_PLAN_SELECT = {
+const COMPUTER_SIZE_PLAN_SELECT = {
+  id: true,
   modelCredits: { select: FREE_BYOK_ACCOUNT_SELECT },
   billing: { select: { status: true, byokTier: true, byokPriceCents: true } },
 } as const;
@@ -288,11 +291,49 @@ type ComputerSizePlan =
   | null
   | undefined;
 
-/** The sizes an organization's plan lets its computers run at, smallest first. */
-export function allowedComputerSizes(
-  organization: ComputerSizePlan,
+/** The sizes each organization's plan lets its computers run at, smallest first. */
+export async function organizationComputerSizes(
+  prisma: OrganizationPlanDb,
+  organizationIds: readonly string[],
   now = new Date(),
-): ComputerSize[] {
+): Promise<Map<string, ComputerSize[]>> {
+  const ids = [...new Set(organizationIds)];
+  if (await isHostedSaas(prisma)) {
+    const plans = await organizationPlans(prisma, ids, now);
+    const planIds = [...plans.values()].flatMap((plan) => (plan.planId ? [plan.planId] : []));
+    const saasPlans = planIds.length
+      ? await runAsSystem("read hosted plan computer sizes", () =>
+          prisma.saasPlan.findMany({
+            where: { id: { in: planIds } },
+            select: { id: true, computerSize: true },
+          }),
+        )
+      : [];
+    const sizeByPlan = new Map(saasPlans.map((plan) => [plan.id, plan.computerSize]));
+    return new Map(
+      ids.map((id) => {
+        const plan = plans.get(id);
+        const tier = plan?.tier && plan.tier !== "credits" ? plan.tier : null;
+        const configured = plan?.planId ? sizeByPlan.get(plan.planId) : undefined;
+        const largest = configured
+          ? ComputerSizeSchema.catch("standard").parse(configured)
+          : tier
+            ? BYOK_TIERS[tier].computerSize
+            : "standard";
+        return [id, computerSizesUpTo(largest)];
+      }),
+    );
+  }
+  const organizations = await prisma.organization.findMany({
+    where: { id: { in: ids } },
+    select: COMPUTER_SIZE_PLAN_SELECT,
+  });
+  return new Map(
+    organizations.map((organization) => [organization.id, allowedComputerSizes(organization, now)]),
+  );
+}
+
+function allowedComputerSizes(organization: ComputerSizePlan, now = new Date()): ComputerSize[] {
   const tier =
     activeFreeByokTier(organization?.modelCredits, organization?.billing?.status ?? null, now)
       ?.tier ?? byokTierOf(organization?.modelCredits?.mode, organization?.billing);
@@ -318,9 +359,11 @@ export function chosenComputerSize(computer: {
   return computer.spaceSize ?? computer.ownerSize ?? "standard";
 }
 
+type ComputerPlanDb = OrganizationPlanDb & Pick<PrismaClient, "computer" | "user">;
+
 /** The size and trial status the computer starts at next, within its organization's plan. */
 export async function planComputerStart(
-  prisma: Pick<PrismaClient, "computer" | "user">,
+  prisma: ComputerPlanDb,
   computerId: string,
 ): Promise<{ size: ComputerSize; trial: boolean }> {
   const computer = await prisma.computer.findUnique({
@@ -349,15 +392,19 @@ export async function planComputerStart(
     spaceSize: computer.space.computerSize,
     ownerSize: owner?.computerSize,
   });
+  const organization = computer.space.organization;
+  const allowed = (await isHostedSaas(prisma))
+    ? ((await organizationComputerSizes(prisma, [organization.id])).get(organization.id) ?? [])
+    : allowedComputerSizes(organization);
   return {
-    size: effectiveComputerSize(chosen, allowedComputerSizes(computer.space.organization)),
+    size: effectiveComputerSize(chosen, allowed),
     trial: computer.space.organization?.billing?.status === "trialing",
   };
 }
 
 /** The size the computer starts at next: the size chosen for it, within its organization's plan. */
 export async function planComputerSize(
-  prisma: Pick<PrismaClient, "computer" | "user">,
+  prisma: ComputerPlanDb,
   computerId: string,
 ): Promise<ComputerSize> {
   return (await planComputerStart(prisma, computerId)).size;

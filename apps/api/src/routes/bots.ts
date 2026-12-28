@@ -86,7 +86,6 @@ import {
 } from "../email/bot-email-address.js";
 import type { RouterDeps } from "../router.js";
 import { restoreBotAndRoutines, resumeRoutinesAfterRestore } from "../routines/routine-resume.js";
-import { assertCanCreateBotInSpace } from "../spaces/workspace-mode.js";
 import { changedBotSettings } from "../telemetry/bot-setting-analytics.js";
 import { purgeClearedThreadMemory } from "../threads/thread-memory.js";
 import { loadMessagePage } from "../threads/thread-message-pages.js";
@@ -310,7 +309,6 @@ export function botsRoutes(ctx: RouterContext) {
       ),
       ...botDetailsRoutes(ctx),
       create: authed.bots.create.handler(async ({ context, input }) => {
-        await assertCanCreateBotInSpace(deps, context.actor);
         // Older apps always send Original, which would pin every new bot to it.
         const { avatarSet: _ignored, ...request } = input;
         const bot = await repos.createBot(context.actor, request);
@@ -342,7 +340,6 @@ export function botsRoutes(ctx: RouterContext) {
       ),
       ...botTemplateRoutes(ctx),
       duplicate: authed.bots.duplicate.handler(async ({ context, input }) => {
-        await assertCanCreateBotInSpace(deps, context.actor);
         const source = await repos.getBot(context.actor, input.botId);
         const duplicate = await repos.createBot(context.actor, {
           name: duplicateBotName(source.name),

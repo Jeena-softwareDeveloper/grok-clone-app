@@ -15,6 +15,7 @@ import type {
   BillingSubscriptionStatus,
 } from "@rakazo/adapter-kit";
 import { BillingCheckoutCompletedError, BillingCustomerNotFoundError } from "@rakazo/adapter-kit";
+import { hostedPlanIdForTier } from "@rakazo/contracts";
 import { abortableDelay, ClientError, readBoundedJsonResponse, retry } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging";
 import { z } from "zod";
@@ -78,6 +79,7 @@ const invoiceSchema = z.object({
   id: z.string().min(1),
   customer_id: z.string().nullish(),
   subscription_id: z.string().nullish(),
+  payment_id: z.string().nullish(),
   notes: notesSchema,
 });
 const qrCodeSchema = z.object({
@@ -155,6 +157,27 @@ function readNoteString(notes: unknown, key: string): string | undefined {
   return undefined;
 }
 
+type Notes = z.infer<typeof notesSchema>;
+type Subscription = z.infer<typeof subscriptionSchema>;
+type Invoice = z.infer<typeof invoiceSchema>;
+
+/** The first of these notes that holds `key`. */
+function noteIn(sources: readonly (Notes | undefined)[], key: string): string | undefined {
+  for (const notes of sources) {
+    const value = readNoteString(notes, key);
+    if (value) return value;
+  }
+  return undefined;
+}
+
+/** The plan a subscription was bought for; older subscriptions recorded only their tier. */
+function subscriptionPlanId(notes: Notes): string | undefined {
+  const planId = readNoteString(notes, "planId");
+  if (planId) return planId;
+  const tier = readNoteString(notes, "tier");
+  return tier ? hostedPlanIdForTier(tier) : undefined;
+}
+
 function isMissingRazorpayRecord(error: unknown): boolean {
   return (
     error instanceof BillingCustomerNotFoundError ||
@@ -226,7 +249,7 @@ export class RazorpayBillingProvider implements BillingProvider {
     }
     const planId =
       input.providerPlanId ??
-      this.config.defaultPlanId ??
+      (input.planId ? undefined : this.config.defaultPlanId) ??
       (await this.createDynamicPlan({
         name: input.planId ?? "SaaS Plan",
         amountMinor: input.amountMinor ?? 49900,
@@ -266,7 +289,7 @@ export class RazorpayBillingProvider implements BillingProvider {
     const amountMinor = input.amountMinor ?? input.amountCents;
     const planId =
       input.providerPlanId ??
-      this.config.defaultPlanId ??
+      (input.planId ? undefined : this.config.defaultPlanId) ??
       (await this.createDynamicPlan({
         name: input.description ?? `Plan (${input.tier ?? "standard"})`,
         amountMinor,
@@ -318,6 +341,7 @@ export class RazorpayBillingProvider implements BillingProvider {
       amountCents: String(input.amountCents),
       amountMinor: String(input.amountCents),
       ...(input.planId ? { planId: input.planId } : {}),
+      ...(input.interval ? { interval: input.interval } : {}),
     };
     const description = input.description ?? "AI Workspace Credits";
     const [order, link, qr] = await Promise.all([
@@ -495,14 +519,35 @@ export class RazorpayBillingProvider implements BillingProvider {
   }
 
   async listCustomerPayments(customerId: string): Promise<BillingPaymentSnapshot[]> {
-    const [payments, orders] = await Promise.all([
+    const [payments, orders, subscriptions] = await Promise.all([
       listResponseSchema(paymentSchema).parseAsync(
         await this.request("GET", "/v1/payments?count=100"),
       ),
       listResponseSchema(orderSchema).parseAsync(await this.request("GET", "/v1/orders?count=100")),
+      this.orMissing(this.listMatchingSubscriptions(customerId)),
     ]);
     const orderById = new Map(orders.items.map((order) => [order.id, order]));
     const paymentById = new Map(payments.items.map((payment) => [payment.id, payment]));
+    const subscriptionByInvoice = new Map<string, Subscription>();
+    for (const subscription of subscriptions ?? []) {
+      if (subscription.status === "created") continue;
+      const invoices = await this.orMissing(
+        this.request(
+          "GET",
+          `/v1/invoices?subscription_id=${encodeURIComponent(subscription.id)}&count=100`,
+        ).then((body) => listResponseSchema(invoiceSchema).parse(body)),
+      );
+      for (const invoice of invoices?.items ?? []) {
+        subscriptionByInvoice.set(invoice.id, subscription);
+        if (!invoice.payment_id || paymentById.has(invoice.payment_id)) continue;
+        const payment = await this.orMissing(
+          this.request("GET", `/v1/payments/${encodeURIComponent(invoice.payment_id)}`).then(
+            (body) => paymentSchema.parse(body),
+          ),
+        );
+        if (payment) paymentById.set(payment.id, payment);
+      }
+    }
     for (const order of orders.items) {
       if (readNoteString(order.notes, "customerId") !== customerId) continue;
       try {
@@ -528,15 +573,25 @@ export class RazorpayBillingProvider implements BillingProvider {
           if (!isMissingRazorpayRecord(error)) throw error;
         }
       }
+      let subscription = payment.invoice_id
+        ? subscriptionByInvoice.get(payment.invoice_id)
+        : undefined;
+      let invoice: Invoice | undefined;
+      const direct = noteIn([payment.notes, order?.notes], "customerId");
+      if (payment.invoice_id && !subscription && !direct) {
+        invoice = await this.invoiceFor(payment.invoice_id);
+        if (invoice?.subscription_id) subscription = await this.subscriptionFor(invoice);
+        if (subscription) subscriptionByInvoice.set(payment.invoice_id, subscription);
+      }
+      const sources = [payment.notes, order?.notes, invoice?.notes, subscription?.notes];
       const owner =
+        noteIn(sources, "customerId") ??
         payment.customer_id ??
-        readNoteString(payment.notes, "customerId") ??
-        readNoteString(order?.notes, "customerId") ??
-        (await this.customerForPaymentRecord(payment, order?.notes));
+        invoice?.customer_id ??
+        subscription?.customer_id;
       if (owner !== customerId) continue;
-      const isCredit =
-        readNoteString(payment.notes, "creditPurchase") === "true" ||
-        readNoteString(order?.notes, "creditPurchase") === "true";
+      const isCredit = noteIn(sources, "creditPurchase") === "true";
+      const interval = noteIn(sources, "interval");
       const refunded = payment.amount_refunded ?? 0;
       const status: BillingPaymentSnapshot["status"] =
         payment.status === "failed"
@@ -558,7 +613,10 @@ export class RazorpayBillingProvider implements BillingProvider {
         status,
         kind: isCredit ? "credit_pack" : "subscription",
         planId:
-          readNoteString(payment.notes, "planId") ?? readNoteString(order?.notes, "planId") ?? null,
+          noteIn(sources, "planId") ??
+          (subscription ? subscriptionPlanId(subscription.notes) : undefined) ??
+          null,
+        ...(interval === "month" || interval === "year" ? { interval } : {}),
         refundId: null,
         createdAt: new Date(payment.created_at * 1000),
       });
@@ -697,47 +755,52 @@ export class RazorpayBillingProvider implements BillingProvider {
     }
   }
 
-  private async customerForPaymentRecord(
-    payment: z.infer<typeof paymentSchema>,
-    orderNotes?: z.infer<typeof notesSchema>,
-  ): Promise<string | undefined> {
-    const direct = readNoteString(payment.notes, "customerId") ?? payment.customer_id ?? undefined;
-    if (direct) return direct;
-    const fromOrder = readNoteString(orderNotes, "customerId");
-    if (fromOrder) return fromOrder;
-    if (payment.order_id) {
-      try {
-        const order = orderSchema.parse(
-          await this.request("GET", `/v1/orders/${encodeURIComponent(payment.order_id)}`),
-        );
-        const customerId = readNoteString(order.notes, "customerId");
-        if (customerId) return customerId;
-      } catch (error) {
-        if (!isMissingRazorpayRecord(error)) throw error;
-      }
-    }
-    if (!payment.invoice_id) return undefined;
+  private async orMissing<T>(read: Promise<T>): Promise<T | undefined> {
     try {
-      const invoice = invoiceSchema.parse(
-        await this.request("GET", `/v1/invoices/${encodeURIComponent(payment.invoice_id)}`),
-      );
-      const fromInvoice =
-        readNoteString(invoice.notes, "customerId") ?? invoice.customer_id ?? undefined;
-      if (fromInvoice) return fromInvoice;
-      if (!invoice.subscription_id) return undefined;
-      const subscription = subscriptionSchema.parse(
-        await this.request(
-          "GET",
-          `/v1/subscriptions/${encodeURIComponent(invoice.subscription_id)}`,
-        ),
-      );
-      return (
-        readNoteString(subscription.notes, "customerId") ?? subscription.customer_id ?? undefined
-      );
+      return await read;
     } catch (error) {
       if (isMissingRazorpayRecord(error)) return undefined;
       throw error;
     }
+  }
+
+  private invoiceFor(invoiceId: string): Promise<Invoice | undefined> {
+    return this.orMissing(
+      this.request("GET", `/v1/invoices/${encodeURIComponent(invoiceId)}`).then((body) =>
+        invoiceSchema.parse(body),
+      ),
+    );
+  }
+
+  private async subscriptionFor(invoice: Invoice): Promise<Subscription | undefined> {
+    if (!invoice.subscription_id) return undefined;
+    return this.orMissing(
+      this.request("GET", `/v1/subscriptions/${encodeURIComponent(invoice.subscription_id)}`).then(
+        (body) => subscriptionSchema.parse(body),
+      ),
+    );
+  }
+
+  private async customerForPaymentRecord(
+    payment: z.infer<typeof paymentSchema>,
+  ): Promise<string | undefined> {
+    const direct = readNoteString(payment.notes, "customerId");
+    if (direct) return direct;
+    if (payment.order_id) {
+      const customerId = await this.customerForOrder(payment.order_id);
+      if (customerId) return customerId;
+    }
+    const invoice = payment.invoice_id ? await this.invoiceFor(payment.invoice_id) : undefined;
+    const fromInvoice = readNoteString(invoice?.notes, "customerId");
+    if (fromInvoice) return fromInvoice;
+    const subscription = invoice ? await this.subscriptionFor(invoice) : undefined;
+    return (
+      readNoteString(subscription?.notes, "customerId") ??
+      payment.customer_id ??
+      invoice?.customer_id ??
+      subscription?.customer_id ??
+      undefined
+    );
   }
 
   private async createDynamicPlan({

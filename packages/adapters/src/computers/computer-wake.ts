@@ -1,5 +1,4 @@
 import type { ComputerRef } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
 import { planComputerStart } from "@rakazo/db";
 import { toComputerRef } from "./screens/computer-support.js";
 
@@ -9,7 +8,7 @@ import { toComputerRef } from "./screens/computer-support.js";
  * the database.
  */
 export async function wakeableComputerRef(
-  prisma: Pick<PrismaClient, "computer" | "user">,
+  prisma: Parameters<typeof planComputerStart>[0],
   computer: { id: string; homeKey: string; kind: string; providerRef: string | null },
 ): Promise<ComputerRef> {
   const { size, trial } = await planComputerStart(prisma, computer.id);

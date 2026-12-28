@@ -1,5 +1,5 @@
 import type { AdminDashboardSummary } from "@rakazo/contracts";
-import { runAsSystem } from "@rakazo/db";
+import { organizationPlans, runAsSystem } from "@rakazo/db";
 import type { RouterDeps } from "../router.js";
 import { CUSTOMER_PLAN_SELECT, customerPlan, netPaidMinor } from "./customers.js";
 
@@ -88,7 +88,12 @@ export async function getAdminDashboardSummary(
       free: 0,
       suspended: 0,
     };
-    const plans = new Map(orgs.map((org) => [org.id, customerPlan(org, now)]));
+    const resolved = await organizationPlans(
+      deps.prisma,
+      orgs.map((org) => org.id),
+      now,
+    );
+    const plans = new Map(orgs.map((org) => [org.id, customerPlan(resolved.get(org.id))]));
     for (const plan of plans.values()) counts[plan.planStatus] += 1;
 
     const currency = settings?.billingCurrency ?? "inr";
@@ -104,7 +109,7 @@ export async function getAdminDashboardSummary(
     const userEmailByOrg = new Map(orgs.map((o) => [o.id, o.members[0]?.user.email ?? ""]));
 
     const recentCustomers = orgs.slice(0, 6).map((org) => {
-      const plan = plans.get(org.id) ?? customerPlan(org, now);
+      const plan = plans.get(org.id) ?? customerPlan(undefined);
       const planLabel = plan.planTier
         ? plan.planTier === "credits"
           ? "Credits"

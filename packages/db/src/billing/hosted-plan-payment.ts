@@ -1,4 +1,6 @@
+import { tierForHostedPlanId } from "@rakazo/contracts";
 import type { PrismaClient } from "../database/client.js";
+import { JsonObject, readJsonColumn } from "../database/json-column.js";
 import { runAsSystem } from "../database/row-security.js";
 
 async function hostedSaas(prisma: PrismaClient): Promise<boolean> {
@@ -31,6 +33,7 @@ type HostedPaymentRef = {
   status: string;
   createdAt: Date;
   providerPaymentId?: string;
+  metadata?: unknown;
 };
 
 type PrepaidPlanPeriod = {
@@ -40,10 +43,29 @@ type PrepaidPlanPeriod = {
   plan: HostedPlanRef;
 };
 
-function yearlyPayment(plan: HostedPlanRef, amountMinor: number): boolean {
+/** Whether a plan payment bought a year: the interval its checkout recorded, else its price. */
+export function yearlyPlanPayment(
+  plan: Pick<HostedPlanRef, "monthlyPriceMinor" | "annualPriceMinor">,
+  payment: Pick<HostedPaymentRef, "amountMinor" | "metadata" | "providerPaymentId">,
+): boolean {
+  const metadata =
+    payment.metadata === undefined
+      ? {}
+      : readJsonColumn(
+          JsonObject,
+          payment.metadata,
+          {
+            table: "billing_payment_records",
+            column: "metadata",
+            id: payment.providerPaymentId ?? "unknown",
+          },
+          { fallback: {} },
+        );
+  if (metadata.interval === "year") return true;
+  if (metadata.interval === "month") return false;
   return (
     plan.annualPriceMinor !== null &&
-    amountMinor === plan.annualPriceMinor &&
+    payment.amountMinor === plan.annualPriceMinor &&
     plan.monthlyPriceMinor !== plan.annualPriceMinor
   );
 }
@@ -68,14 +90,16 @@ export function prepaidPlanPeriod(
   plan: HostedPlanRef,
   now: Date,
 ): PrepaidPlanPeriod | null {
-  const yearly = yearlyPayment(plan, payment.amountMinor);
+  const yearly = yearlyPlanPayment(plan, payment);
   const start = payment.createdAt;
   const end = new Date(start.getTime() + (yearly ? YEAR_MS : MONTH_MS));
   if (end <= now) return null;
   return { start, end, yearly, plan };
 }
 
-export async function loadHostedPlans(prisma: PrismaClient): Promise<HostedPlanRef[]> {
+export async function loadHostedPlans(
+  prisma: Pick<PrismaClient, "saasPlan">,
+): Promise<HostedPlanRef[]> {
   return runAsSystem("list SaaS plans for hosted payments", () =>
     prisma.saasPlan.findMany({
       select: {
@@ -89,7 +113,7 @@ export async function loadHostedPlans(prisma: PrismaClient): Promise<HostedPlanR
   );
 }
 
-export async function latestHostedPlanPayment(
+async function latestHostedPlanPayment(
   prisma: PrismaClient,
   organizationId: string,
   now = new Date(),
@@ -109,12 +133,23 @@ export async function latestHostedPlanPayment(
     ),
     loadHostedPlans(prisma),
   ]);
+  return runningPlanPayment(payments, plans, now);
+}
+
+type PlanPayment = HostedPaymentRef & { providerPaymentId: string; refundedMinor: number };
+
+/** The newest plan payment among `payments`, newest first, whose period is still running. */
+export function runningPlanPayment<T extends PlanPayment>(
+  payments: readonly T[],
+  plans: HostedPlanRef[],
+  now: Date,
+): { payment: T; period: PrepaidPlanPeriod } | null {
   for (const payment of payments) {
+    if (payment.amountMinor > 0 && payment.refundedMinor >= payment.amountMinor) continue;
     const plan = hostedPlanForPayment(payment, plans);
     if (!plan) continue;
     const period = prepaidPlanPeriod(payment, plan, now);
-    if (!period) continue;
-    return { payment, period };
+    if (period) return { payment, period };
   }
   return null;
 }
@@ -135,8 +170,14 @@ export async function keepPrepaidBillingPeriod(
     },
   });
   if (!account || account.subscriptionId) return false;
-  if (account.currentPeriodEndsAt && account.currentPeriodEndsAt > now) return true;
-  return (await latestHostedPlanPayment(prisma, account.organizationId, now)) !== null;
+  if (await latestHostedPlanPayment(prisma, account.organizationId, now)) return true;
+  if (!account.currentPeriodEndsAt || account.currentPeriodEndsAt <= now) return false;
+  const refunded = await runAsSystem("check for a refunded prepaid plan", () =>
+    prisma.billingPaymentRecord.count({
+      where: { organizationId: account.organizationId, status: "refunded", planId: { not: null } },
+    }),
+  );
+  return refunded === 0;
 }
 
 /** Mark the paid period from a captured plan payment when there is no live subscription. */
@@ -172,13 +213,7 @@ export async function activatePrepaidPlanPeriod(
       data: {
         status: "active",
         byokInterval: latest.period.yearly ? "year" : "month",
-        ...(latest.period.plan.id === "base"
-          ? { byokTier: "standard" }
-          : latest.period.plan.id === "max" ||
-              latest.period.plan.id === "pro" ||
-              latest.period.plan.id === "ultra"
-            ? { byokTier: latest.period.plan.id }
-            : {}),
+        byokTier: tierForHostedPlanId(latest.period.plan.id),
         currentPeriodStartsAt: latest.period.start,
         currentPeriodEndsAt: periodEnd,
         cancelAtPeriodEnd: false,

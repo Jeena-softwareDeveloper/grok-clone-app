@@ -21,6 +21,7 @@ export * from "./billing/model-credit-cap.js";
 export * from "./billing/model-credit-grant.js";
 export * from "./billing/model-credits.js";
 export * from "./billing/onboarding-reward.js";
+export * from "./billing/organization-plan.js";
 export * from "./billing/plan-token-schedule.js";
 export * from "./billing/plan-token-unlock.js";
 export * from "./billing/platform-tokens.js";

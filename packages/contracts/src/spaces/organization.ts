@@ -50,6 +50,8 @@ export const PlanCapabilitiesSchema = z.object({
   singleBotOnly: z.boolean(),
   maxBots: z.number().int().min(1),
   canCreateOrganizations: z.boolean(),
+  /** The organization already has every bot its plan allows. Missing from an older server. */
+  botLimitReached: z.boolean().optional(),
 });
 export type PlanCapabilities = z.infer<typeof PlanCapabilitiesSchema>;
 
@@ -106,7 +108,7 @@ export const ADMIN_MAX_WORKERS = 20;
 
 export function planMaxWorkersForTier(planTier: string | null | undefined, seats = 1): number {
   const normalized = planTier?.trim().toLowerCase() ?? "";
-  if (normalized === "agency" || normalized === "max") return 10;
+  if (normalized === "agency" || normalized === "max" || normalized === "ultra") return 10;
   if (normalized === "org" || normalized === "pro" || normalized === "credits") return 5;
   if (seats > 1) return 5;
   return 1;

@@ -35,8 +35,7 @@ export function HostedBillingSettings({
   });
   const plans = (plansRead.data ?? []).filter((plan) => plan.kind === "subscription");
   const creditsPlan = (plansRead.data ?? []).find((plan) => plan.kind === "credit_pack");
-  const hasActiveSubscription =
-    Boolean(status.hostedPlanId) || status.state === "active" || status.state === "trialing";
+  const hasActiveSubscription = Boolean(status.hostedPlanId);
   const topUpCurrency = (creditsPlan?.currency ?? plans[0]?.currency ?? "inr").toLowerCase();
   const topUpPresets = topUpPresetAmounts(topUpCurrency);
   const [selectedTopUpMinor, setSelectedTopUpMinor] = useState<number | null>(null);
@@ -121,15 +120,6 @@ export function HostedBillingSettings({
     return false;
   }
 
-  function planIsCurrent(plan: SaasPlanSummary) {
-    if (status.hostedPlanId) return status.hostedPlanId === plan.id;
-    return (
-      (status.state === "active" || status.state === "trialing") &&
-      plans.length === 1 &&
-      plans[0]?.id === plan.id
-    );
-  }
-
   if (configuring) {
     return (
       <PlanCheckoutStep
@@ -162,7 +152,7 @@ export function HostedBillingSettings({
       ) : plans.length ? (
         <SettingsGroup>
           {plans.map((plan) => {
-            const current = planIsCurrent(plan);
+            const current = status.hostedPlanId === plan.id;
             const price = formatSaasPrice(plan.monthlyPriceMinor ?? 0, plan.currency, i18n.locale);
             return (
               <SettingsRow

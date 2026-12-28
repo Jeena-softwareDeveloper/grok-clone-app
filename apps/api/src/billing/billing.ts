@@ -93,6 +93,7 @@ import { createPartnerSales } from "./partner-sales.js";
 import { schedulePlanStartEmails } from "./plan-start-emails.js";
 import { createReferrals } from "./referrals.js";
 import {
+  assertPlanCheckoutAllowed,
   assertTopUpAmount,
   findPlanForCheckout,
   hostedBillingDetails,
@@ -779,7 +780,9 @@ export function createBillingService(deps: {
             },
           }),
           referral: await referrals.status(organizationId, isOwner),
-          ...(hostedUsage ? await hostedBillingDetails(prisma, organizationId) : {}),
+          ...(hostedUsage
+            ? await hostedBillingDetails(prisma, organizationId, credits.balanceMicros)
+            : {}),
         };
       }
       const { organizationId, isOwner } = await organization(actor);
@@ -981,12 +984,7 @@ export function createBillingService(deps: {
         }),
       );
       const plan = await findPlanForCheckout(prisma, planId, settings?.billingCurrency ?? "inr");
-      if (
-        plan.kind === "credit_pack" &&
-        !(await organizationHasActivePlan(prisma, organizationId))
-      ) {
-        throw new ClientError("BAD_REQUEST", "Subscribe to a plan before adding credits");
-      }
+      await assertPlanCheckoutAllowed(prisma, organizationId, plan);
       const priceMinor = resolvePlanPriceMinor(plan, interval);
       const account = await billingAccountFor(actor, organizationId);
       const successUrl = nativeReturnUrl(client) ?? returnUrl;

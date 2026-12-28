@@ -123,6 +123,7 @@ export default function Account() {
   const [creditsUsd, setCreditsUsd] = useState<number | null>(null);
   const [planUsage, setPlanUsage] = useState<BillingStatus["planUsage"]>();
   const [platformTokens, setPlatformTokens] = useState<BillingStatus["platformTokens"]>();
+  const [hostedPlanId, setHostedPlanId] = useState<BillingStatus["hostedPlanId"]>();
   const [planEnding, setPlanEnding] = useState(false);
   const [media, setMedia] = useState<BillingStatus["media"]>();
   // Messaging appears only on servers that have a chat app connected, as on web.
@@ -185,6 +186,7 @@ export default function Account() {
     void rpc("billing/refresh")
       .then((status) => {
         setPlatformTokens(status.platformTokens);
+        setHostedPlanId(status.hostedPlanId);
         setPlanUsage(status.planUsage);
         setPlanEnding(status.cancelAtPeriodEnd);
         setCreditsUsd(status.planUsage ? null : modelCreditsUsd(status));
@@ -396,9 +398,7 @@ export default function Account() {
         {focus === "usage" ? (
           <>
             {platformTokens ? <PlatformTokenRows tokens={platformTokens} /> : null}
-            {platformTokens &&
-            platformTokens.weekUsedPercent === undefined &&
-            platformTokens.monthUsedPercent === undefined ? (
+            {platformTokens && !hostedPlanId ? (
               <SettingsGroup>
                 <SettingsRow title={t`No plan is active.`} />
               </SettingsGroup>

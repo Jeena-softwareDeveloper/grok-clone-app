@@ -6,7 +6,7 @@ import type { BillingService } from "../billing/billing.js";
 import type { RouterDeps } from "../router.js";
 import { getAdminConfig, updateAdminConfig } from "./config.js";
 import { listAdminCredentials, upsertAdminCredential } from "./credentials.js";
-import { customerPlan, setAdminCustomerPlan } from "./customers.js";
+import { setAdminCustomerPlan } from "./customers.js";
 import { getAdminDashboardSummary } from "./dashboard.js";
 import { executeAdminRefund, previewAdminRefund } from "./refunds.js";
 
@@ -126,6 +126,7 @@ describe("getAdminDashboardSummary", () => {
           },
         ]),
       },
+      saasPlan: { findMany: vi.fn().mockResolvedValue([]) },
       modelCreditEntry: {
         aggregate: vi.fn().mockResolvedValue({ _sum: { amountMicros: -250_000n } }),
       },
@@ -644,6 +645,14 @@ describe("admin config & credentials", () => {
             spaces: [],
             paymentRecords: [],
           }),
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: "org-1",
+            suspendedAt: null,
+            billing: null,
+            modelCredits: { byokFreeUntil: expiresAt, freeByokTiers: [{ tier: "pro", expiresAt }] },
+          },
+        ]),
       },
       deploymentSettings: {
         findUnique: vi.fn().mockResolvedValue({ saasMode: "byok", billingCurrency: "inr" }),
@@ -714,54 +723,5 @@ describe("admin config & credentials", () => {
         bonusCreditCents: 0,
       }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
-  });
-});
-
-describe("customerPlan", () => {
-  const now = new Date("2026-12-18T00:00:00Z");
-  const later = new Date("2027-01-17T00:00:00Z");
-  const comp = {
-    byokFreeUntil: later,
-    freeByokTiers: [
-      { tier: "standard", expiresAt: later },
-      { tier: "pro", expiresAt: later },
-    ],
-  };
-
-  it("shows a running grant as complimentary at its highest tier", () => {
-    expect(customerPlan({ suspendedAt: null, billing: null, modelCredits: comp }, now)).toEqual({
-      planStatus: "complimentary",
-      planTier: "pro",
-      compExpiresAt: later.toISOString(),
-    });
-  });
-
-  it("lets a subscription or suspension decide ahead of a grant", () => {
-    const billing = { status: "active", byokTier: "max", creditAmountCents: null };
-    expect(customerPlan({ suspendedAt: null, billing, modelCredits: comp }, now)).toMatchObject({
-      planStatus: "paid",
-      planTier: "max",
-    });
-    expect(
-      customerPlan({ suspendedAt: now, billing: null, modelCredits: comp }, now),
-    ).toMatchObject({ planStatus: "suspended" });
-  });
-
-  it("raises a paid tier to a higher running grant until it ends", () => {
-    const billing = { status: "active", byokTier: "standard", creditAmountCents: null };
-    expect(customerPlan({ suspendedAt: null, billing, modelCredits: comp }, now)).toEqual({
-      planStatus: "paid",
-      planTier: "pro",
-      compExpiresAt: later.toISOString(),
-    });
-  });
-
-  it("returns to free once the grant ends", () => {
-    expect(
-      customerPlan(
-        { suspendedAt: null, billing: null, modelCredits: { ...comp, byokFreeUntil: now } },
-        now,
-      ),
-    ).toEqual({ planStatus: "free", planTier: null, compExpiresAt: null });
   });
 });

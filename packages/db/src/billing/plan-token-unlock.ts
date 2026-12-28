@@ -7,15 +7,14 @@ import {
 } from "@rakazo/contracts";
 import type { PrismaClient } from "../database/client.js";
 import { runAsSystem } from "../database/row-security.js";
-import { hasBillingAccess } from "./billing.js";
 import {
   activatePrepaidPlanPeriod,
   hostedPlanForPayment,
-  latestHostedPlanPayment,
   loadHostedPlans,
 } from "./hosted-plan-payment.js";
 import { expireCreditLots, prepareCreditLots, setExpiredCredits } from "./model-credit-lots.js";
 import { creditAccount, reconcileCreditPurchase } from "./model-credits.js";
+import { organizationPlan } from "./organization-plan.js";
 import { billingMonthWindow, billingWeekWindow, weekPlanTokens } from "./plan-token-schedule.js";
 import {
   currentPlatformTokenRates,
@@ -39,35 +38,11 @@ type PlanTokenWindow = {
   upgrade?: { tokens: number; purchaseId: string };
 };
 
-/** The hosted plan an admin grant of each tier stands for. */
-const planIdForTier = (tier: string) => (tier === "standard" ? "base" : tier);
-
-/** The highest running admin grant's plan, when it includes more tokens than the paid plan. */
-async function grantedPlanAbove(
-  prisma: PrismaClient,
-  organizationId: string,
-  paidMonthlyTokens: number,
-  now: Date,
-) {
-  const grants = await runAsSystem("read admin plan grants for plan tokens", () =>
-    prisma.freeByokTier.findMany({
-      where: { organizationId, expiresAt: { gt: now } },
-      select: { tier: true },
-    }),
+async function monthlyPlanTokens(prisma: PrismaClient, planId: string): Promise<number> {
+  const plan = await runAsSystem("read SaaS plan for token unlock", () =>
+    prisma.saasPlan.findUnique({ where: { id: planId } }),
   );
-  if (grants.length === 0) return null;
-  const plans = await runAsSystem("read granted SaaS plans", () =>
-    prisma.saasPlan.findMany({
-      where: { id: { in: grants.map((grant) => planIdForTier(grant.tier)) }, kind: "subscription" },
-    }),
-  );
-  let best: { id: string; monthlyTokens: number } | null = null;
-  for (const plan of plans) {
-    const monthlyTokens = includedPlanTokens(plan);
-    if (monthlyTokens > (best?.monthlyTokens ?? paidMonthlyTokens))
-      best = { id: plan.id, monthlyTokens };
-  }
-  return best;
+  return plan?.kind === "subscription" ? includedPlanTokens(plan) : 0;
 }
 
 function includedPlanTokens(plan: {
@@ -77,10 +52,6 @@ function includedPlanTokens(plan: {
 }): number {
   if (plan.includedPlatformTokens !== null) return Number(plan.includedPlatformTokens);
   return Number(plan.includedCreditMicros + BigInt(plan.computerAllowanceCents) * 10_000n) / 1000;
-}
-
-function yearlyPeriod(periodStart: Date, periodEnd: Date): boolean {
-  return periodEnd.getTime() - periodStart.getTime() > 32 * 86_400_000;
 }
 
 async function expireLotsForSources(
@@ -146,55 +117,24 @@ async function activePlanEntitlement(
   organizationId: string,
   now: Date,
 ): Promise<PlanTokenWindow | null> {
-  const [account, hostedPayment] = await Promise.all([
-    runAsSystem("read billing account for plan tokens", () =>
-      prisma.billingAccount.findUnique({
-        where: { organizationId },
-        select: {
-          status: true,
-          byokTier: true,
-          byokInterval: true,
-          currentPeriodStartsAt: true,
-          currentPeriodEndsAt: true,
-        },
-      }),
-    ),
-    latestHostedPlanPayment(prisma, organizationId, now),
-  ]);
-  const payment = hostedPayment?.payment ?? null;
-  if (!account) return null;
-  if (!hasBillingAccess(account.status) && !hostedPayment) return null;
-
-  const periodStart =
-    account.currentPeriodStartsAt ?? hostedPayment?.period.start ?? payment?.createdAt ?? null;
-  if (!periodStart) return null;
-  const yearly =
-    account.byokInterval === "year" ||
-    hostedPayment?.period.yearly === true ||
-    (account.currentPeriodStartsAt &&
-      account.currentPeriodEndsAt &&
-      yearlyPeriod(account.currentPeriodStartsAt, account.currentPeriodEndsAt));
-  const periodEnd =
-    account.currentPeriodEndsAt ??
-    hostedPayment?.period.end ??
-    new Date(periodStart.getTime() + (yearly ? 365 : 31) * 86_400_000);
-  const month = billingMonthWindow(periodStart, periodEnd, now);
+  const plan = await organizationPlan(prisma, organizationId, now);
+  if (!plan.planId || !plan.period) return null;
+  const month = billingMonthWindow(plan.period.start, plan.period.end, now);
   if (!month) return null;
   const week = billingWeekWindow(month, now);
   if (!week) return null;
 
-  const planId = hostedPayment?.period.plan.id ?? payment?.planId ?? null;
-  const plan = planId
-    ? await runAsSystem("read SaaS plan for token unlock", () =>
-        prisma.saasPlan.findUnique({ where: { id: planId } }),
-      )
-    : null;
-  const paidMonthlyTokens = plan && plan.kind === "subscription" ? includedPlanTokens(plan) : 0;
   // An admin grant raises a paying customer's limits; the payment and its plan stay as they are.
-  if (paidMonthlyTokens <= 0) return null;
-  const granted = await grantedPlanAbove(prisma, organizationId, paidMonthlyTokens, now);
+  const basePlanId = plan.paid?.planId ?? plan.planId;
+  const paidMonthlyTokens = await monthlyPlanTokens(prisma, basePlanId);
+  const raisedTokens =
+    basePlanId === plan.planId ? 0 : await monthlyPlanTokens(prisma, plan.planId);
+  const granted =
+    raisedTokens > paidMonthlyTokens ? { id: plan.planId, monthlyTokens: raisedTokens } : null;
   const monthlyTokens = granted?.monthlyTokens ?? paidMonthlyTokens;
+  if (monthlyTokens <= 0) return null;
 
+  const payment = plan.paid?.payment ?? null;
   const keptFraction =
     payment && payment.amountMinor > 0
       ? Math.max(0, payment.amountMinor - payment.refundedMinor) / payment.amountMinor

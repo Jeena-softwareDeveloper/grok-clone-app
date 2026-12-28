@@ -67,6 +67,8 @@ export interface BillingPaymentSnapshot {
   status: "captured" | "partially_refunded" | "refunded" | "pending" | "failed";
   kind: "subscription" | "credit_pack";
   planId: string | null;
+  /** The period a plan payment bought, when its checkout recorded one. */
+  interval?: "month" | "year";
   refundId: string | null;
   createdAt: Date;
 }
@@ -86,6 +88,8 @@ export interface BillingCreditCheckoutRequest {
   currency?: string;
   providerPlanId?: string;
   planId?: string;
+  /** The plan period a one-time payment buys. */
+  interval?: "month" | "year";
   description?: string;
   customerEmail?: string;
 }

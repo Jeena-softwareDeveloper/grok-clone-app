@@ -57,6 +57,7 @@ function createTestHarness(initial?: {
     },
     organization: {
       findFirst: vi.fn(async () => state),
+      findMany: vi.fn(async () => [state]),
       update: vi.fn(async (args: { data: { workspaceMode: string; maxWorkers: number } }) => {
         state = {
           ...state,

@@ -9,10 +9,9 @@ import { ComputerSizeSchema } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import {
-  allowedComputerSizes,
-  COMPUTER_SIZE_PLAN_SELECT,
   chosenComputerSize,
   effectiveComputerSize,
+  organizationComputerSizes,
   publishOrganizationChange,
   runAsSystem,
   sandboxAllowancePlan,
@@ -23,11 +22,8 @@ import { getLogger } from "@rakazo/logging";
 const sizedKinds = () => sandboxKindsWhere((capabilities) => capabilities.sizedUsage === true);
 
 async function planSizes(prisma: PrismaClient, organizationId: string) {
-  const organization = await prisma.organization.findUnique({
-    where: { id: organizationId },
-    select: COMPUTER_SIZE_PLAN_SELECT,
-  });
-  return allowedComputerSizes(organization);
+  const sizes = await organizationComputerSizes(prisma, [organizationId]);
+  return sizes.get(organizationId) ?? ["standard"];
 }
 
 const savedSizeOf = (stored: string) => ComputerSizeSchema.catch("standard").parse(stored);
@@ -103,14 +99,15 @@ async function readAccountComputerSize(
     accountComputerRows(prisma, userId),
   ]);
   if (!user || computers.length === 0) return null;
-  const organizations = await prisma.organization.findMany({
-    where: { id: { in: [...new Set(computers.map(({ space }) => space.organizationId))] } },
-    select: COMPUTER_SIZE_PLAN_SELECT,
-  });
+  const sizes = await organizationComputerSizes(
+    prisma,
+    computers.map(({ space }) => space.organizationId),
+  );
   // Plans allow every size up to their largest, so the longest list holds all the others.
-  const available = organizations
-    .map((organization) => allowedComputerSizes(organization))
-    .reduce((widest, sizes) => (sizes.length > widest.length ? sizes : widest), ["standard"]);
+  const available = [...sizes.values()].reduce(
+    (widest, sizes) => (sizes.length > widest.length ? sizes : widest),
+    ["standard"],
+  );
   const setting = sizeSetting(
     storedChoice(user.computerSize, "user.computerSize"),
     largestKept(computers.filter(({ space }) => space.computerSize === null)),

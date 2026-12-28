@@ -754,7 +754,7 @@ export function createRepos(
             });
             if (existing) return existing;
           }
-          await assertHostedPlanAllowsBot(tx, prisma, actor.spaceId);
+          await assertHostedPlanAllowsBot(tx, prisma, actor);
           // A locked model is the Space's, so the bot follows the default once it is lifted.
           const modelLocked = Boolean(policy.model);
           const positions = await tx.bot.aggregate({

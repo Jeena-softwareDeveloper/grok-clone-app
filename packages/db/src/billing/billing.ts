@@ -6,6 +6,7 @@ import { Prisma } from "../database/client.js";
 import { isUniqueViolation } from "../database/prisma-errors.js";
 import { IsolationError } from "../database/scope.js";
 import { keepPrepaidBillingPeriod } from "./hosted-plan-payment.js";
+import { isHostedSaas } from "./platform-tokens.js";
 
 const ACCESS_STATUSES = new Set(["trialing", "active"]);
 
@@ -224,18 +225,41 @@ export async function releaseByokTrialCheckouts(
   });
 }
 
+/** Hosted access: the organization's plan, or tokens left to spend. */
+export function hasHostedAccess(
+  plan: { status: string; planId: string | null },
+  balanceMicros: bigint,
+): boolean {
+  if (plan.status === "suspended") return false;
+  return plan.planId !== null || balanceMicros > 0n;
+}
+
 const MODEL_ACCESS_SELECT = {
+  id: true,
   suspendedAt: true,
   modelCredits: { select: { mode: true, balanceMicros: true, byokFreeUntil: true } },
   billing: { select: { status: true } },
 } as const;
 
-function organizationModelAccess(organization: {
-  suspendedAt: Date | null;
-  modelCredits: { mode: string | null; balanceMicros: bigint; byokFreeUntil: Date | null } | null;
-  billing: { status: string | null } | null;
-}) {
+async function organizationModelAccess(
+  prisma: PrismaClient,
+  organization: {
+    id: string;
+    suspendedAt: Date | null;
+    modelCredits: {
+      mode: string | null;
+      balanceMicros: bigint;
+      byokFreeUntil: Date | null;
+    } | null;
+    billing: { status: string | null } | null;
+  },
+) {
   if (organization.suspendedAt) return false;
+  if (await isHostedSaas(prisma)) {
+    if ((organization.modelCredits?.balanceMicros ?? 0n) > 0n) return true;
+    const { organizationPlan } = await import("./organization-plan.js");
+    return (await organizationPlan(prisma, organization.id)).planId !== null;
+  }
   return hasModelAccess(
     organization.modelCredits ?? { mode: null, balanceMicros: 0n, byokFreeUntil: null },
     organization.billing?.status ?? null,
@@ -247,7 +271,7 @@ export async function spaceHasModelAccess(prisma: PrismaClient, spaceId: string)
     where: { id: spaceId },
     select: { organization: { select: MODEL_ACCESS_SELECT } },
   });
-  return space ? organizationModelAccess(space.organization) : false;
+  return space ? organizationModelAccess(prisma, space.organization) : false;
 }
 
 /** Access for one person's run: their own organization's plan when they are a guest. */
@@ -262,13 +286,13 @@ export async function memberHasModelAccess(
   });
   if (!membership) return false;
   if (membership.member.role !== GUEST_ROLE) {
-    return organizationModelAccess(membership.member.organization);
+    return organizationModelAccess(prisma, membership.member.organization);
   }
   const organization = await prisma.organization.findUnique({
     where: { id: await ownedOrganizationId(prisma, scope.userId) },
     select: MODEL_ACCESS_SELECT,
   });
-  return organization ? organizationModelAccess(organization) : false;
+  return organization ? organizationModelAccess(prisma, organization) : false;
 }
 
 export function billingAccountForOrganization(

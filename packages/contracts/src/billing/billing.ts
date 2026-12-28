@@ -59,6 +59,17 @@ export function sandboxAllowanceHours(
 export const ByokTierSchema = z.enum(["standard", "pro", "max", "ultra"]);
 export type ByokTier = z.infer<typeof ByokTierSchema>;
 
+/** The hosted plan a tier stands for. */
+export function hostedPlanIdForTier(tier: string): string {
+  return tier === "standard" ? "base" : tier;
+}
+
+/** The tier a hosted plan grants; a plan without a tier of its own counts as Pro. */
+export function tierForHostedPlanId(planId: string): ByokTier {
+  if (planId === "base") return "standard";
+  return ByokTierSchema.catch("pro").parse(planId);
+}
+
 export interface ByokTierTerms {
   name: string;
   /** Monthly price in cents; `null` on Standard makes the own-model plan free, and hides any other tier. */
@@ -295,7 +306,7 @@ export const BillingStatusSchema = z.object({
     .object({ url: z.string().url(), rewards: z.number().int().nonnegative() })
     .nullable()
     .optional(),
-  /** Hosted SaaS: the paid subscription plan, when a captured plan payment is still in period. */
+  /** Hosted SaaS: the plan in effect, paid or complimentary. */
   hostedPlanId: z.string().nullable().optional(),
   hostedPlanName: z.string().nullable().optional(),
   /** Hosted SaaS: recent captured payments, newest first. */

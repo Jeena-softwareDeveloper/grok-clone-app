@@ -9,7 +9,6 @@ import {
   unshareBotTemplate,
 } from "../bots/bot-template-shares.js";
 import { createBotFromTemplate, listBotTemplates } from "../bots/bot-templates.js";
-import { assertCanCreateBotInSpace } from "../spaces/workspace-mode.js";
 import type { RouterContext } from "./context.js";
 
 /** Bot templates: the built-in ones, and bots people on this server share once an admin approves. */
@@ -21,7 +20,6 @@ export function botTemplateRoutes(ctx: RouterContext) {
     ),
     // Like an import, the bot starts inert: no intro run, and its routines are paused.
     createFromTemplate: authed.bots.createFromTemplate.handler(async ({ context, input }) => {
-      await assertCanCreateBotInSpace(deps, context.actor);
       return createBotFromTemplate(
         agentImportServices,
         () => managedAppCatalog(deps.connectors, context.actor, "bots.createFromTemplate"),

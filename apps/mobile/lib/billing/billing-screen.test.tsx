@@ -208,6 +208,29 @@ it("offers no cancel, resume or funding change for a managed subscription", asyn
   expect(sent("billing/cancelSubscription")).toHaveLength(0);
 });
 
+it("keeps an active hosted plan active without usage meters", async () => {
+  mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "me") return { saasMode: "hosted_only" };
+    if (method === "billing/refresh")
+      return {
+        ...status,
+        state: "none",
+        hostedPlanId: "max",
+        hostedPlanName: "Max",
+        platformTokens: {
+          remainingTokens: 0,
+          usedTokens: 0,
+          grantedTokens: 0,
+          usedByService: { llm: 0, computer: 0, voice: 0, media: 0 },
+        },
+      };
+    throw new Error(`Unexpected ${method}`);
+  });
+  await render();
+  await vi.waitFor(() => expect(container.textContent).toContain("Max"));
+  expect(container.textContent).not.toContain("No plan is active.");
+});
+
 it("only says no plan is active when there is none", async () => {
   mocks.rpc.mockImplementation(async (method: string) => {
     if (method === "me") return { saasMode: "hosted_only" };

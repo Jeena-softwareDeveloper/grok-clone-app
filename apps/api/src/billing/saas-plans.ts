@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import type { BillingProvider } from "@rakazo/adapter-kit";
-import type { ByokInterval, SaasPlanSummary } from "@rakazo/contracts";
+import type { ByokInterval, ByokTier, SaasPlanSummary } from "@rakazo/contracts";
 import {
   ComputerSizeSchema,
   platformTokensToMicros,
@@ -8,23 +8,24 @@ import {
   SaasPlanKindSchema,
   TOP_UP_MAX_MINOR,
   TOP_UP_MIN_MINOR,
+  tierForHostedPlanId,
   topUpMinMinor,
 } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
 import type { PrismaClient, SaasPlan } from "@rakazo/db";
 import {
   activatePrepaidPlanPeriod,
-  hasBillingAccess,
+  hasHostedAccess,
   hostedPlanForPayment,
-  hostedPlatformTokenUsage,
   isHostedSaas,
-  latestHostedPlanPayment,
   loadHostedPlans,
   loadPlatformTokenRates,
+  organizationPlan,
   rateAt,
   reconcileCreditPurchase,
   runAsSystem,
   unlockPlanTokens,
+  yearlyPlanPayment,
 } from "@rakazo/db";
 
 const DEFAULT_HOSTED_PLANS: Omit<SaasPlanSummary, "currency">[] = [
@@ -262,6 +263,7 @@ export async function syncCustomerPaymentRecords(
       );
       const kind = plan ? "subscription" : payment.kind;
       const planId = plan?.id ?? payment.planId;
+      const recorded = payment.interval ? { metadata: { interval: payment.interval } } : {};
       await prisma.billingPaymentRecord.upsert({
         where: { providerPaymentId: payment.id },
         create: {
@@ -280,6 +282,7 @@ export async function syncCustomerPaymentRecords(
           status: payment.status,
           refundId: payment.refundId,
           createdAt: payment.createdAt,
+          ...recorded,
         },
         update: {
           organizationId,
@@ -288,6 +291,7 @@ export async function syncCustomerPaymentRecords(
           status: payment.status,
           ...(payment.refundId ? { refundId: payment.refundId } : {}),
           ...(planId ? { planId } : {}),
+          ...recorded,
         },
       });
     }
@@ -340,13 +344,7 @@ async function grantSaasPlanTokens(prisma: PrismaClient, organizationId: string)
       );
       if (!existing) continue;
       tokens = plan?.includedPlatformTokens ?? 0;
-      if (
-        plan &&
-        plan.annualPriceMinor !== null &&
-        payment.amountMinor === plan.annualPriceMinor &&
-        plan.monthlyPriceMinor !== plan.annualPriceMinor
-      )
-        tokens *= 12;
+      if (plan && yearlyPlanPayment(plan, payment)) tokens *= 12;
     } else if (plan?.kind === "credit_pack" && (plan.includedPlatformTokens ?? 0) > 0) {
       tokens = plan.includedPlatformTokens ?? 0;
     } else {
@@ -419,9 +417,13 @@ export async function selfHostedCreditPurchases(
 export async function hostedBillingDetails(
   prisma: PrismaClient,
   organizationId: string,
+  balanceMicros: bigint,
 ): Promise<{
+  access: boolean;
+  byokTier: ByokTier;
   hostedPlanId: string | null;
   hostedPlanName: string | null;
+  currentPeriodEndsAt?: string;
   recentPayments: {
     id: string;
     createdAt: string;
@@ -431,7 +433,7 @@ export async function hostedBillingDetails(
     planName: string | null;
   }[];
 }> {
-  const [payments, plans, latest] = await Promise.all([
+  const [payments, plans, plan] = await Promise.all([
     runAsSystem("read hosted payment history", () =>
       prisma.billingPaymentRecord.findMany({
         where: { organizationId },
@@ -440,11 +442,19 @@ export async function hostedBillingDetails(
       }),
     ),
     loadHostedPlans(prisma),
-    latestHostedPlanPayment(prisma, organizationId),
+    organizationPlan(prisma, organizationId),
   ]);
+  const named = plan.planId
+    ? (plans.find((entry) => entry.id === plan.planId) ??
+      DEFAULT_HOSTED_PLANS.find((entry) => entry.id === plan.planId))
+    : undefined;
+  const endsAt = plan.status === "complimentary" ? plan.grantEndsAt : plan.period?.end;
   return {
-    hostedPlanId: latest?.period.plan.id ?? null,
-    hostedPlanName: latest?.period.plan.name ?? null,
+    access: hasHostedAccess(plan, balanceMicros),
+    byokTier: plan.tier && plan.tier !== "credits" ? plan.tier : "standard",
+    hostedPlanId: plan.planId,
+    hostedPlanName: named?.name ?? null,
+    ...(endsAt ? { currentPeriodEndsAt: endsAt.toISOString() } : {}),
     recentPayments: payments.map((payment) => ({
       id: payment.id,
       createdAt: payment.createdAt.toISOString(),
@@ -460,35 +470,22 @@ export async function organizationHasActivePlan(
   prisma: PrismaClient,
   organizationId: string,
 ): Promise<boolean> {
-  if (await latestHostedPlanPayment(prisma, organizationId)) return true;
-  const account = await runAsSystem("read billing account for top-up", () =>
-    prisma.billingAccount.findUnique({
-      where: { organizationId },
-      select: { status: true, currentPeriodEndsAt: true },
-    }),
-  );
-  if (
-    account &&
-    hasBillingAccess(account.status) &&
-    (!account.currentPeriodEndsAt || account.currentPeriodEndsAt > new Date())
-  ) {
-    return true;
-  }
-  const credits = await runAsSystem("read complimentary plan for top-up", () =>
-    prisma.modelCreditAccount.findUnique({
-      where: { organizationId },
-      select: { byokFreeUntil: true },
-    }),
-  );
-  if (credits?.byokFreeUntil && credits.byokFreeUntil > new Date()) return true;
-  const usage = await hostedPlatformTokenUsage(prisma, organizationId);
-  return usage.weeklyLimitTokens !== undefined && Boolean(usage.weeklyLimitTokens);
+  return (await organizationPlan(prisma, organizationId)).planId !== null;
 }
 
-function resolvePlanTier(planId: string): "standard" | "pro" | "max" | "ultra" {
-  if (planId === "pro" || planId === "max" || planId === "ultra") return planId;
-  if (planId === "base") return "standard";
-  return "pro";
+/** Credit packs need an active plan, and the active plan cannot be bought again. */
+export async function assertPlanCheckoutAllowed(
+  prisma: PrismaClient,
+  organizationId: string,
+  plan: Pick<SaasPlanSummary, "id" | "kind">,
+): Promise<void> {
+  const current = await organizationPlan(prisma, organizationId);
+  if (plan.kind === "credit_pack") {
+    if (!current.planId)
+      throw new ClientError("BAD_REQUEST", "Subscribe to a plan before adding credits");
+    return;
+  }
+  if (current.planId === plan.id) throw new ClientError("CONFLICT", "Already subscribed");
 }
 
 export function resolvePlanPriceMinor(plan: SaasPlanSummary, interval: ByokInterval): number {
@@ -552,6 +549,9 @@ export async function runSaasPlanCheckout(input: {
       currency: plan.currency,
       providerPlanId: plan.providerPlanMonthlyId ?? undefined,
       planId: plan.id,
+      ...(plan.kind === "subscription"
+        ? { interval: plan.annualPriceMinor ? interval : ("month" as const) }
+        : {}),
       description: plan.kind === "subscription" ? `${plan.name} (${periodLabel})` : plan.name,
       customerEmail,
       successUrl,
@@ -560,16 +560,14 @@ export async function runSaasPlanCheckout(input: {
   }
   if (!provider.createByokCheckout) throw new ORPCError("NOT_FOUND");
   const providerPlanId =
-    interval === "year"
-      ? (plan.providerPlanAnnualId ?? plan.providerPlanMonthlyId ?? undefined)
-      : (plan.providerPlanMonthlyId ?? undefined);
+    (interval === "year" ? plan.providerPlanAnnualId : plan.providerPlanMonthlyId) ?? undefined;
   return provider.createByokCheckout({
     customerId,
     amountCents: plan.includedCreditCents > 0 ? plan.includedCreditCents : priceMinor,
     amountMinor: priceMinor,
     currency: plan.currency,
     interval,
-    tier: resolvePlanTier(plan.id),
+    tier: tierForHostedPlanId(plan.id),
     providerPlanId,
     planId: plan.id,
     description: plan.name,

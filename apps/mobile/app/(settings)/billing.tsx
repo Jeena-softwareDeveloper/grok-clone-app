@@ -91,14 +91,12 @@ export default function BillingScreen() {
               : undefined
           }
           value={
-            hostedOnly && status.hostedPlanName
-              ? status.hostedPlanName
+            hostedOnly
+              ? (status.hostedPlanName ?? (status.hostedPlanId ? t`Subscription` : t`None`))
               : status.state === "trialing" || status.byokFreeUntil
                 ? t`Free trial`
                 : plan === "byok"
-                  ? hostedOnly
-                    ? t`Subscription`
-                    : t`Your subscription or API key`
+                  ? t`Your subscription or API key`
                   : plan === "credits"
                     ? status.planUsage
                       ? t`AI included`
@@ -114,17 +112,16 @@ export default function BillingScreen() {
             title={status.cancelAtPeriodEnd ? t`Ends` : t`Free until`}
             value={formatDate(endsAt)}
           />
-        ) : hostedOnly && status.hostedPlanName ? (
-          <SettingsRow title={t`Active`} />
+        ) : hostedOnly ? (
+          status.hostedPlanId ? (
+            <SettingsRow title={t`Active`} />
+          ) : null
         ) : status.access && status.currentPeriodEndsAt ? (
           <SettingsRow title={t`Renews`} value={formatDate(status.currentPeriodEndsAt)} />
         ) : null}
       </SettingsGroup>
       {status.platformTokens ? <PlatformTokenRows tokens={status.platformTokens} /> : null}
-      {hostedOnly &&
-      status.platformTokens &&
-      status.platformTokens.weekUsedPercent === undefined &&
-      status.platformTokens.monthUsedPercent === undefined ? (
+      {hostedOnly && !status.hostedPlanId ? (
         <SettingsGroup>
           <SettingsRow title={t`No plan is active.`} />
         </SettingsGroup>

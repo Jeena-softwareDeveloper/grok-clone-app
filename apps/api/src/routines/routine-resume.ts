@@ -25,7 +25,7 @@ export async function restoreBotAndRoutines(
   if (bot.archivedAt) {
     await withTransactionRetry(() =>
       deps.prisma.$transaction(async (tx) => {
-        await assertHostedPlanAllowsBot(tx, deps.prisma, actor.spaceId);
+        await assertHostedPlanAllowsBot(tx, deps.prisma, actor);
         if (bot.computer) {
           await restoreBotUnderComputerQuota(tx, {
             userId: bot.computer.userId,

@@ -7,16 +7,16 @@ import type {
   AdminCustomerRow,
   AdminCustomerSetPlanInput,
 } from "@rakazo/contracts";
-import { ByokTierSchema } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
+import type { OrganizationPlan, Prisma } from "@rakazo/db";
 import {
   creditAccount,
   currentPlatformTokenRates,
   extendByokFreePeriod,
   FREE_MONTH_DAYS,
-  hasBillingAccess,
   hostedPlatformTokenUsage,
+  organizationPlan,
+  organizationPlans,
   publishOrganizationChange,
   reconcileCreditPurchase,
   recordSecurityEvent,
@@ -32,105 +32,45 @@ const PAST_DUE_STATUSES = ["past_due", "unpaid"];
 const SUBSCRIBED_STATUSES = ["trialing", "active", ...PAST_DUE_STATUSES];
 const REVENUE_PAYMENT_STATUSES = ["captured", "partially_refunded", "refunded"];
 
-type CustomerPlanSource = {
-  suspendedAt: Date | null;
-  billing: {
-    status: string | null;
-    byokTier: string | null;
-    creditAmountCents: number | null;
-    trialEndsAt?: Date | null;
-    currentPeriodEndsAt?: Date | null;
-  } | null;
-  modelCredits: {
-    byokFreeUntil: Date | null;
-    freeByokTiers: readonly { tier: string; expiresAt: Date }[];
-  } | null;
-};
-
 export const CUSTOMER_PLAN_SELECT = {
   suspendedAt: true,
-  billing: {
-    select: {
-      status: true,
-      byokTier: true,
-      creditAmountCents: true,
-      trialEndsAt: true,
-      currentPeriodEndsAt: true,
-    },
-  },
-  modelCredits: {
-    select: {
-      balanceMicros: true,
-      byokFreeUntil: true,
-      freeByokTiers: { select: { tier: true, expiresAt: true } },
-    },
-  },
+  billing: { select: { status: true, trialEndsAt: true, currentPeriodEndsAt: true } },
+  modelCredits: { select: { balanceMicros: true } },
 } as const;
 
-/**
- * The plan a customer has now: a subscription first, raised by a running grant of a higher tier,
- * then a running complimentary grant.
- */
+/** The plan a customer has now, as the admin pages show it. */
 export function customerPlan(
-  org: CustomerPlanSource,
-  now = new Date(),
+  plan: OrganizationPlan | undefined,
 ): Pick<AdminCustomerRow, "planStatus" | "planTier" | "compExpiresAt"> {
-  const status = org.billing?.status ?? null;
-  const compUntil =
-    org.modelCredits?.byokFreeUntil && org.modelCredits.byokFreeUntil > now
-      ? org.modelCredits.byokFreeUntil
-      : null;
-  const subscribed = status !== null && SUBSCRIBED_STATUSES.includes(status);
-  const comp = compUntil !== null && !subscribed;
-  const tiers = ByokTierSchema.options as readonly string[];
-  const grant = [...tiers]
-    .reverse()
-    .map((tier) =>
-      org.modelCredits?.freeByokTiers?.find(
-        (grant) => grant.tier === tier && grant.expiresAt > now,
-      ),
-    )
-    .find(Boolean);
-  const paidTier = org.billing?.creditAmountCents
-    ? "credits"
-    : (org.billing?.byokTier ?? "standard");
-  // A running admin grant above a paid tier raises that customer's limits until it ends.
-  const upgraded =
-    hasBillingAccess(status) &&
-    paidTier !== "credits" &&
-    grant !== undefined &&
-    tiers.indexOf(grant.tier) > tiers.indexOf(paidTier);
-  const planTier = upgraded
-    ? grant.tier
-    : hasBillingAccess(status)
-      ? paidTier
-      : comp
-        ? (grant?.tier ?? "standard")
-        : null;
-  const planStatus = org.suspendedAt
-    ? "suspended"
-    : status === "trialing"
-      ? "trialing"
-      : hasBillingAccess(status)
-        ? "paid"
-        : status && PAST_DUE_STATUSES.includes(status)
-          ? "past_due"
-          : comp
-            ? "complimentary"
-            : status === "canceled"
-              ? "canceled"
-              : "free";
-  const grantEnds = upgraded ? grant.expiresAt : comp ? compUntil : null;
-  return { planStatus, planTier, compExpiresAt: grantEnds?.toISOString() ?? null };
+  return {
+    planStatus: plan?.status ?? "free",
+    planTier: plan?.tier ?? null,
+    compExpiresAt: plan?.grantEndsAt?.toISOString() ?? null,
+  };
 }
 
 /** Narrows the query to the filter; rows are still checked against `customerPlan`. */
 function planFilterWhere(
   filter: AdminCustomerFilter,
   now: Date,
+  hosted: boolean,
 ): Prisma.OrganizationWhereInput | undefined {
   const comp = { modelCredits: { is: { byokFreeUntil: { gt: now } } } };
   const billingIn = (statuses: string[]) => ({ billing: { is: { status: { in: statuses } } } });
+  if (hosted) {
+    // Prepaid payments set hosted plans, and a lapsed prepaid period leaves its status active.
+    const prepaid = {
+      paymentRecords: {
+        some: {
+          status: { in: ["captured", "partially_refunded"] },
+          createdAt: { gt: new Date(now.getTime() - 366 * DAY_MS) },
+        },
+      },
+    };
+    if (filter === "paid") return { suspendedAt: null, OR: [billingIn(["active"]), prepaid] };
+    if (filter === "complimentary") return { suspendedAt: null, ...comp };
+    if (filter === "free") return { suspendedAt: null, NOT: comp };
+  }
   switch (filter) {
     case "all":
       return undefined;
@@ -182,7 +122,7 @@ export async function listAdminCustomers(
   return runAsSystem("list admin customers", async () => {
     const settings = await deps.prisma.deploymentSettings.findUnique({
       where: { id: "default" },
-      select: { billingCurrency: true },
+      select: { billingCurrency: true, saasMode: true },
     });
     const currency = settings?.billingCurrency ?? "inr";
 
@@ -205,7 +145,7 @@ export async function listAdminCustomers(
           ],
         }
       : undefined;
-    const filterWhere = planFilterWhere(filter, now);
+    const filterWhere = planFilterWhere(filter, now, settings?.saasMode === "hosted_only");
     const orgs = await deps.prisma.organization.findMany({
       take: Math.max(limit, 300),
       orderBy: { createdAt: "desc" },
@@ -235,7 +175,7 @@ export async function listAdminCustomers(
     const orgIds = orgs.map((o) => o.id);
     const spaceIds = orgs.flatMap((o) => o.spaces.map((s) => s.id));
 
-    const [spentEntries, runCounts] = await Promise.all([
+    const [spentEntries, runCounts, plans] = await Promise.all([
       orgIds.length > 0
         ? deps.prisma.modelCreditEntry.groupBy({
             by: ["organizationId"],
@@ -254,6 +194,7 @@ export async function listAdminCustomers(
             _count: { _all: true },
           })
         : [],
+      organizationPlans(deps.prisma, orgIds, now),
     ]);
 
     const spendByOrg = new Map(
@@ -267,7 +208,8 @@ export async function listAdminCustomers(
     const rows: AdminCustomerRow[] = [];
     const planEnds = new Map<string, string | null>();
     for (const org of orgs) {
-      const plan = customerPlan(org, now);
+      const resolved = plans.get(org.id);
+      const plan = customerPlan(resolved);
       if (filter !== "all" && plan.planStatus !== filter) continue;
       const endsAt =
         plan.planStatus === "complimentary"
@@ -275,7 +217,7 @@ export async function listAdminCustomers(
           : plan.planStatus === "trialing"
             ? (org.billing?.trialEndsAt?.toISOString() ?? null)
             : plan.planStatus === "paid" || plan.planStatus === "past_due"
-              ? (org.billing?.currentPeriodEndsAt?.toISOString() ?? null)
+              ? ((org.billing?.currentPeriodEndsAt ?? resolved?.period?.end)?.toISOString() ?? null)
               : null;
       planEnds.set(org.id, endsAt);
       const owner = org.members[0]?.user ?? null;
@@ -379,7 +321,7 @@ export async function getAdminCustomerDetail(
       ownerUserId: owner?.id ?? null,
       ownerName: owner?.name ?? null,
       ownerEmail: owner?.email ?? null,
-      ...customerPlan(org, now),
+      ...customerPlan(await organizationPlan(deps.prisma, organizationId, now)),
       billingStatus: org.billing?.status ?? null,
       creditBalanceCents: Math.round(Number(org.modelCredits?.balanceMicros ?? 0n) / 10_000),
       totalSpent30dCents: Math.max(

@@ -371,10 +371,7 @@ export function CreditChoice({
                     disabled={
                       pending ||
                       !status.canManage ||
-                      (plan.kind === "credit_pack" &&
-                        !status.hostedPlanId &&
-                        status.state !== "active" &&
-                        status.state !== "trialing")
+                      (plan.kind === "credit_pack" && !status.hostedPlanId)
                     }
                     onClick={() => setConfiguringPlan(plan)}
                   >

@@ -4,6 +4,7 @@ import { deferred } from "@rakazo/core/test-async";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
+import { asSystem } from "../database/row-security.js";
 import {
   billingAccountForOrganization,
   createBillingAccount,
@@ -177,7 +178,8 @@ describePostgres("billing accounts (PostgreSQL)", () => {
       update: { saasMode: "hosted_only" },
     });
     const paidAt = new Date();
-    await prisma.saasPlan.upsert({
+    const system = asSystem(prisma);
+    await system.saasPlan.upsert({
       where: { id: "pro" },
       create: {
         id: "pro",
@@ -188,7 +190,7 @@ describePostgres("billing accounts (PostgreSQL)", () => {
       },
       update: {},
     });
-    await prisma.billingPaymentRecord.create({
+    await system.billingPaymentRecord.create({
       data: {
         provider: "razorpay",
         providerPaymentId: `${customerId}-prepaid`,
@@ -210,7 +212,7 @@ describePostgres("billing accounts (PostgreSQL)", () => {
     await expect(billingAccountForOrganization(prisma, organizationId)).resolves.toMatchObject({
       status: "active",
     });
-    await prisma.billingPaymentRecord.deleteMany({
+    await system.billingPaymentRecord.deleteMany({
       where: { providerPaymentId: `${customerId}-prepaid` },
     });
     if (settings)

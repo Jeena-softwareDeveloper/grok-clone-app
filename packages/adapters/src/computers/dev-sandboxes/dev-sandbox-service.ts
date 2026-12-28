@@ -27,8 +27,7 @@ import {
 } from "@rakazo/core/node/sandbox-command";
 import type { Prisma, PrismaClient } from "@rakazo/db";
 import {
-  allowedComputerSizes,
-  COMPUTER_SIZE_PLAN_SELECT,
+  organizationComputerSizes,
   recordComputerRunEnd,
   recordComputerRunSeen,
   recordComputerRunStart,
@@ -147,13 +146,15 @@ async function assertAllowanceAvailable(
       "This organization's computer allowance for the current period is used up.",
     );
   }
-  const space = await runAsSystem("check dev sandbox size limit", () =>
-    deps.prisma.space.findUnique({
+  const allowedComputer = await runAsSystem("check dev sandbox size limit", async () => {
+    const space = await deps.prisma.space.findUnique({
       where: { id: spaceId },
-      select: { organization: { select: COMPUTER_SIZE_PLAN_SELECT } },
-    }),
-  );
-  const allowedComputer = allowedComputerSizes(space?.organization);
+      select: { organizationId: true },
+    });
+    if (!space) return [];
+    const sizes = await organizationComputerSizes(deps.prisma, [space.organizationId]);
+    return sizes.get(space.organizationId) ?? [];
+  });
   const allowed = devSandboxSizesUpTo(allowedComputer.at(-1) ?? "standard");
   if (!allowed.includes(size)) {
     throw new DevSandboxError(

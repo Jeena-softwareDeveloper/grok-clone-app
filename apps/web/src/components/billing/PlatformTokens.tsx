@@ -86,14 +86,15 @@ export function PlatformTokensCard({ tokens }: { tokens: PlatformTokenBalance })
 }
 
 export function PlatformTokensSummary() {
-  const tokens = usePlatformTokens();
+  const { status } = useBilling();
+  const tokens = status?.platformTokens;
   if (!tokens) return null;
   const hasLimits = tokens.weekUsedPercent !== undefined || tokens.monthUsedPercent !== undefined;
   return (
     <div className="mb-4">
       {hasLimits ? (
         <PlatformTokensCard tokens={tokens} />
-      ) : (
+      ) : status.hostedPlanId ? null : (
         <p className="text-body text-muted-foreground">
           <Trans>No plan is active.</Trans>
         </p>

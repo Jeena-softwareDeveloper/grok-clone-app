@@ -25,7 +25,7 @@ import { askForModelBeforeFirstBot, createInboxBot } from "../lib/inbox/create-i
 import { openChatFromInbox } from "../lib/inbox/inbox-changes";
 import { useSideInsets } from "../lib/layout/side-insets";
 import { native, useMobileTokens } from "../lib/native/native";
-import { accountRpcQuery, queryClient, rpcQuery, useSave } from "../lib/query/query";
+import { accountRpcQuery, formRead, queryClient, rpcQuery, useSave } from "../lib/query/query";
 import { useScreenQuery } from "../lib/query/screen-query";
 
 type NewBotInput = Parameters<typeof createInboxBot>[0]["input"];
@@ -123,9 +123,13 @@ export default function NewBot() {
   });
   const pending = creation.pending;
   const failure = creation.error;
+  const planRead = useScreenQuery(formRead(rpcQuery("me", undefined, spaceId)), {
+    enabled: meRead.data?.saasMode === "hosted_only",
+  });
+  const capabilities = (planRead.data ?? meRead.data)?.planCapabilities;
   const singleBotLocked = Boolean(
-    meRead.data?.planCapabilities?.singleBotOnly &&
-      targetBots.length >= meRead.data.planCapabilities.maxBots,
+    capabilities?.singleBotOnly &&
+      (capabilities.botLimitReached ?? targetBots.length >= capabilities.maxBots),
   );
   const error = singleBotLocked
     ? t`Upgrade to Pro or Max to create more bots.`

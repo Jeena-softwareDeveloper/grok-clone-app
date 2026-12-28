@@ -163,27 +163,30 @@ function createInMemoryHarness(opts?: { maxPlanSize?: "standard" | "large" | "xl
     }),
     $executeRaw: vi.fn(async () => 0),
     space: {
-      findUnique: vi.fn(async () => ({
-        organizationId: "org-1",
-        organization: opts?.maxPlanSize
-          ? {
-              modelCredits: { mode: "byok" },
-              billing: {
-                status: "active",
-                byokTier:
-                  opts.maxPlanSize === "xlarge"
-                    ? "ultra"
-                    : opts.maxPlanSize === "large"
-                      ? "max"
-                      : "standard",
-                byokPriceCents: 2000,
-              },
-            }
-          : null,
-      })),
+      findUnique: vi.fn(async () => ({ organizationId: "org-1" })),
     },
     organization: {
       findUnique: vi.fn(async () => null),
+      findMany: vi.fn(async () =>
+        opts?.maxPlanSize
+          ? [
+              {
+                id: "org-1",
+                modelCredits: { mode: "byok" },
+                billing: {
+                  status: "active",
+                  byokTier:
+                    opts.maxPlanSize === "xlarge"
+                      ? "ultra"
+                      : opts.maxPlanSize === "large"
+                        ? "max"
+                        : "standard",
+                  byokPriceCents: 2000,
+                },
+              },
+            ]
+          : [],
+      ),
     },
     computerRun: {
       createMany: vi.fn(async ({ data }: { data: Array<{ computerId: string }> }) => {
