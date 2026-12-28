@@ -51,27 +51,22 @@ export function CollaborationMarker({
   );
 }
 
-/**
- * The working bot paired with a single short, non-technical status line.
- * A one-to-one chat already shows the bot in the header, so the line stands alone there.
- */
+/** The working bot's animated avatar paired with a single short status line. */
 export function LiveActivityCard({
   bots,
   messages,
   startedAt,
   routine,
-  showAvatars = true,
 }: {
   bots: GroupAvatarMember[];
   messages: readonly { id: string; blocks: readonly MessageBlock[] }[];
   startedAt?: string;
   routine?: string;
-  showAvatars?: boolean;
 }) {
   const { dialogue } = useLiveActivityView({ messages, startedAt, routine });
   return (
     <div data-testid="live-activity" className="flex min-w-0 items-center gap-2.5 px-1">
-      {showAvatars ? <GroupAvatar members={bots} size={36} /> : null}
+      <GroupAvatar members={bots} size={36} />
       <span
         key={dialogue}
         role="status"

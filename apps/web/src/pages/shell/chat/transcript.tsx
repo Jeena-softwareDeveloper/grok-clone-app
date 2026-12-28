@@ -903,7 +903,6 @@ export const Transcript = memo(function Transcript({
                 messages={messages}
                 startedAt={workingSince}
                 routine={workingRoutine}
-                showAvatars={"groupId" in artifactTarget}
               />
             ) : null}
           </div>

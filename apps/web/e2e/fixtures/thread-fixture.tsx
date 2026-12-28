@@ -87,7 +87,7 @@ export function FixtureTranscript({
         answerableAskIds={answerableAskIds}
         dismissableAskIds={answerableAskIds}
         running={running}
-        workingBots={running ? [bots[0]!] : []}
+        workingBots={running ? [{ ...bots[0]!, status: "running" }] : []}
         onLoadOlder={noop}
         onOpenBot={noop}
         onAnswer={resolved}
