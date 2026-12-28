@@ -6811,6 +6811,14 @@ msgstr "تم إنشاء الروتين \"{name}\""
 msgid "Creating a chart…"
 msgstr ""
 
+#: packages/i18n/src/live-activity.ts
+msgid "Creating a video…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Creating an image…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-group.tsx
@@ -10319,6 +10327,10 @@ msgstr "اضغط مطولًا للتثبيت أو النقل إلى قسم"
 msgid "Long press to pin, move, or silence notifications"
 msgstr "اضغط مطولًا للتثبيت أو النقل أو كتم الإشعارات"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Looking at {app}…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Looks like it contains a key"
@@ -12441,6 +12453,10 @@ msgstr "عنوان URL لخادم متوافق مع OpenAI"
 msgid "OpenAPI JSON"
 msgstr "OpenAPI JSON"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Opening {name}…"
+msgstr ""
+
 #: apps/web/src/components/pages/DownloadPdfButton.tsx
 msgid "Opens your browser's print dialog. Choose Save as PDF as the destination."
 msgstr "يفتح مربع حوار الطباعة في متصفحك. اختر «حفظ بتنسيق PDF» وجهةً للطباعة."
@@ -13574,6 +13590,10 @@ msgstr "قراءة الردود بصوت عالٍ"
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "Read, reply to, and approve your bots' email conversations"
 msgstr "اقرأ محادثات البريد الإلكتروني لبوتاتك وردّ عليها ووافق عليها"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Reading {name}…"
+msgstr ""
 
 #: packages/i18n/src/live-activity.ts
 msgid "Reading files…"
@@ -15212,6 +15232,10 @@ msgstr "البحث في الخزنة"
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Search: {0}"
 msgstr "بحث: {0}"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Searching for “{query}”…"
+msgstr ""
 
 #: packages/i18n/src/live-activity.ts
 msgid "Searching the web…"
@@ -18584,6 +18608,10 @@ msgstr "يستخدم بيانات اعتماد {hostCredentialSource} الخاص
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Uses this server's own {source} credentials to access {provider}."
 msgstr "يستخدم بيانات اعتماد {source} الخاصة بهذا الخادم للوصول إلى {provider}."
+
+#: packages/i18n/src/live-activity.ts
+msgid "Using {app}…"
+msgstr ""
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Using env key"

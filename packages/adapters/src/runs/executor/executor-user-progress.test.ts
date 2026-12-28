@@ -988,6 +988,50 @@ describe("notes that can't be posted as messages", () => {
     });
   });
 
+  it("keeps a step's own status over a note and through the thinking after it", async () => {
+    const step = (status?: string): AgentRuntimeEvent => ({
+      type: "progress",
+      text: "Operating the computer",
+      activity: true,
+      phase: "tool",
+      detail: "Computer act",
+      ...(status === undefined ? {} : { status }),
+    });
+    const thinking: AgentRuntimeEvent = {
+      type: "progress",
+      text: "",
+      activity: true,
+      phase: "thinking",
+    };
+    const { append } = await runTurn("", false, undefined, ["fake-secret-value"], "fyi", {
+      runtimeEvents: [
+        { type: "text", text: "I will check that." },
+        step("Comparing apps fake-secret-value"),
+        { type: "tool", name: "computer_act", args: {}, executionId: "call-1" },
+        thinking,
+        step(""),
+        step(),
+        thinking,
+        { type: "text", text: "Done." },
+        { type: "done", text: "" },
+      ],
+    });
+    const lines = progress(append)
+      .filter((event) => event.type === "thread.progress")
+      .map((event) => event.payload as { phase?: string; status?: string; reset?: boolean })
+      .filter((payload) => payload.phase);
+    const shown = "Comparing apps [redacted]";
+    expect(lines.map((line) => line.status)).toEqual([
+      shown,
+      shown,
+      shown,
+      shown,
+      undefined,
+      undefined,
+    ]);
+    expect(lines[1]?.reset).toBe(true);
+  });
+
   it("keeps the last note as the reply when nothing comes after the last step", async () => {
     const { finalizeRun } = await runTurn("", false);
     expect(finalText(finalizeRun)).toBe("I will check that.");

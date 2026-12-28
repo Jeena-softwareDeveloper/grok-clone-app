@@ -6811,6 +6811,14 @@ msgstr "Utworzono rutynę \"{name}\""
 msgid "Creating a chart…"
 msgstr ""
 
+#: packages/i18n/src/live-activity.ts
+msgid "Creating a video…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Creating an image…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-group.tsx
@@ -10319,6 +10327,10 @@ msgstr "Przytrzymaj, aby przypiąć lub przenieść do sekcji"
 msgid "Long press to pin, move, or silence notifications"
 msgstr "Przytrzymaj, aby przypiąć, przenieść lub wyciszyć powiadomienia"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Looking at {app}…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Looks like it contains a key"
@@ -12441,6 +12453,10 @@ msgstr "Adres serwera zgodnego z OpenAI"
 msgid "OpenAPI JSON"
 msgstr "JSON OpenAPI"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Opening {name}…"
+msgstr ""
+
 #: apps/web/src/components/pages/DownloadPdfButton.tsx
 msgid "Opens your browser's print dialog. Choose Save as PDF as the destination."
 msgstr "Otwiera okno drukowania przeglądarki. Jako drukarkę wybierz Zapisz jako PDF."
@@ -13574,6 +13590,10 @@ msgstr "Czytaj odpowiedzi na głos"
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "Read, reply to, and approve your bots' email conversations"
 msgstr "Czytaj wiadomości e-mail botów, odpowiadaj na nie i zatwierdzaj je"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Reading {name}…"
+msgstr ""
 
 #: packages/i18n/src/live-activity.ts
 msgid "Reading files…"
@@ -15212,6 +15232,10 @@ msgstr "Szukaj w sejfie"
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Search: {0}"
 msgstr "Wyszukiwanie: {0}"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Searching for “{query}”…"
+msgstr ""
 
 #: packages/i18n/src/live-activity.ts
 msgid "Searching the web…"
@@ -18584,6 +18608,10 @@ msgstr "Używa własnych danych uwierzytelniających {hostCredentialSource} tego
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Uses this server's own {source} credentials to access {provider}."
 msgstr "Korzysta z danych logowania {source} tego serwera, aby uzyskać dostęp do {provider}."
+
+#: packages/i18n/src/live-activity.ts
+msgid "Using {app}…"
+msgstr ""
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Using env key"

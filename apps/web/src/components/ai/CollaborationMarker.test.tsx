@@ -69,7 +69,58 @@ it.each([
       detail: "Web search",
       elapsedSec: 12,
     },
-    "Searching the web…",
+    "Searching for “rakazo latest release notes”…",
+  ],
+  [
+    {
+      kind: "progress",
+      text: "Opening page: https://www.example.com/apps/list",
+      activity: true,
+      phase: "tool",
+      detail: "Browser navigate",
+    },
+    "Opening example.com…",
+  ],
+  [
+    {
+      kind: "progress",
+      text: "Opening app: /usr/bin/firefox --private",
+      activity: true,
+      phase: "tool",
+      detail: "Launch app",
+    },
+    "Working on computer…",
+  ],
+  [
+    {
+      kind: "progress",
+      text: "Operating the computer",
+      activity: true,
+      phase: "tool",
+      detail: "Computer act",
+      status: "Comparing app ratings.",
+    },
+    "Comparing app ratings…",
+  ],
+  [
+    {
+      kind: "progress",
+      text: "",
+      activity: true,
+      phase: "thinking",
+      status: "Comparing app ratings",
+    },
+    "Comparing app ratings…",
+  ],
+  [
+    {
+      kind: "progress",
+      text: "Searching your apps",
+      activity: true,
+      phase: "tool",
+      detail: "Searching your apps",
+    },
+    "Searching your apps…",
   ],
   [
     {

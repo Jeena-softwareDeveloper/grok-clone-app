@@ -1351,6 +1351,21 @@ describe("liveRunActivity", () => {
     expect(liveActivityLine(thinking)).toBeUndefined();
   });
 
+  it("keeps the bot's status when its tool call arrives", () => {
+    const messages = projectMessages([
+      event(0, "run.started", {}),
+      event(1, "thread.progress", {
+        ...line,
+        text: "Searching the web: best apps?",
+        phase: "tool",
+        detail: "Web search",
+        status: "Finding apps",
+      }),
+      event(2, "agent.tool.called", { name: "web_search" }),
+    ]);
+    expect(liveRunActivity(messages)?.status).toBe("Finding apps");
+  });
+
   it("shows a quiet run as waiting, and leaves the bot's writing alone", () => {
     const steps: MessageBlock[] = [{ kind: "steps", steps: [{ label: "Shell", count: 1 }] }];
     const quiet = reduceLiveMessageBlocks(steps, {

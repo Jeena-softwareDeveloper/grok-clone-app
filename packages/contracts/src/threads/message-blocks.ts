@@ -339,6 +339,8 @@ export const MessageBlock = z.discriminatedUnion("kind", [
     phase: LiveActivityPhase.optional(),
     /** The running tool's display name. */
     detail: z.string().optional(),
+    /** What the bot says it is doing, in its own words. */
+    status: z.string().optional(),
     /** Seconds since the run started, as of the server's latest word on it. */
     elapsedSec: z.number().int().nonnegative().optional(),
   }),

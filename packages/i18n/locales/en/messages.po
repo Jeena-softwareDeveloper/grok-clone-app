@@ -6811,6 +6811,14 @@ msgstr "Created routine \"{name}\""
 msgid "Creating a chart…"
 msgstr "Creating a chart…"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Creating a video…"
+msgstr "Creating a video…"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Creating an image…"
+msgstr "Creating an image…"
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-group.tsx
@@ -10319,6 +10327,10 @@ msgstr "Long press to pin or move to a section"
 msgid "Long press to pin, move, or silence notifications"
 msgstr "Long press to pin, move, or silence notifications"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Looking at {app}…"
+msgstr "Looking at {app}…"
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Looks like it contains a key"
@@ -12441,6 +12453,10 @@ msgstr "OpenAI-compatible server URL"
 msgid "OpenAPI JSON"
 msgstr "OpenAPI JSON"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Opening {name}…"
+msgstr "Opening {name}…"
+
 #: apps/web/src/components/pages/DownloadPdfButton.tsx
 msgid "Opens your browser's print dialog. Choose Save as PDF as the destination."
 msgstr "Opens your browser's print dialog. Choose Save as PDF as the destination."
@@ -13574,6 +13590,10 @@ msgstr "Read replies aloud"
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "Read, reply to, and approve your bots' email conversations"
 msgstr "Read, reply to, and approve your bots' email conversations"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Reading {name}…"
+msgstr "Reading {name}…"
 
 #: packages/i18n/src/live-activity.ts
 msgid "Reading files…"
@@ -15212,6 +15232,10 @@ msgstr "Search Vault"
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Search: {0}"
 msgstr "Search: {0}"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Searching for “{query}”…"
+msgstr "Searching for “{query}”…"
 
 #: packages/i18n/src/live-activity.ts
 msgid "Searching the web…"
@@ -18584,6 +18608,10 @@ msgstr "Uses this server's own {hostCredentialSource} credentials to access {sel
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Uses this server's own {source} credentials to access {provider}."
 msgstr "Uses this server's own {source} credentials to access {provider}."
+
+#: packages/i18n/src/live-activity.ts
+msgid "Using {app}…"
+msgstr "Using {app}…"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Using env key"

@@ -1,9 +1,10 @@
 import type { ConnectorTool } from "@rakazo/adapter-kit";
 import { PAID_REQUEST_METHODS } from "@rakazo/contracts";
 import { MAX_WEB_FETCH_OFFSET } from "../web/web-limits.js";
+import { withToolStatus } from "./tool-status.tool-definition.js";
 
 /** Web, paid service, cloud agent and purchase tools. */
-export const serviceTools: ConnectorTool[] = [
+export const serviceTools: ConnectorTool[] = withToolStatus([
   {
     name: "web_search",
     description:
@@ -195,4 +196,4 @@ export const serviceTools: ConnectorTool[] = [
       additionalProperties: false,
     },
   },
-];
+]);

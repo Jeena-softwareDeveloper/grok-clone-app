@@ -16,6 +16,8 @@ import {
   openAiToolParametersNeedNormalization,
 } from "../../../models/endpoints/openai-tool-parameters.js";
 import { SELECTED_SCHEMA_MAX_BYTES } from "../../../tools/lazy-tool-catalog.js";
+import { TOOL_STATUS_FIELD } from "../../../tools/tool-status.tool-definition.js";
+import { hasToolStatus } from "./tool-status.js";
 
 export function parametersFor(tool: ConnectorTool) {
   const builtin = builtinParameters(tool);
@@ -67,8 +69,11 @@ function safeJsonSchemaParameters(tool: ConnectorTool) {
 }
 
 function builtinParameters(tool: ConnectorTool) {
+  const status: Record<string, ReturnType<typeof Type.String>> = hasToolStatus(tool)
+    ? { [TOOL_STATUS_FIELD]: Type.String() }
+    : {};
   if (tool.name === "write_file") {
-    return Type.Object({ path: Type.String(), content: Type.String() });
+    return Type.Object({ path: Type.String(), content: Type.String(), ...status });
   }
   if (tool.name === "request_takeover") {
     return Type.Object({ reason: Type.String() });
@@ -91,6 +96,7 @@ function builtinParameters(tool: ConnectorTool) {
       ...(tool.name === "user_computer_shell"
         ? { computerId: Type.Optional(Type.String({ minLength: 1, maxLength: 64 })) }
         : {}),
+      ...status,
     });
   }
   if (tool.name === "run_subagent") {

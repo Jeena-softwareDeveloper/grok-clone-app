@@ -39,6 +39,8 @@ import {
   USER_PROGRESS_MESSAGE_MAX_LENGTH,
 } from "../lifecycle/user-progress.js";
 import { runElapsedSec, runStartedAtMs, watchRunQuiet } from "./run-activity-heartbeat.js";
+import type { ActivityStatus } from "./run-activity-status.js";
+import { nextActivityStatus } from "./run-activity-status.js";
 import { pauseForAnswer, pauseForTakeover } from "./run-turn-pause.js";
 import { onToolCalled } from "./run-turn-tools.js";
 import { takeoverCheckpointOf } from "./takeover-resume.js";
@@ -60,6 +62,7 @@ export async function consumeRunEvents(
   const { deps, run, runId, bot } = ctx;
   const { reply } = ctx.state;
   const heldTurn: HeldSilentTurn = { active: true, separator: "", text: "" };
+  const activityStatus: ActivityStatus = {};
   let thinking = false;
   let thinkingSecretsCount = ctx.secrets.length;
   let thinkingRedactor = createStreamingRedactor(ctx.secrets);
@@ -176,10 +179,11 @@ export async function consumeRunEvents(
         reply.assistantTurnBreakPending = true;
       } else if (event.type === "steered") {
         settleHeldTurn(ctx, heldTurn, true);
+        if (event.fromRunUser) activityStatus.current = undefined;
         await onSteered(ctx, event);
         resetHeldTurn(reply, heldTurn);
       } else if (event.type === "progress") {
-        await streamProgress(ctx, event);
+        await streamProgress(ctx, event, activityStatus);
       } else if (event.type === "ask") {
         settleHeldTurn(ctx, heldTurn, true);
         await pauseForAnswer(ctx, event);
@@ -190,7 +194,9 @@ export async function consumeRunEvents(
         return true;
       } else if (event.type === "tool") {
         settleHeldTurn(ctx, heldTurn, true);
-        if (await onToolCalled(ctx, event)) return true;
+        const { explicit } = activityStatus;
+        activityStatus.explicit = undefined;
+        if (await onToolCalled(ctx, event, explicit)) return true;
         resetHeldTurn(reply, heldTurn);
       } else if (event.type === "yielded") {
         const ended = await handBackBetweenSteps(ctx, event.checkpoint);
@@ -406,12 +412,19 @@ async function streamText(ctx: RunContext, event: RuntimeEvent<"text">, held: He
   }
 }
 
-async function streamProgress(ctx: RunContext, event: RuntimeEvent<"progress">) {
+async function streamProgress(
+  ctx: RunContext,
+  event: RuntimeEvent<"progress">,
+  activityStatus: ActivityStatus,
+) {
   const { deps, run, runId, bot, thread } = ctx;
   const { reply } = ctx.state;
   // Tool status lines are not the model writing.
   if (!event.activity) ctx.state.toolCallStreak = { key: undefined, count: 0 };
   if (holdsTransientProgress(ctx)) return;
+  const status = nextActivityStatus(activityStatus, event, ctx.secrets);
+  const explicit = event.phase === "tool" && Boolean(event.status?.trim());
+  if (explicit) reply.narrationStatusShowing = false;
   // The bot's own note stays the working line until it writes again.
   if (event.activity && reply.narrationStatusShowing) return;
   // Flush batched text deltas first so an activity line cannot land
@@ -428,23 +441,26 @@ async function streamProgress(ctx: RunContext, event: RuntimeEvent<"progress">) 
     reply.pendingProgress = "";
     reply.lastProgressAt = Date.now();
   }
+  const payload = {
+    text: redactSecrets(event.text, ctx.secrets),
+    ...(event.activity
+      ? {
+          activity: true,
+          ...(event.phase ? { phase: event.phase } : {}),
+          ...(event.detail ? { detail: redactSecrets(event.detail, ctx.secrets) } : {}),
+          ...(status ? { status } : {}),
+          elapsedSec: runElapsedSec(runStartedAtMs(ctx)),
+        }
+      : {}),
+  };
+  if (explicit) activityStatus.explicit = payload;
   await deps.events.append({
     spaceId: run.spaceId,
     threadId: thread.id,
     botId: bot.id,
     type: "thread.progress",
     runId,
-    payload: {
-      text: redactSecrets(event.text, ctx.secrets),
-      ...(event.activity
-        ? {
-            activity: true,
-            ...(event.phase ? { phase: event.phase } : {}),
-            ...(event.detail ? { detail: redactSecrets(event.detail, ctx.secrets) } : {}),
-            elapsedSec: runElapsedSec(runStartedAtMs(ctx)),
-          }
-        : {}),
-    },
+    payload,
   });
 }
 

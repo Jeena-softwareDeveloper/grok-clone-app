@@ -2,16 +2,18 @@ import type { MessageBlock } from "@rakazo/contracts";
 import { LiveActivityPhase } from "@rakazo/contracts";
 
 type ProgressBlock = Extract<MessageBlock, { kind: "progress" }>;
-type ActivityLine = Pick<ProgressBlock, "phase" | "detail" | "elapsedSec">;
+type ActivityLine = Pick<ProgressBlock, "phase" | "detail" | "status" | "elapsedSec">;
 
 /** What a new activity line says about itself. */
 export function progressActivityLine(payload: Record<string, unknown> | undefined): ActivityLine {
   const phase = LiveActivityPhase.safeParse(payload?.phase).data;
   const detail = phase === "tool" ? payload?.detail : undefined;
+  const status = phase ? payload?.status : undefined;
   const elapsedSec = elapsedSeconds(payload?.elapsedSec);
   return {
     ...(phase ? { phase } : {}),
     ...(typeof detail === "string" && detail ? { detail } : {}),
+    ...(typeof status === "string" && status ? { status } : {}),
     ...(elapsedSec === undefined ? {} : { elapsedSec }),
   };
 }
@@ -19,10 +21,11 @@ export function progressActivityLine(payload: Record<string, unknown> | undefine
 /** A tool call arriving under an activity line keeps what that line said. */
 export function carriedActivityLine(tail: MessageBlock | undefined): ActivityLine {
   if (tail?.kind !== "progress") return {};
-  const { phase, detail, elapsedSec } = tail;
+  const { phase, detail, status, elapsedSec } = tail;
   return {
     ...(phase ? { phase } : {}),
     ...(detail ? { detail } : {}),
+    ...(status ? { status } : {}),
     ...(elapsedSec === undefined ? {} : { elapsedSec }),
   };
 }
@@ -68,7 +71,7 @@ export function liveActivityLine(
  */
 export function liveRunActivity(
   messages: readonly { id: string; blocks: readonly MessageBlock[] }[],
-): Pick<ProgressBlock, "phase" | "text" | "detail" | "elapsedSec"> | undefined {
+): (ActivityLine & Pick<ProgressBlock, "text">) | undefined {
   const live = messages.findLast((message) => message.id.startsWith("progress:"));
   const tail = live?.blocks.at(-1);
   if (tail?.kind !== "progress" || !tail.activity) return undefined;

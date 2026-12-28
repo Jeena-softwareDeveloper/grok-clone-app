@@ -1,4 +1,28 @@
 import { t } from "@lingui/core/macro";
+import { sliceWellFormed } from "@rakazo/core";
+
+const SUBJECT_LIMIT = 40;
+
+function ongoing(line: string): string {
+  const trimmed = line.replace(/[.!?…\s]+$/, "");
+  return `${trimmed || line}…`;
+}
+
+function subject(value: string): string {
+  const line = value.replace(/…$/, "").trim();
+  return line.length > SUBJECT_LIMIT ? sliceWellFormed(line, SUBJECT_LIMIT).trimEnd() : line;
+}
+
+function siteOf(url: string): string | undefined {
+  const host = /^https?:\/\/([^/?#\s]+)/i.exec(url)?.[1];
+  return host?.replace(/^www\./i, "").replace(/:\d+$/, "") || undefined;
+}
+
+/** An app's name, never a path or command line. */
+function appName(value: string): string | undefined {
+  const name = value.trim();
+  return /^[\p{L}\p{N}][\p{L}\p{N} .+-]{0,29}$/u.test(name) ? name : undefined;
+}
 
 /**
  * Maps internal tool/progress activity into a short, non-technical human phrase
@@ -7,18 +31,32 @@ import { t } from "@lingui/core/macro";
 export function friendlyLiveActivityLine({
   text,
   detail,
+  status,
   phase,
   routine,
 }: {
   text: string;
   detail: string;
+  status?: string;
   phase: string | undefined;
   routine: string | undefined;
 }): string {
+  if (status) return ongoing(status);
   if (phase === "thinking") return t`Thinking…`;
 
   const lower = text.toLowerCase();
   if (phase === "tool" || text) {
+    if (phase === "tool" && text && text === detail) return ongoing(text);
+    if (detail === "Generate image") return t`Creating an image…`;
+    if (detail === "Generate video") return t`Creating a video…`;
+    if (text.startsWith("Opening app:")) {
+      const name = appName(text.slice("Opening app:".length));
+      return name ? t`Opening ${name}…` : t`Working on computer…`;
+    }
+    if (detail === "User computer observe" || detail === "User computer act") {
+      const app = appName(text.replace(/^(Looking at|Using) /, ""));
+      if (app) return detail === "User computer act" ? t`Using ${app}…` : t`Looking at ${app}…`;
+    }
     if (text.startsWith("Running:") || detail === "Shell") {
       if (
         /\b(curl|wget|fetch|urllib|requests|http|https|ping|dig|nslookup|nc|netcat|network|socket)\b/i.test(
@@ -47,8 +85,12 @@ export function friendlyLiveActivityLine({
     }
     if (text === "Attaching a screenshot") return t`Taking a screenshot…`;
     if (text.startsWith("Searching the web") || detail === "Web search") {
-      return t`Searching the web…`;
+      const query = subject(text.replace(/^Searching the web:?/, ""));
+      return query ? t`Searching for “${query}”…` : t`Searching the web…`;
     }
+    const page = /^(Opening|Reading) page: (.+)$/.exec(text);
+    const name = page && siteOf(page[2] ?? "");
+    if (name) return page[1] === "Opening" ? t`Opening ${name}…` : t`Reading ${name}…`;
     if (
       text.startsWith("Opening page:") ||
       text.startsWith("Reading page:") ||

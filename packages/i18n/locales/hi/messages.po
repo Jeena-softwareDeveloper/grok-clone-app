@@ -6811,6 +6811,14 @@ msgstr "रूटीन \"{name}\" बनाया गया"
 msgid "Creating a chart…"
 msgstr ""
 
+#: packages/i18n/src/live-activity.ts
+msgid "Creating a video…"
+msgstr ""
+
+#: packages/i18n/src/live-activity.ts
+msgid "Creating an image…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-group.tsx
@@ -10319,6 +10327,10 @@ msgstr "पिन करने या सेक्शन में ले जा
 msgid "Long press to pin, move, or silence notifications"
 msgstr "पिन करने, ले जाने या सूचनाएँ बंद करने के लिए देर तक दबाएँ"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Looking at {app}…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Looks like it contains a key"
@@ -12441,6 +12453,10 @@ msgstr "OpenAI-संगत सर्वर URL"
 msgid "OpenAPI JSON"
 msgstr "OpenAPI JSON"
 
+#: packages/i18n/src/live-activity.ts
+msgid "Opening {name}…"
+msgstr ""
+
 #: apps/web/src/components/pages/DownloadPdfButton.tsx
 msgid "Opens your browser's print dialog. Choose Save as PDF as the destination."
 msgstr "आपके ब्राउज़र का प्रिंट डायलॉग खोलता है। गंतव्य के रूप में Save as PDF चुनें।"
@@ -13574,6 +13590,10 @@ msgstr "उत्तर पढ़कर सुनाएं"
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "Read, reply to, and approve your bots' email conversations"
 msgstr "अपने बॉट्स की ईमेल बातचीत पढ़ें, उसका जवाब दें और उसे मंज़ूरी दें"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Reading {name}…"
+msgstr ""
 
 #: packages/i18n/src/live-activity.ts
 msgid "Reading files…"
@@ -15212,6 +15232,10 @@ msgstr "वॉल्ट खोजें"
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Search: {0}"
 msgstr "खोज: {0}"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Searching for “{query}”…"
+msgstr ""
 
 #: packages/i18n/src/live-activity.ts
 msgid "Searching the web…"
@@ -18584,6 +18608,10 @@ msgstr "{selectedProviderName} तक पहुँचने के लिए इ
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Uses this server's own {source} credentials to access {provider}."
 msgstr "{provider} तक पहुँचने के लिए इस सर्वर के अपने {source} क्रेडेंशियल उपयोग करता है।"
+
+#: packages/i18n/src/live-activity.ts
+msgid "Using {app}…"
+msgstr ""
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
 msgid "Using env key"

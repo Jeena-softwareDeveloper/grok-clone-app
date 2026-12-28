@@ -25,12 +25,16 @@ import { createRuntimeModels } from "../pi/pi-runtime-models.js";
 import { COMPUTER_MODE_TOOLS } from "../pi/tools/pi-runtime-computer-mode.js";
 import type { ToolHost } from "../pi/tools/pi-runtime-tools.js";
 import {
+  agentToolDefinitions,
   createQueue,
+  describeToolActivity,
   releaseToolCallBudget,
   toAgentTools,
+  toolActivityDetail,
   toolCallBudgetExceededMessage,
   toolCallBudgetFor,
 } from "../pi/tools/pi-runtime-tools.js";
+import { toolActivityEvent } from "../pi/tools/tool-status.js";
 import { fallbackSystemPrompt } from "../runtime.prompt.js";
 import type { AcpAgentDescriptor } from "./acp-agent.js";
 import type { AcpConnection } from "./acp-connection.js";
@@ -240,12 +244,12 @@ async function runAcpTurn(
   try {
     const host = toolHost(request, context, signal, push, cancelTurn, toolBudget);
     waitsForApproval = () => host.pausePending;
-    const agentTools = toAgentTools(
-      request.tools.filter(
-        (tool) => !(seesImages ? MODE_SWITCH_TOOLS : SCREEN_TOOLS).has(tool.name),
-      ),
-      host,
+    const toolDefs = request.tools.filter(
+      (tool) => !(seesImages ? MODE_SWITCH_TOOLS : SCREEN_TOOLS).has(tool.name),
     );
+    const agentTools = toAgentTools(toolDefs, host);
+    const definitions = agentToolDefinitions(toolDefs);
+    const findTool = (name: string) => definitions.get(name);
     const byName = new Map(agentTools.map((tool) => [tool.name, tool]));
     const ownToolCalls = new Set(
       agentTools.map((tool) => descriptor.toolCallName(ACP_TOOL_SERVER, tool.name)),
@@ -272,6 +276,15 @@ async function runAcpTurn(
       if (!tool) return errorResult(unknownToolText(name));
       toolsRunning += 1;
       afterTool = true;
+      push(
+        toolActivityEvent(
+          name,
+          args,
+          describeToolActivity(name, args, findTool),
+          toolActivityDetail(name, args),
+          findTool,
+        ),
+      );
       try {
         const id = randomUUID();
         const prepared = tool.prepareArguments ? tool.prepareArguments(args) : args;
@@ -302,6 +315,9 @@ async function runAcpTurn(
       } finally {
         toolsRunning -= 1;
         quietSince = Date.now();
+        // The next reply text must not be appended to the tool's line.
+        if (!host.pausePending && !signal.aborted)
+          push({ type: "progress", text: "", activity: true, phase: "thinking" });
       }
     };
 

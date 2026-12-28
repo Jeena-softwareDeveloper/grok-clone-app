@@ -1,6 +1,7 @@
 import type { ConnectorTool } from "@rakazo/adapter-kit";
 import { PURCHASE_CARD_FIELDS } from "@rakazo/contracts";
 import { BROWSER_ACT_KINDS } from "../browser/browser-tools.js";
+import { withToolStatus } from "./tool-status.tool-definition.js";
 
 const attachFileTool = {
   name: "attach_file",
@@ -44,7 +45,7 @@ export function shellDescription(screenTool: "computer_observe" | "browser_snaps
 }
 
 /** Media, computer, browser, file and desktop app tools. */
-export const computerTools: ConnectorTool[] = [
+export const computerTools: ConnectorTool[] = withToolStatus([
   {
     name: "generate_image",
     description:
@@ -407,4 +408,4 @@ export const computerTools: ConnectorTool[] = [
       additionalProperties: false,
     },
   },
-];
+]);

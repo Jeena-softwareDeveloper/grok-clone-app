@@ -126,6 +126,7 @@ import {
   toolCallBudgetWarningFor,
   WRAP_UP_STOPPED_NOTE,
 } from "./tools/pi-runtime-tools.js";
+import { toolActivityEvent } from "./tools/tool-status.js";
 import { withPiTelemetry } from "./usage/pi-telemetry.js";
 import { observedPiStream } from "./usage/pi-usage.js";
 
@@ -931,7 +932,7 @@ export class PiAgentRuntime implements AgentRuntime {
         let currentMessageStreamed = "";
         let toolCalls = 0;
         let toolActivityShowing = false;
-        const runningToolSteps = new Map<string, { step: string; detail: string }>();
+        const runningToolSteps = new Map<string, ReturnType<typeof toolActivityEvent>>();
         let silentToolContinuations = 0;
         // A reply cut off by a dropped connection continues in the same bubble: no turn break,
         // and a continuation that starts by repeating the end of the cut text loses that repeat.
@@ -979,17 +980,7 @@ export class PiAgentRuntime implements AgentRuntime {
             if (shown && toolActivityShowing) {
               const next = [...runningToolSteps.values()].at(-1);
               toolActivityShowing = Boolean(next);
-              queue.push(
-                next
-                  ? {
-                      type: "progress",
-                      text: next.step,
-                      activity: true,
-                      phase: "tool",
-                      detail: next.detail,
-                    }
-                  : { type: "progress", text: "", activity: true },
-              );
+              queue.push(next ?? { type: "progress", text: "", activity: true });
             }
           }
           if (event.type === "message_end") {
@@ -1009,17 +1000,21 @@ export class PiAgentRuntime implements AgentRuntime {
             // A call past the limit is refused, not run.
             if (budget.limit > 0 && budget.count >= budget.limit) return;
             toolCalls += 1;
-            const step = describeToolActivity(event.toolName, event.args, (name) =>
-              toolsByAgentName.get(name),
+            const findTool = (name: string) => toolsByAgentName.get(name);
+            const step = toolActivityEvent(
+              event.toolName,
+              event.args,
+              describeToolActivity(event.toolName, event.args, findTool),
+              toolActivityDetail(event.toolName, event.args),
+              findTool,
             );
-            const detail = toolActivityDetail(event.toolName, event.args);
             runningToolSteps.delete(event.toolCallId);
-            runningToolSteps.set(event.toolCallId, { step, detail });
+            runningToolSteps.set(event.toolCallId, step);
             // Live activity feedback: without this the thread shows a bare
             // "working…" for the whole tool call with nothing actionable.
             toolActivityShowing = true;
             thinkingLineShown = false;
-            queue.push({ type: "progress", text: step, activity: true, phase: "tool", detail });
+            queue.push(step);
           }
           if (event.type === "message_start" && event.message.role === "assistant") {
             host.modelResponses = (host.modelResponses ?? 0) + 1;

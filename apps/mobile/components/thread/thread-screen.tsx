@@ -351,6 +351,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   const activityLine = friendlyLiveActivityLine({
     text: activity?.text ?? "",
     detail: activity?.detail ?? "",
+    status: activity?.status,
     phase: activity?.phase,
     routine: workingRoutine,
   });

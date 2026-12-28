@@ -57,6 +57,7 @@ import {
   toolCallBudgetRefusal,
   toolCallBudgetWarning,
 } from "./tool-call-budget.prompt.js";
+import { withToolStatusArgument } from "./tool-status.js";
 
 export interface ToolCallBudget {
   count: number;
@@ -270,7 +271,12 @@ export function describeToolActivity(
     return `Opening page: ${detail(redactActivityUrl(record.url))}`;
   if (toolName === "browser_snapshot") return "Reading the page";
   if (toolName === "browser_act") return "Using the page";
-  if (toolName === "computer_act") return "Operating the computer";
+  if (toolName === "computer_act") {
+    const actions = Array.isArray(record.actions) ? record.actions : [];
+    const focused = actions.find((action) => action?.kind === "focus")?.application;
+    return focused ? `Opening app: ${detail(focused)}` : "Operating the computer";
+  }
+  if (toolName === "launch_app") return `Opening app: ${detail(record.application)}`;
   if (toolName === "run_subagent") return `Delegating to helper: ${detail(record.name)}`;
   if (toolName === "create_space") return `Creating space: ${detail(record.name)}`;
   if (toolName === "list_fleet") return "Checking your bots";
@@ -826,7 +832,7 @@ function toAgentTool(
       ...agentTool,
       execute: (...args) => (host.messageOrder ?? Promise.resolve()).then(() => execute(...args)),
     };
-  if (tool.name !== "message_user") return agentTool;
+  if (tool.name !== "message_user") return withToolStatusArgument(tool, agentTool);
   return {
     ...agentTool,
     execute: (...args) => {

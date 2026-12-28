@@ -423,6 +423,8 @@ export type AgentRuntimeEvent =
       phase?: Exclude<LiveActivityPhase, "waiting">;
       /** The running tool's display name. */
       detail?: string;
+      /** The model's words for what this step is for; empty when a work tool gave none. */
+      status?: string;
     }
   | {
       type: "tool";

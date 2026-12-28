@@ -32,6 +32,7 @@ export function useLiveActivityView({
   const nextDialogue = friendlyLiveActivityLine({
     text: activity?.text ?? "",
     detail: activity?.detail ?? "",
+    status: activity?.status,
     phase: activity?.phase,
     routine,
   });

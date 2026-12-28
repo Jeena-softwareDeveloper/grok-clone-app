@@ -70,7 +70,11 @@ function showToolStep(ctx: RunContext, event: RuntimeEvent<"tool">) {
 }
 
 /** Show the tool step, stop a repeating loop, and run the tool for scripted runtimes. */
-export async function onToolCalled(ctx: RunContext, event: RuntimeEvent<"tool">): Promise<boolean> {
+export async function onToolCalled(
+  ctx: RunContext,
+  event: RuntimeEvent<"tool">,
+  statusLine?: Record<string, unknown>,
+): Promise<boolean> {
   const { deps, run, runId, bot, thread } = ctx;
   const { reply } = ctx.state;
   // Preserve event ordering when the throttle still holds recent narration: the
@@ -89,7 +93,7 @@ export async function onToolCalled(ctx: RunContext, event: RuntimeEvent<"tool">)
       : await publishMidTurnNarration(ctx);
   // A step without a note of its own replaces the earlier one in the live view, so its status
   // lines show again.
-  if (!heldNote) reply.narrationStatusShowing = false;
+  if (!heldNote || statusLine) reply.narrationStatusShowing = false;
   reply.assistantTurnText = "";
   reply.textSinceLastStep = "";
   reply.assistantTurnBreakPending = true;
@@ -101,7 +105,16 @@ export async function onToolCalled(ctx: RunContext, event: RuntimeEvent<"tool">)
     runId,
     payload: { name: event.name, executionId: event.executionId },
   });
-  await showNarrationStatus(ctx, heldNote);
+  if (heldNote && statusLine) {
+    await deps.events.append({
+      spaceId: run.spaceId,
+      threadId: thread.id,
+      botId: bot.id,
+      type: "thread.progress",
+      runId,
+      payload: { ...statusLine, reset: true },
+    });
+  } else await showNarrationStatus(ctx, heldNote);
   tryFlushPendingTools(reply);
   // A call can finish before or after its own event is handled, so its result is read here.
   const { toolCallStreak: streak, toolResults } = ctx.state;

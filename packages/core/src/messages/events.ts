@@ -414,8 +414,8 @@ export function reduceLiveMessageBlocks(
     let next = activity ? [...segments] : appendTextSegment(segments, tailText);
     for (const name of pendingToolNames) next = appendToolCallSegment(next, name);
     // A line with no text still says what the run is doing once its steps are shown.
-    return line.phase && !tailText
-      ? [...next, { kind: "progress", text: "", activity: true, ...line }]
+    return line.phase && (!tailText || line.status)
+      ? [...next, { kind: "progress", text: tailText, activity: true, ...line }]
       : next;
   }
   if (!tailText && !line.phase) return [...segments];
