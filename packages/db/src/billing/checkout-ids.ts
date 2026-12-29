@@ -45,17 +45,15 @@ export async function rememberBillingCheckoutIds(
 ): Promise<void> {
   const next = uniqueIds(ids);
   if (next.length === 0) return;
-  await runAsSystem("store billing checkout ids", async () => {
-    const account = await prisma.billingAccount.findUnique({
-      where: { customerId },
-      select: { checkoutIds: true },
-    });
-    if (!account) return;
-    const checkoutIds = uniqueIds([...account.checkoutIds, ...next]);
-    if (checkoutIds.length === account.checkoutIds.length) return;
-    await prisma.billingAccount.update({
-      where: { customerId },
-      data: { checkoutIds },
-    });
-  });
+  await runAsSystem(
+    "store billing checkout ids",
+    () =>
+      prisma.$executeRaw`
+      UPDATE billing_accounts
+      SET "checkoutIds" = ARRAY(
+        SELECT DISTINCT id FROM unnest("checkoutIds" || ${next}::text[]) AS id
+      )
+      WHERE "customerId" = ${customerId}
+    `,
+  );
 }

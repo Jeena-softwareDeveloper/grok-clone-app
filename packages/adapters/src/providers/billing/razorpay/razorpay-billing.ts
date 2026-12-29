@@ -35,6 +35,7 @@ import {
   refundSchema,
   subscriptionPlanId,
   subscriptionSchema,
+  withCheckoutNotes,
 } from "./razorpay-records.js";
 import type { RazorpayBillingConfig } from "./razorpay-webhook.js";
 import { parseRazorpayWebhook } from "./razorpay-webhook.js";
@@ -859,9 +860,42 @@ export class RazorpayBillingProvider implements BillingProvider {
             ),
           ),
         );
+        continue;
       }
+      if (id.startsWith("plink_")) {
+        const link = await this.orMissing(
+          this.request("GET", `/v1/payment_links/${encodeURIComponent(id)}`).then((body) =>
+            paymentLinkSchema.parse(body),
+          ),
+        );
+        for (const item of link?.payments ?? []) {
+          add(withCheckoutNotes(await this.paymentFor(item.payment_id), link?.notes));
+        }
+        continue;
+      }
+      if (!id.startsWith("qr_")) continue;
+      const qr = await this.orMissing(
+        this.request("GET", `/v1/payments/qr_codes/${encodeURIComponent(id)}`).then((body) =>
+          qrCodeSchema.parse(body),
+        ),
+      );
+      const qrPayments = await this.orMissing(
+        this.request(
+          "GET",
+          `/v1/payments/qr_codes/${encodeURIComponent(id)}/payments?count=100`,
+        ).then((body) => listResponseSchema(paymentSchema).parse(body)),
+      );
+      for (const payment of qrPayments?.items ?? []) add(withCheckoutNotes(payment, qr?.notes));
     }
     return { items };
+  }
+
+  private paymentFor(paymentId: string) {
+    return this.orMissing(
+      this.request("GET", `/v1/payments/${encodeURIComponent(paymentId)}`).then((body) =>
+        paymentSchema.parse(body),
+      ),
+    );
   }
 
   private async ordersFromIds(ids: readonly string[]) {

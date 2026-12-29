@@ -25,6 +25,7 @@ import {
   rateAt,
   reconcileCreditPurchase,
   runAsSystem,
+  runningPlanPayment,
   unlockPlanTokens,
   yearlyPlanPayment,
 } from "@rakazo/db";
@@ -322,7 +323,7 @@ async function settleFullPlanRefund(
     ),
     loadHostedPlans(prisma),
   ]);
-  const stillPaid = payments.some((payment) => hostedPlanForPayment(payment, plans));
+  const stillPaid = runningPlanPayment(payments, plans, new Date()) !== null;
   if (stillPaid) return;
   const refundedPlan = payments.some(
     (payment) =>

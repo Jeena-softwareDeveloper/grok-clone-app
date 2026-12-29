@@ -704,6 +704,73 @@ describe("RazorpayBillingProvider", () => {
     expect(seen).not.toContain("/v1/orders?count=100");
   });
 
+  it("finds a payment made through a stored QR code or payment link", async () => {
+    const seen: string[] = [];
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const target = new URL(String(url));
+      seen.push(`${target.pathname}${target.search}`);
+      if (target.pathname === "/v1/payment_links/plink_1") {
+        return Response.json({
+          id: "plink_1",
+          short_url: "https://rzp.io/i/plink_1",
+          notes: { customerId: "cust_rzp_1", creditPurchase: "true", planId: "pro" },
+          payments: [{ payment_id: "pay_link" }],
+        });
+      }
+      if (target.pathname === "/v1/payments/pay_link") {
+        return Response.json({
+          id: "pay_link",
+          amount: 49900,
+          currency: "INR",
+          status: "captured",
+          created_at: 1_700_000_000,
+          notes: [],
+        });
+      }
+      if (target.pathname === "/v1/payments/qr_codes/qr_1") {
+        return Response.json({
+          id: "qr_1",
+          image_url: "https://rzp.io/i/qr_1.png",
+          notes: { customerId: "cust_rzp_1", creditPurchase: "true", planId: "pro" },
+        });
+      }
+      if (
+        `${target.pathname}${target.search}` === "/v1/payments/qr_codes/qr_1/payments?count=100"
+      ) {
+        return Response.json({
+          items: [
+            {
+              id: "pay_qr",
+              amount: 49900,
+              currency: "INR",
+              status: "captured",
+              created_at: 1_700_000_100,
+              notes: [],
+            },
+          ],
+        });
+      }
+      return new Response("{}", { status: 404 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+      checkouts: {
+        list: async () => ["plink_1", "qr_1"],
+        remember: async () => undefined,
+      },
+    });
+
+    expect(await provider.listCustomerPayments("cust_rzp_1")).toEqual([
+      expect.objectContaining({ id: "pay_link", planId: "pro" }),
+      expect.objectContaining({ id: "pay_qr", planId: "pro" }),
+    ]);
+    expect(seen).not.toContain("/v1/payments?count=100");
+  });
+
   it("still finds a live subscription when only order ids are stored", async () => {
     const remembered: string[] = [];
     const fetchMock = vi.fn(async (url: string | URL | Request) => {

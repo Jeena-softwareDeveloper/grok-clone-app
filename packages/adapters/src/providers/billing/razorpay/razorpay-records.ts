@@ -50,6 +50,7 @@ export const qrCodeSchema = z.object({
   image_url: z.string().url(),
   close_by: z.number().int().optional(),
   status: z.string().optional(),
+  notes: notesSchema,
 });
 export const paymentLinkSchema = z.object({
   id: z.string().min(1),
@@ -58,6 +59,10 @@ export const paymentLinkSchema = z.object({
   currency: z.string().optional(),
   status: z.string().optional(),
   notes: notesSchema,
+  payments: z
+    .array(z.object({ payment_id: z.string().min(1) }))
+    .nullish()
+    .transform((value) => value ?? []),
 });
 export const paymentSchema = z.object({
   id: z.string().min(1),
@@ -123,6 +128,15 @@ export function readNoteString(notes: unknown, key: string): string | undefined 
 type Notes = z.infer<typeof notesSchema>;
 export type Subscription = z.infer<typeof subscriptionSchema>;
 export type Invoice = z.infer<typeof invoiceSchema>;
+
+/** Keep checkout notes on a payment that Razorpay stored without them. */
+export function withCheckoutNotes<T extends { notes: Notes }>(
+  payment: T | undefined,
+  notes: Notes | undefined,
+): T | undefined {
+  if (!payment || !notes) return payment;
+  return { ...payment, notes: { ...notes, ...payment.notes } };
+}
 
 /** The first of these notes that holds `key`. */
 export function noteIn(sources: readonly (Notes | undefined)[], key: string): string | undefined {
