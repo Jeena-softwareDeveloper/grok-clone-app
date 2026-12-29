@@ -9,6 +9,8 @@ import { APP_URL } from "../site";
 
 const starsLabel = await githubStarsLabel();
 const plans = await fetchPublicPlans();
+const emptyPlans = "No plans are listed right now.";
+const unavailablePlans = "Plans could not be loaded.";
 ---
 
 <BaseLayout
@@ -45,8 +47,8 @@ const plans = await fetchPublicPlans();
             })
           ) : (
             <p class="pricing__status">
-              Plans could not be loaded. Sign in at <a href={APP_URL}>desk.jeenora.com</a> to see
-              current prices.
+              {plans ? emptyPlans : unavailablePlans} Sign in at{" "}
+              <a href={APP_URL}>desk.jeenora.com</a> to see current prices.
             </p>
           )
         }
@@ -61,6 +63,7 @@ const plans = await fetchPublicPlans();
 
 <script>
   import { formatPlanPrice, parsePublicPlans, type PublicPlan } from "../public-plans";
+  import { APP_URL } from "../site";
 
   const root = document.getElementById("pricing-plans");
   const plansUrl = root?.dataset.plansUrl;
@@ -73,11 +76,26 @@ const plans = await fetchPublicPlans();
       const response = await fetch(url, { headers: { Accept: "application/json" } });
       if (!response.ok) return;
       const plans = parsePublicPlans(await response.json());
-      if (!plans || plans.length === 0) return;
+      if (!plans) return;
+      if (plans.length === 0) {
+        container.replaceChildren(emptyStatus("No plans are listed right now."));
+        return;
+      }
       container.replaceChildren(...plans.map(planCard));
     } catch {
       // Keep the build-time cards, or the fallback already on the page.
     }
+  }
+
+  function emptyStatus(message: string) {
+    const status = document.createElement("p");
+    status.className = "pricing__status";
+    status.append(`${message} Sign in at `);
+    const link = document.createElement("a");
+    link.href = APP_URL;
+    link.textContent = "desk.jeenora.com";
+    status.append(link, " to see current prices.");
+    return status;
   }
 
   function planCard(plan: PublicPlan) {

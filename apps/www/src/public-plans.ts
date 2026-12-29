@@ -55,7 +55,13 @@ function minorAmount(value: unknown): number | null {
 
 export function formatPlanPrice(plan: PublicPlan): { price: string; note?: string } {
   if (plan.kind === "credit_pack") {
-    return { price: "Top-up", note: plan.description || undefined };
+    if (plan.monthlyPriceMinor === null) {
+      return { price: "Top-up", note: plan.description || undefined };
+    }
+    return {
+      price: formatMoney(plan.monthlyPriceMinor, plan.currency),
+      note: plan.description || undefined,
+    };
   }
   if (plan.monthlyPriceMinor === null) {
     return { price: "Free", note: plan.description || undefined };
