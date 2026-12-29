@@ -11,6 +11,8 @@ import {
   storedCreditAllocations,
 } from "./model-credit-lots.js";
 import { creditAccount } from "./model-credits.js";
+import { organizationPlan } from "./organization-plan.js";
+import { billingMonthWindow, billingWeekWindow } from "./plan-token-schedule.js";
 import type { PlatformTokenRateVersion } from "./platform-tokens.js";
 import {
   computerRunCost,
@@ -35,6 +37,49 @@ function chargedMicros(tokens: number, versions: readonly PlatformTokenRateVersi
 
 function feeFactor(rate: PlatformTokenRateVersion) {
   return withPlatformFee(1, rate.platformFeePercent);
+}
+
+function creditPeriodBoundaries(
+  period: { start: Date; end: Date },
+  start: Date,
+  end: Date,
+): Date[] {
+  const bounds: Date[] = [];
+  let cursor = start;
+  while (cursor < end) {
+    const month = billingMonthWindow(period.start, period.end, cursor);
+    if (!month) break;
+    const week = billingWeekWindow(month, cursor);
+    if (!week || week.end <= cursor) break;
+    if (week.end > start && week.end < end) bounds.push(week.end);
+    cursor = week.end;
+  }
+  return bounds;
+}
+
+async function restoreUsedLotsAt(
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  amount: bigint,
+  at: Date,
+  now: Date,
+) {
+  if (amount <= 0n) return;
+  const lots = await tx.modelCreditLot.findMany({
+    where: {
+      organizationId,
+      createdAt: { lte: at },
+      usedMicros: { gt: 0n },
+      OR: [{ expiresAt: null }, { expiresAt: { gt: at } }],
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  });
+  await returnCreditLots(
+    tx,
+    lots.map((lot) => ({ lotId: lot.id, amountMicros: lot.usedMicros.toString() })),
+    amount,
+    now,
+  );
 }
 
 async function computerCharges(
@@ -65,11 +110,13 @@ async function computerCharges(
   for (const run of runs) {
     const end = run.endedAt && run.endedAt < now ? run.endedAt : now;
     if (end <= run.startedAt) continue;
+    const plan = await organizationPlan(prisma, organizationId, run.startedAt);
     const boundaries = [
       run.startedAt,
       ...versions
         .map((version) => version.effectiveFrom)
         .filter((at) => at > run.startedAt && at < end),
+      ...(plan.period ? creditPeriodBoundaries(plan.period, run.startedAt, end) : []),
       end,
     ].sort((a, b) => a.getTime() - b.getTime());
     for (let index = 0; index < boundaries.length - 1; index += 1) {
@@ -100,23 +147,74 @@ async function applyCharge(
   const settled = existing ? -existing.amountMicros : 0n;
   const delta = charge.micros - settled;
   if (delta === 0n) return;
-  if (delta < 0n && existing) {
-    const allocations = await returnCreditLots(tx, storedCreditAllocations(existing), -delta, now);
+  if (delta < 0n) {
+    const relief = -delta;
+    let remaining = relief;
+    if (existing && existing.amountMicros < 0n) {
+      const debit = -existing.amountMicros;
+      // biome-ignore lint/complexity/useMathMinMax: Math.min does not take bigints.
+      const reverse = remaining < debit ? remaining : debit;
+      const allocations = await returnCreditLots(
+        tx,
+        storedCreditAllocations(existing),
+        reverse,
+        now,
+      );
+      remaining -= reverse;
+      await tx.modelCreditEntry.update({
+        where: { id: existing.id },
+        data: {
+          amountMicros: existing.amountMicros + reverse,
+          allocations,
+          fundedMicros: allocatedMicros(allocations),
+        },
+      });
+    }
+    if (remaining > 0n) await restoreUsedLotsAt(tx, organizationId, remaining, charge.at, now);
+    if (existing) {
+      await tx.modelCreditEntry.update({
+        where: { id: existing.id },
+        data: { amountMicros: -charge.micros },
+      });
+    } else if (charge.micros !== 0n) {
+      await tx.modelCreditEntry.create({
+        data: {
+          source: charge.source,
+          organizationId,
+          amountMicros: -charge.micros,
+          createdAt: charge.at,
+        },
+      });
+    }
+    await tx.modelCreditAccount.update({
+      where: { organizationId },
+      data: { balanceMicros: { increment: relief } },
+    });
+    return;
+  }
+  let remaining = delta;
+  if (existing && existing.amountMicros > 0n) {
+    // biome-ignore lint/complexity/useMathMinMax: Math.min does not take bigints.
+    const reduce = remaining < existing.amountMicros ? remaining : existing.amountMicros;
+    const allocations = await allocateCreditLotsAt(tx, organizationId, reduce, charge.at, now);
+    remaining -= reduce;
     await tx.modelCreditEntry.update({
       where: { id: existing.id },
       data: {
-        amountMicros: -charge.micros,
+        amountMicros: existing.amountMicros - reduce,
         allocations,
         fundedMicros: allocatedMicros(allocations),
       },
     });
+  }
+  if (remaining === 0n) {
     await tx.modelCreditAccount.update({
       where: { organizationId },
-      data: { balanceMicros: { increment: -delta } },
+      data: { balanceMicros: { decrement: delta } },
     });
     return;
   }
-  const allocations = await allocateCreditLotsAt(tx, organizationId, delta, charge.at, now);
+  const allocations = await allocateCreditLotsAt(tx, organizationId, remaining, charge.at, now);
   if (existing) {
     const previous = storedCreditAllocations(existing);
     await tx.modelCreditEntry.update({
@@ -160,7 +258,12 @@ export async function settleHostedPlatformUsage(
   const [entries, speech, media, integrations, llmUsage] = await Promise.all([
     runAsSystem("read model charges for platform fee settlement", () =>
       prisma.modelCreditEntry.findMany({
-        where: { organizationId, callId: { not: null }, amountMicros: { lt: 0n } },
+        where: {
+          organizationId,
+          callId: { not: null },
+          pending: false,
+          amountMicros: { lte: 0n },
+        },
         select: { callId: true, amountMicros: true, createdAt: true },
       }),
     ),
@@ -233,12 +336,11 @@ export async function settleHostedPlatformUsage(
     );
     const customer = chargedMicros(tokens, versions, entry.createdAt);
     const fee = customer - BigInt(recorded);
-    if (fee > 0n)
-      charges.push({
-        source: `usage:llm-fee:${entry.callId}`,
-        at: entry.createdAt,
-        micros: fee,
-      });
+    charges.push({
+      source: `usage:llm-fee:${entry.callId}`,
+      at: entry.createdAt,
+      micros: fee,
+    });
   }
   charges.sort((left, right) => left.at.getTime() - right.at.getTime());
   await prisma.$transaction(async (tx) => {

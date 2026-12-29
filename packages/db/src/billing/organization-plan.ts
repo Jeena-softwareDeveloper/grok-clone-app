@@ -237,7 +237,9 @@ function paidPlan(
   const prepaidEntitlement = latestPlanPayment != null && latestPlanPayment.kind !== "subscription";
   const prepaidHistory =
     hosted?.payments.some(
-      (payment) => hostedPlanForPayment({ ...payment, status: "captured" }, hosted.plans) !== null,
+      (payment) =>
+        payment.kind !== "subscription" &&
+        hostedPlanForPayment({ ...payment, status: "captured" }, hosted.plans) !== null,
     ) ?? false;
   const lapsed =
     hosted !== null &&

@@ -117,6 +117,17 @@ dbTests("organizationPlan", () => {
   const grant = (tier: "pro" | "max") =>
     prisma.$transaction((tx) => extendByokFreePeriod(tx, organizationId, 30, tier));
 
+  it("keeps a live card subscription on the current tier after a plan change", async () => {
+    await subscribe(organizationId, "max");
+    await pay(organizationId, { planId: "pro", kind: "subscription" });
+    expect(await organizationPlan(prisma, organizationId, now)).toMatchObject({
+      status: "paid",
+      planId: "max",
+      tier: "max",
+      source: "subscription",
+    });
+  });
+
   it("reads a card subscription whose payment has no planId", async () => {
     await subscribe(organizationId, "pro");
     await pay(organizationId, { planId: null, kind: "subscription" });
