@@ -773,15 +773,20 @@ export async function selectConfiguredRunModel(
     overrideCredential: Parameters<typeof selectConfiguredModel>[0]["overrideCredential"];
     main: Parameters<typeof selectConfiguredModel>[0]["main"];
     settings: Parameters<typeof selectConfiguredModel>[0]["defaults"]["settings"];
+    /** A Space lock is shared policy, so hosted-only selection still applies it. */
+    honorSpaceLock?: boolean;
   },
 ) {
   const hostedOnly = input.settings?.saasMode === "hosted_only";
   const billingEnabled = await modelCreditBillingEnabled(deps);
   const selected = hostedOnly
     ? selectConfiguredModel({
-        override: null,
+        override: input.honorSpaceLock ? input.override : null,
         overrideCredential: null,
         main: null,
+        hostedProvider: input.honorSpaceLock
+          ? (input.override?.modelProvider ?? undefined)
+          : undefined,
         defaults: {
           settings: input.settings,
           deployment: deps.deploymentModelConfigured ? resolveDeploymentModel() : null,
@@ -864,6 +869,7 @@ export async function resolveRunModel(
     overrideCredential,
     main,
     settings,
+    honorSpaceLock: Boolean(locked),
   });
   const { credential, thinkingLevel } = selected;
   let { provider, id } = selected;

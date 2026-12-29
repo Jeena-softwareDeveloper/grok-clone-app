@@ -96,7 +96,42 @@ export async function signup(
   });
   if (!response.ok()) throw new Error(`sign-up ${response.status()}: ${await response.text()}`);
   const verify = signupRequiresEmailVerification(await response.json());
-  await page.goto(verify ? "/sign-up?verify=email" : "/onboarding");
+  if (verify) await completeMailboxProof(page, email, password);
+  else await page.goto("/onboarding");
+}
+
+/** Hosted signup sends a verification link and withholds the session until that mailbox is proved. */
+async function completeMailboxProof(page: Page, email: string, password: string) {
+  const baseURL = test.info().project.use.baseURL;
+  if (!baseURL) throw new Error("signup needs a baseURL");
+  const emailApi = process.env.API_URL ?? "http://127.0.0.1:3110";
+  let verifyUrl = "";
+  await expect
+    .poll(async () => {
+      const response = await page.request.get(`${emailApi}/__e2e/emails`);
+      if (!response.ok()) return "";
+      const messages = (await response.json()) as Array<{
+        to: string;
+        subject: string;
+        text: string;
+      }>;
+      const message = messages
+        .filter((item) => item.to === email && item.subject === "Verify your Jeenora Desk email")
+        .at(-1);
+      verifyUrl = message?.text.match(/https?:\/\/\S+/)?.[0] ?? "";
+      return verifyUrl;
+    })
+    .not.toBe("");
+  const verified = await page.request.get(verifyUrl);
+  if (!verified.ok()) {
+    throw new Error(`verify-email ${verified.status()}: ${await verified.text()}`);
+  }
+  const signedIn = await page.request.post("/api/auth/sign-in/email", {
+    data: { email, password },
+    headers: { origin: new URL(baseURL).origin },
+  });
+  if (!signedIn.ok()) throw new Error(`sign-in ${signedIn.status()}: ${await signedIn.text()}`);
+  await page.goto("/onboarding");
 }
 
 /** Opens the email form when the server offers a provider chooser first. */
@@ -123,6 +158,13 @@ export async function signupThroughForm(
   await page.getByPlaceholder("Your email address").fill(email);
   await page.getByPlaceholder("Password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect
+    .poll(() => {
+      const url = page.url();
+      return url.includes("verify=email") || /\/(onboarding|app)/.test(url);
+    })
+    .toBe(true);
+  if (page.url().includes("verify=email")) await completeMailboxProof(page, email, password);
 }
 
 /**

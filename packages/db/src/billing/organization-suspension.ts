@@ -35,17 +35,18 @@ export async function cancelSuspendedOrganizationRuns(
   organizationId: string,
   runId?: string,
 ): Promise<number> {
-  const spaces = await runAsSystem("list spaces of a suspended organization", () =>
-    prisma.space.findMany({
+  // Admin requests run as the operator's Space, so customer runs are invisible without a bypass.
+  return runAsSystem("cancel runs of a suspended organization", async () => {
+    const spaces = await prisma.space.findMany({
       where: { organizationId },
       select: { id: true },
-    }),
-  );
-  let cancelled = 0;
-  for (const space of spaces) {
-    cancelled += await cancelSuspendedSpaceRuns(prisma, events, space.id, runId);
-  }
-  return cancelled;
+    });
+    let cancelled = 0;
+    for (const space of spaces) {
+      cancelled += await cancelSuspendedSpaceRuns(prisma, events, space.id, runId);
+    }
+    return cancelled;
+  });
 }
 
 async function cancelSuspendedSpaceRuns(

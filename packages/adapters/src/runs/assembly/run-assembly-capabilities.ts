@@ -157,6 +157,7 @@ export async function startTurnModel(
         overrideCredential,
         main,
         settings,
+        honorSpaceLock: modelLocked,
       });
   const selectedProvider = selected.provider ?? runtimeFallback?.provider;
   const selectedModelId = selected.id ?? runtimeFallback?.id;

@@ -77,4 +77,40 @@ describe("hosted run model selection", () => {
 
     expect(selected).toMatchObject({ provider: "anthropic", id: "claude-sonnet-5" });
   });
+
+  it("keeps a Space lock on a hosted-only deployment", async () => {
+    const deps = {
+      billingEnabled: true,
+      deploymentModelConfigured: true,
+      prisma: {
+        deploymentSettings: {
+          findUnique: vi.fn(async () => ({
+            saasMode: "hosted_only",
+            defaultModelProvider: "google",
+            defaultModelId: "gemini-2.5-flash",
+          })),
+        },
+        deploymentCredential: { findMany: vi.fn(async () => []) },
+      },
+    } as unknown as ExecutorDeps;
+
+    const selected = await selectConfiguredRunModel(deps, scope, {
+      override: {
+        modelProvider: "google",
+        modelId: "gemini-2.5-pro",
+        modelCredentialId: null,
+        thinkingLevel: null,
+      },
+      overrideCredential: null,
+      main: null,
+      settings: {
+        saasMode: "hosted_only",
+        defaultModelProvider: "google",
+        defaultModelId: "gemini-2.5-flash",
+      },
+      honorSpaceLock: true,
+    });
+
+    expect(selected).toMatchObject({ provider: "google", id: "gemini-2.5-pro" });
+  });
 });
