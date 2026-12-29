@@ -24,6 +24,7 @@ import {
   rateAt,
   reconcileCreditPurchase,
   runAsSystem,
+  spaceOrganizationSuspended,
   unlockPlanTokens,
   yearlyPlanPayment,
 } from "@rakazo/db";
@@ -221,13 +222,7 @@ export async function assertSpaceOrganizationNotSuspended(
   spaceId: string,
 ): Promise<void> {
   if (!prisma.space) return;
-  const row = await runAsSystem("check space organization suspension", () =>
-    prisma.space!.findUnique({
-      where: { id: spaceId },
-      select: { organization: { select: { suspendedAt: true } } },
-    }),
-  );
-  if (row?.organization?.suspendedAt) {
+  if (await spaceOrganizationSuspended(prisma as Pick<PrismaClient, "space">, spaceId)) {
     throw new ClientError("FORBIDDEN", SUSPENDED_ORGANIZATION_MESSAGE);
   }
 }

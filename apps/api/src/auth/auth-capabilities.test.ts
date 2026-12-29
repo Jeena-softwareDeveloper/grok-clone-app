@@ -5,12 +5,15 @@ import { describe, expect, it } from "vitest";
 import type { AppEnv } from "../env.js";
 import { mountAuthCapabilities } from "./auth-capabilities.js";
 
+let testAddress = 0;
+
 function testApp(options: {
   emailCodeSignIn: boolean;
   adminEmails?: string[];
   passwordAuth?: boolean;
 }) {
   const app = new Hono();
+  const ip = `203.0.113.${++testAddress}`;
   mountAuthCapabilities(app, {
     env: {
       passwordAuth: options.passwordAuth ?? true,
@@ -32,6 +35,7 @@ function testApp(options: {
     email: undefined,
     billing: undefined,
     prisma: {} as Db,
+    clientIp: () => ip,
   });
   return app;
 }
@@ -65,5 +69,21 @@ describe("POST /api/auth/sign-in-method", () => {
     });
 
     expect(await methodFor(app, "customer@example.test")).toBe("password");
+  });
+
+  it("rate-limits repeated lookups from the same address", async () => {
+    const app = testApp({
+      emailCodeSignIn: true,
+      adminEmails: ["admin@example.test"],
+    });
+    for (let i = 0; i < 30; i++) {
+      expect(await methodFor(app, "customer@example.test")).toBe("otp");
+    }
+    const blocked = await app.request("/api/auth/sign-in-method", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "customer@example.test" }),
+    });
+    expect(blocked.status).toBe(429);
   });
 });

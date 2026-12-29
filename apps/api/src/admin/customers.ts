@@ -10,6 +10,7 @@ import type {
 import { ClientError } from "@rakazo/core";
 import type { OrganizationPlan, Prisma } from "@rakazo/db";
 import {
+  cancelSuspendedOrganizationRuns,
   creditAccount,
   currentPlatformTokenRates,
   extendByokFreePeriod,
@@ -600,7 +601,7 @@ export async function setAdminCustomerPlan(
 }
 
 export async function setAdminCustomerSuspended(
-  deps: Pick<RouterDeps, "prisma"> & { realtime?: RealtimeFanout },
+  deps: Pick<RouterDeps, "prisma" | "events"> & { realtime?: RealtimeFanout },
   actor: { userId: string; spaceId: string },
   input: { organizationId: string; suspended: boolean; reason?: string },
 ): Promise<{ ok: true }> {
@@ -614,6 +615,9 @@ export async function setAdminCustomerSuspended(
     }),
   );
   if (updated.count === 0) throw new ORPCError("NOT_FOUND", { message: "Customer not found" });
+  if (input.suspended) {
+    await cancelSuspendedOrganizationRuns(deps.prisma, deps.events, input.organizationId);
+  }
   await recordSecurityEvent({
     type: "deployment.settings.changed",
     userId: actor.userId,

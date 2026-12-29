@@ -68,6 +68,7 @@ import {
   visibleBotWhere,
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
+import { assertSpaceOrganizationNotSuspended } from "../billing/saas-plans.js";
 import {
   acquireBootLease,
   answerComputerRequest,
@@ -195,6 +196,7 @@ export function computerRoutes(ctx: RouterContext) {
         computerStatus(deps, context.actor, input.botId),
       ),
       boot: authed.computer.boot.handler(async ({ context, input }) => {
+        await assertSpaceOrganizationNotSuspended(deps.prisma, context.actor.spaceId);
         const bot = await computerBot(context.actor, input.botId);
         if (!bot.computer) throw new IsolationError();
         const ctx = computerContext(context.actor, bot.id, "boot");

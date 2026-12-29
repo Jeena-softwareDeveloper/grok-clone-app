@@ -7,12 +7,14 @@ import {
   cancelDeactivatedAccountRuns,
   cancelPausedSpaceRuns,
   cancelRunsInTransaction,
+  cancelSuspendedOrganizationRuns,
   createPendingSteeringRun,
   databaseOutage,
   RunHistoryWriteError,
   readRunTimingFields,
   retryWhileDatabaseUnavailable,
   settleReleasedTakeoverCards,
+  spaceOrganizationSuspended,
   spacePaused,
   THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@rakazo/db";
@@ -99,6 +101,18 @@ export async function findContinuableRun(
   // A run that slipped in as its Space was paused stops instead of starting.
   if (await spacePaused(deps.prisma, run.spaceId)) {
     if (await cancelPausedSpaceRuns(deps.prisma, deps.events, run.spaceId, runId)) return;
+  }
+  // A run that slipped in as its organization was suspended stops instead of starting.
+  if (await spaceOrganizationSuspended(deps.prisma, run.spaceId)) {
+    const space = await deps.prisma.space.findUnique({
+      where: { id: run.spaceId },
+      select: { organizationId: true },
+    });
+    if (
+      space &&
+      (await cancelSuspendedOrganizationRuns(deps.prisma, deps.events, space.organizationId, runId))
+    )
+      return;
   }
   if (await cancelRunOfFormerMember(deps, run)) return;
   return run;

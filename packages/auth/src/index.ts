@@ -318,6 +318,16 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
   };
   // SSO-only deployments keep every email credential closed, codes included.
   const emailCodeSignIn = Boolean(env.email) && env.passwordAuth !== false;
+  /** Hosted deployments with mail prove the address before a password signup can sign in. */
+  const hostedMailboxProofRequired = async () => {
+    if (!env.email) return false;
+    if (typeof prisma.deploymentSettings?.findUnique !== "function") return false;
+    const settings = await prisma.deploymentSettings.findUnique({
+      where: { id: "default" },
+      select: { saasMode: true },
+    });
+    return settings?.saasMode === "hosted_only";
+  };
   // SSO-only deployments keep the identity provider as the only way in.
   const relyingParty =
     env.passwordAuth === false
@@ -436,7 +446,8 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
         : undefined,
     },
     emailVerification: {
-      // Open signups get a session at once; the link only marks the address verified.
+      // Open self-hosted signups get a session at once; the link only marks the address verified.
+      // Hosted deployments with mail require that proof before the first session.
       sendOnSignUp: Boolean(env.email),
       sendOnSignIn: true,
       autoSignInAfterVerification: false,
@@ -765,9 +776,11 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
               message: "Registration requires email delivery",
             });
           }
-          requireEmailVerification = policy.allowlist.length > 0;
+          requireEmailVerification =
+            policy.allowlist.length > 0 || (await hostedMailboxProofRequired());
         } else if (policy) {
-          requireEmailVerification = policy.allowlist.length > 0;
+          requireEmailVerification =
+            policy.allowlist.length > 0 || (await hostedMailboxProofRequired());
         }
         const { findSession, updateUser } = ctx.context.internalAdapter;
         // An SSO sign-in may find an account the directory made; validateUserInfo decides.
@@ -827,7 +840,8 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
                     if (accounts.some((account) => account.providerId === "oidc")) return session;
                   }
                   policy ??= signupPolicyFromEnv(env);
-                  return policy.allowlist.length === 0 ? session : null;
+                  if (policy.allowlist.length > 0) return null;
+                  return (await hostedMailboxProofRequired()) ? null : session;
                 },
               },
             },
@@ -905,7 +919,11 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
                 message: "This account is deactivated",
               });
             }
-            if (!user.emailVerified && policy.allowlist.length > 0 && !bypassAllowlist) {
+            if (
+              !user.emailVerified &&
+              !bypassAllowlist &&
+              (policy.allowlist.length > 0 || (await hostedMailboxProofRequired()))
+            ) {
               throw new APIError("FORBIDDEN", {
                 code: "EMAIL_VERIFICATION_REQUIRED",
                 message: "Email verification required",
