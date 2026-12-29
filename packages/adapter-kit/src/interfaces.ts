@@ -782,6 +782,21 @@ export interface BillingProvider {
     subscriptionId: string,
     change: { from: BillingByokPlan; to: BillingByokPlan; resume?: boolean },
   ): Promise<boolean>;
+  /**
+   * Moves a live card subscription to another hosted plan now. Returns false when that
+   * subscription cannot take the change.
+   */
+  updateHostedPlan?(
+    customerId: string,
+    input: {
+      planId: string;
+      interval: "month" | "year";
+      amountMinor: number;
+      currency: string;
+      providerPlanId?: string;
+      tier?: string;
+    },
+  ): Promise<boolean>;
   /** Ends every live own-key plan at its period end. */
   endByokPlans?(customerId: string): Promise<void>;
   /** Undoes `endByokPlans` on every live plan still before its period end. Absent when the provider cannot. */

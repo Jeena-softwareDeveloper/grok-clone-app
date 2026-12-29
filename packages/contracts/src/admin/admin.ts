@@ -205,6 +205,7 @@ export const AdminRefundPreviewSchema = z.object({
   refundableMinor: z.number().int().nonnegative(),
   currentCreditBalanceCents: z.number().int(),
   estimatedCreditClawbackCents: z.number().int().nonnegative(),
+  estimatedTokensRemoved: z.number().int().nonnegative(),
 });
 export type AdminRefundPreview = z.infer<typeof AdminRefundPreviewSchema>;
 

@@ -102,9 +102,10 @@ export function HostedBillingSettings({
             paymentMethod: details.paymentMethod,
           });
     if (details.payByCard) {
-      if (!(await details.payByCard(result))) return true;
-      toast.success(t`Payment received`);
+      const paid = await details.payByCard(result);
       await refresh();
+      if (!paid) return true;
+      toast.success(t`Payment received`);
       return false;
     }
     // Desktop scans the QR. A phone opens checkout and picks the UPI app.

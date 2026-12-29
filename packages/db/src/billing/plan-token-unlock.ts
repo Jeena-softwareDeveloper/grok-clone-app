@@ -176,7 +176,10 @@ export async function unlockPlanTokens(
   await freezeLegacyPlanLots(prisma, organizationId, now);
   await freezePlanPaymentTopUpLots(prisma, organizationId, now);
   const window = await activePlanEntitlement(prisma, organizationId, now);
-  if (!window) return window;
+  if (!window) {
+    await expireLotsForSources(prisma, organizationId, { startsWith: PLAN_WEEK_PREFIX }, now);
+    return window;
+  }
   const versions = await loadPlatformTokenRates(prisma);
   const rate = rateAt(versions, now);
   const lots = [

@@ -751,6 +751,7 @@ model Organization {
   workspaceMode String             @default("single")
   maxWorkers    Int                @default(1)
   paymentRecords BillingPaymentRecord[]
+  billingCheckouts BillingCheckout[]
 
   @@unique([slug])
   @@map("organization")
@@ -4290,4 +4291,20 @@ model BillingPaymentRecord {
   @@index([customerId, createdAt])
   @@index([status, createdAt])
   @@map("billing_payment_records")
+}
+
+/// Razorpay checkout objects created for one billing customer, so sync reads those ids
+/// instead of the account-wide payment and subscription lists.
+model BillingCheckout {
+  id             String        @id @default(cuid())
+  customerId     String
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  kind           String
+  providerId     String
+  createdAt      DateTime      @default(now())
+
+  @@unique([kind, providerId])
+  @@index([customerId, createdAt])
+  @@map("billing_checkouts")
 }

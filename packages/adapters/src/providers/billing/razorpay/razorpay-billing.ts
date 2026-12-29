@@ -1,4 +1,3 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import type {
   BillingByokCheckoutRequest,
   BillingCheckoutRequest,
@@ -15,18 +14,48 @@ import type {
   BillingSubscriptionStatus,
 } from "@rakazo/adapter-kit";
 import { BillingCheckoutCompletedError, BillingCustomerNotFoundError } from "@rakazo/adapter-kit";
-import { hostedPlanIdForTier } from "@rakazo/contracts";
+import { hostedPlanIdForTier, tierForHostedPlanId } from "@rakazo/contracts";
 import { abortableDelay, ClientError, readBoundedJsonResponse, retry } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging";
-import { z } from "zod";
+import type { z } from "zod";
 import { holdsBillingSubscription, pickBillingSubscription } from "../stripe/stripe-billing.js";
+import { listRazorpayCustomerPayments } from "./razorpay-customer-payments.js";
+import { readNoteString } from "./razorpay-notes.js";
+import type { Invoice, Notes, Subscription } from "./razorpay-schemas.js";
+import {
+  customerSchema,
+  invoiceSchema,
+  listResponseSchema,
+  orderSchema,
+  paymentLinkSchema,
+  paymentSchema,
+  planSchema,
+  qrCodeSchema,
+  refundSchema,
+  subscriptionSchema,
+} from "./razorpay-schemas.js";
+import { parseRazorpayWebhook } from "./razorpay-webhook.js";
 import { readUpiQrPayload } from "./upi-qr-payload.js";
+
+export { parseRazorpayWebhook };
 
 const MAX_RETRIES = 2;
 const MAX_RETRY_DELAY_MS = 5_000;
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 const DEFAULT_BILLING_CYCLES_MONTHLY = 120;
 const DEFAULT_BILLING_CYCLES_ANNUAL = 10;
+
+type RazorpayCheckoutKind = "subscription" | "order" | "payment_link" | "qr_code";
+
+type RazorpayCheckoutRef = {
+  kind: RazorpayCheckoutKind;
+  providerId: string;
+};
+
+interface RazorpayCheckoutStore {
+  record(customerId: string, refs: readonly RazorpayCheckoutRef[]): Promise<void>;
+  list(customerId: string): Promise<RazorpayCheckoutRef[]>;
+}
 
 interface RazorpayBillingConfig {
   keyId: string;
@@ -38,85 +67,8 @@ interface RazorpayBillingConfig {
   apiBase?: string;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
+  checkouts?: RazorpayCheckoutStore;
 }
-
-const customerSchema = z.object({ id: z.string().min(1) });
-const planSchema = z.object({
-  id: z.string().min(1),
-  period: z.string().optional(),
-  interval: z.number().int().optional(),
-  item: z.object({ amount: z.number().int(), currency: z.string() }),
-});
-// Razorpay returns notes as [] when none were set, and as an object when they were.
-const notesSchema = z.preprocess(
-  (value) => (Array.isArray(value) || value == null ? {} : value),
-  z.record(z.string(), z.union([z.string(), z.number(), z.null()])),
-);
-const subscriptionSchema = z.object({
-  id: z.string().min(1),
-  plan_id: z.string().optional(),
-  customer_id: z.string().nullish(),
-  status: z.string(),
-  quantity: z.number().int().nullish(),
-  current_start: z.number().int().nullish(),
-  current_end: z.number().int().nullish(),
-  charge_at: z.number().int().nullish(),
-  ended_at: z.number().int().nullish(),
-  // A pending change at the cycle end; this adapter only schedules cancellations.
-  has_scheduled_changes: z.boolean().nullish(),
-  created_at: z.number().int().optional(),
-  short_url: z.string().nullish(),
-  notes: notesSchema,
-});
-const orderSchema = z.object({
-  id: z.string().min(1),
-  amount: z.number().int().nonnegative(),
-  currency: z.string(),
-  status: z.string().optional(),
-  notes: notesSchema,
-});
-const invoiceSchema = z.object({
-  id: z.string().min(1),
-  customer_id: z.string().nullish(),
-  subscription_id: z.string().nullish(),
-  payment_id: z.string().nullish(),
-  notes: notesSchema,
-});
-const qrCodeSchema = z.object({
-  id: z.string().min(1),
-  image_url: z.string().url(),
-  close_by: z.number().int().optional(),
-  status: z.string().optional(),
-});
-const paymentLinkSchema = z.object({
-  id: z.string().min(1),
-  short_url: z.string().min(1),
-  amount: z.number().int().optional(),
-  currency: z.string().optional(),
-  status: z.string().optional(),
-  notes: notesSchema,
-});
-const paymentSchema = z.object({
-  id: z.string().min(1),
-  entity: z.string().optional(),
-  amount: z.number().int().nonnegative(),
-  amount_refunded: z.number().int().nonnegative().default(0),
-  currency: z.string(),
-  status: z.string(),
-  order_id: z.string().nullish(),
-  invoice_id: z.string().nullish(),
-  customer_id: z.string().nullish(),
-  created_at: z.number().int(),
-  notes: notesSchema,
-});
-const refundSchema = z.object({
-  id: z.string().min(1),
-  payment_id: z.string().optional(),
-  amount: z.number().int().nonnegative(),
-  status: z.string().optional(),
-});
-const listResponseSchema = <T extends z.ZodTypeAny>(item: T) =>
-  z.object({ items: z.array(item).default([]) });
 
 class RazorpayRequestError extends Error {
   constructor(
@@ -149,18 +101,6 @@ export function mapRazorpaySubscriptionStatus(status: string): BillingSubscripti
   }
 }
 
-function readNoteString(notes: unknown, key: string): string | undefined {
-  if (!notes || typeof notes !== "object" || Array.isArray(notes)) return undefined;
-  const value = (notes as Record<string, unknown>)[key];
-  if (typeof value === "string" && value.trim()) return value.trim();
-  if (typeof value === "number" && Number.isFinite(value)) return String(value);
-  return undefined;
-}
-
-type Notes = z.infer<typeof notesSchema>;
-type Subscription = z.infer<typeof subscriptionSchema>;
-type Invoice = z.infer<typeof invoiceSchema>;
-
 /** The first of these notes that holds `key`. */
 function noteIn(sources: readonly (Notes | undefined)[], key: string): string | undefined {
   for (const notes of sources) {
@@ -192,6 +132,7 @@ export class RazorpayBillingProvider implements BillingProvider {
   private readonly apiBase: string;
   private readonly now: () => number;
   private readonly sleep: (ms: number) => Promise<void>;
+  private readonly checkouts: RazorpayCheckoutStore | undefined;
 
   constructor(config: RazorpayBillingConfig) {
     this.config = config;
@@ -199,6 +140,16 @@ export class RazorpayBillingProvider implements BillingProvider {
     this.apiBase = config.apiBase ?? "https://api.razorpay.com";
     this.now = config.now ?? Date.now;
     this.sleep = config.sleep ?? ((ms) => abortableDelay(ms));
+    this.checkouts = config.checkouts;
+  }
+
+  private async rememberCheckouts(customerId: string, refs: RazorpayCheckoutRef[]) {
+    if (!this.checkouts || refs.length === 0) return;
+    await this.checkouts.record(customerId, refs);
+  }
+
+  private async storedCheckouts(customerId: string): Promise<RazorpayCheckoutRef[]> {
+    return this.checkouts ? this.checkouts.list(customerId) : [];
   }
 
   describe() {
@@ -272,6 +223,7 @@ export class RazorpayBillingProvider implements BillingProvider {
       }),
     );
     if (!sub.short_url) throw new Error("Razorpay subscription did not return a checkout url");
+    await this.rememberCheckouts(input.customerId, [{ kind: "subscription", providerId: sub.id }]);
     return this.subscriptionCheckout(sub.id, sub.short_url, {
       name: input.planId ?? "SaaS Plan",
       amountMinor: input.amountMinor,
@@ -312,6 +264,7 @@ export class RazorpayBillingProvider implements BillingProvider {
       }),
     );
     if (!sub.short_url) throw new Error("Razorpay subscription did not return a checkout url");
+    await this.rememberCheckouts(input.customerId, [{ kind: "subscription", providerId: sub.id }]);
     return this.subscriptionCheckout(sub.id, sub.short_url, {
       name: input.description ?? `Plan (${input.tier ?? "standard"})`,
       email: input.customerEmail,
@@ -366,6 +319,11 @@ export class RazorpayBillingProvider implements BillingProvider {
       currency === "INR"
         ? this.tryCreateUpiQr({ amountMinor: input.amountCents, description, notes })
         : Promise.resolve(null),
+    ]);
+    await this.rememberCheckouts(input.customerId, [
+      { kind: "order", providerId: order.id },
+      { kind: "payment_link", providerId: link.id },
+      ...(qr ? [{ kind: "qr_code" as const, providerId: qr.id }] : []),
     ]);
     return {
       id: order.id,
@@ -434,15 +392,66 @@ export class RazorpayBillingProvider implements BillingProvider {
     };
   }
 
-  async expireOpenCheckouts(_customerId: string): Promise<void> {
-    // Razorpay links & unauthenticated subscriptions do not block parallel sessions.
+  async expireOpenCheckouts(customerId: string): Promise<void> {
+    const stored = await this.storedCheckouts(customerId);
+    const subscriptions = await this.subscriptionsFor(customerId, stored);
+    for (const sub of subscriptions) {
+      if (sub.status !== "created" && sub.status !== "authenticated") continue;
+      await this.request("POST", `/v1/subscriptions/${encodeURIComponent(sub.id)}/cancel`, {
+        cancel_at_cycle_end: 0,
+      }).catch((err) => {
+        if (isMissingRazorpayRecord(err)) return;
+        throw err;
+      });
+    }
+    for (const ref of stored) {
+      if (ref.kind === "payment_link") await this.closePaymentLink(ref.providerId);
+      if (ref.kind === "qr_code") await this.closeQrCode(ref.providerId);
+    }
   }
 
   async expireCheckout(id: string): Promise<void> {
-    if (!id.startsWith("plink_")) return;
-    await bestEffort(
-      "cancel razorpay payment link",
-      this.request("POST", `/v1/payment_links/${encodeURIComponent(id)}/cancel`),
+    if (id.startsWith("plink_")) {
+      await this.closePaymentLink(id);
+      return;
+    }
+    if (id.startsWith("qr_")) {
+      await this.closeQrCode(id);
+      return;
+    }
+    if (id.startsWith("sub_")) {
+      await this.request("POST", `/v1/subscriptions/${encodeURIComponent(id)}/cancel`, {
+        cancel_at_cycle_end: 0,
+      }).catch((err) => {
+        if (isMissingRazorpayRecord(err)) return;
+        throw err;
+      });
+    }
+  }
+
+  private async closePaymentLink(id: string) {
+    await this.request("POST", `/v1/payment_links/${encodeURIComponent(id)}/cancel`).catch(
+      (err) => {
+        if (
+          isMissingRazorpayRecord(err) ||
+          (err instanceof RazorpayRequestError && err.status === 400)
+        )
+          return;
+        throw err;
+      },
+    );
+  }
+
+  private async closeQrCode(id: string) {
+    await this.request("POST", `/v1/payments/qr_codes/${encodeURIComponent(id)}/close`).catch(
+      (err) => {
+        if (
+          isMissingRazorpayRecord(err) ||
+          (err instanceof RazorpayRequestError && err.status === 400)
+        )
+          return;
+        throw err;
+      },
     );
   }
 
@@ -454,13 +463,19 @@ export class RazorpayBillingProvider implements BillingProvider {
   }
 
   async getCustomerSubscription(customerId: string): Promise<BillingSubscriptionSnapshot | null> {
-    const subs = await this.listMatchingSubscriptions(customerId);
+    const stored = await this.storedCheckouts(customerId);
+    const subs = await this.subscriptionsFor(customerId, stored);
     if (subs.length === 0) return null;
     const snapshots = subs.map((sub) => {
       const interval = readNoteString(sub.notes, "interval") === "year" ? "year" : "month";
       const tierRaw = readNoteString(sub.notes, "tier");
+      const planNote = readNoteString(sub.notes, "planId");
       const byokTier =
-        tierRaw === "pro" || tierRaw === "max" || tierRaw === "ultra" ? tierRaw : "standard";
+        tierRaw === "pro" || tierRaw === "max" || tierRaw === "ultra"
+          ? tierRaw
+          : planNote
+            ? tierForHostedPlanId(planNote)
+            : "standard";
       const amountNote = Number(readNoteString(sub.notes, "amountMinor"));
       const snapshot: BillingSubscriptionSnapshot = {
         subscriptionId: sub.id,
@@ -519,109 +534,23 @@ export class RazorpayBillingProvider implements BillingProvider {
   }
 
   async listCustomerPayments(customerId: string): Promise<BillingPaymentSnapshot[]> {
-    const [payments, orders, subscriptions] = await Promise.all([
-      listResponseSchema(paymentSchema).parseAsync(
-        await this.request("GET", "/v1/payments?count=100"),
-      ),
-      listResponseSchema(orderSchema).parseAsync(await this.request("GET", "/v1/orders?count=100")),
-      this.orMissing(this.listMatchingSubscriptions(customerId)),
-    ]);
-    const orderById = new Map(orders.items.map((order) => [order.id, order]));
-    const paymentById = new Map(payments.items.map((payment) => [payment.id, payment]));
-    const subscriptionByInvoice = new Map<string, Subscription>();
-    for (const subscription of subscriptions ?? []) {
-      if (subscription.status === "created") continue;
-      const invoices = await this.orMissing(
-        this.request(
-          "GET",
-          `/v1/invoices?subscription_id=${encodeURIComponent(subscription.id)}&count=100`,
-        ).then((body) => listResponseSchema(invoiceSchema).parse(body)),
-      );
-      for (const invoice of invoices?.items ?? []) {
-        subscriptionByInvoice.set(invoice.id, subscription);
-        if (!invoice.payment_id || paymentById.has(invoice.payment_id)) continue;
-        const payment = await this.orMissing(
-          this.request("GET", `/v1/payments/${encodeURIComponent(invoice.payment_id)}`).then(
-            (body) => paymentSchema.parse(body),
-          ),
-        );
-        if (payment) paymentById.set(payment.id, payment);
-      }
-    }
-    for (const order of orders.items) {
-      if (readNoteString(order.notes, "customerId") !== customerId) continue;
-      try {
-        const orderPayments = listResponseSchema(paymentSchema).parse(
-          await this.request("GET", `/v1/orders/${encodeURIComponent(order.id)}/payments`),
-        );
-        for (const payment of orderPayments.items) paymentById.set(payment.id, payment);
-      } catch (error) {
-        if (isMissingRazorpayRecord(error)) continue;
-        throw error;
-      }
-    }
-    const matched: BillingPaymentSnapshot[] = [];
-    for (const payment of paymentById.values()) {
-      let order = payment.order_id ? orderById.get(payment.order_id) : undefined;
-      if (!order && payment.order_id) {
-        try {
-          order = orderSchema.parse(
-            await this.request("GET", `/v1/orders/${encodeURIComponent(payment.order_id)}`),
-          );
-          orderById.set(order.id, order);
-        } catch (error) {
-          if (!isMissingRazorpayRecord(error)) throw error;
-        }
-      }
-      let subscription = payment.invoice_id
-        ? subscriptionByInvoice.get(payment.invoice_id)
-        : undefined;
-      let invoice: Invoice | undefined;
-      const direct = noteIn([payment.notes, order?.notes], "customerId");
-      if (payment.invoice_id && !subscription && !direct) {
-        invoice = await this.invoiceFor(payment.invoice_id);
-        if (invoice?.subscription_id) subscription = await this.subscriptionFor(invoice);
-        if (subscription) subscriptionByInvoice.set(payment.invoice_id, subscription);
-      }
-      const sources = [payment.notes, order?.notes, invoice?.notes, subscription?.notes];
-      const owner =
-        noteIn(sources, "customerId") ??
-        payment.customer_id ??
-        invoice?.customer_id ??
-        subscription?.customer_id;
-      if (owner !== customerId) continue;
-      const isCredit = noteIn(sources, "creditPurchase") === "true";
-      const interval = noteIn(sources, "interval");
-      const refunded = payment.amount_refunded ?? 0;
-      const status: BillingPaymentSnapshot["status"] =
-        payment.status === "failed"
-          ? "failed"
-          : payment.status === "created" || payment.status === "authorized"
-            ? "pending"
-            : refunded >= payment.amount && payment.amount > 0
-              ? "refunded"
-              : refunded > 0
-                ? "partially_refunded"
-                : "captured";
-      matched.push({
-        id: payment.id,
-        orderId: payment.order_id ?? null,
-        invoiceId: payment.invoice_id ?? null,
-        amountMinor: payment.amount,
-        refundedMinor: refunded,
-        currency: payment.currency.toLowerCase(),
-        status,
-        kind: isCredit ? "credit_pack" : "subscription",
-        planId:
-          noteIn(sources, "planId") ??
-          (subscription ? subscriptionPlanId(subscription.notes) : undefined) ??
-          null,
-        ...(interval === "month" || interval === "year" ? { interval } : {}),
-        refundId: null,
-        createdAt: new Date(payment.created_at * 1000),
-      });
-    }
-    return matched;
+    return listRazorpayCustomerPayments(
+      {
+        request: (method, path) => this.request(method, path),
+        orMissing: (read) => this.orMissing(read),
+        storedCheckouts: (id) => this.storedCheckouts(id),
+        ordersFor: (stored) => this.ordersFor(stored),
+        subscriptionsFor: (id, stored) => this.subscriptionsFor(id, stored),
+        collectCheckoutPayments: (stored, paymentById) =>
+          this.collectCheckoutPayments(stored, paymentById),
+        invoiceFor: (invoiceId) => this.invoiceFor(invoiceId),
+        subscriptionFor: (invoice) => this.subscriptionFor(invoice),
+        isMissing: isMissingRazorpayRecord,
+        noteIn,
+        subscriptionPlanId,
+      },
+      customerId,
+    );
   }
 
   async refundPayment(input: {
@@ -631,13 +560,19 @@ export class RazorpayBillingProvider implements BillingProvider {
     idempotencyKey: string;
   }): Promise<BillingRefundResult> {
     const refund = refundSchema.parse(
-      await this.request("POST", `/v1/payments/${encodeURIComponent(input.paymentId)}/refund`, {
-        ...(input.amountMinor ? { amount: input.amountMinor } : {}),
-        notes: {
-          rakazo_operator_refund: input.idempotencyKey,
-          ...(input.reason ? { reason: input.reason } : {}),
+      await this.request(
+        "POST",
+        `/v1/payments/${encodeURIComponent(input.paymentId)}/refund`,
+        {
+          ...(input.amountMinor ? { amount: input.amountMinor } : {}),
+          receipt: input.idempotencyKey.slice(0, 40),
+          notes: {
+            rakazo_operator_refund: input.idempotencyKey,
+            ...(input.reason ? { reason: input.reason } : {}),
+          },
         },
-      }),
+        { retry: false },
+      ),
     );
     return {
       refundId: refund.id,
@@ -694,8 +629,46 @@ export class RazorpayBillingProvider implements BillingProvider {
     // Razorpay hosted subscriptions track plan/quantity per subscription entity.
   }
 
+  async updateHostedPlan(
+    customerId: string,
+    input: {
+      planId: string;
+      interval: "month" | "year";
+      amountMinor: number;
+      currency: string;
+      providerPlanId?: string;
+      tier?: string;
+    },
+  ): Promise<boolean> {
+    const live = await this.getCustomerSubscription(customerId);
+    if (!live || (live.status !== "active" && live.status !== "trialing") || live.cancelAtPeriodEnd)
+      return false;
+    const planId =
+      input.providerPlanId ??
+      (await this.createDynamicPlan({
+        name: input.planId,
+        amountMinor: input.amountMinor,
+        currency: input.currency.toUpperCase(),
+        interval: input.interval,
+      }));
+    await this.request("PATCH", `/v1/subscriptions/${encodeURIComponent(live.subscriptionId)}`, {
+      plan_id: planId,
+      schedule_change_at: "now",
+      customer_notify: 1,
+      notes: {
+        customerId,
+        planId: input.planId,
+        interval: input.interval,
+        ...(input.tier ? { tier: input.tier } : {}),
+        amountMinor: String(input.amountMinor),
+      },
+    });
+    return true;
+  }
+
   async cancelCustomerSubscriptions(customerId: string): Promise<void> {
-    const subs = await this.listMatchingSubscriptions(customerId);
+    const stored = await this.storedCheckouts(customerId);
+    const subs = await this.subscriptionsFor(customerId, stored);
     for (const sub of subs) {
       const mapped = mapRazorpaySubscriptionStatus(sub.status);
       if (mapped === "canceled") continue;
@@ -710,7 +683,8 @@ export class RazorpayBillingProvider implements BillingProvider {
 
   /** Stops renewal at the end of the paid cycle; Razorpay cannot undo it, so there is no resume. */
   async endByokPlans(customerId: string): Promise<void> {
-    for (const sub of await this.listMatchingSubscriptions(customerId)) {
+    const stored = await this.storedCheckouts(customerId);
+    for (const sub of await this.subscriptionsFor(customerId, stored)) {
       if (mapRazorpaySubscriptionStatus(sub.status) !== "active" || sub.has_scheduled_changes)
         continue;
       await this.request("POST", `/v1/subscriptions/${encodeURIComponent(sub.id)}/cancel`, {
@@ -838,12 +812,86 @@ export class RazorpayBillingProvider implements BillingProvider {
     );
   }
 
+  private async subscriptionsFor(customerId: string, stored: RazorpayCheckoutRef[]) {
+    const ids = stored.filter((ref) => ref.kind === "subscription").map((ref) => ref.providerId);
+    const listed = await this.listMatchingSubscriptions(customerId);
+    if (ids.length === 0) return listed;
+    const subs: Subscription[] = [];
+    const seen = new Set<string>();
+    for (const id of ids) {
+      const sub = await this.orMissing(
+        this.request("GET", `/v1/subscriptions/${encodeURIComponent(id)}`).then((body) =>
+          subscriptionSchema.parse(body),
+        ),
+      );
+      if (!sub || seen.has(sub.id)) continue;
+      seen.add(sub.id);
+      subs.push(sub);
+    }
+    for (const sub of listed) {
+      if (seen.has(sub.id)) continue;
+      seen.add(sub.id);
+      subs.push(sub);
+    }
+    return subs;
+  }
+
+  private async ordersFor(stored: RazorpayCheckoutRef[]) {
+    const items: z.infer<typeof orderSchema>[] = [];
+    for (const ref of stored) {
+      if (ref.kind !== "order") continue;
+      const order = await this.orMissing(
+        this.request("GET", `/v1/orders/${encodeURIComponent(ref.providerId)}`).then((body) =>
+          orderSchema.parse(body),
+        ),
+      );
+      if (order) items.push(order);
+    }
+    return { items };
+  }
+
+  private async collectCheckoutPayments(
+    stored: RazorpayCheckoutRef[],
+    paymentById: Map<string, z.infer<typeof paymentSchema>>,
+  ) {
+    for (const ref of stored) {
+      const path =
+        ref.kind === "order"
+          ? `/v1/orders/${encodeURIComponent(ref.providerId)}/payments`
+          : ref.kind === "qr_code"
+            ? `/v1/payments/qr_codes/${encodeURIComponent(ref.providerId)}/payments`
+            : ref.kind === "payment_link"
+              ? `/v1/payment_links/${encodeURIComponent(ref.providerId)}`
+              : null;
+      if (!path) continue;
+      try {
+        const body = await this.request("GET", path);
+        if (ref.kind === "payment_link") {
+          const payments = listResponseSchema(paymentSchema).safeParse(
+            (body as { payments?: unknown }).payments ?? body,
+          );
+          if (payments.success) {
+            for (const payment of payments.data.items) paymentById.set(payment.id, payment);
+          }
+          continue;
+        }
+        const listed = listResponseSchema(paymentSchema).parse(body);
+        for (const payment of listed.items) paymentById.set(payment.id, payment);
+      } catch (error) {
+        if (isMissingRazorpayRecord(error)) continue;
+        throw error;
+      }
+    }
+  }
+
   private async request(
-    method: "GET" | "POST",
+    method: "GET" | "POST" | "PATCH",
     path: string,
     body?: Record<string, unknown>,
+    options?: { retry?: boolean },
   ): Promise<unknown> {
     const auth = Buffer.from(`${this.config.keyId}:${this.config.keySecret}`).toString("base64");
+    const attempts = options?.retry === false ? 1 : MAX_RETRIES + 1;
     return retry(
       async () => {
         const res = await this.fetchImpl(`${this.apiBase}${path}`, {
@@ -872,7 +920,7 @@ export class RazorpayBillingProvider implements BillingProvider {
         return text ? (JSON.parse(text) as unknown) : {};
       },
       {
-        attempts: MAX_RETRIES + 1,
+        attempts,
         retryable: (err: unknown) =>
           err instanceof RazorpayRequestError && (err.status === 429 || err.status >= 500),
         delayMs: (attempt: number) => Math.min(250 * 2 ** attempt, MAX_RETRY_DELAY_MS),
@@ -880,85 +928,6 @@ export class RazorpayBillingProvider implements BillingProvider {
       },
     );
   }
-}
-
-const syncEventPrefixes = [
-  "subscription.",
-  "payment.captured",
-  "payment.failed",
-  "payment_link.paid",
-  "qr_code.credited",
-  "order.paid",
-  "refund.",
-];
-
-export function parseRazorpayWebhook(
-  secret: string,
-  rawBody: string,
-  headers: Headers,
-): { customerId: string } | { paymentId: string } | "ignored" | null {
-  const sig = headers.get("x-razorpay-signature")?.trim();
-  if (!sig) return null;
-  const expected = Buffer.from(createHmac("sha256", secret).update(rawBody).digest("hex"));
-  const candidate = Buffer.from(sig);
-  if (candidate.length !== expected.length || !timingSafeEqual(candidate, expected)) return null;
-
-  let payload: {
-    event?: unknown;
-    payload?: {
-      subscription?: {
-        entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
-      };
-      payment?: {
-        entity?: {
-          id?: string;
-          customer_id?: string;
-          notes?: Record<string, string | number | null>;
-        };
-      };
-      payment_link?: {
-        entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
-      };
-      qr_code?: {
-        entity?: { customer_id?: string; notes?: Record<string, string | number | null> };
-      };
-      order?: {
-        entity?: {
-          id?: string;
-          customer_id?: string;
-          notes?: Record<string, string | number | null>;
-        };
-      };
-    };
-  };
-  try {
-    payload = JSON.parse(rawBody);
-  } catch {
-    return "ignored";
-  }
-  const event = typeof payload.event === "string" ? payload.event : "";
-  if (!syncEventPrefixes.some((prefix) => event.startsWith(prefix))) return "ignored";
-
-  const sub = payload.payload?.subscription?.entity;
-  const link = payload.payload?.payment_link?.entity;
-  const qr = payload.payload?.qr_code?.entity;
-  const order = payload.payload?.order?.entity;
-  const pay = payload.payload?.payment?.entity;
-  const customerId =
-    readNoteString(sub?.notes, "customerId") ??
-    readNoteString(link?.notes, "customerId") ??
-    readNoteString(qr?.notes, "customerId") ??
-    readNoteString(order?.notes, "customerId") ??
-    readNoteString(pay?.notes, "customerId") ??
-    sub?.customer_id ??
-    qr?.customer_id ??
-    order?.customer_id ??
-    pay?.customer_id;
-  if (customerId) return { customerId };
-  if (typeof pay?.id === "string" && pay.id) return { paymentId: pay.id };
-  const orderId = typeof order?.id === "string" ? order.id : undefined;
-  if (orderId) return { paymentId: orderId };
-  return "ignored";
 }
 
 export function razorpayBillingConfigFromEnv(env: {

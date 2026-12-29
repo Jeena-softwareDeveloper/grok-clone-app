@@ -17771,6 +17771,10 @@ msgstr ""
 msgid "Tokens left"
 msgstr ""
 
+#: apps/web/src/pages/admin/AdminRefundsPage.tsx
+msgid "Tokens that will be removed"
+msgstr ""
+
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Tokens updated"
 msgstr ""

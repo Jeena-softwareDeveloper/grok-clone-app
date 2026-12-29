@@ -26,6 +26,7 @@ export * from "./billing/plan-token-schedule.js";
 export * from "./billing/plan-token-unlock.js";
 export * from "./billing/platform-tokens.js";
 export * from "./billing/provider-transactions.js";
+export * from "./billing/razorpay-checkouts.js";
 export * from "./billing/sandbox-allowance.js";
 export * from "./billing/spending.js";
 export * from "./billing/usage.js";

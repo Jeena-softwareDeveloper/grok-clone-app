@@ -178,12 +178,16 @@ describe("admin refunds", () => {
       modelCreditEntry: {
         findUnique: vi.fn().mockResolvedValue({ amountMicros: 5_000_000n }),
       },
+      deploymentSettings: {
+        findUnique: vi.fn().mockResolvedValue({ saasMode: "byok" }),
+      },
     } as unknown as PrismaClient;
 
     const preview = await previewAdminRefund({ prisma }, "pay-1");
     expect(preview.refundableMinor).toBe(40000);
     expect(preview.currentCreditBalanceCents).toBe(300);
     expect(preview.estimatedCreditClawbackCents).toBe(300);
+    expect(preview.estimatedTokensRemoved).toBe(0);
   });
 
   it("executes a partial refund and claws back proportional credits", async () => {
@@ -203,6 +207,7 @@ describe("admin refunds", () => {
           provider: "test_billing",
           providerPaymentId: "pay_ext_1",
           organizationId: "org-1",
+          customerId: "cust_1",
           currency: "inr",
           amountMinor: 50000,
           refundedMinor: 0,
@@ -230,7 +235,9 @@ describe("admin refunds", () => {
         currency: "inr",
         status: "processed",
       }),
-    } as unknown as BillingProvider;
+      sync: vi.fn().mockResolvedValue(undefined),
+      cancelOrganizationSubscriptions: vi.fn().mockResolvedValue(undefined),
+    } as unknown as BillingService;
 
     const res = await executeAdminRefund(
       { prisma, billing: billing as unknown as BillingService },
@@ -261,6 +268,7 @@ describe("admin refunds", () => {
         amountMicros: -5_000_000n,
       },
     });
+    expect(billing.sync).toHaveBeenCalledWith("cust_1");
     expect(createAudit).toHaveBeenCalledTimes(1);
     // The clawback entry already journals the wallet change the reconciler sums.
     expect(createAudit.mock.calls[0]?.[0].data).not.toHaveProperty("amountMicros");

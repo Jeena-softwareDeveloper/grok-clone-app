@@ -89,6 +89,7 @@ import {
   createPool,
   databaseOutage,
   parsePositiveInteger,
+  razorpayCheckoutStore,
   runAsSystem,
 } from "@rakazo/db";
 import type { Logger } from "@rakazo/logging";
@@ -385,13 +386,16 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   if (localBillingEmulator && !isLocalhostOrLoopbackIp(env.apiHost)) {
     throw new Error("BILLING_EMULATOR requires API_HOST to be a loopback host");
   }
+  const razorpayWithStore = razorpayBilling
+    ? { ...razorpayBilling, checkouts: razorpayCheckoutStore(prisma) }
+    : undefined;
   const preferredBilling =
-    env.billingProvider === "razorpay" && razorpayBilling
-      ? new RazorpayBillingProvider(razorpayBilling)
+    env.billingProvider === "razorpay" && razorpayWithStore
+      ? new RazorpayBillingProvider(razorpayWithStore)
       : env.billingProvider === "stripe" && stripeBilling
         ? new StripeBillingProvider(stripeBilling)
-        : razorpayBilling && !stripeBilling
-          ? new RazorpayBillingProvider(razorpayBilling)
+        : razorpayWithStore && !stripeBilling
+          ? new RazorpayBillingProvider(razorpayWithStore)
           : stripeBilling
             ? new StripeBillingProvider(stripeBilling)
             : localBillingEmulator;

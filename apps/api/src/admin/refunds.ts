@@ -2,7 +2,15 @@ import { randomUUID } from "node:crypto";
 import { ORPCError } from "@orpc/server";
 import type { RealtimeFanout } from "@rakazo/adapter-kit";
 import type { AdminPaymentRow, AdminRefundPreview } from "@rakazo/contracts";
-import { publishOrganizationChange, recordSecurityEvent, runAsSystem } from "@rakazo/db";
+import {
+  hostedPlanForPayment,
+  hostedPlatformTokenUsage,
+  isHostedSaas,
+  loadHostedPlans,
+  publishOrganizationChange,
+  recordSecurityEvent,
+  runAsSystem,
+} from "@rakazo/db";
 import type { RouterDeps } from "../router.js";
 
 export async function listAdminPayments(
@@ -108,6 +116,26 @@ export async function previewAdminRefund(
     const lotCents = creditLot
       ? Math.max(0, Math.round(Number(creditLot.amountMicros) / 10_000))
       : 0;
+    let estimatedTokensRemoved = 0;
+    if (row.organizationId && (await isHostedSaas(deps.prisma))) {
+      const [usage, plans] = await Promise.all([
+        hostedPlatformTokenUsage(deps.prisma, row.organizationId),
+        loadHostedPlans(deps.prisma),
+      ]);
+      const plan = hostedPlanForPayment(row, plans);
+      if (plan) {
+        const weekLeft = Math.max(
+          0,
+          usage.weekRemainingTokens ?? usage.remainingTokens - (usage.topUpTokens ?? 0),
+        );
+        estimatedTokensRemoved =
+          row.amountMinor > 0
+            ? Math.round((weekLeft * refundableMinor) / row.amountMinor)
+            : weekLeft;
+      } else {
+        estimatedTokensRemoved = Math.max(0, usage.topUpTokens ?? 0);
+      }
+    }
     return {
       paymentId: row.id,
       provider: row.provider,
@@ -118,6 +146,7 @@ export async function previewAdminRefund(
       refundableMinor,
       currentCreditBalanceCents,
       estimatedCreditClawbackCents: Math.min(currentCreditBalanceCents, lotCents),
+      estimatedTokensRemoved,
     };
   });
 }
@@ -230,6 +259,14 @@ export async function executeAdminRefund(
       refundedMinor: newRefundedMinor,
     },
   });
+
+  if (nextStatus === "refunded" && record.organizationId && deps.billing) {
+    const plans = await loadHostedPlans(deps.prisma);
+    if (hostedPlanForPayment({ ...record, status: "captured" }, plans)) {
+      await deps.billing.cancelOrganizationSubscriptions(record.organizationId, record.customerId);
+    }
+  }
+  if (deps.billing?.sync && record.customerId) await deps.billing.sync(record.customerId);
 
   if (record.organizationId) {
     await publishOrganizationChange(deps.prisma, deps.realtime, record.organizationId);

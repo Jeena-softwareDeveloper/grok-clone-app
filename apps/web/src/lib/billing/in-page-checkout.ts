@@ -188,11 +188,12 @@ export async function openBillingCheckout(
   result: BillingCheckoutResult,
   afterPaid: () => Promise<void>,
   overrides?: BillingCheckoutOverrides,
-): Promise<void> {
+): Promise<boolean> {
   if (!result.checkout) {
     window.location.assign(result.url);
-    return;
+    return false;
   }
-  await openInPageCheckout(result.checkout, overrides);
+  const paid = await openInPageCheckout(result.checkout, overrides);
   await afterPaid();
+  return paid;
 }

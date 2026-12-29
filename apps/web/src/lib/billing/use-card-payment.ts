@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type { BillingCheckoutResult, BillingInPageCheckout } from "@rakazo/contracts";
 import { useRef, useState } from "react";
 import type { CardDetails } from "./card-details";
-import { checkoutLogoUrl, loadRazorpayScript } from "./in-page-checkout";
+import { checkoutLogoUrl, loadRazorpayScript, openBillingCheckout } from "./in-page-checkout";
 
 const CUSTOM_CHECKOUT_SCRIPT = "https://checkout.razorpay.com/v1/razorpay.js";
 const CARD_FLOWS_WAIT_MS = 5000;
@@ -87,9 +87,9 @@ export function useCardPayment() {
     let Checkout: CustomCheckoutConstructor;
     try {
       Checkout = (await loadRazorpayScript(CUSTOM_CHECKOUT_SCRIPT)) as CustomCheckoutConstructor;
-    } catch (cause) {
+    } catch {
       setBusy(false);
-      throw cause;
+      return openBillingCheckout(result, async () => undefined);
     }
     const data = paymentData(checkout, card);
     const options = { key: checkout.keyId, image: checkoutLogoUrl() };

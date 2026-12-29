@@ -325,6 +325,15 @@ export function AdminRefundsPage() {
                 />
               </Field>
 
+              <div className="flex justify-between text-body-sm">
+                <span className="text-muted-foreground">
+                  <Trans>Tokens that will be removed</Trans>
+                </span>
+                <span className="font-medium tabular-nums">
+                  {previewQuery.data.estimatedTokensRemoved.toLocaleString()}
+                </span>
+              </div>
+
               <Field orientation="horizontal" className="items-start gap-2.5">
                 <Checkbox
                   id="refund-clawback"

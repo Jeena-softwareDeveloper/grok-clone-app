@@ -654,4 +654,132 @@ describe("RazorpayBillingProvider", () => {
     expect(bodies["/v1/plans"]).toMatchObject({ item: { amount: 149_900 } });
     expect(bodies["/v1/subscriptions"]).toMatchObject({ plan_id: "plan_new" });
   });
+
+  it("syncs payments from the checkout ids stored for the customer", async () => {
+    const stored = [
+      { kind: "order" as const, providerId: "order_stored" },
+      { kind: "qr_code" as const, providerId: "qr_stored" },
+    ];
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const target = String(url);
+      if (target.includes("/v1/payments?count=100") || target.includes("/v1/orders?count=100")) {
+        return Response.json({ items: [] });
+      }
+      if (target.includes("/v1/subscriptions?count=50")) {
+        return Response.json({ items: [] });
+      }
+      if (target.endsWith("/v1/orders/order_stored")) {
+        return Response.json({
+          id: "order_stored",
+          amount: 49900,
+          currency: "INR",
+          notes: { customerId: "cust_rzp_1", creditPurchase: "true", planId: "pro" },
+        });
+      }
+      if (target.endsWith("/v1/orders/order_stored/payments")) {
+        return Response.json({
+          items: [
+            {
+              id: "pay_order",
+              amount: 49900,
+              currency: "INR",
+              status: "captured",
+              order_id: "order_stored",
+              created_at: 1_700_000_000,
+              notes: [],
+            },
+          ],
+        });
+      }
+      if (target.endsWith("/v1/payments/qr_codes/qr_stored/payments")) {
+        return Response.json({
+          items: [
+            {
+              id: "pay_qr",
+              amount: 49900,
+              currency: "INR",
+              status: "captured",
+              created_at: 1_700_000_100,
+              notes: { customerId: "cust_rzp_1", creditPurchase: "true", planId: "pro" },
+            },
+          ],
+        });
+      }
+      return new Response("{}", { status: 404 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+      checkouts: {
+        record: async () => undefined,
+        list: async () => stored,
+      },
+    });
+    const payments = await provider.listCustomerPayments("cust_rzp_1");
+    expect(payments.map((payment) => payment.id).sort()).toEqual(["pay_order", "pay_qr"]);
+  });
+
+  it("does not retry a refund request", async () => {
+    let calls = 0;
+    const fetchMock = vi.fn(async () => {
+      calls += 1;
+      return new Response(JSON.stringify({ error: { description: "temporary" } }), { status: 500 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+    });
+    await expect(
+      provider.refundPayment({
+        paymentId: "pay_123",
+        idempotencyKey: "rfnd_once",
+      }),
+    ).rejects.toThrow(/temporary/);
+    expect(calls).toBe(1);
+  });
+
+  it("cancels unpaid subscriptions and closes stored QR codes and payment links", async () => {
+    const calls: string[] = [];
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const target = String(url);
+      calls.push(`${init?.method ?? "GET"} ${new URL(target).pathname}`);
+      if (target.endsWith("/v1/subscriptions/sub_open")) {
+        return Response.json({
+          id: "sub_open",
+          status: "created",
+          notes: { customerId: "cust_rzp_1" },
+        });
+      }
+      return new Response("{}", { status: 200 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+      checkouts: {
+        record: async () => undefined,
+        list: async () => [
+          { kind: "subscription", providerId: "sub_open" },
+          { kind: "payment_link", providerId: "plink_open" },
+          { kind: "qr_code", providerId: "qr_open" },
+        ],
+      },
+    });
+    await provider.expireOpenCheckouts("cust_rzp_1");
+    expect(calls).toEqual(
+      expect.arrayContaining([
+        "POST /v1/subscriptions/sub_open/cancel",
+        "POST /v1/payment_links/plink_open/cancel",
+        "POST /v1/payments/qr_codes/qr_open/close",
+      ]),
+    );
+  });
 });

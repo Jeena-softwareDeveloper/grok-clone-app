@@ -300,6 +300,48 @@ export async function syncCustomerPaymentRecords(
   await activatePrepaidPlanPeriod(prisma, organizationId);
 }
 
+/** A fully refunded plan payment ends the card subscription; prepaid access ends with the payment. */
+export async function revokeRefundedHostedPlan(
+  prisma: PrismaClient,
+  provider: Pick<BillingProvider, "cancelCustomerSubscriptions" | "getCustomerSubscription">,
+  customerId: string,
+  organizationId: string,
+): Promise<void> {
+  if (!(await isHostedSaas(prisma))) return;
+  const payments = await runAsSystem("read refunded plan payments", () =>
+    prisma.billingPaymentRecord.findMany({
+      where: { organizationId, status: "refunded" },
+    }),
+  );
+  const plans = await loadHostedPlans(prisma);
+  const refundedPlan = payments.some(
+    (payment) => hostedPlanForPayment({ ...payment, status: "captured" }, plans) !== null,
+  );
+  if (!refundedPlan) return;
+  const stillPaid = await runAsSystem("read remaining paid plan payments", () =>
+    prisma.billingPaymentRecord.findMany({
+      where: { organizationId, status: { in: ["captured", "partially_refunded"] } },
+    }),
+  );
+  if (
+    stillPaid.some(
+      (payment) =>
+        hostedPlanForPayment(payment, plans) !== null &&
+        payment.refundedMinor < payment.amountMinor,
+    )
+  ) {
+    await unlockPlanTokens(prisma, organizationId);
+    return;
+  }
+  const live = await provider.getCustomerSubscription(customerId);
+  if (
+    live &&
+    (live.status === "active" || live.status === "trialing" || live.status === "past_due")
+  )
+    await provider.cancelCustomerSubscriptions(customerId);
+  await unlockPlanTokens(prisma, organizationId);
+}
+
 /**
  * Credit packs still grant their tokens once. Subscription payments record the paid period
  * and unlock only this week's plan tokens. Existing subscription grants are lowered on refund.

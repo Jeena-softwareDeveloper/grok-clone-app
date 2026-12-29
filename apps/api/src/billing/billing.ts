@@ -34,6 +34,7 @@ import {
   quoteTopUpTokens,
   SANDBOX_SIZE_HOURLY_COST_MICROS,
   TRIAL_DAYS,
+  tierForHostedPlanId,
 } from "@rakazo/contracts";
 import { ClientError, retry } from "@rakazo/core";
 import type { BillingAccount, PrismaClient } from "@rakazo/db";
@@ -56,6 +57,7 @@ import {
   organizationForMember,
   organizationOwnerHadTrial,
   organizationOwnerId,
+  organizationPlan,
   organizationSeatCount,
   ownedBillingAccounts,
   personalOrganizationIds,
@@ -101,6 +103,7 @@ import {
   listActiveSaasPlans,
   organizationHasActivePlan,
   resolvePlanPriceMinor,
+  revokeRefundedHostedPlan,
   runRefundPayment,
   runSaasPlanCheckout,
   selfHostedCreditPurchases,
@@ -270,10 +273,8 @@ export function createBillingService(deps: {
       );
     if (live && hasBillingAccess(live.status))
       await referrals.settle(previous.organizationId, live.cardFingerprint);
-    await bestEffort(
-      "sync payment records",
-      syncCustomerPaymentRecords(prisma, provider, customerId, previous.organizationId),
-    );
+    await syncCustomerPaymentRecords(prisma, provider, customerId, previous.organizationId);
+    await revokeRefundedHostedPlan(prisma, provider, customerId, previous.organizationId);
     if (!isModelCredits() || !live) return;
     // A newly paid own-key plan becomes the funding, wherever its checkout returned.
     if (
@@ -309,13 +310,16 @@ export function createBillingService(deps: {
       status: string | null;
       cancelAtPeriodEnd: boolean;
       creditAmountCents: number | null;
+      subscriptionId: string | null;
     } | null,
   ) {
     if (!isOwner) return {};
     const live = account !== null && hasBillingAccess(account.status);
     return {
       ...(provider.describe().capabilities.portal && { canOpenPortal: true as const }),
+      // Prepaid UPI plans do not renew, so there is nothing to cancel.
       ...(live &&
+        account.subscriptionId &&
         provider.endByokPlans &&
         !account.cancelAtPeriodEnd && { canCancel: true as const }),
       // Monthly credits end the plan again on every sync, so they cannot be resumed.
@@ -989,9 +993,33 @@ export function createBillingService(deps: {
       const account = await billingAccountFor(actor, organizationId);
       const successUrl = nativeReturnUrl(client) ?? returnUrl;
       const cancelUrl = nativeReturnUrl(client) ?? `${appUrl}?billing=canceled`;
+      const current = await organizationPlan(prisma, organizationId);
 
       if (plan.kind === "credit_pack" || paymentMethod === "upi") {
         await creditAccount(prisma, organizationId);
+      }
+      // Card subscribers switch plans on the live subscription. A UPI customer starts a new prepaid period.
+      if (
+        plan.kind === "subscription" &&
+        paymentMethod !== "upi" &&
+        current.source === "subscription" &&
+        current.planId &&
+        current.planId !== plan.id &&
+        provider.updateHostedPlan
+      ) {
+        const changed = await provider.updateHostedPlan(account.customerId, {
+          planId: plan.id,
+          interval,
+          amountMinor: priceMinor,
+          currency: plan.currency,
+          providerPlanId:
+            (interval === "year" ? plan.providerPlanAnnualId : plan.providerPlanMonthlyId) ??
+            undefined,
+          tier: tierForHostedPlanId(plan.id),
+        });
+        if (!changed) throw new ClientError("CONFLICT", "This plan cannot be changed right now");
+        await sync(account.customerId);
+        return { url: successUrl };
       }
       return openCheckout(actor, account, (customerId) =>
         runSaasPlanCheckout({

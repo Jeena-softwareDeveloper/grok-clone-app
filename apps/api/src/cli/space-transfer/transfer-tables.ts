@@ -341,6 +341,7 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
     ...leftWith(IN_SPACES),
   },
   billing_accounts: { skip: BILLING },
+  billing_checkouts: { skip: BILLING },
   referral_codes: { skip: BILLING },
   referrals: { skip: BILLING },
   partner_sales: { skip: BILLING },
