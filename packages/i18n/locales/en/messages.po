@@ -17771,10 +17771,6 @@ msgstr "tokens a week"
 msgid "Tokens left"
 msgstr "Tokens left"
 
-#: apps/web/src/pages/admin/AdminRefundsPage.tsx
-msgid "Tokens that will be removed"
-msgstr "Tokens that will be removed"
-
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
 msgid "Tokens updated"
 msgstr "Tokens updated"
