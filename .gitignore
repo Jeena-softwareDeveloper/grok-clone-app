@@ -28,6 +28,7 @@ apps/mobile/.expo
 apps/mobile/dist
 apps/mobile/android
 apps/mobile/ios
+**/.gradle/
 packages/db/src/generated
 infra/sandboxes/supervisor/dist
 *.log

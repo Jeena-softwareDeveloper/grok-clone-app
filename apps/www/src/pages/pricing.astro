@@ -1,26 +1,116 @@
 ---
+import Button from "../components/Button.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { githubStarsLabel } from "../github";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { fetchPublicPlans, formatPlanPrice, PUBLIC_PLANS_URL } from "../public-plans";
 import { APP_URL } from "../site";
 
 const starsLabel = await githubStarsLabel();
+const plans = await fetchPublicPlans();
 ---
 
 <BaseLayout
   title="Pricing | Jeenora Desk"
-  description="Jeenora Desk plans are set in the admin panel and shown in the app."
+  description="Current Jeenora Desk hosted plans and prices."
 >
   <div class="container">
     <Header starsLabel={starsLabel} />
-    <main id="main" class="privacy-copy">
-      <h1>Pricing</h1>
-      <p>
-        Hosted plans are set in the Jeenora Desk admin panel. Sign in at
-        <a href={APP_URL}>desk.jeenora.com</a> to see the current plans and prices.
+    <main id="main" class="pricing">
+      <h1 class="section-heading">Pricing</h1>
+      <div
+        class="pricing__plans"
+        id="pricing-plans"
+        data-plans-url={PUBLIC_PLANS_URL}
+      >
+        {
+          plans && plans.length > 0 ? (
+            plans.map((plan) => {
+              const { price, note } = formatPlanPrice(plan);
+              return (
+                <section class="feature-card pricing__plan">
+                  <h2>{plan.name}</h2>
+                  <p class="pricing__price">{price}</p>
+                  {note && <p class="pricing__note">{note}</p>}
+                  {plan.features.length > 0 && (
+                    <ul>
+                      {plan.features.map((feature) => (
+                        <li>{feature}</li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              );
+            })
+          ) : (
+            <p class="pricing__status">
+              Plans could not be loaded. Sign in at <a href={APP_URL}>desk.jeenora.com</a> to see
+              current prices.
+            </p>
+          )
+        }
+      </div>
+      <p class="pricing__open">
+        <Button href={APP_URL}>Open Jeenora Desk</Button>
       </p>
     </main>
     <Footer />
   </div>
 </BaseLayout>
+
+<script>
+  import { formatPlanPrice, parsePublicPlans, type PublicPlan } from "../public-plans";
+
+  const root = document.getElementById("pricing-plans");
+  const plansUrl = root?.dataset.plansUrl;
+  if (root && plansUrl) {
+    void refreshPlans(root, plansUrl);
+  }
+
+  async function refreshPlans(container: HTMLElement, url: string) {
+    try {
+      const response = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!response.ok) return;
+      const plans = parsePublicPlans(await response.json());
+      if (!plans || plans.length === 0) return;
+      container.replaceChildren(...plans.map(planCard));
+    } catch {
+      // Keep the build-time cards, or the fallback already on the page.
+    }
+  }
+
+  function planCard(plan: PublicPlan) {
+    const { price, note } = formatPlanPrice(plan);
+    const card = document.createElement("section");
+    card.className = "feature-card pricing__plan";
+
+    const name = document.createElement("h2");
+    name.textContent = plan.name;
+    card.append(name);
+
+    const priceEl = document.createElement("p");
+    priceEl.className = "pricing__price";
+    priceEl.textContent = price;
+    card.append(priceEl);
+
+    if (note) {
+      const noteEl = document.createElement("p");
+      noteEl.className = "pricing__note";
+      noteEl.textContent = note;
+      card.append(noteEl);
+    }
+
+    if (plan.features.length > 0) {
+      const list = document.createElement("ul");
+      for (const feature of plan.features) {
+        const item = document.createElement("li");
+        item.textContent = feature;
+        list.append(item);
+      }
+      card.append(list);
+    }
+
+    return card;
+  }
+</script>

@@ -100,6 +100,16 @@ E2B_API_KEY=<your-e2b-api-key>
 SANDBOX_IDLE_MS=300000
 
 # Billing (Razorpay). Webhook URL: https://desk.jeenora.com/api/v1/billing/webhook
+# In the Razorpay Dashboard, set Payment Capture to Automatic. Manual capture
+# leaves payments in authorized, and Jeenora Desk only credits captured payments.
+# Enable these webhook events:
+#   payment.captured, payment.failed, order.paid
+#   payment_link.paid, qr_code.credited
+#   subscription.authenticated, subscription.activated, subscription.charged
+#   subscription.completed, subscription.updated, subscription.pending
+#   subscription.halted, subscription.cancelled, subscription.paused
+#   subscription.resumed
+#   refund.created, refund.processed, refund.failed, refund.speed_changed
 BILLING_PROVIDER=razorpay
 RAZORPAY_KEY_ID=<your-razorpay-key-id>
 RAZORPAY_KEY_SECRET=<your-razorpay-key-secret>
@@ -176,13 +186,27 @@ pm2 list
 
 Hosted launch checks, after TLS is on:
 
-- `https://desk.jeenora.com/health` returns `{"ok":true}`
+- Public health: `POST https://desk.jeenora.com/rpc/health` with body `{"json":{}}` returns `"ok":true`. `/health` on the public origin is the web app, not the API. On the server, `curl http://127.0.0.1:4910/health` returns `{"ok":true}`.
 - Sign-in page title is Jeenora Desk
 - `/admin` opens for `JEENORA_ADMIN_EMAILS`
 - Deployment settings stay on hosted billing (`saasMode` defaults to `hosted_only`)
 - Set the default model and token rates in admin before opening paid signup
-- Razorpay webhook is `https://desk.jeenora.com/api/v1/billing/webhook`
+- Review plan prices and token allowances in admin. Defaults are not changed by this guide.
+- Razorpay payment capture is Automatic
+- Razorpay webhook is `https://desk.jeenora.com/api/v1/billing/webhook`, with the events listed above
+- `GET https://desk.jeenora.com/api/public/plans` lists the active hosted plans
 - First bot reply and computer wake succeed on the hosted models and E2B key
+
+## Pre-launch checklist
+
+- [ ] TLS is on and `POST /rpc/health` succeeds on the public origin
+- [ ] Sign-in, first-account mail, and `/admin` work for the operator emails
+- [ ] Hosted billing is on, and admin plan prices and allowances have been reviewed
+- [ ] Razorpay live keys, webhook secret, Automatic capture, and the webhook events above are set
+- [ ] A Razorpay test-mode plan checkout, top-up, and refund have been run on this account
+- [ ] Default hosted model and token rates are saved in admin
+- [ ] Public signup stays closed (`SIGNUP_ALLOWLIST`) until the checks above pass
+- [ ] First bot reply and computer wake succeed
 
 ---
 
