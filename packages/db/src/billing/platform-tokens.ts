@@ -380,7 +380,7 @@ type PlatformTokenUsage = PlatformTokenBalance & {
 
 /**
  * One balance for hosted SaaS. LLM spend is already in the credit ledger. Computer time,
- * speech and media are subtracted from that same balance.
+ * speech, media, integrations and platform fees are settled into that same ledger.
  */
 async function platformTokenUsage(
   prisma: TokenPrisma,
@@ -461,20 +461,16 @@ async function platformTokenUsage(
   let llmTokens = 0;
   let llmMicros = 0;
   let llmCurrency = 0;
-  let llmAdjustmentMicros = 0;
   let feeCurrency = 0;
   for (const entry of entries) {
     const amount = Number(entry.amountMicros);
     const rate = rateAt(versions, entry.createdAt);
+    ledgerTokens += amount / rate.microsPerToken;
     if (amount >= 0) {
-      ledgerTokens += amount / rate.microsPerToken;
       grantedTokens += amount / rate.microsPerToken;
       continue;
     }
-    if (!entry.callId) {
-      ledgerTokens += amount / rate.microsPerToken;
-      continue;
-    }
+    if (!entry.callId) continue;
     let charged = -amount;
     const usage = entry.callId ? usageByCall.get(entry.callId) : undefined;
     if (
@@ -502,25 +498,20 @@ async function platformTokenUsage(
     }
     if (usage?.operationKind === "search") charged *= rate.searchMultiplier;
     const customerCharge = charged * feeFactor(rate);
-    llmAdjustmentMicros += customerCharge - -amount;
     feeCurrency += ((customerCharge - charged) / 1_000_000) * usdToCurrencyRate(currency, rate);
     llmMicros += charged;
     llmCurrency += (charged / 1_000_000) * usdToCurrencyRate(currency, rate);
-    const tokens = customerCharge / rate.microsPerToken;
-    llmTokens += tokens;
-    ledgerTokens -= tokens;
+    llmTokens += customerCharge / rate.microsPerToken;
   }
 
   let computerMicros = 0;
   let computerTokens = 0;
   let computerCurrency = 0;
-  let computerChargedMicros = 0;
   for (const run of runs) {
     const cost = computerRunCost(run, versions, now, currency);
     computerMicros += cost.micros;
     computerTokens += cost.tokens;
     computerCurrency += cost.currencyAmount;
-    computerChargedMicros += cost.chargedMicros;
     feeCurrency += cost.feeCurrency ?? 0;
   }
   const integrations = integrationCost(integrationRows, versions, currency);
@@ -528,12 +519,10 @@ async function platformTokenUsage(
   let voiceMicros = 0;
   let voiceTokens = 0;
   let voiceCurrency = 0;
-  let voiceChargedMicros = 0;
   for (const row of speech) {
     const rate = rateAt(versions, row.createdAt);
     const micros = Number(row.accountedMicros) * rate.voiceMultiplier;
     voiceMicros += micros;
-    voiceChargedMicros += micros * feeFactor(rate);
     feeCurrency +=
       ((micros * feeFactor(rate) - micros) / 1_000_000) * usdToCurrencyRate(currency, rate);
     voiceCurrency += (micros / 1_000_000) * usdToCurrencyRate(currency, rate);
@@ -543,12 +532,10 @@ async function platformTokenUsage(
   let mediaMicros = 0;
   let mediaTokens = 0;
   let mediaCurrency = 0;
-  let mediaChargedMicros = 0;
   for (const row of media) {
     const rate = rateAt(versions, row.createdAt);
     const micros = row.amountMicros * rate.mediaMultiplier;
     mediaMicros += micros;
-    mediaChargedMicros += micros * feeFactor(rate);
     feeCurrency +=
       ((micros * feeFactor(rate) - micros) / 1_000_000) * usdToCurrencyRate(currency, rate);
     mediaCurrency += (micros / 1_000_000) * usdToCurrencyRate(currency, rate);
@@ -557,17 +544,9 @@ async function platformTokenUsage(
   feeCurrency += integrations.feeCurrency;
 
   const balanceMicros = Number(account?.balanceMicros ?? 0n);
-  // Ledger entries and the account can differ after expiry; the account is the spendable credit.
-  const creditMicros = balanceMicros - llmAdjustmentMicros;
-  // External usage is withheld with the platform fee, so admission stops when charged tokens run out.
-  const remainingMicros =
-    creditMicros -
-    computerChargedMicros -
-    voiceChargedMicros -
-    mediaChargedMicros -
-    integrations.chargedMicros;
-  const remainingTokens =
-    ledgerTokens - computerTokens - voiceTokens - mediaTokens - integrations.tokens;
+  // Settled usage is already in the ledger; the account is the spendable credit.
+  const remainingMicros = balanceMicros;
+  const remainingTokens = ledgerTokens;
   const usedTokens = llmTokens + computerTokens + voiceTokens + mediaTokens + integrations.tokens;
 
   const { planTokenBalance } = await import("./plan-token-unlock.js");
@@ -627,19 +606,23 @@ export async function platformTokensExhausted(
 ): Promise<boolean> {
   if (!(await isHostedSaas(prisma))) return false;
   const { unlockPlanTokens } = await import("./plan-token-unlock.js");
+  const { settleHostedPlatformUsage } = await import("./settle-platform-usage.js");
   await unlockPlanTokens(prisma, organizationId);
+  await settleHostedPlatformUsage(prisma, organizationId);
   const usage = await platformTokenUsage(prisma, organizationId);
   return usage.remainingMicros <= 0;
 }
 
-/** Unlock this week's plan tokens, then read the hosted balance. */
+/** Unlock this week's plan tokens, settle hosted usage, then read the hosted balance. */
 export async function hostedPlatformTokenUsage(
   prisma: TokenPrisma,
   organizationId: string,
   now = new Date(),
 ): Promise<PlatformTokenUsage> {
   const { unlockPlanTokens } = await import("./plan-token-unlock.js");
+  const { settleHostedPlatformUsage } = await import("./settle-platform-usage.js");
   await unlockPlanTokens(prisma, organizationId, now);
+  await settleHostedPlatformUsage(prisma, organizationId, now);
   return platformTokenUsage(prisma, organizationId, now);
 }
 

@@ -4,9 +4,12 @@ import type { PrismaClient } from "@rakazo/db";
 import {
   claimFirstGrantSpend,
   creditAccount,
+  isHostedSaas,
   organizationForMember,
   recordModelCreditReceipt,
   reserveModelCredits,
+  settleHostedPlatformUsage,
+  unlockPlanTokens,
 } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 
@@ -36,6 +39,10 @@ export async function hostedModelCreditObserver(
 ): Promise<ModelCallObserver> {
   const membership = await organizationForMember(prisma, scope);
   if (!membership) throw new ModelCreditAccountUnavailableError();
+  if (await isHostedSaas(prisma)) {
+    await unlockPlanTokens(prisma, membership.organizationId);
+    await settleHostedPlatformUsage(prisma, membership.organizationId);
+  }
   const account = await creditAccount(prisma, membership.organizationId);
   if (account.mode !== "credits" && account.balanceMicros <= 0n)
     throw new HostedModelCreditsRequiredError(HOSTED_MODEL_CREDITS_REQUIRED_ERROR);

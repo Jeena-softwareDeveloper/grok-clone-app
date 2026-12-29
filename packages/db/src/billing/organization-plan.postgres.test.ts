@@ -148,6 +148,31 @@ dbTests("organizationPlan", () => {
     });
   });
 
+  it("ends a prepaid plan after its paid period even if a subscription id remains", async () => {
+    await prisma.billingAccount.create({
+      data: {
+        organizationId,
+        customerId: `${organizationId}-customer`,
+        subscriptionId: `${organizationId}-leftover`,
+        status: "active",
+        currentPeriodStartsAt: now,
+        currentPeriodEndsAt: new Date(now.getTime() + 31 * DAY_MS),
+      },
+    });
+    await pay(organizationId, { planId: "pro" });
+    await activatePrepaidPlanPeriod(prisma, organizationId, now);
+    expect(await organizationPlan(prisma, organizationId, now)).toMatchObject({
+      status: "paid",
+      planId: "pro",
+      source: "prepaid",
+    });
+    const expired = new Date(now.getTime() + 32 * DAY_MS);
+    expect(await organizationPlan(prisma, organizationId, expired)).toMatchObject({
+      status: "free",
+      planId: null,
+    });
+  });
+
   it("ends a fully refunded prepaid plan", async () => {
     await prisma.billingAccount.create({
       data: { organizationId, customerId: `${organizationId}-customer` },

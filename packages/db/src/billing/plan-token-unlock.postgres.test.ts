@@ -93,6 +93,7 @@ dbTests("plan token unlock", () => {
   afterAll(async () => {
     if (settings)
       await prisma.deploymentSettings.update({ where: { id: "default" }, data: settings });
+    else await prisma.deploymentSettings.deleteMany({ where: { id: "default" } });
     await prisma.$disconnect();
     await db.pool.end();
   });
@@ -212,6 +213,67 @@ dbTests("plan token unlock", () => {
     } finally {
       if (!existing) await prisma.saasPlan.delete({ where: { id: "ultra" } });
     }
+  });
+
+  it("keeps hosted top-up lots spendable and restores ones expired as plan grants", async () => {
+    const rate = await currentPlatformTokenRates(prisma, periodStart);
+    await prisma.billingPaymentRecord.create({
+      data: {
+        provider: "test",
+        providerPaymentId: `${organizationId}-topup-pay`,
+        organizationId,
+        customerId: `${organizationId}-customer`,
+        planId: null,
+        kind: "credit_pack",
+        amountMinor: 29_900,
+        status: "captured",
+        createdAt: periodStart,
+      },
+    });
+    await reconcileCreditPurchase(
+      prisma,
+      organizationId,
+      {
+        id: `saas-payment:${organizationId}-topup-pay`,
+        amountCents: 100,
+      },
+      periodStart,
+    );
+    await unlockPlanTokens(prisma, organizationId, periodStart);
+    const topUp = await prisma.modelCreditEntry.findUniqueOrThrow({
+      where: { source: `purchase:saas-payment:${organizationId}-topup-pay` },
+    });
+    const live = await prisma.modelCreditLot.findUniqueOrThrow({ where: { id: topUp.id } });
+    expect(live.expiresAt).toBeNull();
+    expect(live.availableMicros).toBeGreaterThan(0n);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.modelCreditLot.update({
+        where: { id: live.id },
+        data: {
+          availableMicros: 0n,
+          expiredMicros: live.availableMicros,
+          expiresAt: periodStart,
+        },
+      });
+      await tx.modelCreditEntry.create({
+        data: {
+          source: `expiry:${live.id}`,
+          organizationId,
+          amountMicros: -live.availableMicros,
+        },
+      });
+      await tx.modelCreditAccount.update({
+        where: { organizationId },
+        data: { balanceMicros: { decrement: live.availableMicros } },
+      });
+    });
+    await unlockPlanTokens(prisma, organizationId, periodStart);
+    const restored = await prisma.modelCreditLot.findUniqueOrThrow({ where: { id: live.id } });
+    expect(restored.expiresAt).toBeNull();
+    expect(restored.availableMicros).toBe(live.availableMicros);
+    expect(Number(restored.availableMicros)).toBe(100 * 10_000);
+    expect(rate.microsPerToken).toBeGreaterThan(0);
   });
 
   it("keeps top-up tokens spendable after the week is gone and refuses a run", async () => {

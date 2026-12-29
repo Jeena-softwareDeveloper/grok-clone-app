@@ -88,6 +88,7 @@ import {
 import type { UnderLease } from "./checkout-lease.js";
 import { withCheckoutLease } from "./checkout-lease.js";
 import { createComputerSizes, readComputerUsage } from "./computer-usage.js";
+import { refuseHostedLegacyCheckout } from "./hosted-legacy-checkout.js";
 import { changeMonthlyCreditAmount } from "./monthly-credits.js";
 import { createPartnerSales } from "./partner-sales.js";
 import { schedulePlanStartEmails } from "./plan-start-emails.js";
@@ -532,6 +533,7 @@ export function createBillingService(deps: {
     },
     refundPayment: (input) => runRefundPayment(provider, input),
     async selectFunding(actor, funding, client, interval, tier) {
+      await refuseHostedLegacyCheckout(prisma);
       const { organizationId } = await managedOrganization(actor);
       // Choosing credits must see the balance left after any lapsed monthly credits expire.
       if (funding === "credits") await expireModelCredits(prisma, organizationId);
@@ -564,6 +566,7 @@ export function createBillingService(deps: {
     },
 
     async purchaseCredits(actor, { client, ...input }) {
+      await refuseHostedLegacyCheckout(prisma);
       if (!isModelCredits() || !provider.createCreditCheckout) throw new ORPCError("NOT_FOUND");
       if (deps.managedModelsAvailable === false) throw new ORPCError("PRECONDITION_FAILED");
       const { organizationId } = await managedOrganization(actor);
@@ -811,6 +814,7 @@ export function createBillingService(deps: {
     },
 
     async checkout(actor, client, interval, tier) {
+      await refuseHostedLegacyCheckout(prisma);
       const { organizationId } = await managedOrganization(actor);
       if (isModelCredits()) return byokCheckout(actor, organizationId, client, interval, tier);
       let account = await billingAccountForOrganization(prisma, organizationId);

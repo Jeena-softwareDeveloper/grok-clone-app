@@ -489,14 +489,16 @@ export async function assertPlanCheckoutAllowed(
 }
 
 export function resolvePlanPriceMinor(plan: SaasPlanSummary, interval: ByokInterval): number {
-  const price =
-    interval === "year"
-      ? (plan.annualPriceMinor ?? plan.monthlyPriceMinor)
-      : plan.monthlyPriceMinor;
-  if (!price || price <= 0) {
+  if (interval === "year") {
+    if (!plan.annualPriceMinor || plan.annualPriceMinor <= 0) {
+      throw new ClientError("BAD_REQUEST", "This plan has no yearly price");
+    }
+    return plan.annualPriceMinor;
+  }
+  if (!plan.monthlyPriceMinor || plan.monthlyPriceMinor <= 0) {
     throw new ClientError("BAD_REQUEST", "Plan price is not configured");
   }
-  return price;
+  return plan.monthlyPriceMinor;
 }
 
 export async function runRefundPayment(

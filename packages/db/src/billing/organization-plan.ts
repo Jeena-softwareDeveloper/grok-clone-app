@@ -226,17 +226,37 @@ function paidPlan(
   const live = hasBillingAccess(status);
   const running = hosted ? runningPlanPayment(hosted.payments, hosted.plans, now) : null;
 
+  const latestPlanPayment = hosted
+    ? hosted.payments.find(
+        (payment) =>
+          hostedPlanForPayment({ ...payment, status: "captured" }, hosted.plans) !== null,
+      )
+    : undefined;
+  // UPI and other prepaid plan payments are stored as credit packs. A leftover subscription id
+  // from an earlier card plan must not keep that prepaid period open after it ends.
+  const prepaidEntitlement = latestPlanPayment != null && latestPlanPayment.kind !== "subscription";
   const prepaidHistory =
-    hosted !== null &&
-    !account?.subscriptionId &&
-    hosted.payments.some(
+    hosted?.payments.some(
       (payment) => hostedPlanForPayment({ ...payment, status: "captured" }, hosted.plans) !== null,
-    );
+    ) ?? false;
   const lapsed =
     hosted !== null &&
-    !account?.subscriptionId &&
+    (prepaidEntitlement || !account?.subscriptionId) &&
     account?.currentPeriodEndsAt != null &&
     account.currentPeriodEndsAt <= now;
+
+  if (prepaidEntitlement) {
+    if (!running || (status && PAST_DUE_STATUSES.has(status))) return null;
+    const { start, end, plan } = running.period;
+    const storedEnd = live ? account?.currentPeriodEndsAt : null;
+    return {
+      planId: plan.id,
+      tier: tierForHostedPlanId(plan.id),
+      source: "prepaid" as const,
+      period: { start, end: storedEnd && storedEnd > end ? storedEnd : end },
+      payment: running.payment,
+    };
+  }
 
   if (account && live && !prepaidHistory && !lapsed) {
     if (account.creditAmountCents) {
@@ -265,7 +285,7 @@ function paidPlan(
 
   if (!running || (status && PAST_DUE_STATUSES.has(status))) return null;
   const { start, end, plan } = running.period;
-  const storedEnd = live && !account?.subscriptionId ? account?.currentPeriodEndsAt : null;
+  const storedEnd = live ? account?.currentPeriodEndsAt : null;
   return {
     planId: plan.id,
     tier: tierForHostedPlanId(plan.id),
