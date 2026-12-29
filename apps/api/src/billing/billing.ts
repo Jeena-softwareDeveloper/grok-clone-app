@@ -270,10 +270,7 @@ export function createBillingService(deps: {
       );
     if (live && hasBillingAccess(live.status))
       await referrals.settle(previous.organizationId, live.cardFingerprint);
-    await bestEffort(
-      "sync payment records",
-      syncCustomerPaymentRecords(prisma, provider, customerId, previous.organizationId),
-    );
+    await syncCustomerPaymentRecords(prisma, provider, customerId, previous.organizationId);
     if (!isModelCredits() || !live) return;
     // A newly paid own-key plan becomes the funding, wherever its checkout returned.
     if (
@@ -309,6 +306,7 @@ export function createBillingService(deps: {
       status: string | null;
       cancelAtPeriodEnd: boolean;
       creditAmountCents: number | null;
+      subscriptionId?: string | null;
     } | null,
   ) {
     if (!isOwner) return {};
@@ -316,6 +314,7 @@ export function createBillingService(deps: {
     return {
       ...(provider.describe().capabilities.portal && { canOpenPortal: true as const }),
       ...(live &&
+        account.subscriptionId &&
         provider.endByokPlans &&
         !account.cancelAtPeriodEnd && { canCancel: true as const }),
       // Monthly credits end the plan again on every sync, so they cannot be resumed.
@@ -879,7 +878,7 @@ export function createBillingService(deps: {
       if (!endPlans) throw new ORPCError("NOT_FOUND");
       const { organizationId } = await managedOrganization(actor);
       const account = await billingAccountForOrganization(prisma, organizationId);
-      if (!account || !hasBillingAccess(account.status))
+      if (!account || !hasBillingAccess(account.status) || !account.subscriptionId)
         throw new ClientError("CONFLICT", "There is no active subscription to cancel.");
       await endPlans(account.customerId);
       await sync(account.customerId);
@@ -993,8 +992,9 @@ export function createBillingService(deps: {
       if (plan.kind === "credit_pack" || paymentMethod === "upi") {
         await creditAccount(prisma, organizationId);
       }
-      return openCheckout(actor, account, (customerId) =>
-        runSaasPlanCheckout({
+      return openCheckout(actor, account, async (customerId) => {
+        await provider.expireOpenCheckouts(customerId);
+        return runSaasPlanCheckout({
           prisma,
           provider,
           plan,
@@ -1005,8 +1005,8 @@ export function createBillingService(deps: {
           customerEmail: actor.email,
           successUrl,
           cancelUrl,
-        }),
-      );
+        });
+      });
     },
 
     async quoteTopUp(actor, amountMinor) {
@@ -1024,8 +1024,9 @@ export function createBillingService(deps: {
       await creditAccount(prisma, organizationId);
       const successUrl = nativeReturnUrl(client) ?? returnUrl;
       const cancelUrl = nativeReturnUrl(client) ?? `${appUrl}?billing=canceled`;
-      return openCheckout(actor, account, (customerId) =>
-        provider.createCreditCheckout!({
+      return openCheckout(actor, account, async (customerId) => {
+        await provider.expireOpenCheckouts(customerId);
+        return provider.createCreditCheckout!({
           customerId,
           amountCents: quote.amountMinor,
           monthly: false,
@@ -1034,8 +1035,8 @@ export function createBillingService(deps: {
           customerEmail: actor.email,
           successUrl,
           cancelUrl,
-        }),
-      );
+        });
+      });
     },
   };
 }

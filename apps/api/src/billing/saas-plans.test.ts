@@ -6,6 +6,7 @@ import {
   SUSPENDED_ORGANIZATION_MESSAGE,
   seedDefaultSaasPlans,
   selfHostedCreditPurchases,
+  syncCustomerPaymentRecords,
 } from "./saas-plans.js";
 
 describe("selfHostedCreditPurchases", () => {
@@ -116,6 +117,24 @@ describe("seedDefaultSaasPlans", () => {
     await seedDefaultSaasPlans(prisma, "inr");
 
     expect(createMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("syncCustomerPaymentRecords", () => {
+  it("fails when the provider cannot list this customer's payments", async () => {
+    const provider = {
+      describe: () => ({
+        id: "razorpay",
+        contractVersion: "1",
+        adapterVersion: "0.1.0",
+        capabilities: { trials: false, portal: false },
+      }),
+      listCustomerPayments: vi.fn().mockRejectedValue(new Error("razorpay unavailable")),
+      cancelCustomerSubscriptions: vi.fn(),
+    };
+    await expect(
+      syncCustomerPaymentRecords({} as PrismaClient, provider, "cust_1", "org-1"),
+    ).rejects.toThrow("razorpay unavailable");
   });
 });
 

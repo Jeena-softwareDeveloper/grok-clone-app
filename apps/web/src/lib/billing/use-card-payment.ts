@@ -17,6 +17,14 @@ type CustomCheckout = {
   resendOTP: () => void;
 };
 
+/** The custom card form cannot run; the caller should open Razorpay's standard checkout. */
+export class CardCheckoutUnavailableError extends Error {
+  constructor() {
+    super("Card checkout is unavailable");
+    this.name = "CardCheckoutUnavailableError";
+  }
+}
+
 type CustomCheckoutConstructor = new (options: Record<string, unknown>) => CustomCheckout;
 
 /** What the bank asks for before it approves the card: a code typed here, or its own page. */
@@ -87,14 +95,14 @@ export function useCardPayment() {
     let Checkout: CustomCheckoutConstructor;
     try {
       Checkout = (await loadRazorpayScript(CUSTOM_CHECKOUT_SCRIPT)) as CustomCheckoutConstructor;
-    } catch (cause) {
+    } catch {
       setBusy(false);
-      throw cause;
+      throw new CardCheckoutUnavailableError();
     }
     const data = paymentData(checkout, card);
     const options = { key: checkout.keyId, image: checkoutLogoUrl() };
     const declined = t`The payment did not go through. Check the card details or try another card.`;
-    return new Promise<boolean>((resolve) => {
+    return new Promise<boolean>((resolve, reject) => {
       let settled = false;
       const finish = (paid: boolean, message: string | null = null) => {
         if (settled) return;
@@ -151,7 +159,19 @@ export function useCardPayment() {
         };
         setVerification({ kind: "bank" });
       };
-      const first = new Checkout(options);
+      let first: CustomCheckout;
+      try {
+        first = new Checkout(options);
+      } catch {
+        setBusy(false);
+        reject(new CardCheckoutUnavailableError());
+        return;
+      }
+      if (typeof first.createPayment !== "function" || typeof first.getCardFlows !== "function") {
+        setBusy(false);
+        reject(new CardCheckoutUnavailableError());
+        return;
+      }
       void nativeOtpOffered(first, card).then((nativeOtp) => {
         // The bank's window may open only while the Subscribe click still counts as recent.
         if (nativeOtp || navigator.userActivation?.isActive !== false) attempt(first, nativeOtp);

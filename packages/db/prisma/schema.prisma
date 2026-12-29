@@ -799,6 +799,8 @@ model BillingAccount {
   subscribedAt        DateTime?
   paidAt              DateTime?
   syncedAt            DateTime?
+  /// Razorpay order, subscription, payment-link and QR ids created for this customer.
+  checkoutIds         String[]     @default([])
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
 

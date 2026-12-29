@@ -10,6 +10,7 @@ import {
   shouldShowUpiQr,
   staysOnDesktopUpiQr,
 } from "../../lib/billing/in-page-checkout";
+import { CardCheckoutUnavailableError } from "../../lib/billing/use-card-payment";
 import { useUpiQrCheckout } from "../../lib/billing/use-upi-qr-checkout";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
@@ -102,7 +103,13 @@ export function HostedBillingSettings({
             paymentMethod: details.paymentMethod,
           });
     if (details.payByCard) {
-      if (!(await details.payByCard(result))) return true;
+      try {
+        if (!(await details.payByCard(result))) return true;
+      } catch (error) {
+        if (!(error instanceof CardCheckoutUnavailableError)) throw error;
+        await openBillingCheckout(result, refresh, { paymentMethod: "card" });
+        return false;
+      }
       toast.success(t`Payment received`);
       await refresh();
       return false;

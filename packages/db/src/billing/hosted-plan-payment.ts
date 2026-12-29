@@ -203,10 +203,6 @@ export async function activatePrepaidPlanPeriod(
   );
   if (!account) return latest.period;
   if (account.subscriptionId && LIVE_STATUSES.has(account.status ?? "")) return latest.period;
-  const periodEnd =
-    account.currentPeriodEndsAt && account.currentPeriodEndsAt > latest.period.end
-      ? account.currentPeriodEndsAt
-      : latest.period.end;
   await runAsSystem("activate prepaid hosted plan period", () =>
     prisma.billingAccount.update({
       where: { organizationId },
@@ -215,7 +211,7 @@ export async function activatePrepaidPlanPeriod(
         byokInterval: latest.period.yearly ? "year" : "month",
         byokTier: tierForHostedPlanId(latest.period.plan.id),
         currentPeriodStartsAt: latest.period.start,
-        currentPeriodEndsAt: periodEnd,
+        currentPeriodEndsAt: latest.period.end,
         cancelAtPeriodEnd: false,
         endedAt: null,
         ...(account.subscribedAt ? {} : { subscribedAt: latest.period.start }),

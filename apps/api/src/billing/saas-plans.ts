@@ -15,6 +15,7 @@ import { ClientError } from "@rakazo/core";
 import type { PrismaClient, SaasPlan } from "@rakazo/db";
 import {
   activatePrepaidPlanPeriod,
+  expireRemainingPlanTokens,
   hasHostedAccess,
   hostedPlanForPayment,
   isHostedSaas,
@@ -234,7 +235,10 @@ export async function assertSpaceOrganizationNotSuspended(
 
 export async function syncCustomerPaymentRecords(
   prisma: PrismaClient,
-  provider: Pick<BillingProvider, "describe" | "listCustomerPayments">,
+  provider: Pick<
+    BillingProvider,
+    "describe" | "listCustomerPayments" | "cancelCustomerSubscriptions"
+  >,
   customerId: string,
   organizationId: string,
 ): Promise<void> {
@@ -298,6 +302,46 @@ export async function syncCustomerPaymentRecords(
   });
   await grantSaasPlanTokens(prisma, organizationId);
   await activatePrepaidPlanPeriod(prisma, organizationId);
+  await settleFullPlanRefund(prisma, provider, customerId, organizationId);
+}
+
+/** A fully refunded plan payment ends the subscription and removes leftover plan tokens. */
+async function settleFullPlanRefund(
+  prisma: PrismaClient,
+  provider: Pick<BillingProvider, "cancelCustomerSubscriptions">,
+  customerId: string,
+  organizationId: string,
+) {
+  if (!(await isHostedSaas(prisma))) return;
+  const [payments, plans] = await Promise.all([
+    runAsSystem("read payments after a possible plan refund", () =>
+      prisma.billingPaymentRecord.findMany({
+        where: { organizationId },
+        orderBy: { createdAt: "desc" },
+      }),
+    ),
+    loadHostedPlans(prisma),
+  ]);
+  const stillPaid = payments.some((payment) => hostedPlanForPayment(payment, plans));
+  if (stillPaid) return;
+  const refundedPlan = payments.some(
+    (payment) =>
+      payment.status === "refunded" &&
+      hostedPlanForPayment({ ...payment, status: "captured" }, plans) !== null,
+  );
+  if (!refundedPlan) return;
+  await expireRemainingPlanTokens(prisma, organizationId);
+  await provider.cancelCustomerSubscriptions(customerId);
+  await runAsSystem("end billing after a full plan refund", () =>
+    prisma.billingAccount.updateMany({
+      where: { organizationId },
+      data: {
+        status: "canceled",
+        cancelAtPeriodEnd: false,
+        endedAt: new Date(),
+      },
+    }),
+  );
 }
 
 /**
