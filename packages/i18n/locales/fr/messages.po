@@ -19,10 +19,12 @@ msgid " (unread)"
 msgstr " (non lu)"
 
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
+#, fuzzy
 msgid " / month"
 msgstr " / month"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "(Includes GST)"
 msgstr "(Includes GST)"
 
@@ -154,16 +156,19 @@ msgstr "{0} / {1} utilisés"
 #. placeholder {0}: tierLabel(grantTier)
 #. placeholder {1}: formatShortDate(planEffect.endsAt)
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "{0} access starts now and lasts until {1}. Nothing is charged."
 msgstr "{0} access starts now and lasts until {1}. Nothing is charged."
 
 #. placeholder {0}: data.activeAiCredentials
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "{0} AI keys active"
 msgstr "{0} AI keys active"
 
 #. placeholder {0}: plan.name
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "{0} annual"
 msgstr "{0} annual"
 
@@ -185,6 +190,7 @@ msgstr "{0} d’utilisation supplémentaire restante"
 
 #. placeholder {0}: data.failedRunsLast24h
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "{0} failed"
 msgstr "{0} failed"
 
@@ -196,6 +202,7 @@ msgstr "{0} Go"
 #. placeholder {0}: Math.round(detailQuery.data.tokenUsage.grantedTokens).toLocaleString()
 #. placeholder {1}: Math.round(detailQuery.data.tokenUsage.usedTokens).toLocaleString()
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "{0} granted, {1} used"
 msgstr "{0} granted, {1} used"
 
@@ -207,6 +214,7 @@ msgstr "Gestion de {0}"
 #. placeholder {0}: formatCreditCents(summary.outstandingCreditCents)
 #. placeholder {0}: formatCreditCents(visibleWalletCents)
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "{0} in AI credits"
 msgstr "{0} in AI credits"
 
@@ -240,6 +248,7 @@ msgstr "{0} Ko"
 
 #. placeholder {0}: formatMinorMoney(data.revenueLast30dMinor, data.currency)
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "{0} last 30d"
 msgstr "{0} last 30d"
 
@@ -251,6 +260,7 @@ msgstr "{0} restant"
 #. placeholder {0}: tierLabel(grantTier)
 #. placeholder {1}: formatShortDate(planEffect.endsAt)
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "{0} limits last until {1}, then their paid plan's limits return. Nothing is charged and their payment plan does not change."
 msgstr "{0} limits last until {1}, then their paid plan's limits return. Nothing is charged and their payment plan does not change."
 
@@ -261,6 +271,7 @@ msgstr "{0} Mo"
 
 #. placeholder {0}: plan.name
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "{0} monthly"
 msgstr "{0} monthly"
 
@@ -284,17 +295,20 @@ msgstr "Options de {0}"
 #. placeholder {1}: summary.trialingCustomers
 #. placeholder {2}: summary.complimentaryCustomers
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "{0} paid, {1} trialing, {2} complimentary"
 msgstr "{0} paid, {1} trialing, {2} complimentary"
 
 #. placeholder {0}: data.pastDueCustomers
 #. placeholder {1}: data.suspendedOrganizations
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "{0} past due, {1} suspended"
 msgstr "{0} past due, {1} suspended"
 
 #. placeholder {0}: plan.name
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "{0} plan"
 msgstr "{0} plan"
 
@@ -311,6 +325,7 @@ msgstr "{0} heures de regroupement"
 
 #. placeholder {0}: customers?.length ?? 0
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "{0} showing"
 msgstr "{0} showing"
 
@@ -323,22 +338,26 @@ msgstr "{0} To"
 #. placeholder {1}: data.complimentaryCustomers
 #. placeholder {2}: data.freeUsers
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "{0} trialing, {1} complimentary, {2} unpaid"
 msgstr "{0} trialing, {1} complimentary, {2} unpaid"
 
 #. placeholder {0}: tierLabel(plan.planTier)
 #. placeholder {1}: formatShortDate(plan.compExpiresAt)
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "{0} until {1}"
 msgstr "{0} until {1}"
 
 #. placeholder {0}: filterLabels[filter]
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "{0} view"
 msgstr "{0} view"
 
 #. placeholder {0}: formatCreditCents(data.outstandingCreditCents)
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "{0} wallet balance"
 msgstr "{0} wallet balance"
 
@@ -350,6 +369,7 @@ msgstr "{0}, en pause jusqu'à ce que vous l'activiez"
 #. placeholder {0}: service.name
 #. placeholder {1}: service.unit
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "{0}, price per {1} ({currencyCode})"
 msgstr "{0}, price per {1} ({currencyCode})"
 
@@ -368,6 +388,7 @@ msgstr "{0} : {1}"
 #. placeholder {0}: dayLabel(point.date)
 #. placeholder {1}: number(point.modelCalls)
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
+#, fuzzy
 msgid "{0}: {1} calls"
 msgstr "{0}: {1} calls"
 
@@ -471,6 +492,7 @@ msgid "{bytes} B"
 msgstr "{bytes} o"
 
 #: apps/mobile/app/(settings)/account.tsx
+#, fuzzy
 msgid "{calls} calls"
 msgstr "{calls} calls"
 
@@ -588,14 +610,17 @@ msgid "{count}m ago"
 msgstr "il y a {count} min"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
+#, fuzzy
 msgid "{currencyCode} / month"
 msgstr "{currencyCode} / month"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
+#, fuzzy
 msgid "{currencyCode} / year"
 msgstr "{currencyCode} / year"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "{currencyCode} per US dollar"
 msgstr "{currencyCode} per US dollar"
 
@@ -678,6 +703,7 @@ msgid "{left} of {limit} left"
 msgstr "{left} restant sur {limit}"
 
 #: apps/web/src/components/billing/PlatformTokens.tsx
+#, fuzzy
 msgid "{left}% left"
 msgstr "{left}% left"
 
@@ -961,6 +987,7 @@ msgid "{reviews, plural, one {# review} other {# reviews}}"
 msgstr "{reviews, plural, one {# avis} other {# avis}}"
 
 #: apps/mobile/app/(settings)/account.tsx
+#, fuzzy
 msgid "{runs} runs"
 msgstr "{runs} runs"
 
@@ -1058,10 +1085,12 @@ msgid "{used}% of this month's usage used"
 msgstr "{used} % de l’utilisation de ce mois utilisés"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "{value} h"
 msgstr "{value} h"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "{value} min"
 msgstr "{value} min"
 
@@ -1075,6 +1104,7 @@ msgstr "{vcpus} vCPU, {memoryGb} Go, {hours} heures d’ordinateur par mois"
 
 #. placeholder {0}: customers?.length ?? 0
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "{visibleRuns} runs across {0} customers"
 msgstr "{visibleRuns} runs across {0} customers"
 
@@ -1194,6 +1224,7 @@ msgstr "**Jeudi**\n"
 #. placeholder {0}: summary.newUsersLast7d
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "+{0} in last 7 days"
 msgstr "+{0} in last 7 days"
 
@@ -1234,10 +1265,12 @@ msgid "30 days"
 msgstr "30 jours"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "30d AI credit burn"
 msgstr "30d AI credit burn"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "30d AI spend & runs"
 msgstr "30d AI spend & runs"
 
@@ -1314,6 +1347,7 @@ msgid "About you"
 msgstr "À propos de vous"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Abuse or unpaid balance"
 msgstr "Abuse or unpaid balance"
 
@@ -1323,6 +1357,7 @@ msgid "Accept"
 msgstr "Accepter"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Access"
 msgstr "Access"
 
@@ -1340,6 +1375,7 @@ msgstr "Jeton d'accès (optionnel)"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Accessory"
 msgstr "Accessory"
 
@@ -1397,11 +1433,13 @@ msgid "action"
 msgstr "action"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Action"
 msgstr "Action"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Actions"
 msgstr "Actions"
 
@@ -1437,14 +1475,17 @@ msgid "Active"
 msgstr "Actif"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Active customer default LLM"
 msgstr "Active customer default LLM"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Active payment gateway"
 msgstr "Active payment gateway"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Active plans"
 msgstr "Active plans"
 
@@ -1571,6 +1612,7 @@ msgid "Add account…"
 msgstr "Ajouter un compte…"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Add AI model, payment gateway, or sandbox credentials to run your SaaS."
 msgstr "Add AI model, payment gateway, or sandbox credentials to run your SaaS."
 
@@ -1610,6 +1652,7 @@ msgid "Add client"
 msgstr "Ajouter un client"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Add credential"
 msgstr "Add credential"
 
@@ -1653,6 +1696,7 @@ msgid "Add item"
 msgstr "Ajouter un élément"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Add key"
 msgstr "Add key"
 
@@ -1807,6 +1851,7 @@ msgid "Adds"
 msgstr "Inclut"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Adjust tokens"
 msgstr "Adjust tokens"
 
@@ -1817,18 +1862,22 @@ msgid "Admin"
 msgstr "Administrateur"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Admin access required"
 msgstr "Admin access required"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Admin portal"
 msgstr "Admin portal"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Admin sections"
 msgstr "Admin sections"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Admin sidebar"
 msgstr "Admin sidebar"
 
@@ -1868,18 +1917,22 @@ msgid "Agent messages"
 msgstr "Messages des agents"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Agent runs (24h)"
 msgstr "Agent runs (24h)"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Agree to recurring charges until you cancel"
 msgstr "Agree to recurring charges until you cancel"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Agree to this one-time credit pack charge"
 msgstr "Agree to this one-time credit pack charge"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Agree to this payment for one period"
 msgstr "Agree to this payment for one period"
 
@@ -1900,6 +1953,7 @@ msgstr "IA incluse avec Jeenora Desk"
 
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
+#, fuzzy
 msgid "AI is included"
 msgstr "AI is included"
 
@@ -1908,6 +1962,7 @@ msgid "AI models"
 msgstr "Modèles d'IA"
 
 #: apps/web/src/pages/shell/composer/composer-error.tsx
+#, fuzzy
 msgid "AI models are not configured yet on this deployment."
 msgstr "AI models are not configured yet on this deployment."
 
@@ -1942,6 +1997,7 @@ msgid "All bots"
 msgstr "Tous les bots"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "All customer chats run automatically on this model with no model selection shown inside the app."
 msgstr "All customer chats run automatically on this model with no model selection shown inside the app."
 
@@ -2091,6 +2147,7 @@ msgid "Allowed in this space"
 msgstr "Autorisé dans cet espace"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Allowed models (optional: blank allows all)"
 msgstr "Allowed models (optional: blank allows all)"
 
@@ -2202,10 +2259,12 @@ msgid "Android blocked notifications."
 msgstr "Android a bloqué les notifications."
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Annual"
 msgstr "Annual"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Annual price"
 msgstr "Annual price"
 
@@ -2299,6 +2358,7 @@ msgid "API key"
 msgstr "Clé API"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "API key / secret"
 msgstr "API key / secret"
 
@@ -2361,10 +2421,12 @@ msgid "Apply now"
 msgstr "Appliquer maintenant"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Apply token adjustment"
 msgstr "Apply token adjustment"
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
+#, fuzzy
 msgid "Apply worker limit"
 msgstr "Apply worker limit"
 
@@ -2436,6 +2498,7 @@ msgstr "Applications"
 
 #: apps/mobile/components/auth/welcome-hub-hero.tsx
 #: apps/web/src/components/account/WelcomeHubHero.tsx
+#, fuzzy
 msgid "Apps & Tools"
 msgstr "Apps & Tools"
 
@@ -2495,6 +2558,7 @@ msgstr "Artefacts"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Artist"
 msgstr "Artist"
 
@@ -2601,6 +2665,7 @@ msgid "Attended by {names} and possibly others"
 msgstr "Participants : {names} et peut-être d’autres"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Attention needed"
 msgstr "Attention needed"
 
@@ -2633,6 +2698,7 @@ msgid "Authorize"
 msgstr "Autoriser"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Authorize payment with your app"
 msgstr "Authorize payment with your app"
 
@@ -2658,6 +2724,7 @@ msgid "Automated senders"
 msgstr "Expéditeurs automatisés"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Automatic"
 msgstr "Automatic"
 
@@ -2687,6 +2754,7 @@ msgstr "Disponible pour les commandes shell sous le nom {commandVariable}"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Avatar"
 msgstr "Avatar"
 
@@ -2749,6 +2817,7 @@ msgid "Back to {email}"
 msgstr "Retour à {email}"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Back to app"
 msgstr "Back to app"
 
@@ -2780,6 +2849,7 @@ msgid "Back to meetings"
 msgstr "Retour aux réunions"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Back to plans"
 msgstr "Back to plans"
 
@@ -2792,6 +2862,7 @@ msgstr "Retour à la connexion"
 
 #. placeholder {0}: Math.round( detailQuery.data.tokenUsage.remainingTokens, ).toLocaleString()
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Balance: {0} tokens"
 msgstr "Balance: {0} tokens"
 
@@ -2813,6 +2884,7 @@ msgstr "Authentification basique ({username})"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Beanie"
 msgstr "Beanie"
 
@@ -2839,19 +2911,23 @@ msgstr "Jeton porteur (optionnel)"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Billed monthly"
 msgstr "Billed monthly"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
+#, fuzzy
 msgid "Billed monthly (includes GST)"
 msgstr "Billed monthly (includes GST)"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Billed yearly"
 msgstr "Billed yearly"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
+#, fuzzy
 msgid "Billed yearly (includes GST)"
 msgstr "Billed yearly (includes GST)"
 
@@ -2870,6 +2946,7 @@ msgid "Billing address"
 msgstr "Adresse de facturation"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Billing not connected"
 msgstr "Billing not connected"
 
@@ -2878,16 +2955,19 @@ msgid "Billing period"
 msgstr "Période de facturation"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Billing synced"
 msgstr "Billing synced"
 
 #. placeholder {0}: data.activeBillingProvider
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Billing: {0}"
 msgstr "Billing: {0}"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Birds"
 msgstr "Birds"
 
@@ -2914,11 +2994,13 @@ msgid "Board"
 msgstr "Tableau"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Boing! Looking sharp today!"
 msgstr "Boing! Looking sharp today!"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Book"
 msgstr "Book"
 
@@ -2969,6 +3051,7 @@ msgid "Bot actions"
 msgstr "Actions du bot"
 
 #: apps/mobile/app/bot-settings.tsx
+#, fuzzy
 msgid "Bot appearance"
 msgstr "Bot appearance"
 
@@ -3103,6 +3186,7 @@ msgstr "branche"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Bring your own key"
 msgstr "Bring your own key"
 
@@ -3118,6 +3202,7 @@ msgstr "Parcourir les serveurs MCP"
 
 #: apps/mobile/components/auth/welcome-hub-hero.tsx
 #: apps/web/src/components/account/WelcomeHubHero.tsx
+#, fuzzy
 msgid "Browse the web, read files, and run tools safely in your own sandbox."
 msgstr "Browse the web, read files, and run tools safely in your own sandbox."
 
@@ -3149,6 +3234,7 @@ msgid "Bug report sent"
 msgstr "Rapport de bug envoyé"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Building page…"
 msgstr "Building page…"
 
@@ -3160,6 +3246,7 @@ msgstr "Intégré"
 
 #: apps/mobile/components/auth/welcome-hub-hero.tsx
 #: apps/web/src/components/account/WelcomeHubHero.tsx
+#, fuzzy
 msgid "Built-in Cloud Computer"
 msgstr "Built-in Cloud Computer"
 
@@ -3170,6 +3257,7 @@ msgstr "Bouton « {button} » · lu sur la page, non vérifié"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Calendar"
 msgstr "Calendar"
 
@@ -3254,6 +3342,7 @@ msgid "Calling…"
 msgstr "Appel en cours…"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "calls"
 msgstr "calls"
 
@@ -3271,6 +3360,7 @@ msgstr "Appels, dictée et réponses lues à voix haute."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Camera"
 msgstr "Camera"
 
@@ -3441,10 +3531,12 @@ msgid "Cancel reply"
 msgstr "Annuler la réponse"
 
 #: apps/web/src/components/billing/SubscriptionControls.tsx
+#, fuzzy
 msgid "Cancel subscription"
 msgstr "Cancel subscription"
 
 #: apps/web/src/components/billing/SubscriptionControls.tsx
+#, fuzzy
 msgid "Cancel subscription?"
 msgstr "Cancel subscription?"
 
@@ -3477,10 +3569,12 @@ msgid "Cancelled trials have no computer hours."
 msgstr "Les essais annulés n’ont pas d’heures d’ordinateur."
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Captured"
 msgstr "Captured"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Captured payments and refunds appear here automatically."
 msgstr "Captured payments and refunds appear here automatically."
 
@@ -3491,6 +3585,7 @@ msgid "Card"
 msgstr "Carte"
 
 #: apps/web/src/components/billing/CardDetailsFields.tsx
+#, fuzzy
 msgid "Card details"
 msgstr "Card details"
 
@@ -3526,6 +3621,7 @@ msgstr "Cc :"
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Change"
 msgstr "Change"
 
@@ -3582,6 +3678,7 @@ msgstr "canal"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Chart"
 msgstr "Chart"
 
@@ -3595,6 +3692,7 @@ msgstr "Discussion"
 
 #: apps/mobile/components/auth/welcome-hub-hero.tsx
 #: apps/web/src/components/account/WelcomeHubHero.tsx
+#, fuzzy
 msgid "Chat & Tasks"
 msgstr "Chat & Tasks"
 
@@ -3686,6 +3784,7 @@ msgstr "Faites un point."
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Check spam or promotions if not in inbox"
 msgstr "Check spam or promotions if not in inbox"
 
@@ -3728,10 +3827,12 @@ msgid "Checking local CLI…"
 msgstr "Vérification de la CLI locale…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Checking memory…"
 msgstr "Checking memory…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Checking network…"
 msgstr "Checking network…"
 
@@ -3790,6 +3891,7 @@ msgid "Choose a provider"
 msgstr "Choisissez un fournisseur"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Choose a provider."
 msgstr "Choose a provider."
 
@@ -3907,6 +4009,7 @@ msgstr "Abonnement Claude"
 
 #. placeholder {0}: formatCreditCents(previewQuery.data.estimatedCreditClawbackCents)
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Claw back proportional unused AI credits (est. {0})"
 msgstr "Claw back proportional unused AI credits (est. {0})"
 
@@ -4041,6 +4144,7 @@ msgid "Close memory settings"
 msgstr "Fermer les paramètres de mémoire"
 
 #: apps/mobile/components/ui/android-action-sheet.tsx
+#, fuzzy
 msgid "Close menu"
 msgstr "Close menu"
 
@@ -4099,11 +4203,13 @@ msgid "Cloud computer"
 msgstr "Ordinateur cloud"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Cloud computer cost"
 msgstr "Cloud computer cost"
 
 #: apps/mobile/components/auth/welcome-hub-hero.tsx
 #: apps/web/src/components/account/WelcomeHubHero.tsx
+#, fuzzy
 msgid "Cloud PC"
 msgstr "Cloud PC"
 
@@ -4127,6 +4233,7 @@ msgstr "Code de {host}"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Coffee"
 msgstr "Coffee"
 
@@ -4141,6 +4248,7 @@ msgid "Collapse {name}"
 msgstr "Réduire {name}"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Collected"
 msgstr "Collected"
 
@@ -4166,6 +4274,7 @@ msgid "Comfortable"
 msgstr "Confortable"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Comfy spot! Sitting right here!"
 msgstr "Comfy spot! Sitting right here!"
 
@@ -4205,6 +4314,7 @@ msgid "Communication"
 msgstr "Communication"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Comp access months"
 msgstr "Comp access months"
 
@@ -4228,10 +4338,12 @@ msgid "Completed"
 msgstr "Terminé"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Completed checkout payments appear here."
 msgstr "Completed checkout payments appear here."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Complimentary"
 msgstr "Complimentary"
 
@@ -4325,14 +4437,17 @@ msgid "Computers are off on this server."
 msgstr "Les ordinateurs sont désactivés sur ce serveur."
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Configuration saved"
 msgstr "Configuration saved"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Configure"
 msgstr "Configure"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Configure your plan"
 msgstr "Configure your plan"
 
@@ -4357,6 +4472,7 @@ msgid "Confirm password"
 msgstr "Confirmer le mot de passe"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Confirm refund"
 msgstr "Confirm refund"
 
@@ -4491,6 +4607,7 @@ msgid "Connect this model's provider first."
 msgstr "Connectez d’abord le fournisseur de ce modèle."
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Connect your email, calendar, docs, and chat apps in one place!"
 msgstr "Connect your email, calendar, docs, and chat apps in one place!"
 
@@ -4530,6 +4647,7 @@ msgid "Connected from {0}"
 msgstr "Connecté depuis {0}"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Connected service"
 msgstr "Connected service"
 
@@ -4584,6 +4702,7 @@ msgid "Connection to {0} is still pending. You can close this and check again."
 msgstr "La connexion à {0} est toujours en attente. Vous pouvez fermer cette fenêtre et réessayer."
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Connection verified"
 msgstr "Connection verified"
 
@@ -4651,6 +4770,7 @@ msgid "Continue to checkout"
 msgstr "Passer au paiement"
 
 #: apps/web/src/components/billing/CardVerifyDialog.tsx
+#, fuzzy
 msgid "Continue to your bank"
 msgstr "Continue to your bank"
 
@@ -4694,10 +4814,12 @@ msgid "Conversations, names, memories, searches and bot and Space IDs are sent t
 msgstr "Les conversations, les noms, les souvenirs, les recherches ainsi que les ID des bots et des Espaces sont envoyés pour stocker et rappeler le contexte."
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Cooool..."
 msgstr "Cooool..."
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Coordinating with team…"
 msgstr "Coordinating with team…"
 
@@ -4852,6 +4974,7 @@ msgid "Copy URL"
 msgstr "Copier l'URL"
 
 #: packages/i18n/src/app-icon.ts
+#, fuzzy
 msgid "Coral"
 msgstr "Coral"
 
@@ -4887,6 +5010,7 @@ msgid "Could not add source"
 msgstr "Impossible d'ajouter la source"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Could not adjust tokens."
 msgstr "Could not adjust tokens."
 
@@ -4950,6 +5074,7 @@ msgid "Could not change password"
 msgstr "Impossible de changer le mot de passe"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Could not change plan availability."
 msgstr "Could not change plan availability."
 
@@ -4982,6 +5107,7 @@ msgid "Could not check admin access"
 msgstr "Impossible de vérifier l’accès administrateur"
 
 #: apps/mobile/app/paywall.tsx
+#, fuzzy
 msgid "Could not check billing"
 msgstr "Could not check billing"
 
@@ -4990,6 +5116,7 @@ msgid "Could not check for updates"
 msgstr "Impossible de rechercher des mises à jour"
 
 #: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+#, fuzzy
 msgid "Could not check payment status yet. Please try again."
 msgstr "Could not check payment status yet. Please try again."
 
@@ -5170,6 +5297,7 @@ msgstr "Impossible de créer le bot"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
+#, fuzzy
 msgid "Could not create the UPI QR. Try again."
 msgstr "Could not create the UPI QR. Try again."
 
@@ -5197,10 +5325,12 @@ msgid "Could not delete bot"
 msgstr "Impossible de supprimer le bot"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Could not delete credential."
 msgstr "Could not delete credential."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Could not delete customer."
 msgstr "Could not delete customer."
 
@@ -5388,6 +5518,7 @@ msgid "Could not invite"
 msgstr "Impossible d'inviter"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Could not issue refund."
 msgstr "Could not issue refund."
 
@@ -5485,6 +5616,7 @@ msgid "Could not load computer settings"
 msgstr "Impossible de charger les paramètres de l'ordinateur"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Could not load configuration."
 msgstr "Could not load configuration."
 
@@ -5499,14 +5631,17 @@ msgid "Could not load CRM."
 msgstr "Impossible de charger le CRM."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Could not load customer."
 msgstr "Could not load customer."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Could not load customers."
 msgstr "Could not load customers."
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Could not load dashboard metrics."
 msgstr "Could not load dashboard metrics."
 
@@ -5600,6 +5735,7 @@ msgid "Could not load paired phones."
 msgstr "Impossible de charger les téléphones associés."
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Could not load payments."
 msgstr "Could not load payments."
 
@@ -5617,6 +5753,7 @@ msgid "Could not load permissions."
 msgstr "Impossible de charger les autorisations."
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Could not load plans."
 msgstr "Could not load plans."
 
@@ -5629,10 +5766,12 @@ msgid "Could not load records."
 msgstr "Impossible de charger les enregistrements."
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Could not load refund details."
 msgstr "Could not load refund details."
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Could not load revenue split."
 msgstr "Could not load revenue split."
 
@@ -5706,6 +5845,7 @@ msgid "Could not load this page."
 msgstr "Impossible de charger cette page."
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Could not load token rates."
 msgstr "Could not load token rates."
 
@@ -5776,6 +5916,7 @@ msgid "Could not open security settings. Try again."
 msgstr "Impossible d'ouvrir les paramètres de sécurité. Réessayez."
 
 #: apps/web/src/lib/auth/app-link.ts
+#, fuzzy
 msgid "Could not open the app"
 msgstr "Could not open the app"
 
@@ -6064,6 +6205,7 @@ msgid "Could not save computer settings"
 msgstr "Impossible d'enregistrer les paramètres de l'ordinateur"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Could not save credential."
 msgstr "Could not save credential."
 
@@ -6096,6 +6238,7 @@ msgid "Could not save permission"
 msgstr "Impossible d'enregistrer l'autorisation"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Could not save plan."
 msgstr "Could not save plan."
 
@@ -6178,6 +6321,7 @@ msgid "Could not save this choice"
 msgstr "Impossible d'enregistrer ce choix"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Could not save token rates."
 msgstr "Could not save token rates."
 
@@ -6233,6 +6377,7 @@ msgid "Could not send the message"
 msgstr "Impossible d'envoyer le message"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Could not set default key."
 msgstr "Could not set default key."
 
@@ -6380,6 +6525,7 @@ msgid "Could not switch spaces"
 msgstr "Impossible de changer d'espace"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Could not sync billing."
 msgstr "Could not sync billing."
 
@@ -6414,6 +6560,7 @@ msgid "Could not update access"
 msgstr "Impossible de mettre à jour l’accès"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Could not update account status."
 msgstr "Could not update account status."
 
@@ -6449,6 +6596,7 @@ msgid "Could not update computer"
 msgstr "Impossible de mettre à jour l'ordinateur"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Could not update configuration."
 msgstr "Could not update configuration."
 
@@ -6457,6 +6605,7 @@ msgid "Could not update conversation"
 msgstr "Impossible de mettre à jour la conversation"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Could not update customer default model."
 msgstr "Could not update customer default model."
 
@@ -6491,6 +6640,7 @@ msgid "Could not update pin"
 msgstr "Impossible de modifier l’épinglage"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Could not update plan."
 msgstr "Could not update plan."
 
@@ -6514,6 +6664,7 @@ msgstr "Impossible de mettre à jour le portefeuille"
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#, fuzzy
 msgid "Could not update workspace mode."
 msgstr "Could not update workspace mode."
 
@@ -6794,6 +6945,7 @@ msgid "Create your account"
 msgstr "Créez votre compte"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Create your first subscription tier or AI credit pack."
 msgstr "Create your first subscription tier or AI credit pack."
 
@@ -6808,14 +6960,17 @@ msgid "Created routine \"{name}\""
 msgstr "Routine « {name} » créée"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Creating a chart…"
 msgstr "Creating a chart…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Creating a video…"
 msgstr "Creating a video…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Creating an image…"
 msgstr "Creating an image…"
 
@@ -6843,18 +6998,22 @@ msgid "Credential providers"
 msgstr "Fournisseurs d'identifiants"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Credential removed"
 msgstr "Credential removed"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Credential saved"
 msgstr "Credential saved"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Credential test failed."
 msgstr "Credential test failed."
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Credentials"
 msgstr "Credentials"
 
@@ -6863,6 +7022,7 @@ msgid "Credentials are encrypted and never sent to the model."
 msgstr "Les identifiants sont chiffrés et jamais envoyés au modèle."
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Credentials vault"
 msgstr "Credentials vault"
 
@@ -6875,10 +7035,12 @@ msgid "Credit links"
 msgstr "Liens de crédit"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Credit or debit card"
 msgstr "Credit or debit card"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Credit pack"
 msgstr "Credit pack"
 
@@ -6928,6 +7090,7 @@ msgstr "Actuel"
 
 #. placeholder {0}: formatCreditCents(detailQuery.data.creditBalanceCents)
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Current balance: {0}"
 msgstr "Current balance: {0}"
 
@@ -6952,38 +7115,47 @@ msgid "Custom header"
 msgstr "En-tête personnalisé"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Custom model IDs (comma-separated, optional)"
 msgstr "Custom model IDs (comma-separated, optional)"
 
 #: apps/mobile/components/bots/avatar-pack-picker.tsx
+#, fuzzy
 msgid "Custom…"
 msgstr "Custom…"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Customer"
 msgstr "Customer"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Customer AI wallet"
 msgstr "Customer AI wallet"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Customer default model"
 msgstr "Customer default model"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Customer default model updated"
 msgstr "Customer default model updated"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Customer deleted"
 msgstr "Customer deleted"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Customer details"
 msgstr "Customer details"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Customer request"
 msgstr "Customer request"
 
@@ -6993,11 +7165,13 @@ msgid "Customer support"
 msgstr "Support client"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Customer workspace mode"
 msgstr "Customer workspace mode"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Customers"
 msgstr "Customers"
 
@@ -7034,6 +7208,7 @@ msgid "Dark"
 msgstr "Sombre"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -7122,14 +7297,17 @@ msgid "Default from OpenClaw"
 msgstr "Par défaut d’OpenClaw"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Default hosted model ID"
 msgstr "Default hosted model ID"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Default hosted provider"
 msgstr "Default hosted provider"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Default LLM updated for customers"
 msgstr "Default LLM updated for customers"
 
@@ -7139,6 +7317,7 @@ msgid "Default model"
 msgstr "Modèle par défaut"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Default provider"
 msgstr "Default provider"
 
@@ -7147,10 +7326,12 @@ msgid "Default scope"
 msgstr "Portée par défaut"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Default starter plan"
 msgstr "Default starter plan"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Defaults"
 msgstr "Defaults"
 
@@ -7268,10 +7449,12 @@ msgid "Delete calendar entry?"
 msgstr "Supprimer l’entrée du calendrier ?"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Delete credential"
 msgstr "Delete credential"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Delete customer"
 msgstr "Delete customer"
 
@@ -7281,6 +7464,7 @@ msgid "Delete group"
 msgstr "Supprimer le groupe"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Delete key"
 msgstr "Delete key"
 
@@ -7349,6 +7533,7 @@ msgid "Delete the exported file now. It holds your passwords unencrypted."
 msgstr "Supprimez maintenant le fichier exporté. Il contient vos mots de passe en clair."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Delete this customer?"
 msgstr "Delete this customer?"
 
@@ -7507,6 +7692,7 @@ msgid "Did you mean {email}?"
 msgstr "Vouliez-vous dire {email} ?"
 
 #: apps/web/src/components/account/AuthAccountSwitch.tsx
+#, fuzzy
 msgid "Did you mean <0>{suggestion}</0>?"
 msgstr "Did you mean <0>{suggestion}</0>?"
 
@@ -7515,10 +7701,12 @@ msgid "Didn't catch that."
 msgstr "Je n'ai pas compris."
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Didn’t get the code?"
 msgstr "Didn’t get the code?"
 
 #: apps/mobile/app/sign-in.tsx
+#, fuzzy
 msgid "Didn’t get the email?"
 msgstr "Didn’t get the email?"
 
@@ -7532,6 +7720,7 @@ msgid "Disabled"
 msgstr "Désactivé"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Disabled"
 msgstr "Disabled"
 
@@ -7676,6 +7865,7 @@ msgid "Dismiss error"
 msgstr "Fermer l'erreur"
 
 #: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+#, fuzzy
 msgid "Dismiss Jeenora Desk greeting"
 msgstr "Dismiss Jeenora Desk greeting"
 
@@ -7698,6 +7888,7 @@ msgid "Dismissed. Reconnect anytime from MCP settings."
 msgstr "Fermé. Reconnectez-vous à tout moment depuis les paramètres MCP."
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Display currency"
 msgstr "Display currency"
 
@@ -7708,6 +7899,7 @@ msgstr "Nom affiché"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "DJ"
 msgstr "DJ"
 
@@ -7825,6 +8017,7 @@ msgid "Duplicate"
 msgstr "Dupliquer"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "e.g. gpt-4o-mini"
 msgstr "e.g. gpt-4o-mini"
 
@@ -7877,6 +8070,7 @@ msgid "Edit client for {0}"
 msgstr "Modifier le client pour {0}"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Edit credential"
 msgstr "Edit credential"
 
@@ -7899,6 +8093,7 @@ msgid "Edit OAuth client"
 msgstr "Modifier le client OAuth"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Edit plan"
 msgstr "Edit plan"
 
@@ -7975,6 +8170,7 @@ msgid "Email setup guide"
 msgstr "Guide de configuration de l’e-mail"
 
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
+#, fuzzy
 msgid "Email submitter"
 msgstr "Email submitter"
 
@@ -7997,6 +8193,7 @@ msgid "Enable {0}"
 msgstr "Activer {0}"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Enable free starter plan on signup"
 msgstr "Enable free starter plan on signup"
 
@@ -8004,15 +8201,18 @@ msgstr "Enable free starter plan on signup"
 #: apps/mobile/lib/inbox/create-chooser.ts
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
 #: apps/web/src/pages/shell/bots/bot-picker.tsx
+#, fuzzy
 msgid "Enable Multi-Worker"
 msgstr "Enable Multi-Worker"
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#, fuzzy
 msgid "Enable Multi-Worker mode?"
 msgstr "Enable Multi-Worker mode?"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Enabled"
 msgstr "Enabled"
 
@@ -8070,14 +8270,17 @@ msgid "Ends in {reset}"
 msgstr "Se termine dans {reset}"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Enter 6-Digit Code"
 msgstr "Enter 6-Digit Code"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Enter a label."
 msgstr "Enter a label."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Enter a non-zero token adjustment."
 msgstr "Enter a non-zero token adjustment."
 
@@ -8086,10 +8289,12 @@ msgid "Enter a password"
 msgstr "Saisissez un mot de passe"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Enter a plan id and name."
 msgstr "Enter a plan id and name."
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Enter a price greater than zero."
 msgstr "Enter a price greater than zero."
 
@@ -8098,6 +8303,7 @@ msgid "Enter a server URL"
 msgstr "Saisissez une URL de serveur"
 
 #: apps/web/src/components/billing/CardDetailsFields.tsx
+#, fuzzy
 msgid "Enter a valid card number"
 msgstr "Enter a valid card number"
 
@@ -8106,14 +8312,17 @@ msgid "Enter a valid email"
 msgstr "Saisissez une adresse e-mail valide"
 
 #: apps/web/src/components/billing/CardDetailsFields.tsx
+#, fuzzy
 msgid "Enter a valid expiry date"
 msgstr "Enter a valid expiry date"
 
 #: apps/web/src/components/billing/CardDetailsFields.tsx
+#, fuzzy
 msgid "Enter a valid mobile number"
 msgstr "Enter a valid mobile number"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Enter a valid refund amount."
 msgstr "Enter a valid refund amount."
 
@@ -8151,6 +8360,7 @@ msgid "Enter an https:// address, such as https://mac.tail1234.ts.net"
 msgstr "Saisissez une adresse https://, par exemple https://mac.tail1234.ts.net"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Enter at least one month of access."
 msgstr "Enter at least one month of access."
 
@@ -8160,18 +8370,22 @@ msgid "Enter each site as an HTTPS address a login can be saved for."
 msgstr "Saisissez chaque site sous forme d’adresse HTTPS pour laquelle un identifiant peut être enregistré."
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Enter included tokens greater than zero."
 msgstr "Enter included tokens greater than zero."
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Enter Password"
 msgstr "Enter Password"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Enter the API key or secret."
 msgstr "Enter the API key or secret."
 
 #: apps/web/src/components/billing/CardVerifyDialog.tsx
+#, fuzzy
 msgid "Enter the code from your bank"
 msgstr "Enter the code from your bank"
 
@@ -8180,14 +8394,17 @@ msgid "Enter the code sent to {email}"
 msgstr "Saisissez le code envoyé à {email}"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Enter the Key ID and the webhook secret."
 msgstr "Enter the Key ID and the webhook secret."
 
 #: apps/web/src/components/billing/CardDetailsFields.tsx
+#, fuzzy
 msgid "Enter the name on the card"
 msgstr "Enter the name on the card"
 
 #: apps/web/src/components/billing/CardDetailsFields.tsx
+#, fuzzy
 msgid "Enter the security code"
 msgstr "Enter the security code"
 
@@ -8208,11 +8425,13 @@ msgid "Entry title"
 msgstr "Titre de l’entrée"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Env key is the fallback"
 msgstr "Env key is the fallback"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Envelope"
 msgstr "Envelope"
 
@@ -8238,6 +8457,7 @@ msgid "Escape"
 msgstr "Échap"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Estimated margin"
 msgstr "Estimated margin"
 
@@ -8285,6 +8505,7 @@ msgid "Every {n} hours at :{minute}"
 msgstr "Toutes les {n} heures à :{minute}"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Every bot gets its own memory, tools, and workspace computer!"
 msgstr "Every bot gets its own memory, tools, and workspace computer!"
 
@@ -8351,6 +8572,7 @@ msgid "Everyone's computers run on"
 msgstr "Tous les ordinateurs s'exécutent sur"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
+#, fuzzy
 msgid "Everything in {previousName}, and:"
 msgstr "Everything in {previousName}, and:"
 
@@ -8423,6 +8645,7 @@ msgid "Expiry"
 msgstr "Expiration"
 
 #: apps/web/src/components/billing/CardDetailsFields.tsx
+#, fuzzy
 msgid "Expiry date"
 msgstr "Expiry date"
 
@@ -8475,6 +8698,7 @@ msgstr "Conversation externe"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
+#, fuzzy
 msgid "Extra credits"
 msgstr "Extra credits"
 
@@ -8530,6 +8754,7 @@ msgid "Failed."
 msgstr "Échoué."
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Features (one per line)"
 msgstr "Features (one per line)"
 
@@ -8613,6 +8838,7 @@ msgid "Find in chat"
 msgstr "Rechercher dans la discussion"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Finding products…"
 msgstr "Finding products…"
 
@@ -8661,6 +8887,7 @@ msgstr "Finalisation de la connexion MCP…"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Flower"
 msgstr "Flower"
 
@@ -8707,10 +8934,12 @@ msgid "Free plan ends {day}"
 msgstr "L’offre gratuite se termine le {day}"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Free starter tier off"
 msgstr "Free starter tier off"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Free starter tier on"
 msgstr "Free starter tier on"
 
@@ -8723,6 +8952,7 @@ msgid "Free until"
 msgstr "Gratuit jusqu'au"
 
 #: apps/mobile/app/paywall.tsx
+#, fuzzy
 msgid "Free until {freeUntil}"
 msgstr "Free until {freeUntil}"
 
@@ -8766,10 +8996,12 @@ msgstr "Plein écran"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Gardener"
 msgstr "Gardener"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Gateway annual plan ID"
 msgstr "Gateway annual plan ID"
 
@@ -8780,6 +9012,7 @@ msgid "Gateway ID"
 msgstr "ID de passerelle"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Gateway monthly plan ID"
 msgstr "Gateway monthly plan ID"
 
@@ -8803,14 +9036,17 @@ msgid "Generate"
 msgstr "Générer"
 
 #: apps/web/src/pages/shell/bots/custom-avatars-option.tsx
+#, fuzzy
 msgid "Generate a matching set"
 msgstr "Generate a matching set"
 
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
+#, fuzzy
 msgid "Generate a portrait"
 msgstr "Generate a portrait"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "generations"
 msgstr "generations"
 
@@ -8856,11 +9092,13 @@ msgid "Getting ready"
 msgstr "Préparation en cours"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Getting ready…"
 msgstr "Getting ready…"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Gift"
 msgstr "Gift"
 
@@ -8878,6 +9116,7 @@ msgstr "GitHub APK"
 #. placeholder {0}: detailQuery.data.ownerName || detailQuery.data.organizationName
 #. placeholder {1}: tierLabel(grantTier)
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Give {0} {1}?"
 msgstr "Give {0} {1}?"
 
@@ -8893,6 +9132,7 @@ msgstr "Offrez {weeks} semaines gratuites à un ami"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Globe"
 msgstr "Globe"
 
@@ -8905,6 +9145,7 @@ msgid "Go to bot"
 msgstr "Aller à un bot"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Google Pay, PhonePe, Paytm or BHIM · Expires in 20 min"
 msgstr "Google Pay, PhonePe, Paytm or BHIM · Expires in 20 min"
 
@@ -8917,6 +9158,7 @@ msgid "Grant"
 msgstr "Accorder"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Granted tokens"
 msgstr "Granted tokens"
 
@@ -8926,6 +9168,7 @@ msgstr "Attribution…"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Graphic"
 msgstr "Graphic"
 
@@ -9065,11 +9308,13 @@ msgstr "Titre après connexion"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Headphones"
 msgstr "Headphones"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Headwear"
 msgstr "Headwear"
 
@@ -9091,6 +9336,7 @@ msgid "Help me create a new skill for "
 msgstr "Aidez-moi à créer une nouvelle compétence pour "
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Hey! Thala suthudhu, stop clicking so fast!"
 msgstr "Hey! Thala suthudhu, stop clicking so fast!"
 
@@ -9185,6 +9431,7 @@ msgstr "Élevé"
 
 #: apps/mobile/components/ui/app-mark.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+#, fuzzy
 msgid "Hii!"
 msgstr "Hii!"
 
@@ -9206,10 +9453,12 @@ msgid "Home"
 msgstr "Domicile"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Hosted SaaS (No user keys)"
 msgstr "Hosted SaaS (No user keys)"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Hosted SaaS mode"
 msgstr "Hosted SaaS mode"
 
@@ -9288,10 +9537,12 @@ msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "I am Jeenora Desk AI, your smart workspace teammate!"
 msgstr "I am Jeenora Desk AI, your smart workspace teammate!"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "I run scheduled routines, research, and daily tasks for you!"
 msgstr "I run scheduled routines, research, and daily tasks for you!"
 
@@ -9303,6 +9554,7 @@ msgid "I’m done"
 msgstr "J'ai terminé"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "I’ve completed payment"
 msgstr "I’ve completed payment"
 
@@ -9335,10 +9587,12 @@ msgid "Image"
 msgstr "Image"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Image and video"
 msgstr "Image and video"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Image and video cost"
 msgstr "Image and video cost"
 
@@ -9411,6 +9665,7 @@ msgid "Importing…"
 msgstr "Importation…"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "in"
 msgstr "in"
 
@@ -9419,6 +9674,7 @@ msgid "In call · {clock}"
 msgstr "En appel · {clock}"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "In Hosted SaaS mode, users log in with instant access to pooled platform models and never see API key setup screens."
 msgstr "In Hosted SaaS mode, users log in with instant access to pooled platform models and never see API key setup screens."
 
@@ -9494,10 +9750,12 @@ msgid "Included"
 msgstr "Inclus"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Included platform tokens a month"
 msgstr "Included platform tokens a month"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Included tokens"
 msgstr "Included tokens"
 
@@ -9533,6 +9791,7 @@ msgid "Install update"
 msgstr "Installer la mise à jour"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Installing packages…"
 msgstr "Installing packages…"
 
@@ -9545,6 +9804,7 @@ msgid "Instance API key"
 msgstr "Clé API de l'instance"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Instant OTP · No password needed"
 msgstr "Instant OTP · No password needed"
 
@@ -9591,6 +9851,7 @@ msgid "Instructions updated"
 msgstr "Instructions mises à jour"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Integration cost"
 msgstr "Integration cost"
 
@@ -9683,6 +9944,7 @@ msgid "Isolated preview: no access to your account"
 msgstr "Aperçu isolé : aucun accès à votre compte"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Issue payment refund"
 msgstr "Issue payment refund"
 
@@ -9787,6 +10049,7 @@ msgstr "Rejoindre cette série"
 #. placeholder {0}: formatShortDate(detailQuery.data.createdAt)
 #. placeholder {1}: detailQuery.data.botsCount
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Joined {0}, {1} bots"
 msgstr "Joined {0}, {1} bots"
 
@@ -9843,6 +10106,7 @@ msgid "Keep memories"
 msgstr "Conserver les mémoires"
 
 #: apps/web/src/components/billing/SubscriptionControls.tsx
+#, fuzzy
 msgid "Keep subscription"
 msgstr "Keep subscription"
 
@@ -9852,10 +10116,12 @@ msgid "Keep tool results whole"
 msgstr "Conserver les résultats d'outils en entier"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "Key"
 msgstr "Key"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Key ID / publishable identifier"
 msgstr "Key ID / publishable identifier"
 
@@ -9915,6 +10181,7 @@ msgstr "Langue"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Laptop"
 msgstr "Laptop"
 
@@ -10101,6 +10368,7 @@ msgid "Listening…"
 msgstr "À l’écoute…"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "Live computer time"
 msgstr "Live computer time"
 
@@ -10117,14 +10385,17 @@ msgid "Live working status"
 msgstr "Statut de travail en direct"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "LLM"
 msgstr "LLM"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "LLM & AI Models"
 msgstr "LLM & AI Models"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "LLM cost"
 msgstr "LLM cost"
 
@@ -10280,6 +10551,7 @@ msgid "Local network (HTTP)"
 msgstr "Réseau local (HTTP)"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Locked for customers"
 msgstr "Locked for customers"
 
@@ -10328,6 +10600,7 @@ msgid "Long press to pin, move, or silence notifications"
 msgstr "Appui long pour épingler, déplacer ou couper les notifications"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Looking at {app}…"
 msgstr "Looking at {app}…"
 
@@ -10350,6 +10623,7 @@ msgstr "Créés par des bots"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Magnifying glass"
 msgstr "Magnifying glass"
 
@@ -10446,6 +10720,7 @@ msgid "Manage billing"
 msgstr "Gérer la facturation"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Manage keys"
 msgstr "Manage keys"
 
@@ -10470,6 +10745,7 @@ msgid "Manage provider"
 msgstr "Gérer le fournisseur"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Manage refunds"
 msgstr "Manage refunds"
 
@@ -10482,6 +10758,7 @@ msgid "Manual setup required"
 msgstr "Configuration manuelle requise"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Margin"
 msgstr "Margin"
 
@@ -10536,6 +10813,7 @@ msgstr "Marketing"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Matte"
 msgstr "Matte"
 
@@ -10546,6 +10824,7 @@ msgstr "Max"
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#, fuzzy
 msgid "Max workers"
 msgstr "Max workers"
 
@@ -10569,6 +10848,7 @@ msgid "Maximum output tokens must be below the context limit."
 msgstr "Le maximum de jetons de sortie doit être inférieur à la limite de contexte."
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Maximum service cost of included tokens"
 msgstr "Maximum service cost of included tokens"
 
@@ -10610,6 +10890,7 @@ msgid "MCP servers that use it"
 msgstr "Serveurs MCP qui l'utilisent"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Media"
 msgstr "Media"
 
@@ -10832,11 +11113,13 @@ msgid "Microphone failed"
 msgstr "Le microphone a échoué"
 
 #: packages/i18n/src/app-icon.ts
+#, fuzzy
 msgid "Midnight"
 msgstr "Midnight"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "avatar.pack.minimal"
 msgstr "avatar.pack.minimal"
 
@@ -10857,6 +11140,7 @@ msgid "Minimize call"
 msgstr "Réduire l’appel"
 
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
+#, fuzzy
 msgid "Minimum {minTopUpFormatted}"
 msgstr "Minimum {minTopUpFormatted}"
 
@@ -10875,10 +11159,12 @@ msgid "Missed call"
 msgstr "Appel manqué"
 
 #: apps/web/src/components/billing/CardDetailsFields.tsx
+#, fuzzy
 msgid "MM / YY"
 msgstr "MM / YY"
 
 #: apps/web/src/components/billing/CardDetailsFields.tsx
+#, fuzzy
 msgid "Mobile number"
 msgstr "Mobile number"
 
@@ -10932,6 +11218,7 @@ msgid "Model provider"
 msgstr "Fournisseur de modèles"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "Model tokens"
 msgstr "Model tokens"
 
@@ -10985,10 +11272,12 @@ msgid "Monthly"
 msgstr "Mensuel"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Monthly / Pack"
 msgstr "Monthly / Pack"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Monthly / pack price"
 msgstr "Monthly / pack price"
 
@@ -11079,15 +11368,18 @@ msgstr "Monter"
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#, fuzzy
 msgid "Multi-Worker"
 msgstr "Multi-Worker"
 
 #. placeholder {0}: Number.isInteger(parsedTargetWorkers) ? parsedTargetWorkers : 2
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#, fuzzy
 msgid "Multi-Worker provisions up to {0} separate cloud worker sandboxes instead of 1 shared computer. Cloud compute and credit burn multiply with each concurrent worker."
 msgstr "Multi-Worker provisions up to {0} separate cloud worker sandboxes instead of 1 shared computer. Cloud compute and credit burn multiply with each concurrent worker."
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
+#, fuzzy
 msgid "Multi-Worker provisions up to {target} separate cloud worker sandboxes instead of 1 shared computer. Cloud compute and credit burn multiply with each concurrent worker."
 msgstr "Multi-Worker provisions up to {target} separate cloud worker sandboxes instead of 1 shared computer. Cloud compute and credit burn multiply with each concurrent worker."
 
@@ -11243,6 +11535,7 @@ msgstr "Nécessite : {names}"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Net revenue"
 msgstr "Net revenue"
 
@@ -11268,6 +11561,7 @@ msgid "New API key"
 msgstr "Nouvelle clé d'API"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "New API key / secret (leave blank to keep existing)"
 msgstr "New API key / secret (leave blank to keep existing)"
 
@@ -11367,6 +11661,7 @@ msgid "New organization"
 msgstr "Nouvelle organisation"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "New organizations appear here after signup."
 msgstr "New organizations appear here after signup."
 
@@ -11493,6 +11788,7 @@ msgstr "Non"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "No accessory"
 msgstr "No accessory"
 
@@ -11555,6 +11851,7 @@ msgid "No comments yet."
 msgstr "Aucun commentaire pour l’instant."
 
 #: apps/web/src/components/billing/CreditChoice.tsx
+#, fuzzy
 msgid "No commitment · Cancel anytime"
 msgstr "No commitment · Cancel anytime"
 
@@ -11568,6 +11865,7 @@ msgid "No configurable tools."
 msgstr "Aucun outil configurable."
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "No connected services yet. Add them in Credentials."
 msgstr "No connected services yet. Add them in Credentials."
 
@@ -11582,15 +11880,18 @@ msgid "No CRM lists yet"
 msgstr "Aucune liste CRM pour l’instant"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "No customers yet"
 msgstr "No customers yet"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "No encrypted vault keys yet"
 msgstr "No encrypted vault keys yet"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "No headwear"
 msgstr "No headwear"
 
@@ -11600,6 +11901,7 @@ msgid "No items yet."
 msgstr "Aucun élément pour l'instant."
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "No key"
 msgstr "No key"
 
@@ -11640,6 +11942,7 @@ msgid "No matching bots"
 msgstr "Aucun bot correspondant"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "No matching customers"
 msgstr "No matching customers"
 
@@ -11653,6 +11956,7 @@ msgid "No matching models"
 msgstr "Aucun modèle correspondant"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "No matching providers"
 msgstr "No matching providers"
 
@@ -11704,6 +12008,7 @@ msgid "No pages shared with you yet."
 msgstr "Aucune page partagée avec vous pour l’instant."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "No paid subscription to sync"
 msgstr "No paid subscription to sync"
 
@@ -11717,32 +12022,39 @@ msgid "No password"
 msgstr "Aucun mot de passe"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "No payment records found"
 msgstr "No payment records found"
 
 #: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+#, fuzzy
 msgid "No payment yet. This closes by itself once your UPI app confirms it."
 msgstr "No payment yet. This closes by itself once your UPI app confirms it."
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "No payments recorded"
 msgstr "No payments recorded"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/PlatformTokens.tsx
+#, fuzzy
 msgid "No plan is active."
 msgstr "No plan is active."
 
 #: apps/mobile/app/paywall.tsx
+#, fuzzy
 msgid "No plan yet"
 msgstr "No plan yet"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
+#, fuzzy
 msgid "No plans are available right now."
 msgstr "No plans are available right now."
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "No plans configured"
 msgstr "No plans configured"
 
@@ -11798,6 +12110,7 @@ msgid "No runs yet"
 msgstr "Aucune exécution pour le moment"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "No saved keys"
 msgstr "No saved keys"
 
@@ -11858,6 +12171,7 @@ msgstr "Aucune colonne de site web et de mot de passe trouvée."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "None"
 msgstr "None"
 
@@ -12000,6 +12314,7 @@ msgid "Not supported in Jeenora Desk"
 msgstr "Non pris en charge par Jeenora Desk"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "Not tied to a saved key"
 msgstr "Not tied to a saved key"
 
@@ -12008,6 +12323,7 @@ msgid "Not used by Jeenora Desk"
 msgstr "Non utilisé par Jeenora Desk"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Not verified yet"
 msgstr "Not verified yet"
 
@@ -12131,6 +12447,7 @@ msgid "Off"
 msgstr "Désactivé"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Off by default: new accounts pick a paid plan immediately unless you toggle starter credits on."
 msgstr "Off by default: new accounts pick a paid plan immediately unless you toggle starter credits on."
 
@@ -12149,6 +12466,7 @@ msgid "Older comments"
 msgstr "Commentaires plus anciens"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "On / off"
 msgstr "On / off"
 
@@ -12188,10 +12506,12 @@ msgid "One-time"
 msgstr "Ponctuel"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
+#, fuzzy
 msgid "One-time (includes GST)"
 msgstr "One-time (includes GST)"
 
 #: apps/web/src/components/billing/CardVerifyDialog.tsx
+#, fuzzy
 msgid "One-time code"
 msgstr "One-time code"
 
@@ -12204,6 +12524,7 @@ msgid "One-time purchase. Used after your monthly usage and does not expire."
 msgstr "Achat unique. Utilisé après votre utilisation mensuelle, sans expiration."
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "One-time top-up purchase. Credits are added to your balance immediately and never expire."
 msgstr "One-time top-up purchase. Credits are added to your balance immediately and never expire."
 
@@ -12383,6 +12704,7 @@ msgid "Open link"
 msgstr "Ouvrir le lien"
 
 #: apps/mobile/app/sign-in.tsx
+#, fuzzy
 msgid "Open mail app"
 msgstr "Open mail app"
 
@@ -12391,10 +12713,12 @@ msgid "Open navigation"
 msgstr "Ouvrir la navigation"
 
 #: apps/web/src/pages/shell/bots/bot-picker.tsx
+#, fuzzy
 msgid "Open Organization settings to enable multiple bots, group chats, and spaces."
 msgstr "Open Organization settings to enable multiple bots, group chats, and spaces."
 
 #: apps/web/src/pages/shell/chat/chat-header.tsx
+#, fuzzy
 msgid "Open panel"
 msgstr "Open panel"
 
@@ -12417,6 +12741,7 @@ msgid "Open Source Licenses: Apache-2.0"
 msgstr "Licences open source : Apache-2.0"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Open straight into UPI QR, Google Pay, PhonePe or Paytm"
 msgstr "Open straight into UPI QR, Google Pay, PhonePe or Paytm"
 
@@ -12454,6 +12779,7 @@ msgid "OpenAPI JSON"
 msgstr "OpenAPI JSON"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Opening {name}…"
 msgstr "Opening {name}…"
 
@@ -12473,6 +12799,7 @@ msgid "Optional"
 msgstr "Optionnel"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Optional free starter tier"
 msgstr "Optional free starter tier"
 
@@ -12533,6 +12860,7 @@ msgid "Organization options"
 msgstr "Options de l'organisation"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Organization restored"
 msgstr "Organization restored"
 
@@ -12541,10 +12869,12 @@ msgid "Organization settings"
 msgstr "Paramètres de l'organisation"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Organization suspended"
 msgstr "Organization suspended"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Organizing workspace…"
 msgstr "Organizing workspace…"
 
@@ -12554,10 +12884,12 @@ msgstr "Original"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Original"
 msgstr "Original"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Original charge"
 msgstr "Original charge"
 
@@ -12600,6 +12932,7 @@ msgid "Other model…"
 msgstr "Autre modèle…"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "out"
 msgstr "out"
 
@@ -12611,6 +12944,7 @@ msgstr "En rupture de stock"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Outfit"
 msgstr "Outfit"
 
@@ -12734,10 +13068,12 @@ msgstr "Les pages que ce groupe crée pour vous apparaissent ici. Demandez un ta
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Paid"
 msgstr "Paid"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Paid organizations"
 msgstr "Paid organizations"
 
@@ -12788,6 +13124,7 @@ msgstr "Lien d’association"
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Partially refunded"
 msgstr "Partially refunded"
 
@@ -12911,10 +13248,12 @@ msgid "Paused until you turn it on"
 msgstr "En pause jusqu’à l’activation"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Pay securely with Visa, Mastercard or RuPay"
 msgstr "Pay securely with Visa, Mastercard or RuPay"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Payment"
 msgstr "Payment"
 
@@ -12924,38 +13263,46 @@ msgid "Payment failed"
 msgstr "Échec du paiement"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Payment fee"
 msgstr "Payment fee"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Payment fees"
 msgstr "Payment fees"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Payment method"
 msgstr "Payment method"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/lib/billing/use-upi-qr-checkout.ts
+#, fuzzy
 msgid "Payment received"
 msgstr "Payment received"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Payment status"
 msgstr "Payment status"
 
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Payments"
 msgstr "Payments"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Payments & default model"
 msgstr "Payments & default model"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Payments & refunds"
 msgstr "Payments & refunds"
 
@@ -13068,6 +13415,7 @@ msgstr "Choisissez un serveur MCP"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Pilot"
 msgstr "Pilot"
 
@@ -13118,19 +13466,23 @@ msgid "Plan"
 msgstr "Forfait"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Plan access & status"
 msgstr "Plan access & status"
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#, fuzzy
 msgid "Plan allows 2 to {planMaxWorkers} workers."
 msgstr "Plan allows 2 to {planMaxWorkers} workers."
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Plan saved"
 msgstr "Plan saved"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Plan updated"
 msgstr "Plan updated"
 
@@ -13139,29 +13491,35 @@ msgid "Planned"
 msgstr "Planifié"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Plans"
 msgstr "Plans"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Plans & pricing"
 msgstr "Plans & pricing"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Platform configuration"
 msgstr "Platform configuration"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Platform fee"
 msgstr "Platform fee"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Platform fee (%)"
 msgstr "Platform fee (%)"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "Platform tokens"
 msgstr "Platform tokens"
 
@@ -13242,6 +13600,7 @@ msgid "Post comment"
 msgstr "Publier le commentaire"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Powered by Razorpay"
 msgstr "Powered by Razorpay"
 
@@ -13330,6 +13689,7 @@ msgid "Previously: {value}"
 msgstr "Auparavant : {value}"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Price unavailable"
 msgstr "Price unavailable"
 
@@ -13381,10 +13741,12 @@ msgid "Private workspace with its own bots and groups."
 msgstr "Espace de travail privé avec ses propres bots et groupes."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Pro"
 msgstr "Pro"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Production key"
 msgstr "Production key"
 
@@ -13451,6 +13813,7 @@ msgid "Provider message"
 msgstr "Message du fournisseur"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Provider price"
 msgstr "Provider price"
 
@@ -13529,6 +13892,7 @@ msgstr "Citations"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Rain hat"
 msgstr "Rain hat"
 
@@ -13538,6 +13902,7 @@ msgstr "rakazo-shared et les ID commençant par bot- sont réservés à Jeenora 
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Ranger"
 msgstr "Ranger"
 
@@ -13592,14 +13957,17 @@ msgid "Read, reply to, and approve your bots' email conversations"
 msgstr "Lisez et approuvez les échanges par e-mail de vos bots et répondez-y"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Reading {name}…"
 msgstr "Reading {name}…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Reading files…"
 msgstr "Reading files…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Reading the web…"
 msgstr "Reading the web…"
 
@@ -13621,6 +13989,7 @@ msgstr "Motif"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Reason (optional)"
 msgstr "Reason (optional)"
 
@@ -13664,6 +14033,7 @@ msgid "Recent"
 msgstr "Récent"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Recent customers"
 msgstr "Recent customers"
 
@@ -13728,10 +14098,12 @@ msgstr "La reconnexion ne rétablira pas le choix du modèle principal qui utili
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Record"
 msgstr "Record"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Recorded usage cost"
 msgstr "Recorded usage cost"
 
@@ -13817,6 +14189,7 @@ msgid "Refresh {0} allowance"
 msgstr "Actualiser le quota de {0}"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Refresh allowance monthly"
 msgstr "Refresh allowance monthly"
 
@@ -13845,19 +14218,23 @@ msgid "Refreshing…"
 msgstr "Actualisation en cours…"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Refund"
 msgstr "Refund"
 
 #. placeholder {0}: previewQuery.data.currency.toUpperCase()
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Refund amount ({0})"
 msgstr "Refund amount ({0})"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Refund processed"
 msgstr "Refund processed"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Refundable balance"
 msgstr "Refundable balance"
 
@@ -13865,15 +14242,18 @@ msgstr "Refundable balance"
 #: apps/web/src/components/billing/HostedBillingSettings.tsx
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Refunded"
 msgstr "Refunded"
 
 #: apps/mobile/components/legal/legal-links.tsx
 #: apps/web/src/components/legal/LegalLinks.tsx
+#, fuzzy
 msgid "Refunds"
 msgstr "Refunds"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Refunds (30d)"
 msgstr "Refunds (30d)"
 
@@ -13926,6 +14306,7 @@ msgid "Reload"
 msgstr "Recharger"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Remaining tokens"
 msgstr "Remaining tokens"
 
@@ -14079,6 +14460,7 @@ msgid "Remove client for {0}"
 msgstr "Supprimer le client pour {0}"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Remove credential?"
 msgstr "Remove credential?"
 
@@ -14326,6 +14708,7 @@ msgstr "Champs obligatoires : {0}"
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#, fuzzy
 msgid "Requires an active Pro, Org, or Agency plan."
 msgstr "Requires an active Pro, Org, or Agency plan."
 
@@ -14334,16 +14717,19 @@ msgid "Research & writing"
 msgstr "Recherche et rédaction"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Resend code"
 msgstr "Resend code"
 
 #. placeholder {0}: formatEmailCodeCountdown(resendSeconds)
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Resend in {0}"
 msgstr "Resend in {0}"
 
 #: apps/mobile/app/sign-in.tsx
+#, fuzzy
 msgid "Resend link"
 msgstr "Resend link"
 
@@ -14450,6 +14836,7 @@ msgid "Restore {name}"
 msgstr "Restaurer {name}"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Restore account"
 msgstr "Restore account"
 
@@ -14564,6 +14951,7 @@ msgid "Return to Jeenora Desk"
 msgstr "Retour à Jeenora Desk"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Revenue split, last 30 days"
 msgstr "Revenue split, last 30 days"
 
@@ -14617,6 +15005,7 @@ msgstr "Droite"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Rocket"
 msgstr "Rocket"
 
@@ -14715,6 +15104,7 @@ msgstr "Exécuter maintenant"
 
 #: apps/mobile/components/auth/welcome-hub-hero.tsx
 #: apps/web/src/components/account/WelcomeHubHero.tsx
+#, fuzzy
 msgid "Run tasks, research, and workflows around the clock from one workspace."
 msgstr "Run tasks, research, and workflows around the clock from one workspace."
 
@@ -14745,10 +15135,12 @@ msgid "Running"
 msgstr "En cours"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Running {routine}…"
 msgstr "Running {routine}…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Running checks…"
 msgstr "Running checks…"
 
@@ -14770,11 +15162,13 @@ msgid "Runs when this bot receives a verified message from this provider."
 msgstr "S'exécute lorsque ce bot reçoit un message vérifié de ce fournisseur."
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "SaaS control center"
 msgstr "SaaS control center"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Sailor"
 msgstr "Sailor"
 
@@ -14878,6 +15272,7 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Save {savingsPct}%"
 msgstr "Save {savingsPct}%"
 
@@ -14893,14 +15288,17 @@ msgid "Save and sign in"
 msgstr "Enregistrer et se connecter"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Save configuration"
 msgstr "Save configuration"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Save credential"
 msgstr "Save credential"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Save default"
 msgstr "Save default"
 
@@ -14910,6 +15308,7 @@ msgstr "Garder la mienne"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Save plan"
 msgstr "Save plan"
 
@@ -14931,6 +15330,7 @@ msgid "Save to Vault"
 msgstr "Enregistrer dans le coffre"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Save token rates"
 msgstr "Save token rates"
 
@@ -14961,6 +15361,7 @@ msgid "Saved at"
 msgstr "Enregistré le"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "Saved credentials and their usage appear here."
 msgstr "Saved credentials and their usage appear here."
 
@@ -14969,6 +15370,7 @@ msgid "Saved model"
 msgstr "Modèle enregistré"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Saved pooled keys"
 msgstr "Saved pooled keys"
 
@@ -15008,6 +15410,7 @@ msgid "Saved."
 msgstr "Enregistré."
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Saving to memory…"
 msgstr "Saving to memory…"
 
@@ -15040,6 +15443,7 @@ msgstr "Enregistrement en cours…"
 
 #: apps/mobile/components/ui/app-mark.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-header.tsx
+#, fuzzy
 msgid "Say hi to Jeenora Desk"
 msgstr "Say hi to Jeenora Desk"
 
@@ -15052,6 +15456,7 @@ msgid "Scan or open {app} to send <0>{code}</0> to <1>{address}</1> within 10 mi
 msgstr "Scannez le code ou ouvrez {app} pour envoyer <0>{code}</0> à <1>{address}</1> dans les 10 minutes."
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Scan this QR code using your preferred UPI app and follow the instructions to pay."
 msgstr "Scan this QR code using your preferred UPI app and follow the instructions to pay."
 
@@ -15155,6 +15560,7 @@ msgid "Search by domain"
 msgstr "Rechercher par domaine"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Search customers"
 msgstr "Search customers"
 
@@ -15163,6 +15569,7 @@ msgid "Search integrations.sh"
 msgstr "Rechercher sur integrations.sh"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Search LLM or provider"
 msgstr "Search LLM or provider"
 
@@ -15183,18 +15590,22 @@ msgid "Search models"
 msgstr "Rechercher des modèles"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Search name or email"
 msgstr "Search name or email"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Search payment ID or email"
 msgstr "Search payment ID or email"
 
 #: apps/web/src/pages/admin/AdminRefundsPage.tsx
+#, fuzzy
 msgid "Search payments"
 msgstr "Search payments"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Search providers"
 msgstr "Search providers"
 
@@ -15234,10 +15645,12 @@ msgid "Search: {0}"
 msgstr "Recherche : {0}"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Searching for “{query}”…"
 msgstr "Searching for “{query}”…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Searching the web…"
 msgstr "Searching the web…"
 
@@ -15274,6 +15687,7 @@ msgstr "Sections"
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Secured by Jeenora Desk"
 msgstr "Secured by Jeenora Desk"
 
@@ -15304,6 +15718,7 @@ msgid "Select a conversation to read"
 msgstr "Sélectionnez une conversation à lire"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Select all"
 msgstr "Select all"
 
@@ -15415,6 +15830,7 @@ msgid "Send reset link"
 msgstr "Envoyer le lien de réinitialisation"
 
 #: apps/mobile/app/sign-in.tsx
+#, fuzzy
 msgid "Send sign-in link"
 msgstr "Send sign-in link"
 
@@ -15427,6 +15843,7 @@ msgid "Send this prompt to your assistant"
 msgstr "Envoyez ce prompt à votre assistant"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Send Verification Code"
 msgstr "Send Verification Code"
 
@@ -15440,6 +15857,7 @@ msgid "sender"
 msgstr "expéditeur"
 
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
+#, fuzzy
 msgid "Sending timed out. Check your connection and try again."
 msgstr "Sending timed out. Check your connection and try again."
 
@@ -15465,6 +15883,7 @@ msgstr "Envoyé"
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Sent to"
 msgstr "Sent to"
 
@@ -15485,6 +15904,7 @@ msgid "Server defaults"
 msgstr "Valeurs par défaut du serveur"
 
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Server environment default"
 msgstr "Server environment default"
 
@@ -15543,6 +15963,7 @@ msgid "Set date"
 msgstr "Définir la date"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Set default"
 msgstr "Set default"
 
@@ -15761,6 +16182,7 @@ msgstr "Afficher {0}"
 
 #. placeholder {0}: plan.name
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Show {0} to customers"
 msgstr "Show {0} to customers"
 
@@ -15870,6 +16292,7 @@ msgid "Showing last reading"
 msgstr "Dernières données disponibles"
 
 #: apps/mobile/components/thread/thread-error-notice.tsx
+#, fuzzy
 msgid "Showing the last loaded messages."
 msgstr "Showing the last loaded messages."
 
@@ -15930,6 +16353,7 @@ msgid "Sign in to {0} again"
 msgstr "Se reconnecter à {0}"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Sign in to continue to your workspace."
 msgstr "Sign in to continue to your workspace."
 
@@ -15943,10 +16367,12 @@ msgid "Sign in to the desktop app on a computer to let your bots use it."
 msgstr "Connectez-vous à l’application de bureau sur un ordinateur pour que vos bots puissent l’utiliser."
 
 #: apps/mobile/app/paywall.tsx
+#, fuzzy
 msgid "Sign in with an account that has an active plan, then tap Refresh."
 msgstr "Sign in with an account that has an active plan, then tap Refresh."
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Sign in with an admin account to access this section."
 msgstr "Sign in with an admin account to access this section."
 
@@ -15955,6 +16381,7 @@ msgid "Sign in with demo account"
 msgstr "Se connecter avec le compte de démo"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Sign in with Email"
 msgstr "Sign in with Email"
 
@@ -16018,6 +16445,7 @@ msgid "Sign-in expired. Try again."
 msgstr "La connexion a expiré. Réessayez."
 
 #: apps/web/src/pages/auth/AppLinkPage.tsx
+#, fuzzy
 msgid "Sign-in link"
 msgstr "Sign-in link"
 
@@ -16039,10 +16467,12 @@ msgid "Signed in as {email}"
 msgstr "Connecté en tant que {email}"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Signed in as {email}. Sign in with an admin account to access this section."
 msgstr "Signed in as {email}. Sign in with an admin account to access this section."
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Signing in as"
 msgstr "Signing in as"
 
@@ -16055,6 +16485,7 @@ msgid "Signing out deletes unsent messages."
 msgstr "La déconnexion supprime les messages non envoyés."
 
 #: apps/web/src/pages/auth/AppLinkPage.tsx
+#, fuzzy
 msgid "Signing you in…"
 msgstr "Signing you in…"
 
@@ -16065,6 +16496,7 @@ msgstr "Couper les notifications"
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#, fuzzy
 msgid "Single Personal Agent mode (1 shared workspace cloud computer)."
 msgstr "Single Personal Agent mode (1 shared workspace cloud computer)."
 
@@ -16328,6 +16760,7 @@ msgstr "Lire le message à voix haute"
 
 #: apps/mobile/components/auth/welcome-hub-hero.tsx
 #: apps/web/src/components/account/WelcomeHubHero.tsx
+#, fuzzy
 msgid "Speak, Automate & Sync"
 msgstr "Speak, Automate & Sync"
 
@@ -16351,6 +16784,7 @@ msgid "Speech model"
 msgstr "Modèle de parole"
 
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "speech units"
 msgstr "speech units"
 
@@ -16367,6 +16801,7 @@ msgstr "Vue fractionnée"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Sprout"
 msgstr "Sprout"
 
@@ -16434,6 +16869,7 @@ msgid "Start your plan now?"
 msgstr "Démarrer votre abonnement maintenant ?"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Start your workspace with Google or an instant email code."
 msgstr "Start your workspace with Google or an instant email code."
 
@@ -16450,11 +16886,13 @@ msgid "Started {count}m late"
 msgstr "Démarré avec {count} min de retard"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Starter"
 msgstr "Starter"
 
 #. placeholder {0}: billing.currency.toUpperCase()
 #: apps/web/src/pages/admin/AdminConfigPage.tsx
+#, fuzzy
 msgid "Starter credit wallet ({0})"
 msgstr "Starter credit wallet ({0})"
 
@@ -16494,10 +16932,12 @@ msgid "Status"
 msgstr "Statut"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Step 1 of 2"
 msgstr "Step 1 of 2"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Step 2 of 2"
 msgstr "Step 2 of 2"
 
@@ -16506,10 +16946,12 @@ msgid "Steps"
 msgstr "Étapes"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Still hanging out here? Fill in your details and let's start!"
 msgstr "Still hanging out here? Fill in your details and let's start!"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Still working…"
 msgstr "Still working…"
 
@@ -16536,6 +16978,7 @@ msgid "Stop joining this series"
 msgstr "Ne plus rejoindre cette série"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Stop poking me! Type your details before I fall over!"
 msgstr "Stop poking me! Type your details before I fall over!"
 
@@ -16621,6 +17064,7 @@ msgstr "S’abonner pour {price} / mois"
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Subscription"
 msgstr "Subscription"
 
@@ -16633,6 +17077,7 @@ msgid "Subscription required"
 msgstr "Abonnement requis"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Subtotal"
 msgstr "Subtotal"
 
@@ -16664,6 +17109,7 @@ msgid "Support for $25 / month"
 msgstr "Support pour 25 $ / mois"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Support grant or manual correction"
 msgstr "Support grant or manual correction"
 
@@ -16673,6 +17119,7 @@ msgid "Support Jeenora Desk"
 msgstr "Soutenir Jeenora Desk"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Supported platform providers"
 msgstr "Supported platform providers"
 
@@ -16682,22 +17129,27 @@ msgid "Supports images"
 msgstr "Prend en charge les images"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Suspend"
 msgstr "Suspend"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Suspend account"
 msgstr "Suspend account"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Suspend organization?"
 msgstr "Suspend organization?"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Suspended"
 msgstr "Suspended"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Suspended accounts cannot run AI tasks until restored. Billing records remain intact."
 msgstr "Suspended accounts cannot run AI tasks until restored. Billing records remain intact."
 
@@ -16710,6 +17162,7 @@ msgid "Switch"
 msgstr "Changer"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Switch account"
 msgstr "Switch account"
 
@@ -16767,6 +17220,7 @@ msgid "Switching…"
 msgstr "Basculement en cours…"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Sync billing"
 msgstr "Sync billing"
 
@@ -16797,10 +17251,12 @@ msgid "Take control"
 msgstr "Prendre le contrôle"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Taking a screenshot…"
 msgstr "Taking a screenshot…"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Tap or drag mascot"
 msgstr "Tap or drag mascot"
 
@@ -16842,6 +17298,7 @@ msgid "Tasks view"
 msgstr "Vue des tâches"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Tax (18% GST)"
 msgstr "Tax (18% GST)"
 
@@ -16871,6 +17328,7 @@ msgid "Template"
 msgstr "Modèle"
 
 #: apps/web/src/pages/admin/AdminShellPage.tsx
+#, fuzzy
 msgid "Templates"
 msgstr "Templates"
 
@@ -16880,10 +17338,12 @@ msgid "Terms"
 msgstr "Conditions"
 
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#, fuzzy
 msgid "Terms and policies"
 msgstr "Terms and policies"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Test"
 msgstr "Test"
 
@@ -16907,6 +17367,7 @@ msgid "That address isn't available"
 msgstr "Cette adresse n’est pas disponible"
 
 #: apps/web/src/components/billing/CardVerifyDialog.tsx
+#, fuzzy
 msgid "That code did not match. Try again."
 msgstr "That code did not match. Try again."
 
@@ -16919,6 +17380,7 @@ msgid "That doesn’t look like a URL"
 msgstr "Ceci ne ressemble pas à une URL"
 
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
+#, fuzzy
 msgid "That group is busy. Try again in a moment."
 msgstr "That group is busy. Try again in a moment."
 
@@ -17040,6 +17502,7 @@ msgid "The page and selected comment are sent to draft a revision."
 msgstr "La page et le commentaire sélectionné sont envoyés pour rédiger une révision."
 
 #: apps/web/src/lib/billing/use-card-payment.ts
+#, fuzzy
 msgid "The payment did not go through. Check the card details or try another card."
 msgstr "The payment did not go through. Check the card details or try another card."
 
@@ -17134,6 +17597,7 @@ msgstr "Leur propre modèle est effacé. Vous pouvez en choisir un de nouveau da
 #. placeholder {0}: tierLabel(planEffect.paidTier)
 #. placeholder {1}: formatShortDate(planEffect.endsAt)
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Their paid {0} plan stays ahead of this grant, so their limits do not change. The grant is still saved until {1}."
 msgstr "Their paid {0} plan stays ahead of this grant, so their limits do not change. The grant is still saved until {1}."
 
@@ -17166,6 +17630,7 @@ msgstr "Il profite de {weeks} semaines gratuites."
 #. placeholder {1}: tierLabel(grantTier)
 #. placeholder {2}: formatShortDate(planEffect.endsAt)
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "They keep paying for {0}. {1} limits start now and last until {2}, then their paid plan's limits return. Nothing is charged and their payment plan does not change."
 msgstr "They keep paying for {0}. {1} limits start now and last until {2}, then their paid plan's limits return. Nothing is charged and their payment plan does not change."
 
@@ -17202,6 +17667,7 @@ msgid "Thinking…"
 msgstr "Réflexion…"
 
 #: packages/i18n/src/user-error.ts
+#, fuzzy
 msgid "This account has no active plan"
 msgstr "This account has no active plan"
 
@@ -17330,10 +17796,12 @@ msgid "This draft isn't available"
 msgstr "Ce brouillon n’est pas disponible"
 
 #: apps/web/src/pages/shell/bots/custom-avatars-option.tsx
+#, fuzzy
 msgid "This draft will be lost if you reload the page."
 msgstr "This draft will be lost if you reload the page."
 
 #: apps/mobile/app/(settings)/general.tsx
+#, fuzzy
 msgid "This draft will be lost if you restart the app."
 msgstr "This draft will be lost if you restart the app."
 
@@ -17391,6 +17859,7 @@ msgstr "Ceci limite uniquement les bots de cet espace. Vos autres espaces choisi
 #: apps/web/src/lib/auth/app-link.ts
 #: apps/web/src/pages/auth/AppLinkPage.tsx
 #: packages/i18n/src/user-error.ts
+#, fuzzy
 msgid "This link is invalid or expired"
 msgstr "This link is invalid or expired"
 
@@ -17428,6 +17897,7 @@ msgstr "Les heures d’ordinateur de ce mois sont épuisées."
 
 #: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlatformTokens.tsx
+#, fuzzy
 msgid "This month's usage is finished."
 msgstr "This month's usage is finished."
 
@@ -17482,14 +17952,17 @@ msgid "This password appeared in a data breach. Choose another."
 msgstr "Ce mot de passe est apparu dans une fuite de données. Choisissez-en un autre."
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "This payment covers one month, until {renewalDate}. It does not renew on its own; pay again to continue."
 msgstr "This payment covers one month, until {renewalDate}. It does not renew on its own; pay again to continue."
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "This payment covers one year, until {renewalDate}. It does not renew on its own; pay again to continue."
 msgstr "This payment covers one year, until {renewalDate}. It does not renew on its own; pay again to continue."
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "This permanently deletes the encrypted secret from the vault and stops pooled routing through it."
 msgstr "This permanently deletes the encrypted secret from the vault and stops pooled routing through it."
 
@@ -17499,6 +17972,7 @@ msgid "This permanently deletes the routine and its run history."
 msgstr "Cela supprime définitivement la routine et son historique d'exécutions."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "This permanently deletes their account, bots, chats, files, connected apps, and billing records. This cannot be undone."
 msgstr "This permanently deletes their account, bots, chats, files, connected apps, and billing records. This cannot be undone."
 
@@ -17632,6 +18106,7 @@ msgstr "Cette semaine"
 
 #: apps/mobile/components/settings/platform-token-rows.tsx
 #: apps/web/src/components/billing/PlatformTokens.tsx
+#, fuzzy
 msgid "This week's usage is finished."
 msgstr "This week's usage is finished."
 
@@ -17650,6 +18125,7 @@ msgid "Thursday"
 msgstr "jeudi"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Tier"
 msgstr "Tier"
 
@@ -17734,16 +18210,19 @@ msgid "Toggle sidebar"
 msgstr "Afficher ou masquer la barre latérale"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Token rates"
 msgstr "Token rates"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Token rates saved"
 msgstr "Token rates saved"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
 #: apps/web/src/pages/admin/AdminUsagePage.tsx
+#, fuzzy
 msgid "tokens"
 msgstr "tokens"
 
@@ -17752,30 +18231,37 @@ msgid "Tokens"
 msgstr "Jetons"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Tokens (use negative to deduct)"
 msgstr "Tokens (use negative to deduct)"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "tokens / month"
 msgstr "tokens / month"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "tokens / week"
 msgstr "tokens / week"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "tokens a week"
 msgstr "tokens a week"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Tokens left"
 msgstr "Tokens left"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Tokens updated"
 msgstr "Tokens updated"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Tokens used"
 msgstr "Tokens used"
 
@@ -17834,6 +18320,7 @@ msgid "Tools for your bot."
 msgstr "Des outils pour votre bot."
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Top-up"
 msgstr "Top-up"
 
@@ -17848,22 +18335,27 @@ msgid "Total"
 msgstr "Total"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Total customers"
 msgstr "Total customers"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Total due today"
 msgstr "Total due today"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Total paid"
 msgstr "Total paid"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Total revenue"
 msgstr "Total revenue"
 
 #: apps/web/src/pages/admin/AdminDashboardPage.tsx
+#, fuzzy
 msgid "Total users"
 msgstr "Total users"
 
@@ -17941,6 +18433,7 @@ msgid "Nlt+k3"
 msgstr "Fin de l'essai le {day}"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Trialing"
 msgstr "Trialing"
 
@@ -18037,6 +18530,7 @@ msgid "Try again."
 msgstr "Réessayez."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Try another filter or search query."
 msgstr "Try another filter or search query."
 
@@ -18045,6 +18539,7 @@ msgid "Try it"
 msgstr "Essayer"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Try switching category tabs or clearing your search."
 msgstr "Try switching category tabs or clearing your search."
 
@@ -18076,6 +18571,7 @@ msgstr "Type"
 
 #. placeholder {0}: detailQuery.data.ownerEmail
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Type {0} to confirm"
 msgstr "Type {0} to confirm"
 
@@ -18093,6 +18589,7 @@ msgid "Type your answer"
 msgstr "Saisissez votre réponse"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Ultra"
 msgstr "Ultra"
 
@@ -18217,6 +18714,7 @@ msgstr "Haut"
 #. placeholder {0}: organization.maxWorkers ?? 2
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#, fuzzy
 msgid "Up to {0} concurrent cloud worker sandboxes enabled."
 msgstr "Up to {0} concurrent cloud worker sandboxes enabled."
 
@@ -18317,10 +18815,12 @@ msgid "Updating {name}’s Computer"
 msgstr "Mise à jour de l'ordinateur de {name}"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Updating files…"
 msgstr "Updating files…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Updating schedule…"
 msgstr "Updating schedule…"
 
@@ -18329,6 +18829,7 @@ msgid "Updating server…"
 msgstr "Mise à jour du serveur…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Updating skills…"
 msgstr "Updating skills…"
 
@@ -18354,24 +18855,29 @@ msgid "Upgrade now"
 msgstr "Passer à l'offre payante"
 
 #: apps/mobile/app/(settings)/account.tsx
+#, fuzzy
 msgid "Upgrade to Pro or Max"
 msgstr "Upgrade to Pro or Max"
 
 #: apps/mobile/app/new-bot.tsx
+#, fuzzy
 msgid "Upgrade to Pro or Max to create more bots."
 msgstr "Upgrade to Pro or Max to create more bots."
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/new-organization.tsx
 #: apps/web/src/components/spaces/CreateOrganizationDialog.tsx
+#, fuzzy
 msgid "Upgrade to Pro or Max to create organizations."
 msgstr "Upgrade to Pro or Max to create organizations."
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "UPI / QR / UPI Apps"
 msgstr "UPI / QR / UPI Apps"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "UPI QR Code"
 msgstr "UPI QR Code"
 
@@ -18456,6 +18962,7 @@ msgid "Use an http or https URL"
 msgstr "Utilisez une URL http ou https"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Use another sign-in method"
 msgstr "Use another sign-in method"
 
@@ -18468,6 +18975,7 @@ msgid "Use default server"
 msgstr "Utiliser le serveur par défaut"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Use Google instead"
 msgstr "Use Google instead"
 
@@ -18498,6 +19006,7 @@ msgid "Use letters, numbers, dots, dashes or underscores"
 msgstr "Utilisez des lettres, chiffres, points, tirets ou tirets bas"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Use lowercase letters, numbers, hyphens, or underscores for the plan id."
 msgstr "Use lowercase letters, numbers, hyphens, or underscores for the plan id."
 
@@ -18532,6 +19041,7 @@ msgstr "Utilisez jusqu'à 512 lettres, chiffres, _ ou -."
 
 #: apps/mobile/components/auth/welcome-hub-hero.tsx
 #: apps/web/src/components/account/WelcomeHubHero.tsx
+#, fuzzy
 msgid "Use voice, schedule routines, and stay synced across web and mobile."
 msgstr "Use voice, schedule routines, and stay synced across web and mobile."
 
@@ -18568,6 +19078,7 @@ msgid "Used this month"
 msgstr "Utilisé ce mois-ci"
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Used tokens"
 msgstr "Used tokens"
 
@@ -18610,14 +19121,17 @@ msgid "Uses this server's own {source} credentials to access {provider}."
 msgstr "Utilise les identifiants {source} de ce serveur pour accéder à {provider}."
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Using {app}…"
 msgstr "Using {app}…"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Using env key"
 msgstr "Using env key"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Using vault key"
 msgstr "Using vault key"
 
@@ -18640,6 +19154,7 @@ msgid "Value"
 msgstr "Valeur"
 
 #: apps/web/src/pages/admin/AdminTokenRates.tsx
+#, fuzzy
 msgid "Value of 1 platform token ({currencyCode})"
 msgstr "Value of 1 platform token ({currencyCode})"
 
@@ -18681,11 +19196,13 @@ msgid "Vault full"
 msgstr "Coffre plein"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Verification failed"
 msgstr "Verification failed"
 
 #. placeholder {0}: formatShortDate(item.lastVerifiedAt)
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Verified {0}"
 msgstr "Verified {0}"
 
@@ -18696,6 +19213,7 @@ msgid "Verify"
 msgstr "Vérifier"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "Verify & Continue"
 msgstr "Verify & Continue"
 
@@ -18705,6 +19223,7 @@ msgid "Verify and add"
 msgstr "Vérifier et ajouter"
 
 #: apps/web/src/components/billing/CardVerifyDialog.tsx
+#, fuzzy
 msgid "Verify with your bank"
 msgstr "Verify with your bank"
 
@@ -18765,6 +19284,7 @@ msgid "View transcript: {platform}, {time}"
 msgstr "Voir la transcription : {platform}, {time}"
 
 #: apps/web/src/pages/admin/AdminPlansPage.tsx
+#, fuzzy
 msgid "Visible on pricing"
 msgstr "Visible on pricing"
 
@@ -18775,10 +19295,12 @@ msgstr "Visible pour le bot"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
+#, fuzzy
 msgid "Visit support"
 msgstr "Visit support"
 
 #: apps/mobile/app/(settings)/account.tsx
+#, fuzzy
 msgid "Visit support or email {SUPPORT_EMAIL}."
 msgstr "Visit support or email {SUPPORT_EMAIL}."
 
@@ -18799,6 +19321,7 @@ msgstr "Voix"
 
 #: apps/mobile/components/auth/welcome-hub-hero.tsx
 #: apps/web/src/components/account/WelcomeHubHero.tsx
+#, fuzzy
 msgid "Voice & Calls"
 msgstr "Voice & Calls"
 
@@ -18815,6 +19338,7 @@ msgid "Voice chat isn’t ready on this device."
 msgstr "La discussion vocale n’est pas prête sur cet appareil."
 
 #: apps/web/src/pages/admin/AdminCustomersPage.tsx
+#, fuzzy
 msgid "Voice cost"
 msgstr "Voice cost"
 
@@ -18854,6 +19378,7 @@ msgid "Waiting for you to sign in. The code expires in about {minutes} minutes."
 msgstr "En attente de votre connexion. Le code expire dans environ {minutes} minutes."
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Waiting for your payment…"
 msgstr "Waiting for your payment…"
 
@@ -18886,6 +19411,7 @@ msgid "Wallet"
 msgstr "Portefeuille"
 
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "We will send a 6-digit verification code to your inbox."
 msgstr "We will send a 6-digit verification code to your inbox."
 
@@ -18900,6 +19426,7 @@ msgid "Webhook"
 msgstr "Webhook"
 
 #: apps/web/src/pages/admin/AdminCredentialsPage.tsx
+#, fuzzy
 msgid "Webhook secret"
 msgstr "Webhook secret"
 
@@ -18935,6 +19462,7 @@ msgid "Weekly"
 msgstr "Hebdomadaire"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
+#, fuzzy
 msgid "Weekly and monthly limits"
 msgstr "Weekly and monthly limits"
 
@@ -18953,6 +19481,7 @@ msgid "What about its memories?"
 msgstr "Qu'en est-il de ses mémoires ?"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "What are you doing? Ready to launch your first AI bot?"
 msgstr "What are you doing? Ready to launch your first AI bot?"
 
@@ -19026,10 +19555,12 @@ msgid "What your bots remember between chats."
 msgstr "Ce dont vos bots se souviennent d'une discussion à l'autre."
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Wheee! Drop me wherever you like!"
 msgstr "Wheee! Drop me wherever you like!"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Wheee! Ready when you are!"
 msgstr "Wheee! Ready when you are!"
 
@@ -19107,6 +19638,7 @@ msgid "Who can view"
 msgstr "Qui peut voir"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Whoa! Everything is spinning, slow down!"
 msgstr "Whoa! Everything is spinning, slow down!"
 
@@ -19129,6 +19661,7 @@ msgstr "Sans {names}"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
+#, fuzzy
 msgid "Wizard hat"
 msgstr "Wizard hat"
 
@@ -19148,6 +19681,7 @@ msgid "Work"
 msgstr "Travail"
 
 #: apps/web/src/components/account/TalkingMascot.tsx
+#, fuzzy
 msgid "Work seamlessly across web, desktop, and mobile anytime!"
 msgstr "Work seamlessly across web, desktop, and mobile anytime!"
 
@@ -19162,10 +19696,12 @@ msgid "Working instructions"
 msgstr "Instructions de travail"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Working on computer…"
 msgstr "Working on computer…"
 
 #: packages/i18n/src/live-activity.ts
+#, fuzzy
 msgid "Working on it…"
 msgstr "Working on it…"
 
@@ -19195,6 +19731,7 @@ msgstr "Espace de travail"
 
 #: apps/mobile/components/settings/organization-workspace-mode.tsx
 #: apps/web/src/pages/settings/OrganizationWorkspaceMode.tsx
+#, fuzzy
 msgid "Workspace execution"
 msgstr "Workspace execution"
 
@@ -19255,14 +19792,17 @@ msgid "You"
 msgstr "Vous"
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "You agree that Jeenora Desk will charge your selected payment method for this one-time credit pack."
 msgstr "You agree that Jeenora Desk will charge your selected payment method for this one-time credit pack."
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "You agree that Jeenora Desk will charge your selected payment method in the amount above now and on a recurring basis until you cancel in your account settings."
 msgstr "You agree that Jeenora Desk will charge your selected payment method in the amount above now and on a recurring basis until you cancel in your account settings."
 
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "You agree that Jeenora Desk will charge your selected payment method the amount above once, for this period only."
 msgstr "You agree that Jeenora Desk will charge your selected payment method the amount above once, for this period only."
 
@@ -19293,10 +19833,12 @@ msgid "You get a free month when they start their trial with a new card."
 msgstr "Vous obtenez un mois offert quand ils démarrent leur essai avec une nouvelle carte."
 
 #: apps/web/src/components/billing/SubscriptionControls.tsx
+#, fuzzy
 msgid "You keep access until the end of the paid period."
 msgstr "You keep access until the end of the paid period."
 
 #: apps/web/src/components/billing/SubscriptionControls.tsx
+#, fuzzy
 msgid "You keep access until the end of the paid period. Your plan will not renew."
 msgstr "You keep access until the end of the paid period. Your plan will not renew."
 
@@ -19305,11 +19847,13 @@ msgid "You're all set"
 msgstr "Tout est prêt"
 
 #: apps/web/src/pages/auth/AppLinkPage.tsx
+#, fuzzy
 msgid "You're signed in"
 msgstr "You're signed in"
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
+#, fuzzy
 msgid "you@company.com"
 msgstr "you@company.com"
 
@@ -19324,6 +19868,7 @@ msgstr "Votre compte a été créé."
 
 #: apps/mobile/components/auth/welcome-hub-hero.tsx
 #: apps/web/src/components/account/WelcomeHubHero.tsx
+#, fuzzy
 msgid "Your AI Desk, Always On"
 msgstr "Your AI Desk, Always On"
 
@@ -19341,10 +19886,12 @@ msgid "Your apps"
 msgstr "Vos apps"
 
 #: apps/web/src/components/billing/CardVerifyDialog.tsx
+#, fuzzy
 msgid "Your bank confirms this payment on its own page, in a new window."
 msgstr "Your bank confirms this payment on its own page, in a new window."
 
 #: apps/web/src/components/billing/CardVerifyDialog.tsx
+#, fuzzy
 msgid "Your bank sent a one-time code to the mobile number linked to this card."
 msgstr "Your bank sent a one-time code to the mobile number linked to this card."
 
@@ -19402,6 +19949,7 @@ msgid "Your devices"
 msgstr "Vos appareils"
 
 #: apps/mobile/app/sign-in.tsx
+#, fuzzy
 msgid "your email"
 msgstr "your email"
 
@@ -19414,6 +19962,7 @@ msgid "Your free trial has started"
 msgstr "Votre essai gratuit a commencé"
 
 #: apps/mobile/app/paywall.tsx
+#, fuzzy
 msgid "Your last payment didn't go through. Once it's resolved, tap Refresh."
 msgstr "Your last payment didn't go through. Once it's resolved, tap Refresh."
 
@@ -19485,11 +20034,13 @@ msgstr "Votre abonnement ou clé d'API"
 
 #. placeholder {0}: isInr ? " (includes GST)" : ""
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Your subscription will auto-renew on {renewalDate}. You will be charged {formattedTotal}/month{0}."
 msgstr "Your subscription will auto-renew on {renewalDate}. You will be charged {formattedTotal}/month{0}."
 
 #. placeholder {0}: isInr ? " (includes GST)" : ""
 #: apps/web/src/components/billing/PlanCheckoutStep.tsx
+#, fuzzy
 msgid "Your subscription will auto-renew on {renewalDate}. You will be charged {formattedTotal}/year{0}."
 msgstr "Your subscription will auto-renew on {renewalDate}. You will be charged {formattedTotal}/year{0}."
 
