@@ -232,6 +232,9 @@ export function accountRoutes(ctx: RouterContext) {
       startPlanCheckout: authed.billing.startPlanCheckout.handler(async ({ context, input }) =>
         requireBilling(deps).startPlanCheckout(context.actor, input),
       ),
+      verifyPlayPurchase: authed.billing.verifyPlayPurchase.handler(async ({ context, input }) =>
+        requireBilling(deps).verifyPlayPurchase(context.actor, input),
+      ),
       quoteTopUp: authed.billing.quoteTopUp.handler(async ({ context, input }) =>
         requireBilling(deps).quoteTopUp(context.actor, input.amountMinor),
       ),

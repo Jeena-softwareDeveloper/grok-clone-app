@@ -106,6 +106,19 @@ export const billingRpc = {
       .output(BillingCheckoutResultSchema),
     /** Lists active hosted SaaS plans configured by the admin. */
     plans: oc.output(z.array(SaasPlanSummarySchema)),
+    /**
+     * Owners only: verifies a Play purchase token and grants the matching hosted plan or credits.
+     * Retrying the same Play order grants nothing more.
+     */
+    verifyPlayPurchase: oc
+      .input(
+        z.object({
+          productId: z.string().min(1).max(128),
+          purchaseToken: z.string().min(1).max(4096),
+          organizationId: Id,
+        }),
+      )
+      .output(BillingStatusSchema),
     /** Starts checkout for a specific hosted plan id. */
     startPlanCheckout: oc
       .input(

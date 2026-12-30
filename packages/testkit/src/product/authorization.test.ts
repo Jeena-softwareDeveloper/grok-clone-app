@@ -848,6 +848,10 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["billing/status"],
       ["billing/plans"],
       ["billing/startPlanCheckout", { planId: "missing-plan", client: "web" }],
+      [
+        "billing/verifyPlayPurchase",
+        { productId: "pro_monthly", purchaseToken: "token", organizationId: "missing-org" },
+      ],
       ["billing/quoteTopUp", { amountMinor: 300 }],
       ["billing/startTopUpCheckout", { amountMinor: 300, client: "web" }],
       ["billing/computerUsage"],

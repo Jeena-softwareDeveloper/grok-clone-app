@@ -7,7 +7,11 @@ import type {
   RealtimeFanout,
   SandboxProvider,
 } from "@rakazo/adapter-kit";
-import { resolveDeploymentModel } from "@rakazo/adapters";
+import {
+  GooglePlayPurchases,
+  playBillingConfigFromEnv,
+  resolveDeploymentModel,
+} from "@rakazo/adapters";
 import type { PrismaClient } from "@rakazo/db";
 import { lifecycleEmailScheduler } from "../email/lifecycle-email.js";
 import type { AppEnv } from "../env.js";
@@ -20,7 +24,10 @@ export async function setupDeploymentBilling(input: {
   sandbox: SandboxProvider | undefined;
   mediaGeneration: MediaGenerationProvider | undefined;
   realtime: RealtimeFanout;
-  env: Pick<AppEnv, "webOrigin" | "authUrl" | "authSecret">;
+  env: Pick<
+    AppEnv,
+    "webOrigin" | "authUrl" | "authSecret" | "playServiceAccountJson" | "playPackageName"
+  >;
   analytics: ProductAnalytics | undefined;
   partnerProgram: PartnerProgram | undefined;
   lifecycleEmailKinds: Parameters<typeof lifecycleEmailScheduler>[0]["kinds"];
@@ -39,6 +46,7 @@ export async function setupDeploymentBilling(input: {
     jobs,
   } = input;
 
+  const playConfig = playBillingConfigFromEnv(env);
   const billing = billingProvider
     ? createBillingService({
         prisma,
@@ -47,6 +55,7 @@ export async function setupDeploymentBilling(input: {
         mediaGeneration,
         realtime,
         webOrigin: env.webOrigin,
+        playPurchases: playConfig ? new GooglePlayPurchases(playConfig) : undefined,
         managedModelsAvailable: resolveDeploymentModel().configured,
         analytics,
         partnerProgram,

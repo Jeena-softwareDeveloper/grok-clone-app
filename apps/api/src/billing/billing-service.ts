@@ -51,6 +51,11 @@ export interface BillingService extends ComputerSizes {
       client?: BillingClient;
     },
   ): Promise<BillingCheckoutResult>;
+  /** Owners only: verifies a Play token and grants the matching plan period or extra tokens. */
+  verifyPlayPurchase(
+    actor: Actor,
+    input: { productId: string; purchaseToken: string; organizationId: string },
+  ): Promise<BillingStatus>;
   quoteTopUp(
     actor: Actor,
     amountMinor: number,

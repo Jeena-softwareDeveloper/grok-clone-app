@@ -186,6 +186,9 @@ export interface AppEnv extends MessagingEnvironmentValues {
   razorpayWebhookSecret: string | undefined;
   razorpayPlanId: string | undefined;
   billingProvider: string | undefined;
+  /** Google Play service-account JSON used to verify Play Billing purchases. */
+  playServiceAccountJson: string | undefined;
+  playPackageName: string | undefined;
   /** Reports signups and plan payments to the affiliate program; off when unset. */
   dubApiKey: string | undefined;
   emailEmulator: boolean;
@@ -475,6 +478,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     razorpayWebhookSecret: optional(source.RAZORPAY_WEBHOOK_SECRET),
     razorpayPlanId: optional(source.RAZORPAY_PLAN_ID),
     billingProvider: optional(source.BILLING_PROVIDER),
+    playServiceAccountJson: optional(source.PLAY_SERVICE_ACCOUNT_JSON),
+    playPackageName: optional(source.PLAY_PACKAGE_NAME),
     dubApiKey: optional(source.DUB_API_KEY),
     emailEmulator: source.EMAIL_EMULATOR === "true" && source.NODE_ENV !== "production",
     experiments: optional(source.EXPERIMENTS),

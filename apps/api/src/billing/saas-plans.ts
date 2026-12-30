@@ -296,6 +296,14 @@ export async function syncCustomerPaymentRecords(
       });
     }
   });
+  await applyRecordedHostedPayments(prisma, organizationId);
+}
+
+/** Grants tokens and the prepaid period from payment records already stored for the organization. */
+export async function applyRecordedHostedPayments(
+  prisma: PrismaClient,
+  organizationId: string,
+): Promise<void> {
   await grantSaasPlanTokens(prisma, organizationId);
   await activatePrepaidPlanPeriod(prisma, organizationId);
 }

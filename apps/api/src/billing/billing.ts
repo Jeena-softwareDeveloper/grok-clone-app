@@ -11,6 +11,7 @@ import type {
   SandboxProvider,
 } from "@rakazo/adapter-kit";
 import { BillingCheckoutCompletedError, BillingCustomerNotFoundError } from "@rakazo/adapter-kit";
+import type { PlayPurchaseReader } from "@rakazo/adapters";
 import {
   holdsBillingSubscription,
   mediaBalance,
@@ -91,6 +92,7 @@ import { createComputerSizes, readComputerUsage } from "./computer-usage.js";
 import { changeMonthlyCreditAmount } from "./monthly-credits.js";
 import { createPartnerSales } from "./partner-sales.js";
 import { schedulePlanStartEmails } from "./plan-start-emails.js";
+import { grantPlayPurchase } from "./play-purchase.js";
 import { createReferrals } from "./referrals.js";
 import {
   assertPlanCheckoutAllowed,
@@ -132,6 +134,8 @@ export function createBillingService(deps: {
   analytics?: ProductAnalytics;
   partnerProgram?: PartnerProgram;
   scheduleLifecycleEmail?: ScheduleLifecycleEmail;
+  /** Play Developer API client; unset when the Play service account is not configured. */
+  playPurchases?: PlayPurchaseReader;
 }): BillingService {
   const { prisma, provider } = deps;
   const appUrl = `${deps.webOrigin}/app`;
@@ -971,6 +975,26 @@ export function createBillingService(deps: {
         }),
       );
       return listActiveSaasPlans(prisma, settings?.billingCurrency ?? "inr");
+    },
+
+    async verifyPlayPurchase(actor, { productId, purchaseToken, organizationId }) {
+      const current = await managedOrganization(actor);
+      if (current.organizationId !== organizationId) throw new ORPCError("FORBIDDEN");
+      if (!deps.playPurchases) {
+        throw new ClientError("SERVICE_UNAVAILABLE", "Play Billing is not configured");
+      }
+      await grantPlayPurchase({
+        prisma,
+        play: deps.playPurchases,
+        actor,
+        productId,
+        purchaseToken,
+        organizationId,
+        createCustomer: async (email, orgId) =>
+          (await provider.createCustomer({ email, organizationId: orgId })).customerId,
+      });
+      await publishOrganizationChange(prisma, deps.realtime, organizationId);
+      return this.status(actor);
     },
 
     async startPlanCheckout(actor, { planId, interval = "month", paymentMethod, client }) {
