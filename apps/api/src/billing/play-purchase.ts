@@ -13,7 +13,6 @@ import {
 } from "@rakazo/db";
 import {
   applyRecordedHostedPayments,
-  assertPlanCheckoutAllowed,
   findPlanForCheckout,
   organizationHasActivePlan,
 } from "./saas-plans.js";
@@ -60,8 +59,7 @@ export async function grantPlayPurchase(input: {
   }
 
   if (product.kind === "subscription") {
-    const plan = await findPlanForCheckout(prisma, product.planId);
-    await assertPlanCheckoutAllowed(prisma, organizationId, plan);
+    await findPlanForCheckout(prisma, product.planId);
   } else if (!(await organizationHasActivePlan(prisma, organizationId))) {
     throw new ClientError("BAD_REQUEST", "Subscribe to a plan before adding credits");
   }

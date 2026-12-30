@@ -136,6 +136,27 @@ dbTests("Play purchase grant", () => {
         where: { organizationId, providerPaymentId: `GPA.SUB-${stamp}` },
       }),
     ).toBe(1);
+
+    play.purchases.set("sub-token", {
+      kind: "subscription",
+      productId: "pro_monthly",
+      purchaseToken: "sub-token",
+      orderId: `GPA.RENEW-${stamp}`,
+      purchasedAt: new Date(),
+      expiresAt: new Date(Date.now() + 40 * 86_400_000),
+      acknowledged: false,
+      consumed: false,
+    });
+    await service.verifyPlayPurchase(owner, {
+      productId: "pro_monthly",
+      purchaseToken: "sub-token",
+      organizationId,
+    });
+    expect(
+      await prisma.billingPaymentRecord.count({
+        where: { organizationId, providerPaymentId: `GPA.RENEW-${stamp}` },
+      }),
+    ).toBe(1);
   });
 
   it("does not grant an unpaid, expired, or already-consumed token", async () => {

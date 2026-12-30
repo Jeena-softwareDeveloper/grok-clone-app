@@ -158,12 +158,20 @@ export class GooglePlayPurchases implements PlayPurchaseReader {
       productId,
       purchaseToken,
       orderId,
-      purchasedAt: dateField(body.startTime) ?? this.now(),
+      purchasedAt: await this.orderCreatedAt(orderId),
       expiresAt,
       acknowledged:
         stringField(body, "acknowledgementState") === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
       consumed: false,
     };
+  }
+
+  /** `startTime` is the original grant; the latest order's createTime is this period's payment. */
+  private async orderCreatedAt(orderId: string): Promise<Date> {
+    const order = await this.request(
+      `/applications/${enc(this.packageName)}/orders/${enc(orderId)}`,
+    );
+    return dateField(order.createTime) ?? this.now();
   }
 
   private async readProduct(

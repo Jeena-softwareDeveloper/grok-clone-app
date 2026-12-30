@@ -30,6 +30,9 @@ function client(handler: (url: string) => Response) {
       if (url.includes("oauth2.googleapis.com/token")) {
         return json({ access_token: "tok", expires_in: 3600 });
       }
+      if (url.includes("/orders/")) {
+        return json({ createTime: "2026-12-20T00:00:00.000Z" });
+      }
       return handler(url);
     },
   });
@@ -79,6 +82,26 @@ describe("GooglePlayPurchases", () => {
     await expect(play.read("credits_inr_299", "token-2", "one_time")).rejects.toEqual(
       new ClientError("BAD_REQUEST", "This Play purchase is not paid"),
     );
+  });
+
+  it("uses the latest order time for a renewed subscription", async () => {
+    const play = client(() =>
+      json({
+        subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+        startTime: "2026-10-01T00:00:00.000Z",
+        lineItems: [
+          {
+            productId: "pro_monthly",
+            expiryTime: "2027-01-20T00:00:00.000Z",
+            latestSuccessfulOrderId: "GPA.RENEW",
+          },
+        ],
+      }),
+    );
+    await expect(play.read("pro_monthly", "token-renew", "subscription")).resolves.toMatchObject({
+      orderId: "GPA.RENEW",
+      purchasedAt: new Date("2026-12-20T00:00:00.000Z"),
+    });
   });
 
   it("reports a consumed one-time credit pack so a first grant can refuse it", async () => {
