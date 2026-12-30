@@ -182,9 +182,9 @@ afterEach(async () => {
 it("keeps an ongoing call in reach after leaving the shell", async () => {
   startCall({ botId: "bot-1", botName: "Test bot" });
   await render("/app/bot-1");
+  await vi.waitFor(() => expect(find('a[href="/app/artifacts"]')).not.toBeNull());
   await act(async () => find('a[href="/app/artifacts"]')?.click());
-  await settle();
-  expect(container.textContent).toContain("Artifacts page");
+  await vi.waitFor(() => expect(container.textContent).toContain("Artifacts page"));
   expect(find('[data-testid="call-view"]')).not.toBeNull();
   expect(button("Mute")).not.toBeNull();
 
@@ -214,7 +214,7 @@ const ringing = (callId: string, spaceId = "space-1") =>
 
 it("rings for an incoming call on a page outside the shell", async () => {
   await render("/app/artifacts");
-  expect(container.textContent).toContain("Artifacts page");
+  await vi.waitFor(() => expect(container.textContent).toContain("Artifacts page"));
   expect(find('[data-testid="incoming-call"]')).toBeNull();
   await act(async () => pushCalls([ringing("call-1")]));
   await settle();
