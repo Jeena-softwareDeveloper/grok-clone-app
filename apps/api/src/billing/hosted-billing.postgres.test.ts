@@ -11,7 +11,7 @@ const databaseUrl = process.env.VERIFY_DATABASE === "1" ? process.env.DATABASE_U
 const origin = "http://127.0.0.1:5173";
 
 it.skipIf(!databaseUrl)(
-  "serves public plans and holds a hosted Base workspace to one bot and no personal model keys",
+  "serves public plans, holds Base to one bot, and lets a prepaid Pro workspace add another",
   async () => {
     const dataDir = await mkdtemp(join(tmpdir(), "jeenora-hosted-billing-"));
     const handles = await createApp({
@@ -39,11 +39,12 @@ it.skipIf(!databaseUrl)(
       expect(body.plans.map((plan) => plan.id)).toEqual(expect.arrayContaining(["pro", "max"]));
       expect(JSON.stringify(body)).not.toMatch(/providerPlan/);
 
+      const email = `hosted-billing-${Date.now()}@example.test`;
       const signup = await handles.app.request("/api/auth/sign-up/email", {
         method: "POST",
         headers: { "content-type": "application/json", origin },
         body: JSON.stringify({
-          email: `hosted-billing-${Date.now()}@example.test`,
+          email,
           password: "test-password-123",
           name: "Hosted billing",
         }),
@@ -89,6 +90,52 @@ it.skipIf(!databaseUrl)(
       });
       expect(connect.status).toBe(403);
       expect(await connect.text()).toContain("Personal model credentials are disabled");
+
+      const member = await runAsSystem("hosted billing fixture", () =>
+        handles.prisma.member.findFirst({
+          where: { user: { email } },
+          select: { organizationId: true },
+        }),
+      );
+      expect(member).not.toBeNull();
+      await runAsSystem("hosted billing fixture", async () => {
+        if (!(await handles.prisma.saasPlan.findUnique({ where: { id: "pro" } }))) {
+          await handles.prisma.saasPlan.create({
+            data: {
+              id: "pro",
+              name: "Pro",
+              kind: "subscription",
+              monthlyPriceMinor: 49_900,
+              annualPriceMinor: 499_000,
+              includedPlatformTokens: 20_000n,
+              computerSize: "standard",
+            },
+          });
+        }
+        await handles.prisma.billingPaymentRecord.create({
+          data: {
+            provider: "test",
+            providerPaymentId: `hosted-pro-${member!.organizationId}`,
+            organizationId: member!.organizationId,
+            customerId: `hosted-pro-${member!.organizationId}`,
+            planId: "pro",
+            kind: "subscription",
+            amountMinor: 49_900,
+            status: "captured",
+            metadata: { interval: "month" },
+          },
+        });
+      });
+      const proBot = await call("bots/create", {
+        name: "Pro hosted bot",
+        title: "",
+        description: "",
+        instructions: "Pro may add a second bot.",
+        notifyOnFinish: false,
+      });
+      expect(proBot.status).toBe(200);
+      const proBotId = ((await proBot.json()) as { json: { id: string } }).json.id;
+      await discardBotIntroRun(handles, cookie, proBotId);
     } finally {
       await handles.stop();
       await rm(dataDir, { recursive: true, force: true });

@@ -85,7 +85,11 @@ async function baseOrganizationInTransaction(
     },
   );
   if (!organizationId) return null;
-  const plan = await organizationPlan(db, organizationId);
+  const plan = await runAsSystemInTransaction(
+    db,
+    "read the organization plan for a bot limit",
+    () => organizationPlan(db as unknown as PrismaClient, organizationId),
+  );
   if (hostedPlanAllowsTeam(plan.tier)) return null;
   const admins = (process.env.JEENORA_ADMIN_EMAILS ?? "")
     .toLowerCase()
