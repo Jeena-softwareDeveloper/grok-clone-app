@@ -176,6 +176,12 @@ describe("apiProxy", () => {
     expect(upgrades).toHaveLength(1);
   });
 
+  it("forwards the public health check and leaves operator health on the API port", () => {
+    expect(forwardsToApi("/health")).toBe(true);
+    expect(forwardsToApi("/internal/health")).toBe(false);
+    expect(forwardsToApi("/ready")).toBe(false);
+  });
+
   it("forwards only the public browser routing upgrades", async () => {
     const { target, upgrades } = await startApi();
     const port = await startPreview(target);

@@ -20,6 +20,7 @@ import { abortableDelay, ClientError, readBoundedJsonResponse, retry } from "@ra
 import { bestEffort } from "@rakazo/logging";
 import { z } from "zod";
 import { holdsBillingSubscription, pickBillingSubscription } from "../stripe/stripe-billing.js";
+import { listRazorpayPages } from "./razorpay-list.js";
 import { readUpiQrPayload } from "./upi-qr-payload.js";
 
 const MAX_RETRIES = 2;
@@ -520,24 +521,22 @@ export class RazorpayBillingProvider implements BillingProvider {
 
   async listCustomerPayments(customerId: string): Promise<BillingPaymentSnapshot[]> {
     const [payments, orders, subscriptions] = await Promise.all([
-      listResponseSchema(paymentSchema).parseAsync(
-        await this.request("GET", "/v1/payments?count=100"),
-      ),
-      listResponseSchema(orderSchema).parseAsync(await this.request("GET", "/v1/orders?count=100")),
+      this.listPages("/v1/payments", paymentSchema),
+      this.listPages("/v1/orders", orderSchema),
       this.orMissing(this.listMatchingSubscriptions(customerId)),
     ]);
-    const orderById = new Map(orders.items.map((order) => [order.id, order]));
-    const paymentById = new Map(payments.items.map((payment) => [payment.id, payment]));
+    const orderById = new Map(orders.map((order) => [order.id, order]));
+    const paymentById = new Map(payments.map((payment) => [payment.id, payment]));
     const subscriptionByInvoice = new Map<string, Subscription>();
     for (const subscription of subscriptions ?? []) {
       if (subscription.status === "created") continue;
       const invoices = await this.orMissing(
-        this.request(
-          "GET",
-          `/v1/invoices?subscription_id=${encodeURIComponent(subscription.id)}&count=100`,
-        ).then((body) => listResponseSchema(invoiceSchema).parse(body)),
+        this.listPages(
+          `/v1/invoices?subscription_id=${encodeURIComponent(subscription.id)}`,
+          invoiceSchema,
+        ),
       );
-      for (const invoice of invoices?.items ?? []) {
+      for (const invoice of invoices ?? []) {
         subscriptionByInvoice.set(invoice.id, subscription);
         if (!invoice.payment_id || paymentById.has(invoice.payment_id)) continue;
         const payment = await this.orMissing(
@@ -548,7 +547,7 @@ export class RazorpayBillingProvider implements BillingProvider {
         if (payment) paymentById.set(payment.id, payment);
       }
     }
-    for (const order of orders.items) {
+    for (const order of orders) {
       if (readNoteString(order.notes, "customerId") !== customerId) continue;
       try {
         const orderPayments = listResponseSchema(paymentSchema).parse(
@@ -829,13 +828,15 @@ export class RazorpayBillingProvider implements BillingProvider {
   }
 
   private async listMatchingSubscriptions(customerId: string) {
-    const list = listResponseSchema(subscriptionSchema).parse(
-      await this.request("GET", "/v1/subscriptions?count=50"),
-    );
-    return list.items.filter(
+    const items = await this.listPages("/v1/subscriptions", subscriptionSchema);
+    return items.filter(
       (sub) =>
         sub.customer_id === customerId || readNoteString(sub.notes, "customerId") === customerId,
     );
+  }
+
+  private listPages<T>(path: string, item: z.ZodType<T>): Promise<T[]> {
+    return listRazorpayPages((next) => this.request("GET", next), path, item);
   }
 
   private async request(

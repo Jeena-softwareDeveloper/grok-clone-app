@@ -270,10 +270,8 @@ export function createBillingService(deps: {
       );
     if (live && hasBillingAccess(live.status))
       await referrals.settle(previous.organizationId, live.cardFingerprint);
-    await bestEffort(
-      "sync payment records",
-      syncCustomerPaymentRecords(prisma, provider, customerId, previous.organizationId),
-    );
+    // Hosted UPI plans are granted from these records; a swallowed failure would ack the webhook.
+    await syncCustomerPaymentRecords(prisma, provider, customerId, previous.organizationId);
     if (!isModelCredits() || !live) return;
     // A newly paid own-key plan becomes the funding, wherever its checkout returned.
     if (
