@@ -99,6 +99,7 @@ vi.mock("@rakazo/ui-web", () => {
     SelectValue: Container,
     ToggleGroup: Container,
     ToggleGroupItem: Button,
+    Spinner: () => null,
   };
 });
 
@@ -470,8 +471,8 @@ it("shows the paid hosted plan and captured payment", async () => {
     root.render(panel(createSpaceRpc("space-a"), "space-a"));
     await flush();
   });
-  await vi.waitFor(() => expect(container.textContent).toContain("Pro"));
-  expect(container.textContent).toContain("Active");
+  await vi.waitFor(() => expect(container.textContent).toContain("Active"));
+  expect(container.textContent).toContain("Pro");
   expect(container.textContent).toContain("Payments");
   expect(container.textContent).toContain("Paid");
   expect(container.textContent).not.toContain("Subscribe");

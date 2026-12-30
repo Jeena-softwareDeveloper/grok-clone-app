@@ -518,7 +518,7 @@ describe("app window theme color persistence", () => {
 
       setSetupAppearance(false, theme);
       refreshAppWindowBackground(theme);
-      expect(setBackgroundColor).toHaveBeenCalledWith("#0A0A0A");
+      expect(setBackgroundColor).toHaveBeenCalledWith("#0B1120");
     } finally {
       desktop.mainWindow = null;
     }

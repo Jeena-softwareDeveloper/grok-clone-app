@@ -201,31 +201,31 @@ export function AdminPlansPage() {
           <Table>
             <TableHeader>
               <TableRow className="border-b border-slate-200 bg-slate-100/90 hover:bg-slate-100/90">
-                <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>Plan</Trans>
                 </TableHead>
-                <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>Kind</Trans>
                 </TableHead>
-                <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>Currency</Trans>
                 </TableHead>
-                <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>Monthly / Pack</Trans>
                 </TableHead>
-                <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>Annual</Trans>
                 </TableHead>
-                <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>Included tokens</Trans>
                 </TableHead>
-                <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>Computer</Trans>
                 </TableHead>
-                <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>On / off</Trans>
                 </TableHead>
-                <TableHead className="text-right text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <TableHead className="text-right text-label font-semibold tracking-wider text-slate-600 uppercase">
                   <Trans>Actions</Trans>
                 </TableHead>
               </TableRow>
@@ -241,14 +241,14 @@ export function AdminPlansPage() {
                       <p className="font-semibold text-slate-900">{plan.name}</p>
                       <div className="flex flex-wrap items-center gap-1">
                         {plan.isDefaultStarter ? (
-                          <Badge className="border-emerald-200 bg-emerald-50 text-[11px] text-emerald-700">
+                          <Badge className="border-emerald-200 bg-emerald-50 text-caption text-emerald-700">
                             <Trans>Starter</Trans>
                           </Badge>
                         ) : null}
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-xs font-medium text-slate-700 uppercase">
+                  <TableCell className="text-label font-medium text-slate-700 uppercase">
                     {plan.kind === "credit_pack" ? t`Top-up` : t`Subscription`}
                   </TableCell>
                   <TableCell>
@@ -277,7 +277,7 @@ export function AdminPlansPage() {
                       <Trans>tokens / month</Trans>
                     )}
                     {plan.kind === "subscription" ? (
-                      <span className="mt-1 block text-xs font-normal text-slate-600">
+                      <span className="mt-1 block text-label font-normal text-slate-600">
                         {weeklyPlanTokens(
                           Math.round(
                             plan.includedPlatformTokens ??

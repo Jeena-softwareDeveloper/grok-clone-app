@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+# compat-shim(after v0.30.0): settings used to be named RAKAZO_*; the old names still work.
 for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 umask 077
 
@@ -177,7 +177,7 @@ appdata="$(docker inspect "${api}" \
 install -d -m 700 "${BACKUP_ROOT}"
 # One backup at a time, so cleanup never removes a snapshot another run is still writing.
 exec 8>"${BACKUP_ROOT}/.lock"
-flock -n 8 || { echo "Another Rakazo backup is running" >&2; exit 1; }
+flock -n 8 || { echo "Another Jeenora Desk backup is running" >&2; exit 1; }
 # Newest first; stamps sort by time. Only stamp-named directories are ever listed or removed.
 snapshots() {
   find "${BACKUP_ROOT}" -mindepth 1 -maxdepth 1 -type d -regextype posix-extended \
@@ -335,7 +335,7 @@ while read -r dir; do
   fi
 done < <(snapshots)
 
-echo "Verified Rakazo backup written to ${SNAPSHOT_DIR}"
+echo "Verified Jeenora Desk backup written to ${SNAPSHOT_DIR}"
 
 # Optional off-site copy through any rclone remote (S3-compatible storage, SFTP, ...), configured
 # with rclone's own settings. A failure here keeps the verified local snapshot but fails the run.

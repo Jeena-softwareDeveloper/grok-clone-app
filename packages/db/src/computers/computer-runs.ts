@@ -33,7 +33,7 @@ type RunsClient = Pick<PrismaClient, "computerRun" | "$executeRaw"> &
  * The saved sandbox key a new computer run uses, or null when the run is on the owner's own
  * connection, deployment settings, or an environment key.
  */
-export async function pooledSandboxCredentialId(
+async function pooledSandboxCredentialId(
   prisma: Partial<Pick<PrismaClient, "deploymentCredential" | "deploymentSettings">>,
   kind: string,
   ownConnection = false,

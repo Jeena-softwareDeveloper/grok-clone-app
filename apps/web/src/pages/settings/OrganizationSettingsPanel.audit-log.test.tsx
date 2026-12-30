@@ -14,15 +14,25 @@ const api = vi.hoisted(() => ({
   organizations: [] as unknown[],
 }));
 const uiLocale = Intl.DateTimeFormat().resolvedOptions().locale.startsWith("de") ? "en" : "de";
-vi.mock("../../lib/query/rpc", () => ({
-  rpc: { audit: { events: api.events }, organizations: {} },
-  selectedSpaceId: () => "space-1",
-  withSpaceHeaders: (_init: unknown, spaceId: string | null = "space-1") =>
-    new Headers(spaceId ? { "x-jeenora-space-id": spaceId } : {}),
-  clearSpaceSelection: vi.fn(),
-  selectSpace: vi.fn(),
-  recheckSessionOnUnauthorized: api.recheckSession,
-}));
+vi.mock("../../lib/query/rpc", async (original) => {
+  const client = {
+    me: async () => ({ saasMode: "byok" }),
+    audit: { events: api.events },
+    organizations: {},
+  };
+  return {
+    ...((await original()) as object),
+    rpc: client,
+    createSpaceRpc: () => client,
+    rpcForSpace: () => client,
+    selectedSpaceId: () => "space-1",
+    withSpaceHeaders: (_init: unknown, spaceId: string | null = "space-1") =>
+      new Headers(spaceId ? { "x-jeenora-space-id": spaceId } : {}),
+    clearSpaceSelection: vi.fn(),
+    selectSpace: vi.fn(),
+    recheckSessionOnUnauthorized: api.recheckSession,
+  };
+});
 vi.mock("../../lib/spaces/organizations", () => ({
   organizationsQuery: () => ({ queryKey: ["organizations"] }),
   useOrganizations: () => ({ organizations: api.organizations, activeOrganizationId: "org-1" }),
@@ -190,6 +200,7 @@ it("lists the organization's audit log and loads older events on request", async
 it("keeps the log off the organization page until Activity log is chosen, and Back returns", async () => {
   api.events.mockResolvedValue({ events: [event("e1")], nextCursor: null });
   await render();
+  await vi.waitFor(() => expect(container.textContent).toContain("Models"));
   const body = container.querySelector('[data-testid="organization-settings"]')!;
   expect(body).not.toBeNull();
   // The body holds only Name and Members: no options menu, no Delete.

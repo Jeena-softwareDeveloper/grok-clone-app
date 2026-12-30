@@ -55,6 +55,13 @@ vi.mock("@rakazo/ui-web", () => ({
       {children}
     </label>
   ),
+  SectionHeading: ({
+    as: Tag = "h3",
+    children,
+    ...props
+  }: React.ComponentProps<"h3"> & { as?: "h1" | "h2" | "h3" | "h4" }) => (
+    <Tag {...props}>{children}</Tag>
+  ),
 }));
 vi.mock("../../lib/auth/auth-capabilities", () => ({
   fetchAuthCapabilities: vi.fn(),

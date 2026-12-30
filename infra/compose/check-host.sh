@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Nonzero exit exposes low storage, failed backups, or missing SSH rules to monitoring.
 set -euo pipefail
-# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+# compat-shim(after v0.30.0): settings used to be named RAKAZO_*; the old names still work.
 for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 messages=()
 report() { messages+=("$1"); echo "$1" >&2; }

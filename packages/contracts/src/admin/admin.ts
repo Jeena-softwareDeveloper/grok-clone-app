@@ -4,7 +4,7 @@ import { AdminCustomerTokenUsageSchema } from "../billing/platform-tokens.js";
 import { ComputerSizeSchema } from "../computers/computer.js";
 import { Id } from "../ids.js";
 
-export const CredentialCategorySchema = z.enum([
+const CredentialCategorySchema = z.enum([
   "ai_model",
   "billing",
   "sandbox",
@@ -295,7 +295,7 @@ export type AdminCustomerSetPlanInput = z.infer<typeof AdminCustomerSetPlanInput
 export const AdminUsageRangeSchema = z.enum(["today", "7d", "30d", "all"]);
 export type AdminUsageRange = z.infer<typeof AdminUsageRangeSchema>;
 
-export const AdminUsageRowSchema = z.object({
+const AdminUsageRowSchema = z.object({
   credentialId: z.string().nullable(),
   category: CredentialCategorySchema,
   provider: z.string(),

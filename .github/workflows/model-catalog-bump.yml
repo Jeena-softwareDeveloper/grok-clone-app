@@ -31,27 +31,46 @@ jobs:
       old_ai_version: ${{ steps.before.outputs.ai_version }}
       old_core_version: ${{ steps.before.outputs.core_version }}
     steps:
+      - name: Skip without a catalog publish token
+        id: secrets
+        env:
+          GH_DEPENDENCY_UPDATES_PAT: ${{ secrets.GH_DEPENDENCY_UPDATES_PAT }}
+        run: |
+          if [ -z "$GH_DEPENDENCY_UPDATES_PAT" ]; then
+            echo "Skipping model catalog bump: GH_DEPENDENCY_UPDATES_PAT is not configured."
+            echo "ready=0" >> "$GITHUB_OUTPUT"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=1" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        if: steps.secrets.outputs.ready == '1'
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.secrets.outputs.ready == '1'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: steps.secrets.outputs.ready == '1'
         with:
           node-version: 24
           check-latest: true
       - run: pnpm install --frozen-lockfile
+        if: steps.secrets.outputs.ready == '1'
       - name: Record current catalog versions
         id: before
+        if: steps.secrets.outputs.ready == '1'
         run: |
           pkg=packages/adapters/package.json
           echo "ai_version=$(node -p "require('./$pkg').dependencies['@earendil-works/pi-ai']")" >> "$GITHUB_OUTPUT"
           echo "core_version=$(node -p "require('./$pkg').dependencies['@earendil-works/pi-agent-core']")" >> "$GITHUB_OUTPUT"
       - name: Update pi packages to latest
+        if: steps.secrets.outputs.ready == '1'
         run: |
           pnpm --filter @rakazo/adapters update "@earendil-works/pi-ai" "@earendil-works/pi-agent-core" --latest
           pnpm install
       - name: Check for changes
         id: changed
+        if: steps.secrets.outputs.ready == '1'
         run: |
           if git diff --quiet packages/adapters/package.json pnpm-lock.yaml; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -62,7 +81,7 @@ jobs:
             echo "core_version=$(node -p "require('./$pkg').dependencies['@earendil-works/pi-agent-core']")" >> "$GITHUB_OUTPUT"
           fi
       - name: Typecheck and test adapters
-        if: steps.changed.outputs.changed == 'true'
+        if: steps.secrets.outputs.ready == '1' && steps.changed.outputs.changed == 'true'
         env:
           DATABASE_URL: postgres://rakazo:rakazo@127.0.0.1:5433/rakazo
         run: |
@@ -70,12 +89,12 @@ jobs:
           pnpm --filter @rakazo/adapters check
           pnpm --filter @rakazo/adapters test
       - name: Record bump patch
-        if: steps.changed.outputs.changed == 'true'
+        if: steps.secrets.outputs.ready == '1' && steps.changed.outputs.changed == 'true'
         run: |
           git add packages/adapters/package.json pnpm-lock.yaml
           git diff --cached --binary > bump.patch
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: steps.changed.outputs.changed == 'true'
+        if: steps.secrets.outputs.ready == '1' && steps.changed.outputs.changed == 'true'
         with:
           name: model-catalog-bump
           path: bump.patch

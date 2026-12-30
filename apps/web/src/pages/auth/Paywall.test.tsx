@@ -52,6 +52,7 @@ vi.mock("@rakazo/ui-web", () => {
   const Container = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
     Button,
+    cn: (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" "),
     Field: Container,
     FieldLabel: Container,
     FieldError: ({ children }: { children?: ReactNode }) => <div role="alert">{children}</div>,

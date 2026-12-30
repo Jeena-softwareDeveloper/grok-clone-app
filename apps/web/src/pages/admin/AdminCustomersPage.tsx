@@ -370,31 +370,31 @@ export function AdminCustomersPage() {
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-slate-100">
                 <TableRow className="border-b border-slate-200 bg-slate-100/90 hover:bg-slate-100/90">
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Name</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Email</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Status</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Total paid</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Tokens</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Tokens used</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Tokens left</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Ends</Trans>
                   </TableHead>
-                  <TableHead className="text-right text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-right text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Actions</Trans>
                   </TableHead>
                 </TableRow>

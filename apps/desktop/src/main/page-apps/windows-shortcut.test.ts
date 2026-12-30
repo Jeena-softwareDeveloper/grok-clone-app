@@ -13,7 +13,7 @@ describe("pageAppShortcut", () => {
     ).toEqual({
       target: "C:\\Programs\\rakazo\\Jeenora Desk.exe",
       args: "--page-app=App_1",
-      appUserModelId: "dev.rakazo.page-app.app-1",
+      appUserModelId: "com.jeenora.desk.page-app.app-1",
       icon: "C:\\Data\\Jeenora Desk Apps\\App_1\\icon.ico",
       iconIndex: 0,
       description: "Deal Tracker",

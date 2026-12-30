@@ -11,6 +11,7 @@ import {
   Field,
   FieldError,
   FieldLabel,
+  SectionHeading,
   Spinner,
 } from "@rakazo/ui-web";
 import { ArrowLeft, Check, CreditCard, Info, QrCode as QrCodeIcon } from "lucide-react";
@@ -21,6 +22,7 @@ import type { CheckoutPaymentPreference } from "../../lib/billing/in-page-checko
 import { useCardPayment } from "../../lib/billing/use-card-payment";
 import { LegalLinks, useLegalLinks } from "../legal/LegalLinks";
 import { QrCode } from "../QrCode";
+import { SettingsCard } from "../settings/SettingsRows";
 import { CardDetailsFields } from "./CardDetailsFields";
 import { CardVerifyDialog } from "./CardVerifyDialog";
 
@@ -98,7 +100,9 @@ export function PlanCheckoutStep({
   const isSubscription = plan.kind === "subscription";
   const hasAnnual =
     isSubscription && plan.monthlyPriceMinor !== null && plan.annualPriceMinor !== null;
-  const [interval, setInterval] = useState<ByokInterval>(hasAnnual ? initialInterval : "month");
+  const [interval, setBillingInterval] = useState<ByokInterval>(
+    hasAnnual ? initialInterval : "month",
+  );
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentPreference>("upi");
   const [agreed, setAgreed] = useState(false);
   const [card, setCard] = useState<CardForm>(EMPTY_CARD_FORM);
@@ -157,9 +161,12 @@ export function PlanCheckoutStep({
       <div className="grid items-start gap-8 lg:grid-cols-[1.2fr_0.85fr] lg:gap-12">
         <div className="space-y-8">
           <div>
-            <h1 className="text-heading1 font-semibold tracking-tight text-foreground">
+            <SectionHeading
+              as="h1"
+              className="text-heading1 font-semibold tracking-tight text-foreground"
+            >
               <Trans>Configure your plan</Trans>
-            </h1>
+            </SectionHeading>
 
             {hasAnnual ? (
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -172,8 +179,8 @@ export function PlanCheckoutStep({
                       type="button"
                       aria-pressed={selected}
                       disabled={pending}
-                      onClick={() => setInterval(choice)}
-                      className={`flex flex-col rounded-xl border p-4 text-left transition-colors ${
+                      onClick={() => setBillingInterval(choice)}
+                      className={`flex flex-col rounded-xl p-4 text-left transition-colors border ${
                         selected
                           ? "border-primary bg-accent ring-1 ring-primary"
                           : "border-border bg-card hover:border-ring/50"
@@ -229,9 +236,13 @@ export function PlanCheckoutStep({
           </div>
 
           <section aria-labelledby="payment-method-heading" className="space-y-3">
-            <h2 id="payment-method-heading" className="text-body font-semibold text-foreground">
+            <SectionHeading
+              as="h2"
+              id="payment-method-heading"
+              className="text-body font-semibold text-foreground"
+            >
               <Trans>Payment method</Trans>
-            </h2>
+            </SectionHeading>
             <div className="space-y-2.5">
               {(
                 [
@@ -258,7 +269,7 @@ export function PlanCheckoutStep({
                     aria-pressed={selected}
                     disabled={busy}
                     onClick={() => setPaymentMethod(method.id)}
-                    className={`flex w-full items-center gap-3.5 rounded-xl border p-3.5 text-left transition-colors ${
+                    className={`flex w-full items-center gap-3.5 rounded-xl p-3.5 text-left transition-colors border ${
                       selected
                         ? "border-primary bg-accent ring-1 ring-primary"
                         : "border-border bg-card hover:border-ring/50"
@@ -300,9 +311,9 @@ export function PlanCheckoutStep({
         </div>
 
         <aside className="rounded-2xl border border-border bg-card p-6 shadow-sm lg:sticky lg:top-8">
-          <h2 className="text-heading2 font-semibold text-foreground">
+          <SectionHeading as="h2" className="text-heading2 font-semibold text-foreground">
             {isSubscription ? <Trans>{plan.name} plan</Trans> : plan.name}
-          </h2>
+          </SectionHeading>
 
           <div className="mt-5 space-y-3 text-body-sm">
             <div className="flex items-center justify-between text-muted-foreground">
@@ -374,7 +385,7 @@ export function PlanCheckoutStep({
                   ) : null}
                 </div>
                 <p className="mt-3 text-caption text-muted-foreground">
-                  <Trans>Google Pay, PhonePe, Paytm or BHIM · Expires in 20 min</Trans>
+                  <Trans>Google Pay, PhonePe, Paytm or BHIM. Expires in 20 min</Trans>
                 </p>
                 <p className="mt-4 flex items-center gap-2 text-body-sm text-foreground">
                   <Spinner aria-hidden="true" />
@@ -402,101 +413,95 @@ export function PlanCheckoutStep({
               </div>
             </DialogContent>
           </Dialog>
-          <>
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-muted/60 p-3.5 text-caption leading-relaxed text-muted-foreground">
-              <Info className="mt-0.5 size-4 shrink-0 text-foreground/70" aria-hidden="true" />
-              {isSubscription && !recurring ? (
-                <p>
-                  {interval === "year" ? (
-                    <Trans>
-                      This payment covers one year, until {renewalDate}. It does not renew on its
-                      own; pay again to continue.
-                    </Trans>
-                  ) : (
-                    <Trans>
-                      This payment covers one month, until {renewalDate}. It does not renew on its
-                      own; pay again to continue.
-                    </Trans>
-                  )}
-                </p>
-              ) : isSubscription ? (
-                <p>
-                  {interval === "year" ? (
-                    <Trans>
-                      Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
-                      {formattedTotal}/year{isInr ? " (includes GST)" : ""}.
-                    </Trans>
-                  ) : (
-                    <Trans>
-                      Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
-                      {formattedTotal}/month{isInr ? " (includes GST)" : ""}.
-                    </Trans>
-                  )}
-                </p>
-              ) : (
-                <p>
-                  <Trans>
-                    One-time top-up purchase. Credits are added to your balance immediately and
-                    never expire.
-                  </Trans>
-                </p>
-              )}
-            </div>
 
-            <Field orientation="horizontal" className="mt-5">
-              <Checkbox
-                checked={agreed}
-                onCheckedChange={(next) => setAgreed(next === true)}
-                aria-label={
-                  recurring
-                    ? t`Agree to recurring charges until you cancel`
-                    : isSubscription
-                      ? t`Agree to this payment for one period`
-                      : t`Agree to this one-time credit pack charge`
-                }
-              />
-              <FieldLabel className="text-caption font-normal leading-relaxed text-muted-foreground">
-                {recurring ? (
+          <SettingsCard className="mt-5 flex items-start gap-2.5 bg-muted/60 p-3.5 text-caption leading-relaxed text-muted-foreground">
+            <Info className="mt-0.5 size-4 shrink-0 text-foreground/70" aria-hidden="true" />
+            {isSubscription && !recurring ? (
+              <p>
+                {interval === "year" ? (
                   <Trans>
-                    You agree that Jeenora Desk will charge your selected payment method in the
-                    amount above now and on a recurring basis until you cancel in your account
-                    settings.
-                  </Trans>
-                ) : isSubscription ? (
-                  <Trans>
-                    You agree that Jeenora Desk will charge your selected payment method the amount
-                    above once, for this period only.
+                    This payment covers one year, until {renewalDate}. It does not renew on its own;
+                    pay again to continue.
                   </Trans>
                 ) : (
                   <Trans>
-                    You agree that Jeenora Desk will charge your selected payment method for this
-                    one-time credit pack.
+                    This payment covers one month, until {renewalDate}. It does not renew on its
+                    own; pay again to continue.
                   </Trans>
                 )}
-              </FieldLabel>
-            </Field>
+              </p>
+            ) : isSubscription ? (
+              <p>
+                {interval === "year" ? (
+                  <Trans>
+                    Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
+                    {formattedTotal}/year{isInr ? " (includes GST)" : ""}.
+                  </Trans>
+                ) : (
+                  <Trans>
+                    Your subscription will auto-renew on {renewalDate}. You will be charged{" "}
+                    {formattedTotal}/month{isInr ? " (includes GST)" : ""}.
+                  </Trans>
+                )}
+              </p>
+            ) : (
+              <p>
+                <Trans>
+                  One-time top-up purchase. Credits are added to your balance immediately and never
+                  expire.
+                </Trans>
+              </p>
+            )}
+          </SettingsCard>
 
-            <Button
-              type="button"
-              size="xl"
-              className="mt-5 w-full"
-              disabled={busy || !agreed || !canManage}
-              onClick={confirm}
-            >
-              {busy ? (
-                <Trans>Working…</Trans>
-              ) : isSubscription ? (
-                <Trans>Subscribe</Trans>
-              ) : (
-                <Trans>Add credits</Trans>
-              )}
-            </Button>
-            <LegalLinks
-              links={legalLinks}
-              pages={["terms", "privacy", "refunds"]}
-              className="mt-4"
+          <Field orientation="horizontal" className="mt-5">
+            <Checkbox
+              checked={agreed}
+              onCheckedChange={(next) => setAgreed(next === true)}
+              aria-label={
+                recurring
+                  ? t`Agree to recurring charges until you cancel`
+                  : isSubscription
+                    ? t`Agree to this payment for one period`
+                    : t`Agree to this one-time credit pack charge`
+              }
             />
-          </>
+            <FieldLabel className="text-caption font-normal leading-relaxed text-muted-foreground">
+              {recurring ? (
+                <Trans>
+                  You agree that Jeenora Desk will charge your selected payment method in the amount
+                  above now and on a recurring basis until you cancel in your account settings.
+                </Trans>
+              ) : isSubscription ? (
+                <Trans>
+                  You agree that Jeenora Desk will charge your selected payment method the amount
+                  above once, for this period only.
+                </Trans>
+              ) : (
+                <Trans>
+                  You agree that Jeenora Desk will charge your selected payment method for this
+                  one-time credit pack.
+                </Trans>
+              )}
+            </FieldLabel>
+          </Field>
+
+          <Button
+            type="button"
+            size="xl"
+            className="mt-5 w-full"
+            disabled={busy || !agreed || !canManage}
+            onClick={confirm}
+          >
+            {busy ? (
+              <Trans>Working…</Trans>
+            ) : isSubscription ? (
+              <Trans>Subscribe</Trans>
+            ) : (
+              <Trans>Add credits</Trans>
+            )}
+          </Button>
+          <LegalLinks links={legalLinks} pages={["terms", "privacy", "refunds"]} className="mt-4" />
         </aside>
       </div>
     </div>

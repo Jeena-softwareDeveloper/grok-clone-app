@@ -163,7 +163,7 @@ export const TOP_UP_MIN_MINOR = 100;
 export const TOP_UP_MAX_MINOR = 10_000_000;
 
 /** Fixed extra-credit recharge presets per billing currency, in minor units (minimum first). */
-export const HOSTED_TOP_UP_PRESETS_MINOR = {
+const HOSTED_TOP_UP_PRESETS_MINOR = {
   inr: [29_900, 59_900, 99_900, 199_900],
   usd: [500, 1_000, 2_500, 5_000],
 } as const;

@@ -18,7 +18,7 @@ credential ที่จำเป็นและที่ไม่บังคั
 | `ENCRYPTION_KEY`           | `openssl rand -hex 32` | เข้ารหัส credential ที่เก็บไว้                                          |
 | `SCREEN_PROXY_SECRET`      | `openssl rand -hex 32` | ลงนาม capability ของหน้าจอ `/novnc/*` อายุสั้น                        |
 | `SANDBOX_SUPERVISOR_TOKEN` | `openssl rand -hex 32` | การยืนยันตัวตนระหว่าง API ↔ sandbox supervisor                        |
-| `JEENORA_UPDATER_TOKEN`     | `openssl rand -hex 32` | credential เฉพาะของ updater ไม่ถูกใช้จนกว่าจะเปิด updater profile      |
+| `JEENORA_UPDATER_TOKEN`    | `openssl rand -hex 32` | credential เฉพาะของ updater ไม่ถูกใช้จนกว่าจะเปิด updater profile      |
 
 การรันซ้ำจะ**เก็บ** `.env` เดิมไว้ (ไม่หมุน secret) จะเพิ่มเฉพาะ `POSTGRES_APP_PASSWORD` เมื่อ `.env` รุ่นเก่ายังไม่มี คีย์บังคับที่ว่างยังคงล้มเหลวแบบปิดไว้ก่อนตอน Compose validate (`${VAR:?Set … in .env}`)
 
@@ -58,7 +58,7 @@ volume `pgdata` ของ source checkout ที่มีอยู่จะค�
 | Key(s)                                                         | ใช้เมื่อ                                                                                                 |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `OPENROUTER_API_KEY`                                           | โมเดล OpenRouter สำหรับทั้ง deployment                                                                   |
-| `TYPESAFE_API_KEY`                                             | ตัวตรวจ TypeSafe Jev Auto Review ที่ไม่บังคับ (`JEENORA_AUTO_REVIEW_PROVIDER=jev`)                           |
+| `TYPESAFE_API_KEY`                                             | ตัวตรวจ TypeSafe Jev Auto Review ที่ไม่บังคับ (`JEENORA_AUTO_REVIEW_PROVIDER=jev`)                          |
 | `COMPOSIO_API_KEY`                                             | แคตตาล็อกที่ Composio จัดการ                                                                              |
 | `E2B_API_KEY` / `DAYTONA_API_KEY` / `BOAT_API_KEY`             | computer ระยะไกลเมื่อ `SANDBOX_PROVIDER` ไม่ใช่ `docker`                                                  |
 | `EMAIL_PROVIDER` / `EMAIL_API_KEY` / `SMTP_URL` / `EMAIL_FROM` | อีเมลบัญชีผ่าน Resend API หรือ SMTP ที่ไม่บังคับ                                                                |

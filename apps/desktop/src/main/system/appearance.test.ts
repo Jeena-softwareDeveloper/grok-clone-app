@@ -368,7 +368,7 @@ describe("desktop appearance sync", () => {
         appWindowUsesDarkColors(lightOsWithDarkApp),
       ),
     ).toBe("#0A0A0A");
-    expect(appWindowBackground(null, appWindowUsesDarkColors(lightOsWithDarkApp))).toBe("#0A0A0A");
+    expect(appWindowBackground(null, appWindowUsesDarkColors(lightOsWithDarkApp))).toBe("#0B1120");
 
     // Closing the active window clears in-memory theme state back to OS system.
     const sender = {};

@@ -11,7 +11,8 @@ export const CATALOG_URL = `${APP_URL}/api/v1/integrations/catalog`;
 export const GITHUB_URL = "https://github.com/Jeena-softwareDeveloper/grok-clone-app";
 export const IOS_APP_URL = "https://jeenora.com/download/ios";
 export const ANDROID_APP_URL = "https://jeenora.com/download/android";
-export const GITHUB_API_REPO = "https://api.github.com/repos/Jeena-softwareDeveloper/grok-clone-app";
+export const GITHUB_API_REPO =
+  "https://api.github.com/repos/Jeena-softwareDeveloper/grok-clone-app";
 export const DOCS_URL = "https://jeenora.com/docs/self-host/";
 export const SELF_HOST_SECRETS_URL = "https://jeenora.com/docs/self-host-secrets/";
 export const SELF_HOST_RESTRICTED_URL = "https://jeenora.com/docs/self-host-restricted-network/";

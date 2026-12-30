@@ -99,6 +99,13 @@ export default defineConfig({
         ),
       },
       {
+        // Native views; tests that do not mock react-native still render in node.
+        find: /^react-native$/,
+        replacement: fileURLToPath(
+          new URL("./apps/mobile/lib/react-native-test-stub.tsx", import.meta.url),
+        ),
+      },
+      {
         // Native navigation; tests get a focused screen with fake router calls.
         find: /^expo-router$/,
         replacement: fileURLToPath(

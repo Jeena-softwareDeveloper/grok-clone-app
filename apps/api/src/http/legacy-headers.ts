@@ -13,7 +13,7 @@ const FROM_APPS = [
 ];
 
 /**
- * compat-shim(after v1.0.0): app builds released before the rename send `x-rakazo-*` request
+ * compat-shim(after v0.30.0): app builds released before the rename send `x-rakazo-*` request
  * headers. Each one fills its `x-jeenora-*` name, so the rest of the server reads only the new names.
  */
 export function legacyHeaders(): MiddlewareHandler {

@@ -553,11 +553,11 @@ const ENV_ASSIGNMENT =
   /^(\uFEFF?)[^\S\r\n]*(?:export[^\S\r\n]+)?([\w.-]+)[^\S\r\n]*(?:=[^\S\r\n]*|:[^\S\r\n]+)(?:'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|`(?:\\[\s\S]|[^`\\])*`|[^\r\n]*)[^\r\n]*/gm;
 
 /**
- * compat-shim(after v1.0.0): settings used to be named `RAKAZO_*`. Renames each old key to its
+ * compat-shim(after v0.30.0): settings used to be named `RAKAZO_*`. Renames each old key to its
  * `JEENORA_*` name so Docker Compose passes it on; an old key whose new name is also set stays
  * as it is and is ignored.
  */
-export function renameLegacyEnvKeys(contents: string): string {
+function renameLegacyEnvKeys(contents: string): string {
   const defined = new Set<string>();
   for (const match of contents.matchAll(ENV_ASSIGNMENT)) defined.add(match[2] as string);
   return contents.replace(ENV_ASSIGNMENT, (line, _bom: string, key: string) => {

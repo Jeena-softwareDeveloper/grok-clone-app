@@ -3,6 +3,7 @@ import { ORPCError } from "@orpc/server";
 import type { SecretCleanup } from "@rakazo/adapters";
 import {
   adminCredentialProviderCatalog,
+  billingCredentialProblem,
   cleanUpUnsavedSecret,
   decryptDeploymentCredentialSecret,
   finishSecretCleanup,
@@ -202,20 +203,8 @@ export async function upsertAdminCredential(
         throw verificationFailure(err, "Could not verify sandbox API key");
       }
     } else if (input.category === "billing") {
-      const normalizedProvider = input.provider.trim().toLowerCase();
-      if (
-        normalizedProvider === "razorpay" &&
-        (!input.secondarySecret?.trim() || !input.webhookSecret?.trim())
-      ) {
-        throw new ORPCError("BAD_REQUEST", {
-          message: "Razorpay requires Key ID, Key Secret, and Webhook secret",
-        });
-      }
-      if (normalizedProvider === "stripe" && !input.webhookSecret?.trim()) {
-        throw new ORPCError("BAD_REQUEST", {
-          message: "Stripe requires Secret Key and Webhook secret",
-        });
-      }
+      const problem = billingCredentialProblem(input.provider, input);
+      if (problem) throw new ORPCError("BAD_REQUEST", { message: problem });
     }
     const payload = JSON.stringify({
       kind: "api_key",

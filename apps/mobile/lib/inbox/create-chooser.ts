@@ -5,7 +5,7 @@ import { materialIcons } from "../appearance/material-icons";
 
 export type CreateAction = "bot" | "group" | "section" | "space" | "multi_worker";
 
-export const createMenuItems = [
+const createMenuItems = [
   {
     id: "bot",
     label: msg`New bot`,
@@ -28,7 +28,7 @@ export const createMenuItems = [
   },
 ] as const;
 
-export const personalCreateMenuItems = [
+const personalCreateMenuItems = [
   {
     id: "multi_worker",
     label: msg`Enable Multi-Worker`,

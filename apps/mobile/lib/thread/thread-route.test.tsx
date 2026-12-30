@@ -21,6 +21,7 @@ const { element } = vi.hoisted(() => ({
 }));
 
 vi.mock("expo-router", () => ({
+  useFocusEffect: () => undefined,
   useIsFocused: () => true,
   useLocalSearchParams: () => state.params,
   useRouter: () => ({ replace: state.replace }),
@@ -28,6 +29,8 @@ vi.mock("expo-router", () => ({
 vi.mock("react-native", () => ({
   ActivityIndicator: () => createElement("progress"),
   Alert: { alert: vi.fn() },
+  AppState: { currentState: "active", addEventListener: () => ({ remove() {} }) },
+  Platform: { OS: "ios" },
   Pressable: element("button"),
   Text: element("span"),
   View: element("div"),

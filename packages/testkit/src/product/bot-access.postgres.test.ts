@@ -167,7 +167,7 @@ describe.skipIf(!databaseUrl)("bot access with an API key, through the composed 
   it("keeps the API key challenge when an explicit MCP key is invalid", async () => {
     const response = await mcp("rkz_invalid_fixture_key");
     expect(response.status).toBe(401);
-    expect(response.headers.get("www-authenticate")).toBe('Bearer realm="rakazo"');
+    expect(response.headers.get("www-authenticate")).toBe('Bearer realm="Jeenora Desk"');
   });
 
   async function connectMcpClient() {

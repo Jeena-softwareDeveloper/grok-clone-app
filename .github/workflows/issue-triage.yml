@@ -50,10 +50,23 @@ jobs:
             > .tmp/issue-triage/issue.json
           gh issue list --repo "$GITHUB_REPOSITORY" --state all --limit 300 --json number,title,state,body \
             --jq "[.[] | select(.number < $ISSUE) | .body = ((.body // \"\")[:600])]" > .tmp/issue-triage/issues.json
+      - name: Skip without a triage token
+        id: secrets
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "Skipping issue triage: CLAUDE_CODE_OAUTH_TOKEN is not configured."
+            echo "ready=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install Claude Code
+        if: steps.secrets.outputs.ready == '1'
         run: npm install --prefix "$RUNNER_TEMP/claude-cli" --no-save --no-package-lock @anthropic-ai/claude-code@2.1.334
       - name: Classify the issue
         id: claude
+        if: steps.secrets.outputs.ready == '1'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |

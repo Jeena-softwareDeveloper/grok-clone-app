@@ -148,7 +148,7 @@ registerSessionDiskCache((sameAccount) => {
 installClientUpdates(analyticsAppVersion());
 registerSessionDiskCache(() => void clearAppBadge());
 // Keep the splash up until the saved appearance applies, so the first frame isn't in the OS scheme.
-void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+void bestEffort("keep the splash visible", SplashScreen.preventAutoHideAsync());
 
 const DIVIDER_GRAB_WIDTH = 24;
 // Critically-damped spring matching iOS split-view sidebar motion without overshoot.
@@ -319,7 +319,7 @@ function ChatContentProviders({
     [router],
   );
   useEffect(() => {
-    void loadTrustedLinkSites().catch(() => undefined);
+    void bestEffort("load trusted link sites", loadTrustedLinkSites());
   }, [endpoint, session]);
   return (
     <MarkdownLinkPromptProvider
@@ -404,12 +404,13 @@ function LayoutContent() {
     const surface = Platform.OS;
     if (!ready || !screen || (surface !== "ios" && surface !== "android")) return;
     let active = true;
-    void loadSessionToken()
-      .then((token) => {
+    void bestEffort(
+      "record the mobile screen",
+      loadSessionToken().then((token) => {
         if (active && token)
           return rpc("analytics/screen", { screen, surface }, { skipSpaceAuthRecovery: true });
-      })
-      .catch(() => undefined);
+      }),
+    );
     return () => {
       active = false;
     };
@@ -444,7 +445,10 @@ function LayoutContent() {
 
   useEffect(() => {
     if (Platform.OS === "web") return;
-    void SystemUI.setBackgroundColorAsync(navigationTheme.colors.background).catch(() => undefined);
+    void bestEffort(
+      "set the system background",
+      SystemUI.setBackgroundColorAsync(navigationTheme.colors.background),
+    );
     StatusBar.setStyle(barStyle);
     if (Platform.OS === "android") {
       NavigationBar.setStyle(barStyle);
@@ -453,8 +457,9 @@ function LayoutContent() {
 
   useEffect(() => {
     if (appearanceReady && ready)
-      void SplashScreen.hideAsync()
-        .then(() => {
+      void bestEffort(
+        "hide the splash",
+        SplashScreen.hideAsync().then(() => {
           if (Platform.OS !== "web") {
             StatusBar.setStyle(barStyleRef.current);
             if (Platform.OS === "android") {
@@ -462,8 +467,8 @@ function LayoutContent() {
             }
           }
           return completeMobileStartup();
-        })
-        .catch(() => undefined);
+        }),
+      );
   }, [appearanceReady, ready]);
 
   useEffect(() => {
@@ -507,24 +512,28 @@ function LayoutContent() {
       ]),
     );
     void Promise.all([
-      Promise.all([
-        trackMobileStartup("server", loadApiBase()),
-        trackMobileStartup("appearance", loadAppearancePreference()).finally(() =>
-          setAppearanceReady(true),
-        ),
-        trackMobileStartup("inbox", loadInboxWidth()),
-      ]).catch(() => undefined),
-      trackMobileStartup("language", bootstrapI18n()).catch(() => undefined),
+      bestEffort(
+        "load mobile startup",
+        Promise.all([
+          trackMobileStartup("server", loadApiBase()),
+          trackMobileStartup("appearance", loadAppearancePreference()).finally(() =>
+            setAppearanceReady(true),
+          ),
+          trackMobileStartup("inbox", loadInboxWidth()),
+        ]),
+      ),
+      bestEffort("load the mobile language", trackMobileStartup("language", bootstrapI18n())),
     ])
       .then(() => {
         // The native poller stores the locale its notification copy uses, so the
         // restart waits for the language to load rather than saving the default.
         // Notification restoration must not keep the native splash visible.
-        void loadSessionToken()
-          .then((token) =>
+        void bestEffort(
+          "resume live notifications",
+          loadSessionToken().then((token) =>
             resumeLiveNotifications(currentApiBase(), token, selectedSpaceId() ?? ""),
-          )
-          .catch(() => undefined);
+          ),
+        );
       })
       .finally(() => setReady(true));
   }, []);

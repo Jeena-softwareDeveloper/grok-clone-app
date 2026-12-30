@@ -197,9 +197,7 @@ describe("store review prompt", () => {
     );
     native.os = "android";
     review.openWriteReview();
-    expect(native.openUrl).toHaveBeenLastCalledWith(
-      "https://play.google.com/store/apps/details?id=com.jeenora.desk",
-    );
+    expect(native.openUrl).toHaveBeenLastCalledWith("https://jeenora.com/download/android");
     native.appId = "com.example.fork";
     expect(review.writeReviewUrl()).toBeNull();
   });

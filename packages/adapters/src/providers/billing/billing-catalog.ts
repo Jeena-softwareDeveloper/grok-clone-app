@@ -12,6 +12,21 @@ export const BILLING_PROVIDER_CATALOG: readonly BillingProviderCatalogEntry[] = 
   { id: "stripe", label: "Stripe (Global Cards)", currencies: ["usd", "eur", "gbp", "inr"] },
 ];
 
+/** Why a saved billing credential is incomplete, or null when the provider can use it. */
+export function billingCredentialProblem(
+  provider: string,
+  input: { secondarySecret?: string | null; webhookSecret?: string | null },
+): string | null {
+  const id = provider.trim().toLowerCase();
+  if (id === "razorpay" && (!input.secondarySecret?.trim() || !input.webhookSecret?.trim())) {
+    return "Razorpay requires Key ID, Key Secret, and Webhook secret";
+  }
+  if (id === "stripe" && !input.webhookSecret?.trim()) {
+    return "Stripe requires Secret Key and Webhook secret";
+  }
+  return null;
+}
+
 interface AdminCredentialProviderOption {
   category: CredentialCategory;
   provider: string;

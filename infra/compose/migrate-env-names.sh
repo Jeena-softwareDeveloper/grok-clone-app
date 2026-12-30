@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# compat-shim(after v1.0.0): settings used to be named RAKAZO_*. Rename them to JEENORA_* in a
+# compat-shim(after v0.30.0): settings used to be named RAKAZO_*. Rename them to JEENORA_* in a
 # .env file so Docker Compose passes them on. A name that already exists in the new form is left
 # alone, and the old file is kept beside it as <file>.before-jeenora.
 # Usage: migrate-env-names.sh [path/to/.env]

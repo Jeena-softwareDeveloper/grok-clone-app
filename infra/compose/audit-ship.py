@@ -341,7 +341,7 @@ def heartbeat_event(host, now):
 
 
 def main():
-    # compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+    # compat-shim(after v0.30.0): settings used to be named RAKAZO_*; the old names still work.
     for old in [key for key in os.environ if key.startswith("RAKAZO_")]:
         os.environ.setdefault("JEENORA_" + old[len("RAKAZO_"):], os.environ[old])
     url = os.environ.get("JEENORA_AUDIT_SINK_URL", "")

@@ -10,7 +10,7 @@
 # enable and disable run on the server, from the checkout. restore and drill run on any machine with
 # Docker; the age identity comes on stdin and is only held in memory inside the restore container.
 set -Eeuo pipefail
-# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+# compat-shim(after v0.30.0): settings used to be named RAKAZO_*; the old names still work.
 for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 umask 077
 

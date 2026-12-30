@@ -420,7 +420,7 @@ describe("OIDC callbacks", () => {
       // The callback's browser has an unrelated web attribution cookie and no native header.
       cookies += `; rakazo_signup_attribution=${encodeURIComponent(JSON.stringify({ surface: "web", utmSource: "unrelated" }))}`;
       const returned = await request(callback);
-      expect(new URL(returned.headers.get("location")!).protocol).toBe("rakazo:");
+      expect(new URL(returned.headers.get("location")!).protocol).toBe("jeenora:");
       expect(rows("user")[0]).toMatchObject({ signupSurface: surface });
       expect(rows("user")[0]?.signupUtmSource).toBeUndefined();
     },
@@ -755,7 +755,7 @@ describe("OIDC callbacks", () => {
     await request(
       `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: authorize })}`,
     );
-    expect(new URL((await request(callback)).headers.get("location")!).protocol).toBe("rakazo:");
+    expect(new URL((await request(callback)).headers.get("location")!).protocol).toBe("jeenora:");
     expect(rows("account").filter((account) => account.providerId === "oidc")).toHaveLength(1);
   });
   it("drops an unverified account's SSO links when its mailbox owner resets the password", async () => {
@@ -814,7 +814,7 @@ describe("OIDC callbacks", () => {
     ).toHaveLength(callbackMarkers);
     const returned = await request(callback);
     const destination = new URL(returned.headers.get("location")!);
-    expect(destination.protocol).toBe("rakazo:");
+    expect(destination.protocol).toBe("jeenora:");
     const signed = destination.searchParams
       .get("cookie")!
       .match(/(?:__Secure-)?better-auth\.session_token=([^;]+)/)![1]!;
@@ -908,7 +908,7 @@ describe("OIDC callbacks", () => {
 
     it("returns the attempt and a code in place of the session cookie, which the verifier exchanges", async () => {
       const returned = await desktopReturn();
-      expect(returned.protocol).toBe("rakazo:");
+      expect(returned.protocol).toBe("jeenora:");
       expect(returned.host).toBe("sso");
       expect([...returned.searchParams.keys()].sort()).toEqual(["code", "nonce", "returnTo"]);
       expect(returned.searchParams.get("returnTo")).toBe(`${origin}/app`);
@@ -1507,7 +1507,7 @@ describe("SSO-only account deletion", () => {
       `/callback/oidc?state=${url.searchParams.get("state")}&code=native-reauth`,
     );
     const destination = new URL(returned.headers.get("location")!);
-    expect(destination.protocol).toBe("rakazo:");
+    expect(destination.protocol).toBe("jeenora:");
     const signed = destination.searchParams
       .get("cookie")!
       .match(/(?:__Secure-)?better-auth\.session_token=([^;]+)/)![1]!;

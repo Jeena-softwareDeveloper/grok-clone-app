@@ -29,7 +29,7 @@ export default defineConfig(({ command, mode }) => {
   // Names this build in every API request; the dev server has none, so the handshake stays off.
   const buildId = command === "build" ? buildIdAt(new Date()) : "";
   const rootEnv = loadEnv(mode, path.resolve(import.meta.dirname, "../.."), "");
-  // compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+  // compat-shim(after v0.30.0): settings used to be named RAKAZO_*; the old names still work.
   for (const source of [process.env, rootEnv]) {
     for (const key of Object.keys(source)) {
       if (key.startsWith("RAKAZO_")) source[`JEENORA_${key.slice(7)}`] ??= source[key];

@@ -456,6 +456,7 @@ export function createGroupRepos(prisma: PrismaClient) {
 
     async createGroup(actor: Actor, input: { name: string; botIds: string[] }): Promise<Group> {
       const members = await assertSpaceBots(prisma, actor, input.botIds);
+      await assertHostedPlanAllowsChat(prisma, actor);
       const created = await prisma.$transaction(async (tx) => {
         await lockSpaceForContentCreation(tx, {
           spaceId: actor.spaceId,
@@ -466,7 +467,6 @@ export function createGroupRepos(prisma: PrismaClient) {
           actor,
           members.map((member) => member.botId),
         );
-        await assertHostedPlanAllowsChat(prisma, actor);
         const group = await tx.chatGroup.create({
           data: {
             spaceId: actor.spaceId,
@@ -665,10 +665,10 @@ export function createGroupRepos(prisma: PrismaClient) {
      * computer's quota and all in one transaction: one that doesn't fit leaves everything archived.
      */
     async restoreGroup(actor: Actor, groupId: string) {
+      await assertHostedPlanAllowsChat(prisma, actor);
       await withTransactionRetry(() =>
         prisma.$transaction(async (tx) => {
           await lockSpaceGroup(tx, actor, groupId);
-          await assertHostedPlanAllowsChat(prisma, actor);
           const archived = await tx.chatGroupMember.findMany({
             where: { groupId, bot: { archivedAt: { not: null } } },
             select: {

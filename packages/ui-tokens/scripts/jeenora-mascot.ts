@@ -13,7 +13,7 @@ type MascotColors = {
   blush: string;
 };
 
-export const CORAL: MascotColors = {
+const CORAL: MascotColors = {
   aura: "#FF7A5F",
   bodyLight: "#FFC7B2",
   bodyMid: "#FF967C",
@@ -28,7 +28,7 @@ export const CORAL: MascotColors = {
 };
 
 /** A cream mascot that reads on a coral plate. */
-export const CREAM: MascotColors = {
+const CREAM: MascotColors = {
   aura: "#FFFFFF",
   bodyLight: "#FFFFFF",
   bodyMid: "#FFF4EF",

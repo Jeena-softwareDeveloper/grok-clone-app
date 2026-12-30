@@ -77,6 +77,7 @@ vi.mock("react-native", () => ({
 vi.mock("../../components/ui/load-failure", () => ({ LoadFailure: () => null }));
 vi.mock("../../components/settings/settings-group", () => ({
   SettingsGroup: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  SettingsSwitch: () => null,
   SettingsInputRow: ({
     accessibilityLabel,
     value,

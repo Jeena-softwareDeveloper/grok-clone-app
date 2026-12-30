@@ -211,7 +211,10 @@ export const generalSources: Pick<
         const url = webAddress(recipient.privacyUrl);
         if (url) links.set(`${recipient.name}\n${url}`, { name: recipient.name, url });
       }
-      links.set("Rakazo", { name: "Rakazo", url: webAddress(status.privacyUrl) ?? JEENORA_PRIVACY });
+      links.set("Rakazo", {
+        name: "Rakazo",
+        url: webAddress(status.privacyUrl) ?? JEENORA_PRIVACY,
+      });
       return {
         loaded: true,
         scope: status.scope,

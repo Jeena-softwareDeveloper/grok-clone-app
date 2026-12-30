@@ -611,8 +611,6 @@ describe("Organization Multi-Worker toggle", () => {
           maxWorkers: serverMaxWorkers,
           multiWorkerEligible: true,
           planMaxWorkers: 5,
-          walletBalanceCents: 0,
-          minRequiredCreditsCents: 0,
         }),
         { status: 200, headers: { "content-type": "application/json" } },
       );

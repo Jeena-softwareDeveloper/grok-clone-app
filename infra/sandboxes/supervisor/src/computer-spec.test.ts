@@ -100,16 +100,16 @@ describe("graphical computer spec", () => {
     // Explicit "" stands for unset, so exported JEENORA_COMPUTER_IMAGE* values cannot leak in.
     expect(resolveComputerImage("", "")).toBe("rakazo/computer:local");
     expect(resolveComputerImage("", "edge")).toBe("rakazo/computer:local");
-    expect(resolveComputerImage("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer", "edge")).toBe(
-      "ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer:edge",
-    );
-    expect(resolveComputerImage("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer", "")).toBe(
-      "ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer",
-    );
+    expect(
+      resolveComputerImage("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer", "edge"),
+    ).toBe("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer:edge");
+    expect(
+      resolveComputerImage("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer", ""),
+    ).toBe("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer");
     // Compose already appends the tag, so a tagged or pinned image is never tagged twice.
-    expect(resolveComputerImage("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer:edge", "edge")).toBe(
-      "ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer:edge",
-    );
+    expect(
+      resolveComputerImage("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer:edge", "edge"),
+    ).toBe("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer:edge");
     expect(resolveComputerImage("registry.example.com:5000/rakazo/computer", "v1.2.3")).toBe(
       "registry.example.com:5000/rakazo/computer:v1.2.3",
     );
@@ -635,7 +635,9 @@ describe("graphical computer spec", () => {
   });
 
   it("pulls a missing computer image only from a registry the name spells out", () => {
-    expect(isRegistryQualifiedImage("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer:edge")).toBe(true);
+    expect(
+      isRegistryQualifiedImage("ghcr.io/jeena-softwaredeveloper/grok-clone-app/computer:edge"),
+    ).toBe(true);
     expect(isRegistryQualifiedImage("registry.test/rakazo/computer@sha256:0123")).toBe(true);
     expect(isRegistryQualifiedImage("localhost:5000/rakazo/computer")).toBe(true);
     expect(isRegistryQualifiedImage("localhost/rakazo/computer:local")).toBe(true);

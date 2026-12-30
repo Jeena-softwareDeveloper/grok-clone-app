@@ -3,24 +3,10 @@ import type { ForwardedRef } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { AndroidActionSheet } from "../ui/android-action-sheet";
+import { hasNativeAndroidMenu } from "./community-menu-android";
 
 export type * from "@expo/ui/community/menu";
-
-type ExpoGlobal = {
-  expo?: {
-    getViewConfig?: (moduleName: string, viewName?: string) => unknown;
-  };
-};
-
-export function hasNativeAndroidMenu(): boolean {
-  if (Platform.OS !== "android") return true;
-  const getViewConfig = (globalThis as ExpoGlobal).expo?.getViewConfig;
-  if (typeof getViewConfig !== "function") return true;
-  return Boolean(
-    getViewConfig("ExpoUI", "DropdownMenuPopupView") &&
-      getViewConfig("ExpoUI", "DropdownMenuGroupView"),
-  );
-}
+export { hasNativeAndroidMenu };
 
 function FallbackAndroidMenuView({
   menuRef,
@@ -83,7 +69,7 @@ function FallbackAndroidMenuView({
  */
 export const MenuView = forwardRef<MenuComponentRef, MenuComponentProps>(
   function MenuView(props, ref) {
-    if (hasNativeAndroidMenu()) {
+    if (hasNativeAndroidMenu(Platform.OS)) {
       const { MenuView: NativeMenuView } =
         require("@expo/ui/community/menu") as typeof import("@expo/ui/community/menu");
       return <NativeMenuView ref={ref} {...props} />;

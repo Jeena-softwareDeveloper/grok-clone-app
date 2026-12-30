@@ -279,6 +279,7 @@ x-app-environment: &app-environment # Runtime
   NOVITA_API_KEY:
   SANDBOX_TEMPLATE:
   E2B_API_KEY:
+  E2B_DOMAIN:
   DAYTONA_API_KEY:
   DAYTONA_API_URL:
   DAYTONA_TARGET:
@@ -609,6 +610,11 @@ services:
       STRIPE_SECRET_KEY:
       STRIPE_WEBHOOK_SECRET:
       STRIPE_PRICE_ID:
+      BILLING_PROVIDER:
+      RAZORPAY_KEY_ID:
+      RAZORPAY_KEY_SECRET:
+      RAZORPAY_WEBHOOK_SECRET:
+      RAZORPAY_PLAN_ID:
       DUB_API_KEY:
       CRISP_WEBSITE_ID:
       PLUGIN_SHARE_CARDS_URL:
@@ -673,6 +679,7 @@ services:
       WEB_ORIGIN:
       GRAPHILE_WORKER_CONCURRENCY:
       RUN_DRAIN_ENABLED:
+      JEENORA_ADMIN_EMAILS:
     volumes:
       - ../../data:/data
     depends_on:

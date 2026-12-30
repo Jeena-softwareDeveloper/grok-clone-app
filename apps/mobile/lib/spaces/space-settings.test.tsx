@@ -405,8 +405,14 @@ it("offers a retry when the overrides fail to load, then enables the switches", 
   // A first open: nothing loaded yet.
   queryClient.clear();
   root = createRoot(container);
-  state.rpc.mockImplementationOnce(async () => {
-    throw new Error("offline");
+  const base = state.rpc.getMockImplementation()!;
+  let failed = false;
+  state.rpc.mockImplementation(async (proc: string, input?: Record<string, unknown>) => {
+    if (proc === "spaceSettings/overrides" && !failed) {
+      failed = true;
+      throw new Error("offline");
+    }
+    return base(proc, input);
   });
   await render();
   expect(container.textContent).toContain("Something went wrong. Try again.");

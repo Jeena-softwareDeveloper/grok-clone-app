@@ -93,8 +93,7 @@ describe("authFlow", () => {
   });
 
   it("formats the two-minute OTP resend countdown as MM:SS", () => {
-    expect(EMAIL_CODE_RESEND_SECONDS).toBe(120);
-    expect(formatEmailCodeCountdown(120)).toBe("02:00");
+    expect(formatEmailCodeCountdown(EMAIL_CODE_RESEND_SECONDS)).toBe("02:00");
     expect(formatEmailCodeCountdown(65)).toBe("01:05");
     expect(formatEmailCodeCountdown(9)).toBe("00:09");
     expect(formatEmailCodeCountdown(-4)).toBe("00:00");

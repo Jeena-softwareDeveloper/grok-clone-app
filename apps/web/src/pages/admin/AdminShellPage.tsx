@@ -139,7 +139,7 @@ function AdminSidebar({ signingOut, onSignOut }: { signingOut: boolean; onSignOu
             J
           </div>
           <span className="text-caption font-semibold tracking-wide text-white">Jeenora Desk</span>
-          <span className="rounded-full bg-blue-500/20 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-blue-200 uppercase">
+          <span className="rounded-full bg-blue-500/20 px-2 py-0.5 text-caption font-semibold tracking-wider text-blue-200 uppercase">
             <Trans>Admin portal</Trans>
           </span>
         </div>
@@ -183,7 +183,7 @@ function AdminSidebar({ signingOut, onSignOut }: { signingOut: boolean; onSignOu
               >
                 <Icon className="size-4" aria-hidden />
               </span>
-              <span className="text-[11px] leading-tight font-medium">{label}</span>
+              <span className="text-caption leading-tight font-medium">{label}</span>
             </Link>
           );
         })}
@@ -197,7 +197,7 @@ function AdminSidebar({ signingOut, onSignOut }: { signingOut: boolean; onSignOu
               <Link
                 key={to}
                 to={to}
-                className={`shrink-0 rounded-lg px-2 py-1 text-center text-[11px] font-medium transition-colors ${
+                className={`shrink-0 rounded-lg px-2 py-1 text-center text-caption font-medium transition-colors ${
                   active
                     ? "bg-slate-800 text-white"
                     : "text-slate-400 hover:bg-slate-900 hover:text-slate-200"
@@ -221,7 +221,7 @@ function AdminSidebar({ signingOut, onSignOut }: { signingOut: boolean; onSignOu
           aria-label={t`Sign out`}
         >
           <LogOut className="size-4" aria-hidden />
-          <span className="text-[11px] font-medium">
+          <span className="text-caption font-medium">
             <Trans>Sign out</Trans>
           </span>
         </Button>
@@ -293,7 +293,9 @@ export function AdminStatCard({
     <Card size="sm" className="rounded-lg border-slate-200 bg-white text-slate-900 shadow-xs">
       <CardHeader className="rounded-t-lg pb-1">
         <p className="text-body-xs font-medium text-slate-500">{label}</p>
-        <CardTitle className="text-xl font-semibold text-slate-900 tabular-nums">{value}</CardTitle>
+        <CardTitle className="text-heading2 font-semibold text-slate-900 tabular-nums">
+          {value}
+        </CardTitle>
       </CardHeader>
       {sub ? (
         <CardContent>

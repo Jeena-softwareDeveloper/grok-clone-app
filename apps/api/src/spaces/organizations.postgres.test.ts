@@ -191,6 +191,10 @@ describePostgres("organizations (PostgreSQL)", () => {
           role: "owner",
           memberCount: 1,
           hasUnread: false,
+          workspaceMode: "multi_worker",
+          maxWorkers: 20,
+          multiWorkerEligible: false,
+          planMaxWorkers: 1,
         },
         {
           id: work.id,
@@ -201,6 +205,10 @@ describePostgres("organizations (PostgreSQL)", () => {
           role: "owner",
           memberCount: 1,
           hasUnread: false,
+          workspaceMode: "multi_worker",
+          maxWorkers: 20,
+          multiWorkerEligible: false,
+          planMaxWorkers: 1,
         },
       ],
     });

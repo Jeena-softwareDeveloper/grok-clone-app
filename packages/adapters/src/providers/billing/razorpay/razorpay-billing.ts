@@ -19,7 +19,10 @@ import { hostedPlanIdForTier } from "@rakazo/contracts";
 import { abortableDelay, ClientError, readBoundedJsonResponse, retry } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging";
 import { z } from "zod";
-import { holdsBillingSubscription, pickBillingSubscription } from "../stripe/stripe-billing.js";
+import {
+  holdsBillingSubscription,
+  pickBillingSubscription,
+} from "../../../billing/billing-subscription.js";
 import { readUpiQrPayload } from "./upi-qr-payload.js";
 
 const MAX_RETRIES = 2;

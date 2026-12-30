@@ -166,15 +166,15 @@ it("uses Save and Cancel text buttons", async () => {
   expect(labels.map((label) => label.props.children)).toEqual(["Save", "Cancel"]);
   // Buttons and the focused field follow the app's own foreground, not a generated palette.
   const colors = capture.buttons.mock.calls.map(([props]) => props.colors?.contentColor);
-  expect(colors).toEqual(["#FFFFFF", "#FFFFFF"]);
+  expect(colors).toEqual(["#F8FAFC", "#F8FAFC"]);
   expect(capture.field.mock.lastCall![0].colors).toMatchObject({
-    focusedIndicatorColor: "#FFFFFF",
-    focusedLabelColor: "#FFFFFF",
-    cursorColor: "#FFFFFF",
+    focusedIndicatorColor: "#F8FAFC",
+    focusedLabelColor: "#F8FAFC",
+    cursorColor: "#F8FAFC",
   });
   expect(capture.field.mock.lastCall![0].textSelectionColors).toEqual({
-    handleColor: "#FFFFFF",
-    backgroundColor: "#FFFFFF33",
+    handleColor: "#F8FAFC",
+    backgroundColor: "#F8FAFC33",
   });
   capture.field.mock.lastCall![0].value.value = "Latest draft";
   capture.buttons.mock.calls[0]![0].onClick();

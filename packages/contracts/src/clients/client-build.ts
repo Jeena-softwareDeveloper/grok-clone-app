@@ -12,7 +12,7 @@ export const IPAD_HEADER = "x-jeenora-ipad";
 export const MOBILE_APP_HEADER = "x-jeenora-mobile-app";
 /** Response header: the web build deployed beside the API. */
 export const SERVER_BUILD_HEADER = "x-jeenora-build";
-/** compat-shim(after v1.0.0): clients released before the rename read this name. */
+/** compat-shim(after v0.30.0): clients released before the rename read this name. */
 export const LEGACY_SERVER_BUILD_HEADER = "x-rakazo-build";
 /** Request header naming the surface a request was made for, when it is not the app itself. */
 export const CLIENT_SURFACE_HEADER = "x-jeenora-client-surface";

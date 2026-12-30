@@ -3,6 +3,7 @@ import type { Auth } from "@rakazo/auth";
 import { MOBILE_PASSKEY_SIGN_IN_PATH, publicSignInProviders } from "@rakazo/auth";
 import type { AuthCapabilities } from "@rakazo/contracts";
 import type { Db } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import type { Hono } from "hono";
 import type { BillingService } from "../billing/billing.js";
 import { isBillingConfigured } from "../billing/billing.js";
@@ -55,8 +56,11 @@ export function mountAuthCapabilities(
     } satisfies AuthCapabilities);
   });
   app.post("/api/auth/sign-in-method", async (c) => {
-    const body = await c.req.json().catch(() => null);
-    const rawEmail = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const body = await bestEffort("read the sign-in method request", c.req.json());
+    const rawEmail =
+      body && typeof body === "object" && "email" in body && typeof body.email === "string"
+        ? body.email.trim().toLowerCase()
+        : "";
     const admins = env.adminEmails ?? [];
     const isAdminEmail = rawEmail.length > 0 && admins.includes(rawEmail);
     if (env.passwordAuth !== false && (!auth.emailCodeSignIn || isAdminEmail)) {

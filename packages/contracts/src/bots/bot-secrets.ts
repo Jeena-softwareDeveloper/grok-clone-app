@@ -133,7 +133,7 @@ const RESERVED_COMMAND_VARIABLE_PREFIXES = [
   "LD_",
   "DYLD_",
   "JEENORA_",
-  "RAKAZO_", // compat-shim(after v1.0.0): the pre-rename namespace is still read
+  "RAKAZO_", // compat-shim(after v0.30.0): the pre-rename namespace is still read
   "GIT_CONFIG_",
   "NPM_CONFIG_",
 ];

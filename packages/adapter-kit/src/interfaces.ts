@@ -4,7 +4,6 @@ import type {
   AgentRuntimeCapabilities,
   AgentRuntimeEvent,
 } from "./agent-runtime.js";
-import type { AutoReviewCapabilities, AutoReviewRequest, AutoReviewResult } from "./auto-review.js";
 import type { BackgroundJob, BackgroundJobHandlers } from "./background-jobs.js";
 import type {
   BillingByokCheckoutRequest,
@@ -995,8 +994,4 @@ export interface CloudAgentProvider {
     context: AdapterContext,
   ): Promise<CloudAgentHandle>;
   cancel(id: string, context: AdapterContext, runId?: string): Promise<CloudAgentSnapshot>;
-}
-export interface AutoReviewProvider {
-  describe(): AdapterDescriptor<AutoReviewCapabilities>;
-  review(request: AutoReviewRequest, context: AdapterContext): Promise<AutoReviewResult>;
 }

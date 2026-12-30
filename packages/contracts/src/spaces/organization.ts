@@ -55,7 +55,7 @@ export const PlanCapabilitiesSchema = z.object({
 });
 export type PlanCapabilities = z.infer<typeof PlanCapabilitiesSchema>;
 
-export const UNLIMITED_PLAN_BOTS = 10_000;
+const UNLIMITED_PLAN_BOTS = 10_000;
 
 export function isOrgEligiblePlanTier(planTier: string | null | undefined): boolean {
   const tier = planTier?.trim().toLowerCase() ?? "";
@@ -135,9 +135,7 @@ export const UpdateWorkspaceModeInputSchema = z.object({
   maxWorkers: z.number().int().optional(),
   confirmed: z.boolean().optional(),
 });
-export type UpdateWorkspaceModeInput = z.infer<typeof UpdateWorkspaceModeInputSchema>;
-
-export const WorkspaceModeErrorCodeSchema = z.enum([
+const WorkspaceModeErrorCodeSchema = z.enum([
   "CONFIRMATION_REQUIRED",
   "PLAN_ENTITLEMENT_REQUIRED",
   "INVALID_MAX_WORKERS",
@@ -145,7 +143,7 @@ export const WorkspaceModeErrorCodeSchema = z.enum([
 ]);
 export type WorkspaceModeErrorCode = z.infer<typeof WorkspaceModeErrorCodeSchema>;
 
-export type WorkspaceModeValidationResult =
+type WorkspaceModeValidationResult =
   | { ok: true; maxWorkers: number }
   | {
       ok: false;
@@ -186,15 +184,12 @@ export function validateMultiWorkerActivation(input: {
   return { ok: true, maxWorkers: input.maxWorkers };
 }
 
-export const WorkspaceModeStateSchema = z.object({
+const WorkspaceModeStateSchema = z.object({
   organizationId: Id,
   workspaceMode: WorkspaceModeSchema,
   maxWorkers: z.number().int().min(1),
   multiWorkerEligible: z.boolean(),
   planMaxWorkers: z.number().int().min(1),
-  /** compat-shim(after v0.1.0): always 0, for mobile builds that still check a wallet minimum. */
-  walletBalanceCents: z.number().int().nonnegative(),
-  minRequiredCreditsCents: z.number().int().nonnegative(),
 });
 export type WorkspaceModeState = z.infer<typeof WorkspaceModeStateSchema>;
 
@@ -219,9 +214,6 @@ export const OrganizationListSchema = z.object({
       maxWorkers: z.number().int().min(1).optional(),
       multiWorkerEligible: z.boolean().optional(),
       planMaxWorkers: z.number().int().min(1).optional(),
-      /** compat-shim(after v0.1.0): always 0, for mobile builds that still check a wallet minimum. */
-      walletBalanceCents: z.number().int().nonnegative().optional(),
-      minRequiredCreditsCents: z.number().int().nonnegative().optional(),
     }),
   ),
 });

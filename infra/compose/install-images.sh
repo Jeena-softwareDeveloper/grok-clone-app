@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
-# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+# compat-shim(after v0.30.0): settings used to be named RAKAZO_*; the old names still work.
 for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 
 # A pinned release gets its own Compose files. Like Compose, prefer the shell's tag over .env.
@@ -20,7 +20,7 @@ done
 case "$DOWNLOAD_BASE" in
   https://*) ;;
   *)
-    echo "Rakazo setup failed: JEENORA_DOWNLOAD_BASE must use https." >&2
+    echo "Jeenora Desk setup failed: JEENORA_DOWNLOAD_BASE must use https." >&2
     exit 1
     ;;
 esac
@@ -85,7 +85,7 @@ cleanup() {
 trap cleanup EXIT
 
 fail() {
-  echo "Rakazo setup failed: $*" >&2
+  echo "Jeenora Desk setup failed: $*" >&2
   exit 1
 }
 
@@ -469,7 +469,7 @@ validate_required_secrets
 warn_unpassed_settings
 
 if [[ "$prepare_only" == true ]]; then
-  echo "Rakazo files are ready. Edit .env, then run: bash install-images.sh"
+  echo "Jeenora Desk files are ready. Edit .env, then run: bash install-images.sh"
   exit 0
 fi
 
@@ -503,4 +503,4 @@ else
 fi
 remove_replaced_images
 
-echo "Rakazo is starting at http://127.0.0.1:5173"
+echo "Jeenora Desk is starting at http://127.0.0.1:5173"

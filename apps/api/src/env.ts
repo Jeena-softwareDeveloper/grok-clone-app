@@ -1,10 +1,29 @@
 import { readFileSync } from "node:fs";
-import type { WorkspaceExportLimits } from "@rakazo/adapter-kit";
+import type {
+  AgentContextStrategy,
+  AgentRuntime,
+  BillingProvider,
+  BrowserProvider,
+  ConnectorProvider,
+  ManagedConnectorProvider,
+  MessagingSurface,
+  NotificationProvider,
+  RealtimeFanout,
+  SandboxProvider,
+  TransactionalEmailProvider,
+  WebProvider,
+  WorkspaceExportLimits,
+} from "@rakazo/adapter-kit";
 import type {
   ApnsVoipConfig,
+  ComposioProvider,
   McpOAuthDefaultClients,
   MessagingEnvironmentValues,
+  PluginRepoFetcher,
+  PluginTextReader,
+  RemoteConnectorDependencies,
   SandboxProviderOptions,
+  UserDeviceGateway,
 } from "@rakazo/adapters";
 import {
   absoluteHttpOrigin,
@@ -55,6 +74,8 @@ import {
   resolveScreenProxySecret,
   resolveSupervisorToken,
 } from "@rakazo/core/node/secrets-guard";
+import type { PrismaClient } from "@rakazo/db";
+import type { Logger } from "@rakazo/logging";
 import { getLogger, monitoringPseudonymSecret } from "@rakazo/logging";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { parseCreditCodes } from "./billing/credit-codes.js";
@@ -628,3 +649,32 @@ function demoAccountFromEnv(source: NodeJS.ProcessEnv) {
   const password = source.DEMO_ACCOUNT_PASSWORD;
   return email && password ? { email, password } : null;
 }
+
+export type CreateAppOverrides = Partial<AppEnv> & {
+  prisma?: PrismaClient;
+  realtime?: RealtimeFanout;
+  sandbox?: SandboxProvider;
+  composio?: ComposioProvider;
+  /** Test-only connector providers registered beside the configured ones. */
+  connectors?: ConnectorProvider[];
+  pipedream?: ManagedConnectorProvider;
+  messaging?: MessagingSurface;
+  email?: TransactionalEmailProvider;
+  notifications?: NotificationProvider;
+  billing?: BillingProvider;
+  remoteConnectors?: RemoteConnectorDependencies;
+  pluginRepoFetcher?: PluginRepoFetcher;
+  pluginMarketplaceRead?: PluginTextReader;
+  modelConnectionFetch?: typeof fetch;
+  logger?: Logger;
+  runtime?: AgentRuntime;
+  contextStrategy?: AgentContextStrategy;
+  /** Test-only stand-in for desktops connected to this server. */
+  userDevices?: UserDeviceGateway;
+  /** Test-only present moment the agent is told. */
+  now?: () => Date;
+  /** Test-only web search and fetch. */
+  web?: WebProvider;
+  /** Test-only page browser. */
+  browser?: BrowserProvider;
+};

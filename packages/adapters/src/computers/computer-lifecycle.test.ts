@@ -2617,6 +2617,7 @@ describe("Team Computer wake", () => {
           kind: "e2b",
           providerRef: "sandbox-1",
           ownConnection: false,
+          deploymentCredentialId: null,
           startedAt,
         },
       ],

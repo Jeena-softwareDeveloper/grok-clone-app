@@ -99,6 +99,7 @@ describePostgres("billing service (PostgreSQL)", () => {
       currentPeriodEndsAt: null,
       cancelAtPeriodEnd: false,
       hasCustomer: false,
+      canOpenPortal: true,
     });
   });
 

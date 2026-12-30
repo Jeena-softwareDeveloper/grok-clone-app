@@ -61,7 +61,14 @@ function usageText(
   },
 ) {
   if (row.category === "ai_model") {
-    return `${formatCount(row.modelCalls, locale)} ${labels.calls} · ${formatCount(row.inputTokens, locale)} ${labels.input} · ${formatCount(row.outputTokens, locale)} ${labels.output} · ${formatCount(row.totalTokens, locale)} ${labels.tokens}`;
+    return (
+      <span className="flex flex-wrap gap-x-3 gap-y-1">
+        <span>{`${formatCount(row.modelCalls, locale)} ${labels.calls}`}</span>
+        <span>{`${formatCount(row.inputTokens, locale)} ${labels.input}`}</span>
+        <span>{`${formatCount(row.outputTokens, locale)} ${labels.output}`}</span>
+        <span>{`${formatCount(row.totalTokens, locale)} ${labels.tokens}`}</span>
+      </span>
+    );
   }
   if (row.category === "sandbox") return formatComputerTime(row.computerSeconds, locale, labels);
   if (row.category === "voice") return `${formatCount(row.speechUnits, locale)} ${labels.speech}`;

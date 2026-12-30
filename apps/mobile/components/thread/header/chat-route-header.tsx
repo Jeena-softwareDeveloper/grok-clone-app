@@ -133,13 +133,7 @@ export function threadHeaderLeft({
   };
 }
 
-export function SingleBotAccountButton({
-  initials,
-  onPress,
-}: {
-  initials: string;
-  onPress: () => void;
-}) {
+function SingleBotAccountButton({ initials, onPress }: { initials: string; onPress: () => void }) {
   const tokens = mobileTokens();
   return (
     <GlassSurface

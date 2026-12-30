@@ -118,7 +118,10 @@ describe("updater HTTP surface", () => {
     const response = await app.request("/apply", {
       method: "POST",
       headers: authorized,
-      body: JSON.stringify({ repoUrl: "https://github.com/Jeena-softwareDeveloper/grok-clone-app", branch: "--exec=id" }),
+      body: JSON.stringify({
+        repoUrl: "https://github.com/Jeena-softwareDeveloper/grok-clone-app",
+        branch: "--exec=id",
+      }),
     });
     expect(response.status).toBe(400);
   });
@@ -431,7 +434,10 @@ describe("updater HTTP surface", () => {
           JEENORA_UPDATER_TOKEN: token,
         }),
       );
-      const input = { repoUrl: "https://github.com/Jeena-softwareDeveloper/grok-clone-app", branch: "main" };
+      const input = {
+        repoUrl: "https://github.com/Jeena-softwareDeveloper/grok-clone-app",
+        branch: "main",
+      };
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const response = await request(subject, "/plan", input);
         expect(response.status).toBe(400);
@@ -460,7 +466,10 @@ describe("updater orchestration", () => {
       return ok();
     };
     const subject = createUpdaterApp(fixture.config, { run });
-    const input = { repoUrl: "https://github.com/Jeena-softwareDeveloper/grok-clone-app", branch: "main" };
+    const input = {
+      repoUrl: "https://github.com/Jeena-softwareDeveloper/grok-clone-app",
+      branch: "main",
+    };
     const first = request(subject, "/apply", input);
     await atRemote.promise;
     const second = await request(subject, "/apply", input);

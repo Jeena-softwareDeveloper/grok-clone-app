@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, StyleSheet, Text } from "react-native";
 import { authHeaders, currentApiBase, fetchMobileJson } from "../../lib/api/api";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { useThemedStyles } from "../../lib/native/native";
+import { useSave } from "../../lib/query/query";
 import type { Organization } from "../../lib/spaces/organizations";
 import { refreshOrganizations } from "../../lib/spaces/organizations";
 import { SettingsGroup, SettingsInputRow, SettingsRow, SettingsSwitch } from "./settings-group";
@@ -65,28 +66,27 @@ export function OrganizationWorkspaceModeSection({
   );
   const [workersDraft, setWorkersDraft] = useState(initialWorkers);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const save = useSave({
+    save: async (input: {
+      workspaceMode: WorkspaceMode;
+      maxWorkers: number;
+      confirmed: boolean;
+    }) => {
+      await putWorkspaceMode({ organizationId: organization.id, ...input });
+      await refreshOrganizations();
+    },
+    onFailed: (failure) =>
+      setError(failure instanceof Error ? failure.message : t`Could not update workspace mode.`),
+  });
+  const saving = save.pending;
 
   useEffect(() => {
     setWorkersDraft(initialWorkers);
   }, [initialWorkers]);
 
-  async function saveMode(nextMode: WorkspaceMode, nextWorkers: number, confirmed: boolean) {
-    setSaving(true);
+  function saveMode(nextMode: WorkspaceMode, nextWorkers: number, confirmed: boolean) {
     setError(null);
-    try {
-      await putWorkspaceMode({
-        organizationId: organization.id,
-        workspaceMode: nextMode,
-        maxWorkers: nextWorkers,
-        confirmed,
-      });
-      await refreshOrganizations();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t`Could not update workspace mode.`);
-    } finally {
-      setSaving(false);
-    }
+    save.run({ workspaceMode: nextMode, maxWorkers: nextWorkers, confirmed });
   }
 
   function validateDraft(): number | null {

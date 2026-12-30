@@ -68,7 +68,7 @@ export function useCardPayment() {
   const { t } = useLingui();
   const [verification, setVerification] = useState<CardVerification | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState(false);
   const active = useRef<{
     checkout: CustomCheckout | null;
     atBank: () => void;
@@ -83,12 +83,12 @@ export function useCardPayment() {
     }
     const checkout = result.checkout;
     setError(null);
-    setBusy(true);
+    setPaying(true);
     let Checkout: CustomCheckoutConstructor;
     try {
       Checkout = (await loadRazorpayScript(CUSTOM_CHECKOUT_SCRIPT)) as CustomCheckoutConstructor;
     } catch (cause) {
-      setBusy(false);
+      setPaying(false);
       throw cause;
     }
     const data = paymentData(checkout, card);
@@ -101,7 +101,7 @@ export function useCardPayment() {
         settled = true;
         active.current = null;
         setVerification(null);
-        setBusy(false);
+        setPaying(false);
         setError(paid ? null : message);
         resolve(paid);
       };
@@ -162,7 +162,7 @@ export function useCardPayment() {
 
   return {
     pay,
-    busy,
+    busy: paying,
     error,
     verification,
     submitOtp(otp: string) {

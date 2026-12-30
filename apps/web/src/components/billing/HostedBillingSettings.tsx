@@ -234,9 +234,10 @@ export function HostedBillingSettings({
                 })
               }
             >
-              <Trans>Add credits</Trans>
-              {" · "}
-              <span className="tabular-nums">{selectedTopUpFormatted}</span>
+              <span className="inline-flex items-baseline gap-2">
+                <Trans>Add credits</Trans>
+                <span className="tabular-nums">{selectedTopUpFormatted}</span>
+              </span>
             </Button>
           </div>
         </SettingsCard>
@@ -254,21 +255,24 @@ export function HostedBillingSettings({
                     {payment.planName ?? t`Extra credits`}
                   </p>
                   <p className="truncate text-label text-muted-foreground">
-                    {formatBillingDate(payment.createdAt, i18n.locale)}
-                    {" · "}
-                    {payment.status === "captured" ? (
-                      <Trans>Paid</Trans>
-                    ) : payment.status === "partially_refunded" ? (
-                      <Trans>Partially refunded</Trans>
-                    ) : payment.status === "refunded" ? (
-                      <Trans>Refunded</Trans>
-                    ) : payment.status === "pending" ? (
-                      <Trans>Pending</Trans>
-                    ) : payment.status === "failed" ? (
-                      <Trans>Failed</Trans>
-                    ) : (
-                      payment.status
-                    )}
+                    <span className="inline-flex items-baseline gap-2">
+                      <span>{formatBillingDate(payment.createdAt, i18n.locale)}</span>
+                      <span>
+                        {payment.status === "captured" ? (
+                          <Trans>Paid</Trans>
+                        ) : payment.status === "partially_refunded" ? (
+                          <Trans>Partially refunded</Trans>
+                        ) : payment.status === "refunded" ? (
+                          <Trans>Refunded</Trans>
+                        ) : payment.status === "pending" ? (
+                          <Trans>Pending</Trans>
+                        ) : payment.status === "failed" ? (
+                          <Trans>Failed</Trans>
+                        ) : (
+                          payment.status
+                        )}
+                      </span>
+                    </span>
                   </p>
                 </div>
                 <span className="shrink-0 text-body-sm tabular-nums text-foreground">

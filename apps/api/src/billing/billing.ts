@@ -1,15 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import type {
-  BillingPrice,
-  BillingProvider,
-  BillingSubscriptionSnapshot,
-  BillingSubscriptionStatus,
-  MediaGenerationProvider,
-  PartnerProgram,
-  ProductAnalytics,
-  RealtimeFanout,
-  SandboxProvider,
-} from "@rakazo/adapter-kit";
+import type { BillingSubscriptionSnapshot, BillingSubscriptionStatus } from "@rakazo/adapter-kit";
 import { BillingCheckoutCompletedError, BillingCustomerNotFoundError } from "@rakazo/adapter-kit";
 import {
   holdsBillingSubscription,
@@ -30,13 +20,12 @@ import type {
 import {
   BYOK_TIERS,
   byokTierPriceCents,
-  INVITED_TRIAL_WEEKS,
   quoteTopUpTokens,
   SANDBOX_SIZE_HOURLY_COST_MICROS,
   TRIAL_DAYS,
 } from "@rakazo/contracts";
 import { ClientError, retry } from "@rakazo/core";
-import type { BillingAccount, PrismaClient } from "@rakazo/db";
+import type { BillingAccount } from "@rakazo/db";
 import {
   activeFreeByokTier,
   billingAccountForOrganization,
@@ -53,7 +42,6 @@ import {
   MICROS_PER_DOLLAR,
   monthlyCreditUsage,
   needsBillingPortal,
-  organizationForMember,
   organizationOwnerHadTrial,
   organizationOwnerId,
   organizationSeatCount,
@@ -72,9 +60,15 @@ import {
 } from "@rakazo/db";
 import { bestEffort, getLogger, runWithLogContext } from "@rakazo/logging";
 import { applyAccessGrants, grantCreditCode } from "../auth/access-grants.js";
-import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
+import {
+  billingOrganization,
+  managedBillingOrganization,
+  organizationBeingDeleted,
+} from "./billing-organization.js";
+import { BILLING_RETURN_PATH, INVITED_TRIAL_DAYS } from "./billing-paths.js";
+import { createBillingPriceLookup } from "./billing-price.js";
 import { createBillingReporter } from "./billing-reporting.js";
-import type { BillingService } from "./billing-service.js";
+import type { BillingService, BillingServiceDeps } from "./billing-service.js";
 import { createByokPlanChanger } from "./byok-plan-changes.js";
 import {
   byokTierOffers,
@@ -111,28 +105,8 @@ import { ensureStarterCreditsIfEnabled } from "./starter-credits.js";
 export { isBillingConfigured } from "./billing-service.js";
 export type { BillingService };
 
-export { TRIAL_DAYS };
-export const INVITED_TRIAL_DAYS = INVITED_TRIAL_WEEKS * 7;
-const PRICE_CACHE_MS = 60 * 60 * 1000;
-
-/** Stripe returns here after checkout; served by the API through the web origin. */
-export const BILLING_RETURN_PATH = "/api/v1/billing/return";
-
-export function createBillingService(deps: {
-  prisma: PrismaClient;
-  provider: BillingProvider;
-  /** Prices computer time for the monthly allowance; without it none is shown. */
-  sandbox?: SandboxProvider;
-  /** The deployment's hosted media provider; without one no media balance is shown. */
-  mediaGeneration?: MediaGenerationProvider;
-  realtime?: RealtimeFanout;
-  managedModelsAvailable?: boolean;
-  /** The session cookie lives on the web origin, which also proxies /api to this server. */
-  webOrigin: string;
-  analytics?: ProductAnalytics;
-  partnerProgram?: PartnerProgram;
-  scheduleLifecycleEmail?: ScheduleLifecycleEmail;
-}): BillingService {
+export { BILLING_RETURN_PATH, INVITED_TRIAL_DAYS, TRIAL_DAYS };
+export function createBillingService(deps: BillingServiceDeps): BillingService {
   const { prisma, provider } = deps;
   const appUrl = `${deps.webOrigin}/app`;
   const returnUrl = `${deps.webOrigin}${BILLING_RETURN_PATH}`;
@@ -149,45 +123,10 @@ export function createBillingService(deps: {
   });
   const supportsComputerSizing = () =>
     deps.sandbox && sandboxKindCapabilities(deps.sandbox.describe().id).sizedUsage === true;
-  let cachedPrice: { value: BillingPrice; expiresAt: number } | undefined;
+  const price = createBillingPriceLookup(provider);
 
-  async function price(): Promise<BillingPrice | null> {
-    if (cachedPrice && cachedPrice.expiresAt > Date.now()) return cachedPrice.value;
-    try {
-      const value = await provider.getPrice();
-      cachedPrice = { value, expiresAt: Date.now() + PRICE_CACHE_MS };
-      return value;
-    } catch (error) {
-      getLogger().error("billing price lookup failed", error);
-      return null;
-    }
-  }
-
-  async function organization(actor: Actor) {
-    const found = await organizationForMember(prisma, {
-      spaceId: actor.spaceId,
-      userId: actor.userId,
-    });
-    if (!found) throw new ORPCError("FORBIDDEN");
-    return found;
-  }
-
-  async function managedOrganization(actor: Actor) {
-    const found = await organization(actor);
-    if (!found.isOwner) throw new ORPCError("FORBIDDEN");
-    // Deletion cancels billing once, so nothing may start a charge after it claims the org.
-    if (await organizationBeingDeleted(found.organizationId))
-      throw new ClientError("CONFLICT", "Organization is being deleted");
-    return found;
-  }
-
-  async function organizationBeingDeleted(organizationId: string) {
-    const deleting = await prisma.space.findFirst({
-      where: { organizationId, isDefault: true, deletingAt: { not: null } },
-      select: { id: true },
-    });
-    return deleting !== null;
-  }
+  const organization = (actor: Actor) => billingOrganization(prisma, actor);
+  const managedOrganization = (actor: Actor) => managedBillingOrganization(prisma, actor);
 
   async function sync(customerId: string): Promise<void> {
     await pull(customerId);
@@ -406,7 +345,7 @@ export function createBillingService(deps: {
         // The entry check ran before this request waited for the lease, and a deletion's
         // cancellation holds the same lease: re-check, so no session opens that the
         // cancellation cannot see and the organization cannot outlive.
-        if (await organizationBeingDeleted(account.organizationId))
+        if (await organizationBeingDeleted(prisma, account.organizationId))
           throw new ClientError("CONFLICT", "Organization is being deleted");
         return withLiveCustomer(actor, account, (customerId) => call(customerId, underLease));
       },

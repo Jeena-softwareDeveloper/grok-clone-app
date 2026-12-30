@@ -10,7 +10,7 @@
 # Compose starts it. The 16 volume is only ever opened by a Postgres 16 server, so rolling back
 # is starting the previous release. Running it again after it succeeded changes nothing.
 set -Eeuo pipefail
-# compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+# compat-shim(after v0.30.0): settings used to be named RAKAZO_*; the old names still work.
 for _old in $(compgen -v RAKAZO_); do _new="JEENORA_${_old#RAKAZO_}"; [[ -n "${!_new+x}" ]] || export "${_new}=${!_old}"; done
 umask 077
 

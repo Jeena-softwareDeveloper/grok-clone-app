@@ -6,7 +6,7 @@ const numbers = (transform: string) => transform.match(/-?\d+(\.\d+)?/g)!.map(Nu
 describe("avatarGaze", () => {
   it("faces a pointer on the avatar itself without moving", () => {
     expect(avatarGaze(0, 0, 36, 100)).toEqual({
-      head: "translate(0px, 0px) scale(1, 1)",
+      head: "translate(0px, 0px)",
       eyes: "translate(0px, 0px) scale(1, 1)",
     });
   });
@@ -52,7 +52,7 @@ describe("avatarGaze", () => {
   it("keeps the scale grid centred on one at any size", () => {
     // 33.3 px: a grid anchored at zero would put the edge of the reach at 1.005, not 1.
     expect(avatarGaze(33.3 * 7.99, 0, 33.3, 100)).toEqual({
-      head: expect.stringMatching(/scale\(1, 1\)$/),
+      head: "translate(0px, 0px)",
       eyes: expect.stringMatching(/scale\(1, 1\)$/),
     });
   });

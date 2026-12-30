@@ -11,7 +11,7 @@ import {
   SettingsRow,
   SettingsSwitchRow,
 } from "../../components/settings/SettingsRows";
-import { useQueryUserId } from "../../lib/query/query";
+import { useQueryUserId, useSave } from "../../lib/query/query";
 import { withSpaceHeaders } from "../../lib/query/rpc";
 import type { Organization } from "../../lib/spaces/organizations";
 import { organizationsQuery } from "../../lib/spaces/organizations";
@@ -28,9 +28,10 @@ async function putWorkspaceMode(input: {
     headers: withSpaceHeaders({ "content-type": "application/json" }),
     body: JSON.stringify(input),
   });
-  const payload = (await response.json().catch(() => null)) as
-    | (Partial<WorkspaceModeState> & { error?: string; code?: string })
-    | null;
+  const payload = (await response.json().then(
+    (value: unknown) => value,
+    () => null,
+  )) as (Partial<WorkspaceModeState> & { error?: string; code?: string }) | null;
   if (!response.ok) {
     throw new Error(payload?.error || "Could not update workspace mode.");
   }
@@ -69,7 +70,21 @@ export function OrganizationWorkspaceModeSection({
   );
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const save = useSave({
+    save: (input: { workspaceMode: WorkspaceMode; maxWorkers: number; confirmed: boolean }) =>
+      putWorkspaceMode({ organizationId: organization.id, ...input }),
+    failed: t`Could not update workspace mode.`,
+    onSaved: (updated) => {
+      applyStateToCache(updated);
+      setConfirmOpen(false);
+      toast.success(t`Saved`);
+    },
+    onFailed: (failure) => {
+      setConfirmOpen(false);
+      setError(failure.message);
+    },
+  });
+  const saving = save.pending;
 
   useEffect(() => {
     setWorkersDraft(
@@ -109,27 +124,9 @@ export function OrganizationWorkspaceModeSection({
     void queryClient.invalidateQueries({ queryKey: organizationsQuery(userId).queryKey });
   }
 
-  async function saveMode(nextMode: WorkspaceMode, nextWorkers: number, confirmed: boolean) {
-    setSaving(true);
+  function saveMode(nextMode: WorkspaceMode, nextWorkers: number, confirmed: boolean) {
     setError(null);
-    try {
-      const updated = await putWorkspaceMode({
-        organizationId: organization.id,
-        workspaceMode: nextMode,
-        maxWorkers: nextWorkers,
-        confirmed,
-      });
-      applyStateToCache(updated);
-      setConfirmOpen(false);
-      toast.success(t`Saved`);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : t`Could not update workspace mode.`;
-      setConfirmOpen(false);
-      setError(message);
-      toast.error(message);
-    } finally {
-      setSaving(false);
-    }
+    save.run({ workspaceMode: nextMode, maxWorkers: nextWorkers, confirmed });
   }
 
   function handleToggleChange(next: boolean) {

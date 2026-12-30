@@ -42,10 +42,12 @@ vi.mock("../native/native", () => ({
   useThemedStyles: (create: () => unknown) => create(),
 }));
 vi.mock("expo-router", () => ({
+  useFocusEffect: () => undefined,
   useRouter: () => ({ replace: state.replace, dismissAll: state.dismissAll }),
 }));
 vi.mock("react-native", () => ({
   Alert: { alert: state.alert },
+  AppState: { currentState: "active", addEventListener: () => ({ remove() {} }) },
   StyleSheet: { create: (styles: unknown) => styles },
   View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   Text: ({ children, accessibilityRole }: { children?: ReactNode; accessibilityRole?: string }) => (

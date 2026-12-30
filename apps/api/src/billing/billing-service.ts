@@ -1,4 +1,12 @@
 import type {
+  BillingProvider,
+  MediaGenerationProvider,
+  PartnerProgram,
+  ProductAnalytics,
+  RealtimeFanout,
+  SandboxProvider,
+} from "@rakazo/adapter-kit";
+import type {
   Actor,
   BillingCheckoutResult,
   BillingClient,
@@ -8,6 +16,25 @@ import type {
   ByokTier,
   SaasPlanSummary,
 } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
+
+export type BillingServiceDeps = {
+  prisma: PrismaClient;
+  provider: BillingProvider;
+  /** Prices computer time for the monthly allowance; without it none is shown. */
+  sandbox?: SandboxProvider;
+  /** The deployment's hosted media provider; without one no media balance is shown. */
+  mediaGeneration?: MediaGenerationProvider;
+  realtime?: RealtimeFanout;
+  managedModelsAvailable?: boolean;
+  /** The session cookie lives on the web origin, which also proxies /api to this server. */
+  webOrigin: string;
+  analytics?: ProductAnalytics;
+  partnerProgram?: PartnerProgram;
+  scheduleLifecycleEmail?: ScheduleLifecycleEmail;
+};
+
 import type { ComputerSizes, readComputerUsage } from "./computer-usage.js";
 import type { CreditCode } from "./credit-codes.js";
 

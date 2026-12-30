@@ -7,11 +7,11 @@ const PREFIX = "JEENORA_";
 let warned = false;
 
 /**
- * compat-shim(after v1.0.0): settings used to be named `RAKAZO_*`. Every old name still works:
+ * compat-shim(after v0.30.0): settings used to be named `RAKAZO_*`. Every old name still works:
  * it fills the `JEENORA_*` name unless that one is already set, so the rest of the code only
  * reads the new names.
  */
-export function applyLegacyEnv(env: NodeJS.ProcessEnv = process.env) {
+function applyLegacyEnv(env: NodeJS.ProcessEnv = process.env) {
   const old: string[] = [];
   for (const key of Object.keys(env)) {
     if (!key.startsWith(LEGACY_PREFIX)) continue;

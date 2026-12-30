@@ -28,7 +28,13 @@ import {
 } from "@rakazo/contracts";
 import { readBoundedJsonResponse } from "@rakazo/core";
 import { z } from "zod";
+import {
+  holdsBillingSubscription,
+  pickBillingSubscription,
+} from "../../../billing/billing-subscription.js";
 import { stripeInvoiceRefund } from "./stripe-invoice-refund.js";
+
+export { holdsBillingSubscription, pickBillingSubscription };
 
 const STRIPE_API_VERSION = "2026-09-30.endive";
 const WEBHOOK_TOLERANCE_SECONDS = 300;
@@ -1078,21 +1084,6 @@ export function mapStripeSubscriptionStatus(status: string): BillingSubscription
   return "canceled";
 }
 
-/**
- * Prefers the newest subscription that grants access, then one that can still resume and charge
- * (so a later ended one cannot hide it), else the newest overall.
- */
-export function pickBillingSubscription<
-  T extends { status: BillingSubscriptionStatus; created: number },
->(subscriptions: T[]): T | undefined {
-  const newestFirst = [...subscriptions].sort((a, b) => b.created - a.created);
-  return (
-    newestFirst.find((s) => grantsAccess(s.status)) ??
-    newestFirst.find((s) => holdsBillingSubscription(s.status)) ??
-    newestFirst[0]
-  );
-}
-
 function pickStripeSubscription(subscriptions: StripeSubscription[]) {
   return pickBillingSubscription(
     subscriptions.map((subscription) => ({
@@ -1105,13 +1096,6 @@ function pickStripeSubscription(subscriptions: StripeSubscription[]) {
 
 function grantsAccess(status: BillingSubscriptionStatus) {
   return status === "trialing" || status === "active";
-}
-
-/** Grants access now or resumes once paid, so another checkout would bill twice. */
-export function holdsBillingSubscription(status: BillingSubscriptionStatus) {
-  return (
-    grantsAccess(status) || status === "past_due" || status === "unpaid" || status === "paused"
-  );
 }
 
 function toSnapshot(

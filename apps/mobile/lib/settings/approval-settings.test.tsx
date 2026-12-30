@@ -49,6 +49,10 @@ vi.mock("expo-router", () => ({
 }));
 vi.mock("react-native", () => ({
   Alert: { alert: state.alert },
+  Platform: {
+    OS: "ios",
+    select: <T,>(values: { ios?: T; default?: T }) => values.ios ?? values.default,
+  },
   StyleSheet: { create: <T,>(styles: T) => styles },
   View: element("div"),
 }));

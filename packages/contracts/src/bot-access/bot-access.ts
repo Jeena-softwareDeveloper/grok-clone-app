@@ -93,6 +93,6 @@ export const TaskCallbackBodySchema = z.object({
 export type TaskCallbackBody = z.infer<typeof TaskCallbackBodySchema>;
 export const TASK_CALLBACK_SIGNATURE_HEADER = "x-jeenora-signature";
 export const TASK_CALLBACK_DELIVERY_HEADER = "x-jeenora-delivery";
-// compat-shim(after v1.0.0): receivers written against the old names keep verifying.
+// compat-shim(after v0.30.0): receivers written against the old names keep verifying.
 export const TASK_CALLBACK_LEGACY_SIGNATURE_HEADER = "x-rakazo-signature";
 export const TASK_CALLBACK_LEGACY_DELIVERY_HEADER = "x-rakazo-delivery";

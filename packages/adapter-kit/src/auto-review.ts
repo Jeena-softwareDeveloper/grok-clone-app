@@ -1,3 +1,5 @@
+import type { AdapterContext, AdapterDescriptor } from "./types.js";
+
 /**
  * Optional auto-allow check for a consequential tool call. Core still runs when
  * no hosted verifier is configured; the LLM judge is the default adapter.
@@ -61,4 +63,9 @@ export interface AutoReviewResult {
   decision: AutoReviewDecision;
   reason?: string;
   model: string;
+}
+
+export interface AutoReviewProvider {
+  describe(): AdapterDescriptor<AutoReviewCapabilities>;
+  review(request: AutoReviewRequest, context: AdapterContext): Promise<AutoReviewResult>;
 }

@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import type { AuthCapabilities } from "@rakazo/contracts";
 import { deferred, flush } from "@rakazo/core/test-async";
+import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
+import { queryClient } from "./lib/query/query";
 
 interface SessionState {
   isPending: boolean;
@@ -51,10 +53,18 @@ vi.mock("./lib/preferences/remote-images-preference", () => ({
   remoteImagesPreference: { use: () => false },
 }));
 vi.mock("./lib/platform/performance", () => ({ markOnce: () => {}, markAfterPaint: () => {} }));
-vi.mock("./lib/query/rpc", () => ({
-  rpc: { analytics: { screen: capability.screen } },
-  selectedSpaceId: () => null,
-}));
+vi.mock("./lib/query/rpc", () => {
+  const client = {
+    me: async () => ({ isAdmin: false }),
+    analytics: { screen: capability.screen },
+  };
+  return {
+    rpc: client,
+    createSpaceRpc: () => client,
+    rpcForSpace: () => client,
+    selectedSpaceId: () => null,
+  };
+});
 vi.mock("./components/billing/SubscriptionGate", () => ({
   SubscriptionGate: ({ children }: { children: ReactNode }) => children,
 }));
@@ -74,8 +84,24 @@ vi.mock("./pages/integrations/IntegrationSetup", () => ({ IntegrationSetupPage: 
 vi.mock("./pages/integrations/McpOAuthCallback", () => ({
   McpOAuthCallbackPage: () => <div>MCP callback</div>,
 }));
+vi.mock("./pages/admin/AdminRedirectPage", () => ({
+  AdminEntryPage: () => <div>Admin entry</div>,
+  AdminWorkspaceGuardPage: ({ children }: { children: ReactNode }) => children,
+}));
 
 import { App } from "./App";
+
+function withQuery(children: ReactNode) {
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}
+
+beforeEach(() => {
+  queryClient.clear();
+  capability.enabled = false;
+  capability.session = null;
+  capability.screen.mockReset();
+  capability.screen.mockResolvedValue({ ok: true });
+});
 
 it.each([
   signedIn,
@@ -93,9 +119,11 @@ it.each([
     try {
       await act(async () =>
         root.render(
-          <MemoryRouter>
-            <App />
-          </MemoryRouter>,
+          withQuery(
+            <MemoryRouter>
+              <App />
+            </MemoryRouter>,
+          ),
         ),
       );
       expect(close).toHaveBeenCalledOnce();
@@ -115,14 +143,18 @@ it("loads the board chunk only after bootstrap enables the route", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = document.createElement("div");
   const root = createRoot(container);
-  const render = () => (
-    <MemoryRouter initialEntries={["/app/board"]}>
-      <App />
-    </MemoryRouter>
-  );
+  const render = () =>
+    withQuery(
+      <MemoryRouter initialEntries={["/app/board"]}>
+        <App />
+      </MemoryRouter>,
+    );
   try {
-    await act(async () => root.render(render()));
-    expect(container.textContent).toBe("Shell");
+    await act(async () => {
+      root.render(render());
+      await flush();
+    });
+    await vi.waitFor(() => expect(container.textContent).toBe("Shell"));
     expect(capability.screen).toHaveBeenCalledExactlyOnceWith({ screen: "board", surface: "web" });
     expect(capability.boardLoaded).not.toHaveBeenCalled();
     capability.enabled = true;
@@ -149,9 +181,11 @@ it.each([
   try {
     await act(async () =>
       root.render(
-        <MemoryRouter initialEntries={[`/mcp/oauth/callback?code=code-1&state=${state}`]}>
-          <App />
-        </MemoryRouter>,
+        withQuery(
+          <MemoryRouter initialEntries={[`/mcp/oauth/callback?code=code-1&state=${state}`]}>
+            <App />
+          </MemoryRouter>,
+        ),
       ),
     );
     await vi.waitFor(() => expect(container.textContent).toBe(text));
@@ -183,10 +217,12 @@ it.each([
     try {
       await act(async () =>
         root.render(
-          <MemoryRouter initialEntries={[entry]}>
-            <CurrentUrl />
-            <App />
-          </MemoryRouter>,
+          withQuery(
+            <MemoryRouter initialEntries={[entry]}>
+              <CurrentUrl />
+              <App />
+            </MemoryRouter>,
+          ),
         ),
       );
       expect(container.querySelector("output")?.textContent).toBe(entry);
@@ -217,9 +253,11 @@ it("keeps the sign-in page mounted while a signed-out session refetches", async 
     capability.session = session;
     await act(async () => {
       root.render(
-        <MemoryRouter initialEntries={["/sign-in"]}>
-          <App />
-        </MemoryRouter>,
+        withQuery(
+          <MemoryRouter initialEntries={["/sign-in"]}>
+            <App />
+          </MemoryRouter>,
+        ),
       );
       await flush();
     });
@@ -255,12 +293,17 @@ it.each(["throw", "reject"])(
     try {
       await act(async () =>
         root.render(
-          <MemoryRouter initialEntries={["/app"]}>
-            <App />
-          </MemoryRouter>,
+          withQuery(
+            <MemoryRouter initialEntries={["/app"]}>
+              <App />
+            </MemoryRouter>,
+          ),
         ),
       );
-      expect(container.textContent).toBe("Shell");
+      await act(async () => {
+        await flush();
+      });
+      await vi.waitFor(() => expect(container.textContent).toBe("Shell"));
     } finally {
       await act(async () => root.unmount());
       vi.unstubAllGlobals();
@@ -276,9 +319,11 @@ it("tells the call session who is signed in, without counting an unreachable loo
     capability.session = session;
     await act(async () =>
       root.render(
-        <MemoryRouter initialEntries={["/app"]}>
-          <App />
-        </MemoryRouter>,
+        withQuery(
+          <MemoryRouter initialEntries={["/app"]}>
+            <App />
+          </MemoryRouter>,
+        ),
       ),
     );
   };

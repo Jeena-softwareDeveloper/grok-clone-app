@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { JeenoraEmblem } from "@rakazo/ui-web";
+import { JeenoraEmblem, SectionHeading } from "@rakazo/ui-web";
 import { LayoutGrid, MessageCircle, Mic, Monitor } from "lucide-react";
 import { useState } from "react";
 
@@ -175,7 +175,7 @@ export function WelcomeHubHero() {
                     <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-card bg-success" />
                   ) : null}
                 </div>
-                <span className="mt-1.5 rounded-full border border-border bg-popover px-2.5 py-0.5 text-[10.5px] font-semibold whitespace-nowrap text-foreground shadow-xs">
+                <span className="mt-1.5 rounded-full border border-border bg-popover px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap text-foreground shadow-xs">
                   {badgeLabels[badge.key]}
                 </span>
               </div>
@@ -186,10 +186,10 @@ export function WelcomeHubHero() {
             <div className="jeenora-hub-mascot">
               <JeenoraEmblem size={76} />
             </div>
-            <span className="mt-1 text-[11px] font-extrabold tracking-wide text-foreground">
+            <span className="mt-1 text-caption font-extrabold tracking-wide text-foreground">
               <span className="text-link">JEENORA</span> DESK
             </span>
-            <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-success">
+            <span className="mt-0.5 inline-flex items-center gap-1 text-caption font-bold text-success">
               <span className="size-1.5 rounded-full bg-success" />
               24/7
             </span>
@@ -198,9 +198,12 @@ export function WelcomeHubHero() {
       </div>
 
       <div className="w-full max-w-[380px] px-2 text-center">
-        <h2 className="text-balance text-heading1 font-bold tracking-tight text-foreground">
+        <SectionHeading
+          as="h2"
+          className="text-balance text-heading1 font-bold tracking-tight text-foreground"
+        >
           {slide.title}
-        </h2>
+        </SectionHeading>
         <p className="mx-auto mt-2 max-w-[320px] text-body leading-relaxed text-muted-foreground">
           {slide.subtitle}
         </p>

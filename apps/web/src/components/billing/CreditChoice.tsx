@@ -355,9 +355,7 @@ export function CreditChoice({
                   ) : null
                 }
                 actionNote={
-                  plan.kind === "subscription" ? (
-                    <Trans>No commitment · Cancel anytime</Trans>
-                  ) : null
+                  plan.kind === "subscription" ? <Trans>No commitment. Cancel anytime</Trans> : null
                 }
                 featuresIntro={
                   previousName ? <Trans>Everything in {previousName}, and:</Trans> : null

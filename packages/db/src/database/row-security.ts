@@ -112,7 +112,9 @@ function within<T>(context: DbContext, fn: () => T | PromiseLike<T>): Promise<T>
 
 export const ROW_SECURITY_MODELS: ReadonlySet<string> = new Set([
   "BillingAuditEvent",
+  "BillingPaymentRecord",
   "ComputerAllowanceGrant",
+  "DeploymentCredential",
   "MediaCharge",
   "PushRegistration",
   "CallPushDevice",
@@ -157,6 +159,8 @@ export const ROW_SECURITY_MODELS: ReadonlySet<string> = new Set([
   "Purchase",
   "SpendingLimit",
   "Payment",
+  "PlatformTokenRate",
+  "SaasPlan",
   "TaughtSkill",
   "AgentSkill",
   "AgentSkillSpace",

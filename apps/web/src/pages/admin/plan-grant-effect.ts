@@ -3,7 +3,7 @@ import type { AdminCustomerRow, ByokTier } from "@rakazo/contracts";
 const GRANT_TIERS: readonly string[] = ["standard", "pro", "max", "ultra"];
 const GRANT_MONTH_MS = 30 * 86_400_000;
 
-export type PlanGrantEffect =
+type PlanGrantEffect =
   | { kind: "grants" | "extends"; endsAt: string }
   | { kind: "raises" | "covered"; endsAt: string; paidTier: string };
 

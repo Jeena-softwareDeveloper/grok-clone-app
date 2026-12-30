@@ -29,6 +29,7 @@ vi.mock("@rakazo/ui-web", () => {
   const Container = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
     toast,
+    cn: (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" "),
     SectionHeading: ({ children }: { children?: ReactNode }) => <h2>{children}</h2>,
     Button,
     Skeleton: (props: ComponentProps<"div">) => <div {...props} />,

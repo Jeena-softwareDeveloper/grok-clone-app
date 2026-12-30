@@ -469,6 +469,7 @@ services:
       NOVITA_API_KEY:
       SANDBOX_TEMPLATE:
       E2B_API_KEY:
+      E2B_DOMAIN:
       DAYTONA_API_KEY:
       DAYTONA_API_URL:
       DAYTONA_TARGET:
@@ -636,6 +637,11 @@ services:
       STRIPE_SECRET_KEY:
       STRIPE_WEBHOOK_SECRET:
       STRIPE_PRICE_ID:
+      BILLING_PROVIDER:
+      RAZORPAY_KEY_ID:
+      RAZORPAY_KEY_SECRET:
+      RAZORPAY_WEBHOOK_SECRET:
+      RAZORPAY_PLAN_ID:
       DUB_API_KEY:
       CRISP_WEBSITE_ID:
       PLUGIN_SHARE_CARDS_URL:
@@ -973,6 +979,7 @@ services:
       NOVITA_API_KEY:
       SANDBOX_TEMPLATE:
       E2B_API_KEY:
+      E2B_DOMAIN:
       DAYTONA_API_KEY:
       DAYTONA_API_URL:
       DAYTONA_TARGET:
@@ -1096,6 +1103,7 @@ services:
       WEB_ORIGIN: ${WEB_ORIGIN:-${JEENORA_PUBLIC_URL:-http://127.0.0.1:5173}}
       GRAPHILE_WORKER_CONCURRENCY:
       RUN_DRAIN_ENABLED:
+      JEENORA_ADMIN_EMAILS:
     volumes:
       - appdata:/data
       - secrets-worker:/run/rakazo-secrets:ro

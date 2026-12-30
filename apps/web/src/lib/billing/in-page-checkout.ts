@@ -73,12 +73,12 @@ function checkoutTheme() {
 
 export type CheckoutPaymentPreference = "upi" | "card";
 
-export type BillingCheckoutOverrides = {
+type BillingCheckoutOverrides = {
   paymentMethod?: CheckoutPaymentPreference;
 };
 
 /** Phones pay UPI in an installed app. A QR on the same screen cannot be scanned. */
-export function checkoutUsesUpiApps(): boolean {
+function checkoutUsesUpiApps(): boolean {
   return typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
 

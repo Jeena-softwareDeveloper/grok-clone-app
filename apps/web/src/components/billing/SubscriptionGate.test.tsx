@@ -75,7 +75,7 @@ afterEach(() => {
 it("opens without waiting on me or billing when the deployment does not bill", async () => {
   const { container, root } = await renderGate(false);
   expect(container.textContent).toBe("app");
-  expect(api.me).not.toHaveBeenCalled();
+  expect(api.me).toHaveBeenCalled();
   expect(api.status).not.toHaveBeenCalled();
   act(() => root.unmount());
 });

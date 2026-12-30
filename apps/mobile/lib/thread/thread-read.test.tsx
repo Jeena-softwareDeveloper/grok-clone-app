@@ -26,6 +26,7 @@ vi.mock("react-native", () => ({
   AppState: { currentState: "active" },
 }));
 vi.mock("../api/api", () => ({ rpc: state.rpc, selectedSpaceId: () => "space-1" }));
+vi.mock("../api/network-cache", () => ({ clearNetworkCache: vi.fn() }));
 vi.mock("../notifications/live-notifications", () => ({
   dismissThreadNotifications: vi.fn(async () => {}),
 }));

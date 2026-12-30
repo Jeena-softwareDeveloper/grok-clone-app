@@ -70,7 +70,7 @@ const SERVICES = ["@rakazo/api", "@rakazo/worker", "@rakazo/web", "@rakazo/sandb
 const fileEnv = existsSync(path.join(root, ".env"))
   ? dotenv.parse(readFileSync(path.join(root, ".env")))
   : {};
-// compat-shim(after v1.0.0): settings used to be named RAKAZO_*; the old names still work.
+// compat-shim(after v0.30.0): settings used to be named RAKAZO_*; the old names still work.
 for (const source of [process.env, fileEnv]) {
   for (const key of Object.keys(source)) {
     if (key.startsWith("RAKAZO_")) source[`JEENORA_${key.slice(7)}`] ??= source[key];

@@ -78,7 +78,19 @@ jobs:
         with:
           name: translation-catalogs
           path: ${{ runner.temp }}/translation-catalogs
+      - name: Skip without a catalog publish token
+        id: secrets
+        env:
+          GH_DEPENDENCY_UPDATES_PAT: ${{ secrets.GH_DEPENDENCY_UPDATES_PAT }}
+        run: |
+          if [ -z "$GH_DEPENDENCY_UPDATES_PAT" ]; then
+            echo "Skipping catalog publish: GH_DEPENDENCY_UPDATES_PAT is not configured."
+            echo "ready=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: Push branch and open, or close, the PR
+        if: steps.secrets.outputs.ready == '1'
         env:
           # The workflow token can neither open PRs nor start CI on what it pushes.
           GH_TOKEN: ${{ secrets.GH_DEPENDENCY_UPDATES_PAT }}

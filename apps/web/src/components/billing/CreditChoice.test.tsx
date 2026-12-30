@@ -56,6 +56,7 @@ vi.mock("@rakazo/ui-web", () => {
   );
   return {
     toast: { error: vi.fn(), success: vi.fn() },
+    cn: (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" "),
     SectionHeading: ({ children }: { children?: ReactNode }) => <h2>{children}</h2>,
     Button,
     Field: Container,

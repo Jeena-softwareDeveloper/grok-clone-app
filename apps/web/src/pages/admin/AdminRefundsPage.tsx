@@ -159,25 +159,25 @@ export function AdminRefundsPage() {
             <Table>
               <TableHeader>
                 <TableRow className="border-b border-slate-200 bg-slate-100/90 hover:bg-slate-100/90">
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Customer</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Payment</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Amount</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Refunded</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Status</Trans>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Date</Trans>
                   </TableHead>
-                  <TableHead className="text-right text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                  <TableHead className="text-right text-label font-semibold tracking-wider text-slate-600 uppercase">
                     <Trans>Action</Trans>
                   </TableHead>
                 </TableRow>

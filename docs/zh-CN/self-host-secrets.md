@@ -18,7 +18,7 @@
 | `ENCRYPTION_KEY`           | `openssl rand -hex 32` | 加密静态存储的凭据                                   |
 | `SCREEN_PROXY_SECRET`      | `openssl rand -hex 32` | 签名短期的 `/novnc/*` 屏幕能力                       |
 | `SANDBOX_SUPERVISOR_TOKEN` | `openssl rand -hex 32` | API 与沙箱监督服务之间的认证                         |
-| `JEENORA_UPDATER_TOKEN`     | `openssl rand -hex 32` | 专用更新器凭据；启用更新器 profile 前不会使用        |
+| `JEENORA_UPDATER_TOKEN`    | `openssl rand -hex 32` | 专用更新器凭据；启用更新器 profile 前不会使用        |
 
 再次运行会**保留**现有 `.env`（不会轮换密钥）；只在旧 `.env` 缺少 `POSTGRES_APP_PASSWORD` 时追加。空的必需变量仍会在 Compose 校验时立即失败（`${VAR:?Set … in .env}`）。
 
@@ -58,7 +58,7 @@ openssl rand -hex 32   # BETTER_AUTH_SECRET、ENCRYPTION_KEY、SCREEN_PROXY_SECR
 | 变量                                                                      | 需要的场景                                                                                |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `OPENROUTER_API_KEY`                                                      | 部署级 OpenRouter 模型                                                                    |
-| `TYPESAFE_API_KEY`                                                        | 可选 TypeSafe Jev Auto Review 校验器（`JEENORA_AUTO_REVIEW_PROVIDER=jev`）                 |
+| `TYPESAFE_API_KEY`                                                        | 可选 TypeSafe Jev Auto Review 校验器（`JEENORA_AUTO_REVIEW_PROVIDER=jev`）                |
 | `COMPOSIO_API_KEY`                                                        | Composio 托管目录                                                                         |
 | `DIGITALOCEAN_ACTION_GATEWAY_TOKEN`                                       | DigitalOcean Action Gateway 托管目录                                                      |
 | `E2B_API_KEY` / `DAYTONA_API_KEY` / `BOAT_API_KEY` / `DIGITALOCEAN_TOKEN` | `SANDBOX_PROVIDER` 不是 `docker` 时的远程计算机                                           |

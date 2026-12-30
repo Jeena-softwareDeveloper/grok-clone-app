@@ -859,6 +859,8 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["billing/setMonthlyCredits"],
       ["billing/checkout"],
       ["billing/portal"],
+      ["billing/cancelSubscription"],
+      ["billing/resumeSubscription"],
       ["billing/endTrial"],
       ["billing/switchToYearly"],
       ["billing/changeTier"],
@@ -1020,6 +1022,7 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["admin/tokenRates/get"],
       ["admin/tokenRates/update", {}],
       ["admin/revenue/split", {}],
+      ["admin/usage/summary"],
     ]);
 
     const results = await Promise.all(
@@ -3098,6 +3101,7 @@ describeWithDatabase("API authorization and resource isolation", () => {
       await expectForbidden(app, cookie, "admin/credentials/list", {});
       await expectForbidden(app, cookie, "admin/plans/list", {});
       await expectForbidden(app, cookie, "admin/payments/list", {});
+      await expectForbidden(app, cookie, "admin/usage/summary", {});
     }
   });
 });

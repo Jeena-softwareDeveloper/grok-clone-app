@@ -569,7 +569,10 @@ describe("team chat engagement judge", () => {
       deploymentSettings: { findUnique: vi.fn(async () => null) },
       userModelPreference: { findFirst: vi.fn(async () => null) },
       $transaction: async (work: (tx: unknown) => Promise<unknown>) =>
-        work({ usageRecord: { createMany } }),
+        work({
+          usageRecord: { createMany },
+          modelCreditEntry: { findUnique: async () => null },
+        }),
     };
     const runtime = {
       run: async function* () {
@@ -634,6 +637,7 @@ describe("team chat engagement judge", () => {
           totalTokens: null,
           costUsd: null,
           costSource: null,
+          deploymentCredentialId: null,
           pricingVersion: null,
           usageSource: null,
           callId: null,

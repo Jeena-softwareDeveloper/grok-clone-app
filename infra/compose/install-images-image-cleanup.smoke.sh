@@ -67,7 +67,7 @@ run_install() {
 
 setup_work "$tmp/ok"
 run_install "$tmp/ok" >/dev/null 2>&1 || fail "install failed"
-pruned="$(sed -n 's/^docker image prune //p' "$tmp/ok/docker.log" | sort | tr '\n' ' ')"
+pruned="$(sed -n 's/^docker image prune //p' "$tmp/ok/docker.log" | LC_ALL=C sort | tr '\n' ' ')"
 expected="--force --filter label=org.opencontainers.image.source=https://github.com/Jeena-softwareDeveloper/grok-clone-app --force --filter label=org.opencontainers.image.source=https://github.com/example/rakazo-fork "
 [[ "$pruned" == "$expected" ]] || fail "pruned [$pruned], expected [$expected]"
 ! grep -q '^docker image rm' "$tmp/ok/docker.log" || fail "images were removed one by one instead of pruned by origin"

@@ -17,7 +17,10 @@ function setup(billingEnabled: boolean) {
     billingEnabled,
     prisma: {
       deploymentSettings: { findUnique: vi.fn(async () => saved) },
-      space: { findFirst: vi.fn(async () => null) },
+      space: {
+        findFirst: vi.fn(async () => null),
+        findUnique: vi.fn(async () => null),
+      },
       userModelPreference: { findFirst: vi.fn(async () => null) },
       userModelCredential: { findFirst: vi.fn(async () => null) },
     },
@@ -110,7 +113,7 @@ describe("the model an admin set for everyone", () => {
         undefined,
         { adminSettings: saved },
       ),
-    ).rejects.toThrow(MISSING_MODEL_RUN_ERROR);
+    ).rejects.toThrow("Model credit account is unavailable");
     expect(load).not.toHaveBeenCalled();
   });
 

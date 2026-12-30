@@ -29,6 +29,7 @@ function service(getPrice: BillingProvider["getPrice"], role = "owner") {
     },
     billingAccount: { findUnique: vi.fn().mockResolvedValue(null) },
     user: { findUnique: vi.fn().mockResolvedValue({ billingTrialUsedAt: null }) },
+    deploymentSettings: { findUnique: vi.fn().mockResolvedValue({ saasMode: "byok" }) },
   } as unknown as PrismaClient;
   const provider = {
     describe: () => ({ capabilities: { trials: true, portal: true } }),

@@ -9,7 +9,6 @@ import { ComputerSizeSchema } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import {
-  chosenComputerSize,
   effectiveComputerSize,
   organizationComputerSizes,
   publishOrganizationChange,
@@ -26,7 +25,7 @@ async function planSizes(prisma: PrismaClient, organizationId: string) {
   return sizes.get(organizationId) ?? ["standard"];
 }
 
-const savedSizeOf = (stored: string) => ComputerSizeSchema.catch("standard").parse(stored);
+const _savedSizeOf = (stored: string) => ComputerSizeSchema.catch("standard").parse(stored);
 
 /** A size saved for an account or Space. One no longer offered reads as never chosen, and says so. */
 function storedChoice(stored: string | null, column: string): ComputerSize | null {

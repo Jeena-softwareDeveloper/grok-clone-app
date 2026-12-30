@@ -161,7 +161,7 @@ export const BillingClientSchema = z.enum(["mobile", "exact"]).optional();
 export type BillingClient = z.infer<typeof BillingClientSchema>;
 
 /** Public checkout fields for paying on the current page. Absent when the client should open `url`. */
-export const BillingInPageCheckoutSchema = z.object({
+const BillingInPageCheckoutSchema = z.object({
   keyId: z.string().min(1),
   subscriptionId: z.string().min(1).optional(),
   orderId: z.string().min(1).optional(),

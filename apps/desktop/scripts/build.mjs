@@ -35,7 +35,9 @@ const result = await build({
   external: ["electron", "electron-updater", "koffi", "@sentry/electron"],
   // Only the release workflow's builds report errors; local and agent builds never do.
   define: {
-    "process.env.JEENORA_DESKTOP_RELEASE": JSON.stringify(process.env.JEENORA_DESKTOP_RELEASE ?? ""),
+    "process.env.JEENORA_DESKTOP_RELEASE": JSON.stringify(
+      process.env.JEENORA_DESKTOP_RELEASE ?? "",
+    ),
     // Self-hosted builds associated with their own passkey domain (see src/main/auth/passkeys.ts).
     "process.env.JEENORA_PASSKEY_RP_ID": JSON.stringify(process.env.JEENORA_PASSKEY_RP_ID ?? ""),
   },
@@ -65,7 +67,9 @@ await build({
   },
   external: ["electron", "electron-updater", "koffi", "@sentry/electron"],
   define: {
-    "process.env.JEENORA_DESKTOP_RELEASE": JSON.stringify(process.env.JEENORA_DESKTOP_RELEASE ?? ""),
+    "process.env.JEENORA_DESKTOP_RELEASE": JSON.stringify(
+      process.env.JEENORA_DESKTOP_RELEASE ?? "",
+    ),
   },
 });
 

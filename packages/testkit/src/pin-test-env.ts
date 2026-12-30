@@ -2,6 +2,11 @@ import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeEach, vi } from "vitest";
 import { pinLocalSecretStore } from "./pin-secret-store.js";
 
+// React Native defines this; Expo reads it while loading. Node tests do not.
+if (!("__DEV__" in globalThis)) {
+  (globalThis as { __DEV__?: boolean }).__DEV__ = false;
+}
+
 // Files that share loaded modules must not leave fake timers behind for the next file. Vitest
 // undoes spies and stubs only before each test, so a file's last ones are undone here as well.
 afterEach(() => {

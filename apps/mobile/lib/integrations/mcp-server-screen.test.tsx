@@ -169,6 +169,10 @@ vi.mock("react-native", () => {
     Text: View,
     ActivityIndicator: () => <span role="status" />,
     Alert: { alert },
+    Platform: {
+      OS: "ios",
+      select: <T,>(values: { ios?: T; default?: T }) => values.ios ?? values.default,
+    },
     StyleSheet: { create: (styles: unknown) => styles },
   };
 });

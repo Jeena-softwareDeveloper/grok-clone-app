@@ -77,9 +77,9 @@
     { "name": "midnight", "icons": [{ "src": "assets/app-icons/midnight.png" }] },
     { "name": "coral", "icons": [{ "src": "assets/app-icons/coral.png" }] }
   ],
-  "background_color": "#fcfcfc",
+  "background_color": "#f9fbfe",
   "color_scheme_dark": {
-    "background_color": "#141414"
+    "background_color": "#0b1120"
   },
   "app": {
     "id": "com.rakazo.exact",

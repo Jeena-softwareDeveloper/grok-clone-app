@@ -1,4 +1,4 @@
-export type CardNetwork = "visa" | "mastercard" | "rupay" | "amex" | "diners";
+type CardNetwork = "visa" | "mastercard" | "rupay" | "amex" | "diners";
 
 export const CARD_NETWORK_NAMES: Record<CardNetwork, string> = {
   visa: "Visa",
@@ -66,7 +66,7 @@ export function formatCardNumber(value: string): string {
   return parts.join(" ");
 }
 
-export function passesLuhn(number: string): boolean {
+function passesLuhn(number: string): boolean {
   const digits = digitsOf(number);
   let sum = 0;
   for (let index = 0; index < digits.length; index++) {

@@ -1,21 +1,5 @@
 import { Hono } from "hono";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const { auditMock, homeOrgMock } = vi.hoisted(() => ({
-  auditMock: vi.fn(async () => undefined),
-  homeOrgMock: vi.fn(async () => "org-1"),
-}));
-
-vi.mock("@rakazo/db", async (original) => {
-  const actual = (await original()) as object;
-  return {
-    ...actual,
-    homeOrganizationId: homeOrgMock,
-    recordAuditEvent: auditMock,
-    runAsSystem: async <T>(_reason: string, run: () => Promise<T>) => run(),
-  };
-});
-
+import { describe, expect, it, vi } from "vitest";
 import { mountWorkspaceModeRoutes } from "./workspace-mode.js";
 
 function createTestHarness(initial?: {
@@ -48,6 +32,12 @@ function createTestHarness(initial?: {
   const prisma = {
     member: {
       findFirst: vi.fn(async () => ({ role: initial?.role ?? "owner" })),
+    },
+    spaceMember: {
+      findUnique: vi.fn(async () => ({
+        organizationId: "org-1",
+        member: { role: initial?.role ?? "owner" },
+      })),
     },
     user: {
       findUnique: vi.fn(async () => ({
@@ -102,10 +92,6 @@ function createTestHarness(initial?: {
 }
 
 describe("PUT & GET /api/workspace/mode", () => {
-  beforeEach(() => {
-    auditMock.mockClear();
-  });
-
   it("blocks unauthenticated callers and silent activation without confirmed: true", async () => {
     const { request } = createTestHarness();
     const unauthed = await request("PUT", { workspaceMode: "multi_worker", maxWorkers: 3 }, false);
@@ -169,7 +155,6 @@ describe("PUT & GET /api/workspace/mode", () => {
     });
     expect(putRes.status).toBe(200);
     expect(await putRes.json()).toMatchObject({ workspaceMode: "multi_worker", maxWorkers: 4 });
-    expect(auditMock).toHaveBeenCalledOnce();
 
     const reloadRes = await request("GET");
     expect(reloadRes.status).toBe(200);

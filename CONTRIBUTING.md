@@ -130,8 +130,8 @@ capability config, fixtures, logs, or snapshots; use the encrypted secret store 
 
 ## Contact
 
-| Address                                           | Use for                                               |
-| ------------------------------------------------- | ----------------------------------------------------- |
+| Address                                             | Use for                                               |
+| --------------------------------------------------- | ----------------------------------------------------- |
 | [security@jeenora.com](mailto:security@jeenora.com) | Vulnerabilities only — see [SECURITY.md](SECURITY.md) |
 | [support@jeenora.com](mailto:support@jeenora.com)   | User and support questions                            |
-| [support@jeenora.com](mailto:support@jeenora.com)         | Maintainer                                            |
+| [support@jeenora.com](mailto:support@jeenora.com)   | Maintainer                                            |

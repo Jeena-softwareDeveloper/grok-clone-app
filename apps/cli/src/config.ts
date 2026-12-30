@@ -11,7 +11,7 @@ export function configPath(env: NodeJS.ProcessEnv = process.env): string {
 
 /** The server and key to use: environment first, then what `jeenora login` saved. */
 export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<CliConfig | null> {
-  // compat-shim(after v1.0.0): these were RAKAZO_URL and RAKAZO_API_KEY.
+  // compat-shim(after v0.30.0): these were RAKAZO_URL and RAKAZO_API_KEY.
   env = {
     ...env,
     JEENORA_URL: env.JEENORA_URL ?? env.RAKAZO_URL,
@@ -21,7 +21,7 @@ export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<
   // The environment alone is enough; a broken saved file must not stand in its way.
   if (env.JEENORA_URL && env.JEENORA_API_KEY) return fromEnv(env.JEENORA_URL, env.JEENORA_API_KEY);
   let saved: Partial<CliConfig> = {};
-  // compat-shim(after v1.0.0): a login saved by the `rakazo` command lives in its own folder.
+  // compat-shim(after v0.30.0): a login saved by the `rakazo` command lives in its own folder.
   for (const file of [
     configPath(env),
     configPath(env).replace(/jeenora([\\/]config\.json)$/, "rakazo$1"),

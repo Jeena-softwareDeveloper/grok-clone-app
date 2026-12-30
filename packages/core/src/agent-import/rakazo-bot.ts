@@ -5,8 +5,8 @@ import {
   BOT_NAME_MAX_LENGTH,
   isAgentImportPath,
   isEmptyBotMemory,
-  MEMORY_INDEX_PATH,
   JEENORA_EXPORT_MAX_BYTES,
+  MEMORY_INDEX_PATH,
   ROUTINE_NAME_MAX_LENGTH,
 } from "@rakazo/contracts";
 import { abortableDelay } from "../primitives/async.js";

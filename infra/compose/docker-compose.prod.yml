@@ -280,6 +280,7 @@ x-app-environment: &app-environment # Runtime
   NOVITA_API_KEY:
   SANDBOX_TEMPLATE:
   E2B_API_KEY:
+  E2B_DOMAIN:
   DAYTONA_API_KEY:
   DAYTONA_API_URL:
   DAYTONA_TARGET:
@@ -646,6 +647,11 @@ services:
       STRIPE_SECRET_KEY:
       STRIPE_WEBHOOK_SECRET:
       STRIPE_PRICE_ID:
+      BILLING_PROVIDER:
+      RAZORPAY_KEY_ID:
+      RAZORPAY_KEY_SECRET:
+      RAZORPAY_WEBHOOK_SECRET:
+      RAZORPAY_PLAN_ID:
       DUB_API_KEY:
       CRISP_WEBSITE_ID:
       PLUGIN_SHARE_CARDS_URL:
@@ -731,6 +737,7 @@ services:
       # A stopping worker ends the turns it is running before it hands them back, which fits
       # inside stop_grace_period. The deploy starts its replacement first, so nothing waits.
       RUN_DRAIN_ENABLED: ${RUN_DRAIN_ENABLED:-true}
+      JEENORA_ADMIN_EMAILS:
     volumes:
       - appdata:/data
     networks:

@@ -62,6 +62,39 @@ if (sandboxProvider === "instabox" && !process.env.INSTABOX_API_KEY) {
   throw new Error("INSTABOX_API_KEY is required when --sandbox=instabox");
 }
 
+async function useSelfHostedTestDeployment(migrationUrl: string) {
+  const { createDb } = await import("@rakazo/db");
+  const db = createDb(migrationUrl);
+  try {
+    await db.prisma.deploymentSettings.upsert({
+      where: { id: "default" },
+      create: { id: "default", saasMode: "byok" },
+      update: { saasMode: "byok" },
+    });
+    // Existing suites create a computer per bot. Self-hosted installs keep that, while the
+    // product default for a new organization is one shared workspace computer.
+    await db.pool.query(`
+      CREATE OR REPLACE FUNCTION rakazo_test_multi_worker() RETURNS trigger AS $$
+      BEGIN
+        NEW."workspaceMode" := 'multi_worker';
+        NEW."maxWorkers" := GREATEST(NEW."maxWorkers", 20);
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql;
+      DROP TRIGGER IF EXISTS rakazo_test_multi_worker ON "organization";
+      CREATE TRIGGER rakazo_test_multi_worker
+        BEFORE INSERT ON "organization"
+        FOR EACH ROW
+        EXECUTE FUNCTION rakazo_test_multi_worker();
+      UPDATE "organization"
+        SET "workspaceMode" = 'multi_worker', "maxWorkers" = GREATEST("maxWorkers", 20);
+    `);
+  } finally {
+    await db.prisma.$disconnect();
+    await db.pool.end();
+  }
+}
+
 async function main() {
   const mode = integration ? "integration" : "e2e";
   const reportDir = path.resolve("test-report", mode);
@@ -131,6 +164,9 @@ async function main() {
 
     execSync("pnpm --filter @rakazo/db generate", { stdio: "inherit", env: process.env });
     execSync("pnpm db:migrate", { stdio: "inherit", env: process.env });
+    // Production defaults to hosted SaaS. Existing Postgres and web suites assume a
+    // self-hosted install, so pin the template database before copies or the API start.
+    await useSelfHostedTestDeployment(migrationUrl);
 
     if (integration) {
       // Every *.postgres.test.ts file runs here, so a new one cannot be left out;

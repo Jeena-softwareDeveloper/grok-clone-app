@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { notifyManager } from "@tanstack/react-query";
+import { useLocalSearchParams } from "expo-router";
 import type { ReactNode } from "react";
-import { act, useEffect } from "react";
+import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -10,8 +11,6 @@ import { queryClient } from "../query/query";
 
 const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
-  back: vi.fn(),
-  dismissible: undefined as string | undefined,
 }));
 
 vi.mock("../platform/app-version", () => ({ analyticsAppVersion: () => undefined }));
@@ -75,13 +74,6 @@ vi.mock("../../components/native/native-action-button", () => ({
 vi.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-vi.mock("expo-router", () => ({
-  useLocalSearchParams: () => ({ dismissible: mocks.dismissible }),
-  useRouter: () => ({ back: mocks.back, push: vi.fn() }),
-  useFocusEffect: (callback: () => undefined | (() => void)) => {
-    useEffect(() => callback(), [callback]);
-  },
-}));
 vi.mock("../api/api", () => ({
   rpc: mocks.rpc,
   currentApiBase: () => "https://app.example.test",
@@ -97,19 +89,6 @@ vi.mock("../platform/app-foreground", () => ({ useAppForeground: () => true }));
 vi.mock("@expo/ui/community/menu", () => ({
   MenuView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock("react-native", () => {
-  const View = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
-  return {
-    View,
-    Text: ({ children }: { children?: ReactNode }) => <p>{children}</p>,
-    Pressable: View,
-    ScrollView: View,
-    Alert: { alert: vi.fn() },
-    BackHandler: { addEventListener: () => ({ remove: vi.fn() }) },
-    Linking: { openURL: vi.fn() },
-    StyleSheet: { create: (styles: unknown) => styles, hairlineWidth: 1 },
-  };
-});
 
 notifyManager.setScheduler((callback) => callback());
 
@@ -119,7 +98,7 @@ let root: Root;
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   queryClient.clear();
-  mocks.dismissible = undefined;
+  vi.mocked(useLocalSearchParams).mockReturnValue({});
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);

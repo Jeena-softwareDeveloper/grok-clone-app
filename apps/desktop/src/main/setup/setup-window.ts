@@ -20,9 +20,9 @@ import {
 import { setupWindowOptions } from "../windows/window-options.js";
 import {
   isLoopbackAliasOfManagedStack,
+  JEENORA_CLOUD_URL,
   managedLocalOpenUrl,
   parseSetupInput,
-  JEENORA_CLOUD_URL,
   serversAfterSwitch,
 } from "./setup-config.js";
 import { clearSetup, readSavedSetup, writeSetup } from "./setup-store.js";

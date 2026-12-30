@@ -79,9 +79,7 @@ it("keeps the official listing as a fallback for the original bundle", () => {
   state.bundleId = "com.jeenora.desk";
   state.openURL.mockClear();
   openStoreListing();
-  expect(state.openURL).toHaveBeenCalledExactlyOnceWith(
-    "https://jeenora.com/download/ios",
-  );
+  expect(state.openURL).toHaveBeenCalledExactlyOnceWith("https://jeenora.com/download/ios");
 });
 
 it.each([

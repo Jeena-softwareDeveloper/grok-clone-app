@@ -55,6 +55,52 @@ async function baseOrganization(prisma: PrismaClient, actor: LimitActor): Promis
   return (await exemptAdmin(prisma, actor.userId)) ? null : organizationId;
 }
 
+/**
+ * Same limit, read on the open transaction. A second pool checkout here deadlocks once every
+ * connection is already inside a bot-creation transaction.
+ */
+async function baseOrganizationInTransaction(
+  db: Prisma.TransactionClient,
+  actor: LimitActor,
+): Promise<string | null> {
+  if (typeof db.deploymentSettings?.findUnique !== "function") return null;
+  const hosted = await runAsSystemInTransaction(db, "read SaaS mode for a bot limit", () =>
+    db.deploymentSettings.findUnique({
+      where: { id: "default" },
+      select: { saasMode: true },
+    }),
+  );
+  if (hosted?.saasMode !== "hosted_only") return null;
+  const organizationId = await runAsSystemInTransaction(
+    db,
+    "find the organization a plan limit applies to",
+    async () => {
+      const member = await organizationForMember(db as unknown as PrismaClient, actor);
+      if (member) return member.organizationId;
+      const space = await db.space.findUnique({
+        where: { id: actor.spaceId },
+        select: { organizationId: true },
+      });
+      return space?.organizationId ?? null;
+    },
+  );
+  if (!organizationId) return null;
+  const plan = await organizationPlan(db, organizationId);
+  if (hostedPlanAllowsTeam(plan.tier)) return null;
+  const admins = (process.env.JEENORA_ADMIN_EMAILS ?? "")
+    .toLowerCase()
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  if (admins.length === 0) return organizationId;
+  const user = await runAsSystemInTransaction(db, "check the admin plan exemption", () =>
+    db.user.findUnique({
+      where: { id: actor.userId },
+      select: { email: true, emailVerified: true },
+    }),
+  );
+  return user?.emailVerified && admins.includes(user.email.toLowerCase()) ? null : organizationId;
+}
+
 /** Active bots across every Space of the organization. */
 export function organizationBotCount(
   db: Pick<PrismaClient, "bot">,
@@ -65,10 +111,10 @@ export function organizationBotCount(
 
 export async function assertHostedPlanAllowsBot(
   db: Prisma.TransactionClient,
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   actor: LimitActor,
 ): Promise<void> {
-  const organizationId = await baseOrganization(prisma, actor);
+  const organizationId = await baseOrganizationInTransaction(db, actor);
   if (!organizationId) return;
   const bots = await runAsSystemInTransaction(db, "count the organization's bots", () =>
     organizationBotCount(db, organizationId),

@@ -66,19 +66,35 @@ describe("normalizeRepoUrl", () => {
 describe("repoIdentity", () => {
   it("treats every spelling of the same remote as one repository", () => {
     const identity = "github.com/jeena-softwaredeveloper/grok-clone-app";
-    expect(repoIdentity("https://github.com/Jeena-softwareDeveloper/grok-clone-app")).toBe(identity);
-    expect(repoIdentity("https://github.com/Jeena-softwareDeveloper/grok-clone-app.git")).toBe(identity);
-    expect(repoIdentity("git@github.com:Jeena-softwareDeveloper/grok-clone-app.git")).toBe(identity);
-    expect(repoIdentity("ssh://git@github.com/Jeena-softwareDeveloper/grok-clone-app")).toBe(identity);
+    expect(repoIdentity("https://github.com/Jeena-softwareDeveloper/grok-clone-app")).toBe(
+      identity,
+    );
+    expect(repoIdentity("https://github.com/Jeena-softwareDeveloper/grok-clone-app.git")).toBe(
+      identity,
+    );
+    expect(repoIdentity("git@github.com:Jeena-softwareDeveloper/grok-clone-app.git")).toBe(
+      identity,
+    );
+    expect(repoIdentity("ssh://git@github.com/Jeena-softwareDeveloper/grok-clone-app")).toBe(
+      identity,
+    );
     expect(repoIdentity("not a url")).toBeNull();
   });
 
   it("only calls the real upstream official", () => {
-    expect(isOfficialRepoUrl("git@github.com:Jeena-softwareDeveloper/grok-clone-app.git")).toBe(true);
-    expect(isOfficialRepoUrl("https://github.com/Jeena-softwareDeveloper/grok-clone-app.git")).toBe(true);
-    expect(isOfficialRepoUrl("git@github.com:Jeena-softwareDeveloper/grok-clone-app.git")).toBe(true);
+    expect(isOfficialRepoUrl("git@github.com:Jeena-softwareDeveloper/grok-clone-app.git")).toBe(
+      true,
+    );
+    expect(isOfficialRepoUrl("https://github.com/Jeena-softwareDeveloper/grok-clone-app.git")).toBe(
+      true,
+    );
+    expect(isOfficialRepoUrl("git@github.com:Jeena-softwareDeveloper/grok-clone-app.git")).toBe(
+      true,
+    );
     expect(isOfficialRepoUrl("https://github.com/attacker/rakazo")).toBe(false);
-    expect(isOfficialRepoUrl("https://github.com/Jeena-softwareDeveloper/grok-clone-app-fork")).toBe(false);
+    expect(
+      isOfficialRepoUrl("https://github.com/Jeena-softwareDeveloper/grok-clone-app-fork"),
+    ).toBe(false);
     expect(isOfficialRepoUrl("https://githubb.com/elie222/rakazo")).toBe(false);
   });
 });
