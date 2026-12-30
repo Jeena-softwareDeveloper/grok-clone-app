@@ -565,6 +565,55 @@ describe("RazorpayBillingProvider", () => {
     ]);
   });
 
+  it("finds a customer payment that is not on the first Razorpay list page", async () => {
+    const filler = Array.from({ length: 100 }, (_, index) => ({
+      id: `pay_other_${index}`,
+      amount: 100,
+      currency: "INR",
+      status: "captured",
+      created_at: 1_700_000_000,
+      notes: { customerId: "cust_other" },
+    }));
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const target = String(url);
+      if (target.includes("/v1/payments?count=100&skip=100")) {
+        return Response.json({
+          items: [
+            {
+              id: "pay_later",
+              amount: 49900,
+              currency: "INR",
+              status: "captured",
+              created_at: 1_700_000_100,
+              notes: { customerId: "cust_rzp_1", creditPurchase: "true", planId: "pro" },
+            },
+          ],
+        });
+      }
+      if (target.includes("/v1/payments?count=100")) {
+        return Response.json({ items: filler });
+      }
+      if (
+        target.includes("/v1/orders?count=100") ||
+        target.includes("/v1/subscriptions?count=100")
+      ) {
+        return Response.json({ items: [] });
+      }
+      return new Response("{}", { status: 404 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+    });
+
+    expect(await provider.listCustomerPayments("cust_rzp_1")).toEqual([
+      expect.objectContaining({ id: "pay_later", planId: "pro", status: "captured" }),
+    ]);
+  });
+
   it("reads a subscription payment's plan, customer and interval from its subscription", async () => {
     const payment = (id: string, invoiceId: string) => ({
       id,
@@ -589,7 +638,7 @@ describe("RazorpayBillingProvider", () => {
     const routes: Record<string, unknown> = {
       "/v1/payments?count=100": { items: [payment("pay_old", "inv_0")] },
       "/v1/orders?count=100": { items: [] },
-      "/v1/subscriptions?count=50": { items: [subscription] },
+      "/v1/subscriptions?count=100": { items: [subscription] },
       "/v1/invoices?subscription_id=sub_1&count=100": {
         items: [{ id: "inv_1", subscription_id: "sub_1", payment_id: "pay_1" }],
       },
