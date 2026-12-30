@@ -7,8 +7,8 @@
 //   node catalog-gaps.ts check [locale...]      count gaps and placeholder mismatches
 //
 // A key is the msgid, or `msgctxt\u0004msgid` when the entry has a context, prefixed with
-// `explicit-id:` for messages declared with an explicit id. `apply` only
-// writes entries that are still empty, so it never overwrites a translation.
+// `explicit-id:` for messages declared with an explicit id. `apply` writes
+// entries that are still empty or marked fuzzy, and never overwrites a finished translation.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,7 +18,14 @@ const SOURCE_LOCALE = "en";
 
 export type Gap = { key: string; msgctxt: string | null; msgid: string; notes: string[] };
 
-type Entry = Gap & { explicitId: boolean; msgstr: string; msgstrAt: [number, number] };
+type Entry = Gap & {
+  explicitId: boolean;
+  fuzzy: boolean;
+  msgstr: string;
+  msgstrAt: [number, number];
+};
+
+const unfinished = (entry: Entry) => entry.msgstr === "" || entry.fuzzy;
 
 // A field is its keyword line plus any quoted continuation lines, joined.
 function readField(block: string, keyword: string) {
@@ -40,6 +47,7 @@ function parseEntry(block: string): Entry | null {
   const msgctxt = context?.value ?? null;
   const notes = block.split("\n").filter((line) => line.startsWith("#.") || line.startsWith("#:"));
   const explicitId = notes.includes("#. js-lingui-explicit-id");
+  const fuzzy = block.split("\n").some((line) => /^#, fuzzy\b/.test(line));
   return {
     // An explicit-id message can share its text with a source-text one, so its key differs.
     key: `${explicitId ? "explicit-id:" : ""}${msgctxt ? `${msgctxt}\u0004` : ""}${id.value}`,
@@ -47,6 +55,7 @@ function parseEntry(block: string): Entry | null {
     msgid: id.value,
     notes,
     explicitId,
+    fuzzy,
     msgstr: str.value,
     msgstrAt: str.at,
   };
@@ -56,17 +65,17 @@ export function listGaps(po: string): Gap[] {
   return po
     .split("\n\n")
     .map(parseEntry)
-    .filter((entry): entry is Entry => entry !== null && entry.msgstr === "")
+    .filter((entry): entry is Entry => entry !== null && unfinished(entry))
     .map(({ key, msgctxt, msgid, notes }) => ({ key, msgctxt, msgid, notes }));
 }
 
-// Every non-empty translation in a catalog, keyed like `listGaps`.
+// Every finished translation in a catalog, keyed like `listGaps`.
 export function translationsOf(po: string): Record<string, string> {
   return Object.fromEntries(
     po
       .split("\n\n")
       .map(parseEntry)
-      .filter((entry): entry is Entry => entry !== null && entry.msgstr !== "")
+      .filter((entry): entry is Entry => entry !== null && entry.msgstr !== "" && !entry.fuzzy)
       .map((entry) => [entry.key, entry.msgstr]),
   );
 }
@@ -82,12 +91,13 @@ export function applyTranslations(po: string, translations: Record<string, unkno
   let filled = 0;
   const blocks = po.split("\n\n").map((block) => {
     const entry = parseEntry(block);
-    if (entry?.msgstr !== "") return block;
+    if (!entry || !unfinished(entry)) return block;
     const value = translations[entry.key];
     if (typeof value !== "string" || !value.trim()) return block;
     filled++;
     const [start, end] = entry.msgstrAt;
-    return `${block.slice(0, start)}msgstr ${poString(value)}${block.slice(end)}`;
+    const written = `${block.slice(0, start)}msgstr ${poString(value)}${block.slice(end)}`;
+    return written.replace(/^#, fuzzy\n/m, "");
   });
   return { po: blocks.join("\n\n"), filled };
 }

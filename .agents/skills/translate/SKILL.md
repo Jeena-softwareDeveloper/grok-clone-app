@@ -20,13 +20,13 @@ Run `node .agents/skills/translate/catalog-gaps.ts check`. If it exits 0, push w
 
 ## 2. Translate
 
-For each locale with gaps, `node .agents/skills/translate/catalog-gaps.ts list <locale>` prints the empty entries with their source files and placeholder notes. With several locales, fan out one subagent per locale (pair the small ones).
+For each locale with gaps, `node .agents/skills/translate/catalog-gaps.ts list <locale>` prints the empty and fuzzy entries with their source files and placeholder notes. With several locales, fan out one subagent per locale (pair the small ones).
 
 - Read the catalog's existing translations first and match their terms, tone and formality. Keep "Rakazo" and other names as they are.
 - Keep every placeholder (`{name}`, `{0}`), numbered tag (`<0>…</0>`, `<1/>`) and plural `#`. In `plural`/`select` messages keep the structure and variable, translate only the branch text, and use the language's own plural categories (Russian one/few/many/other, Hebrew one/two/other, Japanese, Korean and Chinese only other).
 - Short labels stay short. Read the source file when the meaning is unclear. Use the source text for code, URLs and example values.
 
-Write translations as JSON objects `{ "<key>": "<translation>" }`, about 120 per file, using the exact `key` from `list`. Apply each file with `node .agents/skills/translate/catalog-gaps.ts apply <locale> <file.json>`; it only fills entries that are still empty.
+Write translations as JSON objects `{ "<key>": "<translation>" }`, about 120 per file, using the exact `key` from `list`. Apply each file with `node .agents/skills/translate/catalog-gaps.ts apply <locale> <file.json>`; it fills entries that are still empty or marked fuzzy, and clears the fuzzy flag.
 
 ## 3. Verify
 

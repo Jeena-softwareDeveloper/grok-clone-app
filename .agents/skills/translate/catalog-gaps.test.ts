@@ -53,7 +53,7 @@ msgstr "Trial ends {day}"
 `;
 
 describe("catalog gaps", () => {
-  it("lists only empty entries, keyed by context and id", () => {
+  it("lists empty and fuzzy entries, keyed by context and id", () => {
     expect(listGaps(po).map((gap) => gap.key)).toEqual([
       "{0, plural, one {# file} other {# files}}",
       "verb\u0004Run",
@@ -61,9 +61,11 @@ describe("catalog gaps", () => {
       "**Inbox**\n- {count} new",
     ]);
     expect(listGaps(po)[0]?.notes).toEqual(["#. placeholder {0}: files.length", "#: src/b.tsx"]);
+    const fuzzy = `${po}\n#, fuzzy\nmsgid "Cancel"\nmsgstr "Cancel"\n`;
+    expect(listGaps(fuzzy).map((gap) => gap.key)).toContain("Cancel");
   });
 
-  it("fills empty entries and never overwrites a translation", () => {
+  it("fills empty and fuzzy entries and never overwrites a translation", () => {
     const { po: filled, filled: count } = applyTranslations(po, {
       Save: "Sichern",
       "verb\u0004Run": "Ausführen",
@@ -76,6 +78,12 @@ describe("catalog gaps", () => {
     expect(filled).toContain('msgstr "<0>{name}</0> öffnen"');
     expect(listGaps(filled)).toHaveLength(2);
     expect(applyTranslations(po, {}).po).toBe(po);
+    const fuzzy = `${po}\n#, fuzzy\nmsgid "Cancel"\nmsgstr "Cancel"\n`;
+    const replaced = applyTranslations(fuzzy, { Cancel: "Annuler" });
+    expect(replaced.filled).toBe(1);
+    expect(replaced.po).toContain('msgid "Cancel"\nmsgstr "Annuler"');
+    expect(replaced.po).not.toContain("#, fuzzy");
+    expect(replaced.po).toContain('msgid "Save"\nmsgstr "Speichern"');
   });
 
   it("fills one catalog's gaps from another's translations", () => {
@@ -108,7 +116,9 @@ describe("catalog gaps", () => {
       const blanked = catalog
         .split("\n\n")
         .map((block, index) =>
-          index ? block.replace(/^msgstr ".*"(\n".*")*$/m, 'msgstr ""') : block,
+          index && !/^#, fuzzy\b/m.test(block)
+            ? block.replace(/^msgstr ".*"(\n".*")*$/m, 'msgstr ""')
+            : block,
         )
         .join("\n\n");
       expect(applyTranslations(blanked, translationsOf(catalog)).po, locale).toBe(catalog);
