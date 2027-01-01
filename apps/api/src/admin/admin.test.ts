@@ -1,4 +1,4 @@
-import type { BillingProvider } from "@rakazo/adapter-kit";
+import type { BillingProvider, TransactionalEmailProvider } from "@rakazo/adapter-kit";
 import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { requireAdmin } from "../auth/admins.js";
@@ -687,10 +687,19 @@ describe("admin config & credentials", () => {
     });
 
     const send = vi.fn(async () => undefined);
+    const email: TransactionalEmailProvider = {
+      describe: () => ({
+        id: "offline-email",
+        contractVersion: "1",
+        adapterVersion: "1",
+        capabilities: { transactional: true },
+      }),
+      send,
+    };
     const customer = await setAdminCustomerPlan(
       {
         prisma,
-        email: { send },
+        email,
         env: { webOrigin: "https://app.example.test" },
       },
       actor,
