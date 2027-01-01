@@ -144,7 +144,7 @@ test("bot creation, editing, and deletion persist", async ({ page }, testInfo) =
   await expect(botList.getByRole("button", { name: /^Researcher/ })).toBeVisible();
   await expect(page.getByPlaceholder("Message Researcher")).toBeVisible();
 
-  await page.getByRole("button", { name: "Close panel" }).click();
+  await page.getByTestId("side-panel").getByRole("button", { name: "Close panel" }).click();
   await openBotSettings(page);
   await expect(page.getByRole("button", { name: "Edit name", exact: true })).toHaveText(
     "Researcher",
@@ -161,7 +161,7 @@ test("bot creation, editing, and deletion persist", async ({ page }, testInfo) =
   const openWork = settings.getByTestId("bot-scratchpad");
   const notifications = settings.getByRole("switch", { name: "Notifications", exact: true });
   // Settings fold away by default; the panel itself shows the profile, computer and routines.
-  await page.getByRole("button", { name: "Close panel" }).click();
+  await page.getByTestId("side-panel").getByRole("button", { name: "Close panel" }).click();
   await openBotPanel(page);
   await expect(notifications).toHaveCount(0);
   await expect(modelRow).toHaveCount(0);
@@ -190,7 +190,7 @@ test("bot creation, editing, and deletion persist", async ({ page }, testInfo) =
     botId: deletedBotPath.split("/").at(-1),
     title: "First fixture task",
   });
-  await page.getByRole("button", { name: "Close panel" }).click();
+  await page.getByTestId("side-panel").getByRole("button", { name: "Close panel" }).click();
   await openBotSettings(page);
   await expect(openWork.getByText("First fixture task", { exact: true })).toBeVisible();
   await openWork.getByRole("button", { name: "Add open work" }).click();

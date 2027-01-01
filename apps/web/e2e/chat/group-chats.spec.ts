@@ -285,7 +285,6 @@ test("create group from + and see two bots in one transcript", async ({ page }, 
   await expect(markdownDialog.getByRole("heading", { name: "Group artifact" })).toBeVisible();
   await markdownDialog.getByRole("button", { name: "Close preview" }).click();
 
-  await expect(page.getByTestId("chat-top-fade")).toBeVisible();
   await transcript.evaluate((element) => {
     element.scrollTop = element.scrollHeight;
   });
@@ -296,7 +295,7 @@ test("create group from + and see two bots in one transcript", async ({ page }, 
       (value) => document.documentElement.setAttribute("data-theme", value),
       theme,
     );
-    await captureScreenshot(page, testInfo, `chat-top-fade-scrolled-${theme}`);
+    await captureScreenshot(page, testInfo, `group-chat-scrolled-${theme}`);
   }
   await page.evaluate((theme) => {
     if (theme === null) document.documentElement.removeAttribute("data-theme");

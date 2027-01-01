@@ -392,7 +392,7 @@ test("takeover, routine, plugins, and export are reachable", async ({ page }, te
   await page.getByRole("menuitem", { name: "Export" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/jeenu-export\.json/i);
-  await page.getByRole("button", { name: "Close panel" }).click();
+  await page.getByTestId("side-panel").getByRole("button", { name: "Close panel" }).click();
 
   await page.locator("aside").first().getByRole("button", { name: /Jeenu/ }).first().click({
     button: "right",

@@ -86,7 +86,7 @@ test("a failed automatic sign-in after setup lets the owner sign in again", asyn
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fintegrations%2Fsetup$/);
   await expect(page.getByRole("status")).toHaveText("Your account was created.");
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue with email" })).toBeVisible();
   await captureScreenshot(page, testInfo, "first-account-sign-in-retry");
 });
 
@@ -130,6 +130,6 @@ test("a setup form opened before another claim redirects to sign-in", async ({
   await page.getByLabel("Password", { exact: true }).fill("fake-owner-password-123");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
-  await expect(page.getByRole("heading", { name: "Sign in to Jeenora Desk" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
   await captureScreenshot(page, testInfo, "first-account-completed-sign-in");
 });

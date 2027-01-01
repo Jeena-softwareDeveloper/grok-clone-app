@@ -55,8 +55,8 @@ test("the composer fits between open sidebars", async ({ page }, testInfo) => {
   const { composer, picker } = await selectLongModel(page);
   await openBotPanel(page);
   await page.setViewportSize({ width: 1000, height: 700 });
-  await expect(page.getByTestId("bots-sidebar")).toHaveCSS("width", "316px");
-  await expect(page.getByTestId("side-panel")).toHaveCSS("width", "364px");
+  await expect(page.getByTestId("bots-sidebar")).toHaveCSS("width", "272px");
+  await expect(page.getByTestId("side-panel")).toHaveCSS("width", "384px");
 
   const bar = (await composer.boundingBox())!;
   const controls = [

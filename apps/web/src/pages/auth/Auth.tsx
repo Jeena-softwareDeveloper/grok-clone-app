@@ -121,6 +121,11 @@ export function AuthPage({
     hasDetails: Boolean(email.trim() || password),
     t,
   });
+  const accountCreatedNotice = firstAccountCreated ? (
+    <p role="status" className="mb-4 text-center text-body text-muted-foreground">
+      <Trans>Your account was created.</Trans>
+    </p>
+  ) : null;
   if (firstAccountSetup) {
     const setupError = error ? (
       <Notice tone="error" className="mt-3">
@@ -224,6 +229,7 @@ export function AuthPage({
           </div>
 
           <div className="my-auto py-4 sm:py-7">
+            {accountCreatedNotice}
             <SocialSignInButtons
               providers={providers}
               disabled={pending || passkey.pending}
@@ -601,11 +607,7 @@ export function AuthPage({
         ) : null
       }
     >
-      {firstAccountCreated ? (
-        <p role="status" className="mb-4 text-center text-body text-muted-foreground">
-          <Trans>Your account was created.</Trans>
-        </p>
-      ) : null}
+      {accountCreatedNotice}
       {sent ? (
         <div className="w-full text-center">
           <Link to={`/sign-in${nextQuery}`} className="font-medium text-foreground">
