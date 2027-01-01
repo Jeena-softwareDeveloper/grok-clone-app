@@ -44,8 +44,13 @@ import {
   webOriginFromEnv,
   workspaceSaveLimits,
 } from "@rakazo/adapters";
-import type { OidcConfig, SocialAuthConfig } from "@rakazo/auth";
-import { API_KEY_RATE_LIMIT, oidcAuthorizationParams, socialAuthFromFields } from "@rakazo/auth";
+import type { OidcConfig, ReviewerAccess, SocialAuthConfig } from "@rakazo/auth";
+import {
+  API_KEY_RATE_LIMIT,
+  oidcAuthorizationParams,
+  parseReviewerAccess,
+  socialAuthFromFields,
+} from "@rakazo/auth";
 import type { LabFeature, MinimumClientBuilds, NavLink } from "@rakazo/contracts";
 import {
   isPrivateNetworkHost,
@@ -244,6 +249,8 @@ export interface AppEnv extends MessagingEnvironmentValues {
   crispWebsiteId?: string | null;
   /** DEMO_ACCOUNT_EMAIL and DEMO_ACCOUNT_PASSWORD, published to sign-in; only for throwaway demo servers. */
   demoAccount?: { email: string; password: string } | null;
+  /** Store-review sign-in. Both REVIEWER_EMAIL and REVIEWER_OTP, or neither. */
+  reviewerAccess?: ReviewerAccess;
 }
 
 /** Overrides win key by key inside `sandboxOptions`, so a partial one keeps the rest of the environment's. */
@@ -523,6 +530,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     browserMonitoring: browserMonitoringFromEnv(source),
     crispWebsiteId: parseCrispWebsiteId(source.CRISP_WEBSITE_ID),
     demoAccount: demoAccountFromEnv(source),
+    reviewerAccess: parseReviewerAccess(source),
   };
 }
 

@@ -117,6 +117,10 @@ RAZORPAY_WEBHOOK_SECRET=<your-razorpay-webhook-secret>
 
 # Admin users (comma-separated, requires verified email)
 JEENORA_ADMIN_EMAILS=admin@example.com
+
+# Optional Google Play review account. Set both, or neither. Restart desk-api after changing them.
+# REVIEWER_EMAIL=reviewer@example.test
+# REVIEWER_OTP=000000
 ```
 
 > Never commit `.env` to Git. Keep `EMAIL_PROVIDER` / `EMAIL_FROM` configured before opening public signups if email verification is required.

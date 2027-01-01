@@ -289,6 +289,8 @@ it("shows no hardcoded prices when there are no admin plans", async () => {
   billing.plans.mockResolvedValueOnce([]);
   const { container, root } = await renderChoice();
   expect(container.textContent).toContain("No plans are available right now.");
+  expect(container.textContent).toContain("Try again");
+  expect(container.textContent).toContain("Continue");
   expect(container.textContent).not.toContain("Your own AI");
   expect(container.textContent).not.toContain("AI included");
   expect(container.textContent).not.toContain("$12");

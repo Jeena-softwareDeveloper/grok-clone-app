@@ -3,9 +3,9 @@
 import { flush } from "@rakazo/core/test-async";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const api = vi.hoisted(() => ({ me: vi.fn(), status: vi.fn() }));
+const api = vi.hoisted(() => ({ me: vi.fn(), status: vi.fn(), plans: vi.fn() }));
 const space = vi.hoisted(() => ({ selected: null as string | null, reads: [] as unknown[] }));
 vi.mock("../../lib/query/rpc", () => ({
   rpc: { me: api.me, billing: { status: api.status } },
@@ -17,6 +17,7 @@ vi.mock("../../lib/query/rpc", () => ({
         space.reads.push(spaceId);
         return api.status(...args);
       },
+      plans: (...args: unknown[]) => api.plans(...args),
     },
   }),
   selectedSpaceId: () => space.selected,
@@ -70,6 +71,10 @@ afterEach(() => {
   space.reads.length = 0;
   vi.clearAllMocks();
   vi.unstubAllGlobals();
+});
+
+beforeEach(() => {
+  api.plans.mockResolvedValue([{ id: "pro" }]);
 });
 
 it("opens without waiting on me or billing when the deployment does not bill", async () => {
@@ -204,5 +209,14 @@ it("pins billing to the space the account opened in when nothing is selected yet
   });
   expect(space.reads).toEqual(["space-a", "space-a"]);
   expect(container.textContent).toBe("paywall space-a");
+  act(() => root.unmount());
+});
+
+it("opens the app when billing is on but no plan is listed", async () => {
+  api.me.mockResolvedValue({ billingEnabled: true });
+  api.status.mockResolvedValue({ access: false });
+  api.plans.mockResolvedValue([]);
+  const { container, root } = await renderGate(true);
+  expect(container.textContent).toBe("app");
   act(() => root.unmount());
 });

@@ -18,6 +18,8 @@ import type {
 } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
+import type { ComputerSizes, readComputerUsage } from "./computer-usage.js";
+import type { CreditCode } from "./credit-codes.js";
 
 export type BillingServiceDeps = {
   prisma: PrismaClient;
@@ -33,10 +35,8 @@ export type BillingServiceDeps = {
   analytics?: ProductAnalytics;
   partnerProgram?: PartnerProgram;
   scheduleLifecycleEmail?: ScheduleLifecycleEmail;
+  reviewerEmail?: string;
 };
-
-import type { ComputerSizes, readComputerUsage } from "./computer-usage.js";
-import type { CreditCode } from "./credit-codes.js";
 
 /** Product-side billing: access rules, checkout, and pull-based sync from the provider. */
 export interface BillingService extends ComputerSizes {

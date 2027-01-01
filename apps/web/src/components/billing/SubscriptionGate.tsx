@@ -59,6 +59,19 @@ function gateFor(status: BillingStatus, client: RpcClient): GateState {
   return { kind: status.access ? "open" : "paywall", status, client };
 }
 
+/** No listed plan means the paywall cannot sell, so the app opens instead of trapping the account. */
+async function gateAfterPlans(status: BillingStatus, client: RpcClient): Promise<GateState> {
+  if (status.access) return { kind: "open", status, client };
+  if (typeof client.billing?.plans !== "function") return gateFor(status, client);
+  try {
+    const plans = await client.billing.plans();
+    if (!Array.isArray(plans) || plans.length === 0) return { kind: "open", status, client };
+  } catch {
+    // A failed plan list still shows the paywall, which can retry.
+  }
+  return gateFor(status, client);
+}
+
 /**
  * Holds the app behind the paywall when the deployment bills. Self-hosted
  * installs only make the capabilities request. Enforcement belongs to the API,
@@ -119,7 +132,7 @@ export function SubscriptionGate({
               name: me.name,
             });
         }
-        return gateFor(status, client);
+        return gateAfterPlans(status, client);
       })
       .catch((): GateState => ({ kind: "open" }))
       .then((next) => {
@@ -154,8 +167,9 @@ export function SubscriptionGate({
         )
       : client.billing.status();
     readStatus
-      .then((status) => {
-        if (read === latestRead.current) setState(gateFor(status, client));
+      .then((status) => gateAfterPlans(status, client))
+      .then((next) => {
+        if (read === latestRead.current) setState(next);
       })
       .catch(() => {
         if (read === latestRead.current) onFailure?.();

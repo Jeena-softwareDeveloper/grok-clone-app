@@ -60,6 +60,7 @@ import {
 } from "@rakazo/db";
 import { bestEffort, getLogger, runWithLogContext } from "@rakazo/logging";
 import { applyAccessGrants, grantCreditCode } from "../auth/access-grants.js";
+import { grantReviewerAccess } from "../auth/reviewer-access.js";
 import {
   billingOrganization,
   managedBillingOrganization,
@@ -598,6 +599,10 @@ export function createBillingService(deps: BillingServiceDeps): BillingService {
           await applyAccessGrants(prisma, { ...actor, organizationId }).catch((error) =>
             getLogger().error("access grant failed", error),
           );
+        await grantReviewerAccess(prisma, {
+          email: actor.email,
+          reviewerEmail: deps.reviewerEmail,
+        }).catch((error) => getLogger().error("reviewer access grant failed", error));
         await ensureStarterCreditsIfEnabled(prisma, organizationId).catch((error) =>
           getLogger().error("starter credit grant failed", error),
         );

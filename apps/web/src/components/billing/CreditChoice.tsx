@@ -125,6 +125,8 @@ export function CreditChoice({
   const { t, i18n } = useLingui();
   const [chosenInterval, setByokInterval] = useState(initialInterval);
   const [saasPlans, setSaasPlans] = useState<SaasPlanSummary[] | null>(null);
+  const [plansFailed, setPlansFailed] = useState(false);
+  const [plansAttempt, setPlansAttempt] = useState(0);
   const [configuringPlan, setConfiguringPlan] = useState<SaasPlanSummary | null>(null);
   const [pending, setPending] = useState(false);
   const { logOut, signingOut } = useSignOut("/sign-in", toast.error);
@@ -138,16 +140,21 @@ export function CreditChoice({
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
+    setPlansFailed(false);
     if (typeof client.billing?.plans === "function") {
-      void bestEffort(
-        "load hosted billing plans",
-        Promise.resolve(client.billing.plans(undefined, { signal })).then((plans) => {
+      void Promise.resolve(client.billing.plans(undefined, { signal }))
+        .then((plans) => {
           if (!signal.aborted) setSaasPlans(Array.isArray(plans) ? plans : []);
-        }),
-      );
+        })
+        .catch(() => {
+          if (!signal.aborted) {
+            setSaasPlans([]);
+            setPlansFailed(true);
+          }
+        });
     } else setSaasPlans([]);
     return () => controller.abort();
-  }, [client]);
+  }, [client, plansAttempt]);
   useEffect(() => {
     if (dismissible) return;
     void bestEffort(
@@ -281,9 +288,34 @@ export function CreditChoice({
         ) : null}
       </div>
       {saasPlans === null ? null : plans.length === 0 ? (
-        <p className="text-body text-muted-foreground">
-          <Trans>No plans are available right now.</Trans>
-        </p>
+        <div className="flex flex-col items-center gap-4">
+          <p className="text-body text-muted-foreground">
+            {plansFailed ? (
+              <Trans>Could not load plans.</Trans>
+            ) : (
+              <Trans>No plans are available right now.</Trans>
+            )}
+          </p>
+          <Button
+            variant="secondary"
+            disabled={pending}
+            onClick={() => {
+              setSaasPlans(null);
+              setPlansAttempt((attempt) => attempt + 1);
+            }}
+          >
+            <Trans>Try again</Trans>
+          </Button>
+          {dismissible ? null : (
+            <Button
+              variant="ghost"
+              disabled={pending}
+              onClick={() => go(paymentReturnPath() || "/app")}
+            >
+              <Trans>Continue</Trans>
+            </Button>
+          )}
+        </div>
       ) : (
         <div
           className={plans.length >= 3 ? "grid gap-4 md:grid-cols-3" : "grid gap-4 md:grid-cols-2"}

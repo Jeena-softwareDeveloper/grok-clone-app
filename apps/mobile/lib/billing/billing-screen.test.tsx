@@ -121,7 +121,7 @@ it.each([
   ["de-DE", 1234.5, "1.234,50\u00a0$"],
   ["en-US", 1234.5, "$1,234.50"],
   ["de-DE", undefined, "0,00\u00a0$"],
-])("formats available credits in %s for %s", async (locale, balanceUsd, amount) => {
+])("shows available credits without a price in %s for %s", async (locale, balanceUsd, amount) => {
   mocks.locale = locale;
   mocks.rpc.mockImplementation(async (method: string) => {
     if (method === "me") return { saasMode: "byok" };
@@ -132,7 +132,10 @@ it.each([
   await render();
 
   const rows = [...container.querySelectorAll("p")].map((row) => row.textContent);
-  expect(rows).toContain(`Available credits ${amount}`);
+  expect(rows).toContain("Available credits");
+  expect(container.textContent).not.toContain(amount);
+  expect(container.textContent).not.toContain("₹");
+  expect(container.textContent).not.toContain("$");
 });
 
 it("does not alert over another page when the status read fails after leaving", async () => {
@@ -180,8 +183,9 @@ it("shows the hosted plan and payments but offers no way to pay", async () => {
     throw new Error(`Unexpected ${method}`);
   });
   await render();
-  await vi.waitFor(() => expect(container.textContent).toContain("₹10"));
-  expect(container.textContent).toContain("Pro");
+  await vi.waitFor(() => expect(container.textContent).toContain("Pro"));
+  expect(container.textContent).not.toContain("₹");
+  expect(container.textContent).not.toContain("Subscribe");
   expect(container.textContent).toContain("100% left");
   expect(container.querySelectorAll("button")).toHaveLength(0);
   expect(sent("billing/plans")).toHaveLength(0);

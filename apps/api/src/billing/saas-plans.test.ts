@@ -4,6 +4,7 @@ import {
   assertPlanCheckoutAllowed,
   assertSpaceOrganizationNotSuspended,
   assertTopUpAmount,
+  listActiveSaasPlans,
   resolvePlanPriceMinor,
   SUSPENDED_ORGANIZATION_MESSAGE,
   seedDefaultSaasPlans,
@@ -233,6 +234,23 @@ describe("syncCustomerPaymentRecords", () => {
     await expect(
       syncCustomerPaymentRecords({} as PrismaClient, provider, "cust_1", "org-1"),
     ).rejects.toThrow("razorpay unavailable");
+  });
+});
+
+describe("listActiveSaasPlans", () => {
+  it("returns no plans when every stored plan is turned off", async () => {
+    const prisma = {
+      saasPlan: {
+        findMany: vi
+          .fn()
+          .mockResolvedValueOnce([{ id: "base" }, { id: "credits" }, { id: "pro" }, { id: "max" }])
+          .mockResolvedValueOnce([]),
+        createMany: vi.fn(),
+        count: vi.fn().mockResolvedValue(4),
+      },
+    } as unknown as PrismaClient;
+
+    await expect(listActiveSaasPlans(prisma, "inr")).resolves.toEqual([]);
   });
 });
 
