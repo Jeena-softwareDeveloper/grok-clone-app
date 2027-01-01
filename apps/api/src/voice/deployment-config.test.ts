@@ -5,9 +5,9 @@ import type * as Database from "@rakazo/db";
 import { admitSpeech, remainingSpeechAllowance, settleSpeech } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { effectiveVoiceStatus, refuseManagedVoiceSetup } from "../calls/included-voice.js";
 import type { VoiceDeps } from "../calls/voice.js";
 import {
-  effectiveVoiceStatus,
   loadDefaultVoiceCredential,
   loadVoiceCredential,
   synthesizeVoice,
@@ -332,6 +332,62 @@ describe("deployment speech default", () => {
     expect(await effectiveVoiceStatus(d, actor)).toMatchObject({ voiceId: "explicit" });
     expect(await loadDefaultVoiceCredential(d, actor)).toBeNull();
     expect(d.secrets.load).not.toHaveBeenCalled();
+  });
+});
+
+describe("voice the hosted service runs", () => {
+  function hosted() {
+    // A connection saved before the service ran voice itself, in a Space with its own voice copy.
+    const d = deps(true, {
+      credential: { id: "saved", provider: "scripted", secretId: "saved-secret" },
+      voiceId: "own-voice",
+      isDefault: true,
+    });
+    Object.assign(d.prisma, {
+      deploymentSettings: { findUnique: vi.fn().mockResolvedValue({ saasMode: "hosted_only" }) },
+    });
+    return d;
+  }
+
+  it("speaks with the server's connection instead of a saved one, and names no provider", async () => {
+    const d = hosted();
+    expect(await effectiveVoiceStatus(d, actor)).toMatchObject({
+      ready: true,
+      managed: true,
+      limitReached: false,
+      provider: null,
+      voiceId: "test-voice",
+    });
+    expect(await loadDefaultVoiceCredential(d, actor)).toMatchObject({
+      deployment: true,
+      apiKey: "fake-server-key",
+    });
+    expect(await loadVoiceCredential(d, actor, "scripted")).toBeNull();
+    await expect(refuseManagedVoiceSetup(d)).rejects.toMatchObject({ kind: "FORBIDDEN" });
+  });
+
+  it("tells a spent limit apart from voice that is not set up", async () => {
+    const spent = hosted();
+    vi.mocked(remainingSpeechAllowance).mockResolvedValue(0n);
+    expect(await effectiveVoiceStatus(spent, actor)).toMatchObject({
+      ready: false,
+      managed: true,
+      limitReached: true,
+    });
+    await expect(synthesizeVoice(spent, actor, { text: "Hello" })).rejects.toMatchObject({
+      reason: "limit",
+    });
+
+    const missing = hosted();
+    missing.env = {};
+    expect(await effectiveVoiceStatus(missing, actor)).toMatchObject({
+      ready: false,
+      managed: true,
+      limitReached: false,
+    });
+    await expect(synthesizeVoice(missing, actor, { text: "Hello" })).rejects.toMatchObject({
+      reason: "unavailable",
+    });
   });
 });
 

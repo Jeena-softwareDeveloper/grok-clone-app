@@ -1,10 +1,17 @@
 import { displayName } from "@rakazo/core";
-export type VoiceCallStatus = { ready: boolean; transcribe: boolean };
+export type VoiceCallStatus = {
+  ready: boolean;
+  transcribe: boolean;
+  managed?: boolean;
+  limitReached?: boolean;
+};
 
 export type VoiceCallPlan =
   | { kind: "device"; transcribe: boolean }
   | { kind: "provider"; transcribe: boolean }
   | { kind: "settings" }
+  /** The service runs voice itself, so there is nothing for the member to connect. */
+  | { kind: "unavailable"; limitReached: boolean }
   | { kind: "dictation" };
 
 export type VoiceCallPlanDeps = {
@@ -38,7 +45,9 @@ export async function resolveVoiceCallPlan(
   }
 
   const status = await deps.loadVoiceStatus();
-  if (autoLanguage && !status.transcribe) return { kind: "dictation" };
+  const missing = (kind: "settings" | "dictation"): VoiceCallPlan =>
+    status.managed ? { kind: "unavailable", limitReached: Boolean(status.limitReached) } : { kind };
+  if (autoLanguage && !status.transcribe) return missing("dictation");
   if (deviceVoiceEnabled && autoLanguage) {
     return { kind: "device", transcribe: status.transcribe };
   }
@@ -47,17 +56,17 @@ export async function resolveVoiceCallPlan(
     const canDictate = deviceVoiceEnabled
       ? deviceDictationAvailable
       : await deps.dictationAvailable();
-    return canDictate ? { kind: "device", transcribe: false } : { kind: "dictation" };
+    return canDictate ? { kind: "device", transcribe: false } : missing("dictation");
   }
   if (!status.ready) {
-    return deviceVoiceEnabled ? { kind: "dictation" } : { kind: "settings" };
+    return missing(deviceVoiceEnabled ? "dictation" : "settings");
   }
 
   if (!status.transcribe) {
     const canDictate = deviceVoiceEnabled
       ? deviceDictationAvailable
       : await deps.dictationAvailable();
-    if (!canDictate) return { kind: "dictation" };
+    if (!canDictate) return missing("dictation");
   }
 
   return { kind: "provider", transcribe: status.transcribe };

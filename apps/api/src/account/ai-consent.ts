@@ -23,12 +23,14 @@ import {
   findDefaultVoiceCredential,
   findModelCredential,
   findModelCredentialById,
+  isHostedSaas,
   listModelRoleChoices,
   listVoicePreferences,
   modelRoleTarget,
   voicePreferenceTarget,
 } from "@rakazo/db";
-import { includedVoice, voiceCredentialServer } from "../calls/voice.js";
+import { includedVoice } from "../calls/included-voice.js";
+import { voiceCredentialServer } from "../calls/voice.js";
 import { getPageRevisionRecipient } from "../content/page-revisions.js";
 import type { RouterDeps } from "../router.js";
 import { deploymentModelAccess } from "../routes/shared.js";
@@ -137,8 +139,13 @@ export async function aiConsentStatus(
         ? findDefaultVoiceCredential(deps.prisma, actor, query.settingsScope).then((credential) =>
             credential ? [{ credential, isDefault: true }] : [],
           )
-        : voicePreferenceTarget(deps.prisma, actor, query.settingsScope).then((target) =>
-            listVoicePreferences(deps.prisma, target),
+        : isHostedSaas(deps.prisma).then(async (hosted) =>
+            hosted
+              ? []
+              : listVoicePreferences(
+                  deps.prisma,
+                  await voicePreferenceTarget(deps.prisma, actor, query.settingsScope),
+                ),
           )
       : [],
     uses.includes("memory")

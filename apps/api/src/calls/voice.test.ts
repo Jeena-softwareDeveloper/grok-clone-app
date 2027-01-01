@@ -8,6 +8,7 @@ import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { Hono } from "hono";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isVoiceProviderFailure } from "../voice/http-errors.js";
+import { toVoiceStatus } from "./included-voice.js";
 import type { VoiceDeps } from "./voice.js";
 import {
   disconnectVoiceCredential,
@@ -20,7 +21,6 @@ import {
   speechModelValue,
   synthesizeVoice,
   toVoiceCredential,
-  toVoiceStatus,
   transcribeInboundVoice,
   transcribeVoice,
   voiceChoicesChanged,

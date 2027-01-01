@@ -31,7 +31,8 @@ function useCallElapsed(call: CallState | null): number {
   return connectedAt === null ? 0 : Math.max(0, Math.floor((now - connectedAt) / 1000));
 }
 
-export function CallCard({ onSettings }: { onSettings: () => void }) {
+/** `onSettings` is left out when there are no voice settings to open. */
+export function CallCard({ onSettings }: { onSettings?: () => void }) {
   const { t } = useLingui();
   const call = useCallSession();
   const elapsed = useCallElapsed(call);
@@ -87,15 +88,17 @@ export function CallCard({ onSettings }: { onSettings: () => void }) {
         >
           <Captions />
         </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full text-muted-foreground"
-          aria-label={t`Settings`}
-          onClick={onSettings}
-        >
-          <Settings />
-        </Button>
+        {onSettings ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full text-muted-foreground"
+            aria-label={t`Settings`}
+            onClick={onSettings}
+          >
+            <Settings />
+          </Button>
+        ) : null}
       </div>
 
       <div className="relative flex flex-1 flex-col items-center justify-center gap-4 py-6 md:flex-none">

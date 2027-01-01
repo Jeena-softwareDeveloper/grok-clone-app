@@ -72,6 +72,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("has no Settings button when there are no voice settings to open", () => {
+  viewport(1200);
+  render({});
+  expect(document.querySelector('[aria-label="Settings"]')).not.toBeNull();
+  act(() => root.render(<CallCard />));
+  expect(document.querySelector('[aria-label="Settings"]')).toBeNull();
+  expect(document.querySelector('[aria-label="Mute"]')).not.toBeNull();
+});
+
 it("changes the playback preference from the speaking call and reflects later changes", () => {
   viewport(375);
   render({ phase: "speaking" });

@@ -17,7 +17,7 @@ import {
   VoiceProviderUnavailableError,
   voiceCatalogEntry,
 } from "@rakazo/adapters";
-import type { Actor, SettingsScope, VoiceCredential, VoiceStatus } from "@rakazo/contracts";
+import type { Actor, SettingsScope, VoiceCredential } from "@rakazo/contracts";
 import {
   AI_CONSENT_REQUIRED,
   ConnectionSetupError,
@@ -36,7 +36,6 @@ import {
   lockSpaceSettings,
   newestVoiceCredentialOrder,
   Prisma,
-  remainingSpeechAllowance,
   runAsSystemInTransaction,
   runAsTenant,
   safeIsSpaceOwner,
@@ -54,7 +53,6 @@ import { readBoundedBody } from "../http/http-body.js";
 import { crossSiteCookieRequest } from "../http/rpc-route.js";
 import { hasCredentialVoiceConsent } from "../voice/credential-consent.js";
 import type { DeploymentVoice } from "../voice/deployment-config.js";
-import { deploymentVoiceStatus } from "../voice/deployment-config.js";
 import { hasDeploymentVoiceConsent } from "../voice/deployment-consent.js";
 import {
   decodeAudioBase64,
@@ -63,6 +61,7 @@ import {
 } from "../voice/http-audio-input.js";
 import { voiceHttpError } from "../voice/http-errors.js";
 import { TRANSCRIBE, withSpeechCost } from "../voice/operator-cost.js";
+import { includedVoice, noVoice } from "./included-voice.js";
 import type { SpeechSummarizer } from "./speech-summary.js";
 import { voiceLinkOf } from "./voice-model-connection.js";
 
@@ -108,18 +107,6 @@ export function voiceContext(
 
 export function catalogEntry(provider: string) {
   return voiceCatalogEntry(provider);
-}
-
-export function toVoiceStatus(cred: { provider: string; voiceId: string } | null): VoiceStatus {
-  const entry = cred ? catalogEntry(cred.provider) : undefined;
-  return {
-    configured: Boolean(cred),
-    ready: Boolean(cred?.voiceId),
-    transcribe: Boolean(entry?.transcribe && cred),
-    realtime: Boolean(entry?.realtime && cred),
-    provider: cred?.provider ?? null,
-    voiceId: cred?.voiceId ?? "",
-  };
 }
 
 export function toVoiceCredential(row: {
@@ -249,40 +236,6 @@ export function speechModelValue(speechModel: string): string | null {
     throw new ORPCError("BAD_REQUEST", { message: "That speech model id is not valid." });
   }
   return trimmed;
-}
-
-/** A configured service is available while the organization's plan has speech allowance left. */
-export async function includedVoice(
-  deps: VoiceDeps,
-  actor: Pick<Actor, "userId" | "spaceId">,
-  scope?: SettingsScope,
-) {
-  const deployment = deps.env?.deploymentVoice;
-  if (!deployment) return undefined;
-  const target = await voicePreferenceTarget(deps.prisma, actor, scope);
-  if (target.scope !== "account") return undefined;
-  const remaining = await remainingSpeechAllowance(deps.prisma, actor.spaceId);
-  const affords = (micros: number) => remaining === null || remaining >= BigInt(micros);
-  return {
-    deployment,
-    synthesize: affords(deployment.pricing.synthesize.maxRequestMicros),
-    transcribe:
-      Boolean(catalogEntry(deployment.provider)?.transcribe) &&
-      affords(deployment.pricing.transcribe.maxRequestMicros),
-  };
-}
-
-/** Status must not decrypt a user's saved connection just to advertise capabilities. */
-export async function effectiveVoiceStatus(deps: VoiceDeps, actor: Actor, scope?: SettingsScope) {
-  const cred = await findDefaultVoiceCredential(deps.prisma, actor, scope);
-  if (cred) return toVoiceStatus(cred);
-  const included = await includedVoice(deps, actor, scope);
-  if (!included || (!included.synthesize && !included.transcribe)) return toVoiceStatus(null);
-  const status = toVoiceStatus({
-    provider: included.deployment.provider,
-    voiceId: included.deployment.voiceId,
-  });
-  return deploymentVoiceStatus(status, included);
 }
 
 export async function loadDefaultVoiceCredential(
@@ -415,7 +368,7 @@ export async function resolveVoiceTarget(
     botVoiceId = bot.voiceId;
   }
   const loaded = await loadDefaultVoiceCredential(deps, actor, input.scope, input.signal);
-  if (!loaded) throw new NoVoiceConfigured("key");
+  if (!loaded) throw await noVoice(deps, actor);
   const voiceId = input.voiceId || botVoiceId || loaded.cred.voiceId;
   if (!voiceId) throw new NoVoiceConfigured("voice");
   return { ...loaded, voiceId };
@@ -825,7 +778,7 @@ export async function transcribeVoice(
     input.signal,
     "transcribe",
   );
-  if (!loaded) throw new NoVoiceConfigured("key");
+  if (!loaded) throw await noVoice(deps, actor);
   if (
     !loaded.deployment &&
     !(await hasCredentialVoiceConsent(deps.prisma, actor, loaded.cred.provider, loaded.apiKey))

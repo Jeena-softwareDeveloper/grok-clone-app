@@ -149,14 +149,16 @@ export function CallCard() {
       </View>
       <View style={styles.actions}>
         <SpeechRateButton color={tokens.foreground} borderColor={tokens.border} />
-        <RoundButton
-          label={t`Settings`}
-          ios="gearshape"
-          android="settings-outline"
-          color={tokens.foreground}
-          border={tokens.border}
-          onPress={() => router.push("/voice")}
-        />
+        {me?.saasMode === "hosted_only" ? null : (
+          <RoundButton
+            label={t`Settings`}
+            ios="gearshape"
+            android="settings-outline"
+            color={tokens.foreground}
+            border={tokens.border}
+            onPress={() => router.push("/voice")}
+          />
+        )}
         <RoundButton
           label={t`Transcript`}
           ios="captions.bubble"

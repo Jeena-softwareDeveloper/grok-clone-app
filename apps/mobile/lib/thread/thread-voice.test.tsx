@@ -210,6 +210,25 @@ describe("useThreadVoiceCall hand-over", () => {
     });
   });
 
+  it("says the usage limit paused voice the service runs, with nothing to set up", async () => {
+    vi.mocked(loadDeviceVoiceEnabled).mockResolvedValueOnce(false);
+    vi.mocked(rpc).mockImplementation((async (proc: string) => {
+      if (proc === "voice/status")
+        return { ready: false, transcribe: false, managed: true, limitReached: true };
+      throw new Error("Unauthorized");
+    }) as typeof rpc);
+    render("riley");
+    await act(async () => {
+      await startVoiceCall?.();
+    });
+    vi.mocked(rpc).mockReset().mockRejectedValue(new Error("Unauthorized"));
+    expect(startCall).not.toHaveBeenCalled();
+    expect(Alert.alert).toHaveBeenCalledWith(
+      "Could not start the call",
+      "You've reached your usage limit, so voice is paused.",
+    );
+  });
+
   it("ignores tapping Open Voice after navigating to another chat", async () => {
     vi.mocked(loadDeviceVoiceEnabled).mockResolvedValueOnce(false);
     vi.mocked(rpc).mockImplementation((async (proc: string) => {

@@ -10,13 +10,14 @@ import { LiveVoiceBridge } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
-import { admitSpeech, runAsTenant, settleSpeech } from "@rakazo/db";
+import { admitSpeech, isHostedSaas, runAsTenant, settleSpeech } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import { assertTeachingSendAllowed } from "../bots/taught-skills.js";
 import { resolveThreadTarget } from "../threads/thread-target.js";
 import { hasCredentialVoiceConsent } from "../voice/credential-consent.js";
 import { deploymentSupportsRealtime } from "../voice/deployment-config.js";
 import { hasDeploymentVoiceConsent } from "../voice/deployment-consent.js";
+import { noVoice } from "./included-voice.js";
 import type { VoiceDeps } from "./voice.js";
 import {
   loadDefaultVoiceCredential,
@@ -36,6 +37,7 @@ async function openInAppRealtime(
   return runAsTenant(actor, async () => {
     const loaded = await loadDefaultVoiceCredential(deps, actor, undefined, request.signal);
     if (!loaded) {
+      if (await isHostedSaas(deps.prisma)) throw await noVoice(deps, actor);
       throw new ClientError(
         "BAD_REQUEST",
         "Connect a realtime voice provider (OpenAI, Google Gemini, or xAI) in Voice settings.",

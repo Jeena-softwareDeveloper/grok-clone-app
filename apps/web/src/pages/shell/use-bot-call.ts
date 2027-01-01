@@ -1,6 +1,8 @@
 import type { Bot, VoiceStatus } from "@rakazo/contracts";
+import { toast } from "@rakazo/ui-web";
 import { setCallMinimized, startCall, useCallSession } from "../../lib/calls/call-session";
 import { useCallVoice } from "../../lib/calls/device-voice";
+import { managedVoiceNotice } from "../../lib/calls/managed-voice";
 
 /** The call in progress, and calling a bot from the chat. */
 export function useBotCall({
@@ -17,7 +19,9 @@ export function useBotCall({
   function callBot(bot: Bot) {
     if (!phoneCallsEnabled) return;
     if (!voice.ready) {
-      openVoiceSettings();
+      const notice = managedVoiceNotice(voiceStatus);
+      if (notice) toast.error(notice, { id: "voice-unavailable" });
+      else openVoiceSettings();
       return;
     }
     startCall({

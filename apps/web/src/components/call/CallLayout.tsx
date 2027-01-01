@@ -30,7 +30,9 @@ export function CallLayout() {
       <div className="min-h-0 flex-1">
         <Outlet />
       </div>
-      <CallCard onSettings={() => navigate("/app?settings=voice")} />
+      <CallCard
+        onSettings={voiceStatus?.managed ? undefined : () => navigate("/app?settings=voice")}
+      />
       <IncomingCall
         {...voice}
         bots={calls}

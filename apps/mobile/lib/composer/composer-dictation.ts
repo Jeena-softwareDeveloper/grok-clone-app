@@ -11,6 +11,7 @@ import { Alert, AppState } from "react-native";
 import { captureApiRequestContext, rpc } from "../api/api";
 import { currentSessionGeneration } from "../api/session";
 import { errorText } from "../api/user-error";
+import { managedVoiceNotice } from "../calls/managed-voice";
 import { resolveVoiceCallPlan } from "../calls/voice-call-entry";
 import { deviceLanguage, getActiveUiLocale } from "../i18n/i18n";
 import { loadDeviceVoiceEnabled } from "../voice/device-voice";
@@ -164,6 +165,11 @@ export function useComposerDictation({
       "dictation",
     );
     if (session.current !== mine) return;
+    if (plan.kind === "unavailable") {
+      end(mine);
+      Alert.alert(t`Could not dictate`, managedVoiceNotice(plan));
+      return;
+    }
     if (plan.kind === "settings") {
       end(mine);
       router.push("/voice");

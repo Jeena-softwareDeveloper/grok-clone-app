@@ -12,6 +12,7 @@ import { ComputerUpdateProgress } from "../components/computers/ComputerUpdatePr
 import { PageLoading } from "../components/PageLoading";
 import { PageViewHost } from "../components/pages/PageViewHost";
 import { authClient } from "../lib/auth/auth";
+import { managedVoiceNotice } from "../lib/calls/managed-voice";
 import { toolActivityPreference } from "../lib/chat/tool-activity-preference";
 import { composerEnterToSendPreference } from "../lib/composer/composer-enter-to-send-pref";
 import { PagesProvider, usePagesForChat } from "../lib/pages/pages";
@@ -506,6 +507,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     activeBotId,
     sentRunIds: composer.sentRunIds,
     pendingSendBotId: composer.pendingSendBotId,
+    voiceNotice: managedVoiceNotice(voiceStatus),
     openVoiceSettings: () => openSettings("voice"),
   });
   const routineList = useRoutineList({
@@ -844,7 +846,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
       </ChatColumn>
 
       <PageViewHost />
-      <CallCard onSettings={() => openSettings("voice")} />
+      <CallCard onSettings={voiceStatus?.managed ? undefined : () => openSettings("voice")} />
       <IncomingCall
         {...voice}
         bots={bootstrapMe?.phoneCallsEnabled ? bots : []}

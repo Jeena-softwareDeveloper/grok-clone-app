@@ -44,6 +44,7 @@ let latest: ReturnType<typeof useReadAloud>;
 type ReadProps = {
   snapshot: ThreadSnapshot;
   callBotId?: string;
+  voiceNotice?: string;
   openVoiceSettings?: () => void;
   sentRunIds?: ReadonlySet<string>;
   pendingSendBotId?: string;
@@ -66,6 +67,7 @@ function rerenderRead(props: ReadProps) {
 function ReadHarness({
   snapshot,
   callBotId,
+  voiceNotice,
   openVoiceSettings = () => {},
   sentRunIds = noSentRuns,
   pendingSendBotId,
@@ -74,6 +76,7 @@ function ReadHarness({
   sentRunIdsRef.current = sentRunIds;
   latest = useReadAloud({
     active: speaking,
+    voiceNotice,
     snapshot,
     callBotId,
     sentRunIds: sentRunIdsRef,
@@ -191,6 +194,20 @@ it("offers Voice settings from the toast when a manual read finds no voice conne
   expect(options.action?.label).toBe("Open Voice settings");
   options.action?.onClick();
   expect(openVoiceSettings).toHaveBeenCalledTimes(1);
+});
+
+it("says why the service's own voice is out instead of offering Voice settings", async () => {
+  speak.mockResolvedValueOnce(NOT_READY as never);
+  renderRead({
+    snapshot: snapshot([message("m1", "first reply")]),
+    voiceNotice: "Voice is paused.",
+    openVoiceSettings: vi.fn(),
+  });
+  act(() => latest.speakMessage(message("m2", "spoken words")));
+  await vi.waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+  const [text, options] = toastError.mock.calls[0] as [string, ToastOptions];
+  expect(text).toBe("Voice is paused.");
+  expect(options.action).toBeUndefined();
 });
 
 it("offers Voice settings when an automatic read finds no voice connected", async () => {

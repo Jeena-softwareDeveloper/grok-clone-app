@@ -10,22 +10,24 @@ const READ_ALOUD_TOAST = "read-aloud-error";
 
 /**
  * Chat read-aloud has no caption to carry a failure, so it surfaces as a toast. With no voice
- * connected, the toast opens Voice settings through the latest callback, since it can outlive the
- * render that started the read.
+ * connected, the toast offers Voice settings, or says why the service's own voice is out. It reads
+ * the latest setup, since it can outlive the render that started the read.
  */
 function readAloud(
   text: string,
   opts: { botId: string; messageId: string },
-  openVoiceSettings: RefObject<() => void>,
+  setup: RefObject<{ voiceNotice?: string; openVoiceSettings: () => void }>,
 ) {
   void speaker.speak(text, opts).then((error) => {
     if (!error) return;
-    toast.error(error, {
+    const notReady = error === voiceNotReadyText();
+    const notice = notReady ? setup.current.voiceNotice : undefined;
+    toast.error(notice ?? error, {
       id: READ_ALOUD_TOAST,
       // The toast id is shared and an update keeps unset options, so other failures clear the action.
       action:
-        error === voiceNotReadyText()
-          ? { label: t`Open Voice settings`, onClick: () => openVoiceSettings.current() }
+        notReady && !notice
+          ? { label: t`Open Voice settings`, onClick: () => setup.current.openVoiceSettings() }
           : undefined,
     });
   });
@@ -39,6 +41,7 @@ export function useReadAloud({
   activeBotId,
   sentRunIds,
   pendingSendBotId,
+  voiceNotice,
   openVoiceSettings,
 }: {
   active: Bot | undefined;
@@ -47,10 +50,12 @@ export function useReadAloud({
   activeBotId: RefObject<string | undefined>;
   sentRunIds: RefObject<ReadonlySet<string>>;
   pendingSendBotId: string | undefined;
+  /** Said instead of offering Voice settings when the service runs voice itself. */
+  voiceNotice?: string;
   openVoiceSettings: () => void;
 }) {
-  const openVoiceSettingsRef = useRef(openVoiceSettings);
-  openVoiceSettingsRef.current = openVoiceSettings;
+  const voiceSetupRef = useRef({ voiceNotice, openVoiceSettings });
+  voiceSetupRef.current = { voiceNotice, openVoiceSettings };
   // A space switch remounts the shell, so its toast would act on a shell that is gone.
   useEffect(
     () => () => {
@@ -101,7 +106,7 @@ export function useReadAloud({
     hiddenReplyAwaitingReceipt.current = null;
     autoSpoken.current = lastBot.id;
     if (hidden && !sentHere) return;
-    readAloud(text, { botId: active.id, messageId: lastBot.id }, openVoiceSettingsRef);
+    readAloud(text, { botId: active.id, messageId: lastBot.id }, voiceSetupRef);
   }, [
     snapshot?.messages,
     snapshot?.run?.status,
@@ -126,7 +131,7 @@ export function useReadAloud({
     if (callBotIdRef.current !== undefined) return;
     const text = speechFromBlocks(message.blocks);
     const id = message.botId ?? activeBotId.current;
-    if (text && id) readAloud(text, { botId: id, messageId: message.id }, openVoiceSettingsRef);
+    if (text && id) readAloud(text, { botId: id, messageId: message.id }, voiceSetupRef);
   }, []);
 
   return { speakingMessageId, speakMessage, callHoldsSpeaker: callBotId !== undefined };

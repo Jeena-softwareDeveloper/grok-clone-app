@@ -83,5 +83,9 @@ export const VoiceStatusSchema = z.object({
   realtime: z.boolean().optional(),
   provider: z.string().nullable(),
   voiceId: z.string(),
+  /** The service runs voice itself, so a member has nothing to connect when it is not ready. */
+  managed: z.boolean().optional(),
+  /** Managed voice is paused because the plan's usage is spent. */
+  limitReached: z.boolean().optional(),
 });
 export type VoiceStatus = z.infer<typeof VoiceStatusSchema>;

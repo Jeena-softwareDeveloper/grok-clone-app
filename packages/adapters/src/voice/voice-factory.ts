@@ -32,15 +32,19 @@ export function createVoiceProvider(
   );
 }
 
-export class NoVoiceConfigured extends Error {
-  readonly reason: "key" | "voice";
+const NO_VOICE_MESSAGES = {
+  key: "Add a voice provider key in Voice settings to turn on speaking.",
+  voice: "Pick a voice in Voice settings.",
+  // The service runs voice itself, so there is nothing for the member to set up.
+  limit: "You've reached your usage limit, so voice is paused.",
+  unavailable: "Voice calls aren't available right now.",
+};
 
-  constructor(reason: "key" | "voice") {
-    super(
-      reason === "key"
-        ? "Add a voice provider key in Voice settings to turn on speaking."
-        : "Pick a voice in Voice settings.",
-    );
+export class NoVoiceConfigured extends Error {
+  readonly reason: keyof typeof NO_VOICE_MESSAGES;
+
+  constructor(reason: keyof typeof NO_VOICE_MESSAGES) {
+    super(NO_VOICE_MESSAGES[reason]);
     this.reason = reason;
     this.name = "NoVoiceConfigured";
   }

@@ -1,4 +1,5 @@
 import type { SettingsScope } from "@rakazo/contracts";
+import { isHostedSaas } from "../billing/platform-tokens.js";
 import type { PrismaClient } from "../database/client.js";
 import { settingsTarget } from "../spaces/space-settings.js";
 import { newestCredentialOrder } from "./model-credentials.js";
@@ -12,7 +13,7 @@ export type VoiceTarget = VoiceCredentialScope & { scope: SettingsScope };
 
 type VoicePreferenceClient = Pick<PrismaClient, "spaceVoicePreference" | "userVoicePreference">;
 type VoiceReadClient = VoicePreferenceClient &
-  Pick<PrismaClient, "spaceSettingOverride" | "userVoiceCredential">;
+  Pick<PrismaClient, "deploymentSettings" | "spaceSettingOverride" | "userVoiceCredential">;
 
 /** The copy that applies in the Space, unless the caller names one. */
 export async function voicePreferenceTarget(
@@ -161,12 +162,16 @@ function withVoicePreference<
   };
 }
 
-/** The default voice connection in the copy that applies, or in the one requested. */
+/**
+ * The default voice connection in the copy that applies, or in the one requested. Hosted SaaS
+ * speaks with the service's own voice, so a connection saved there earlier is not used.
+ */
 export async function findDefaultVoiceCredential(
   prisma: VoiceReadClient,
   scope: VoiceCredentialScope,
   requested?: SettingsScope,
 ) {
+  if (await isHostedSaas(prisma)) return null;
   const target = await voicePreferenceTarget(prisma, scope, requested);
   const preference = await findPreferenceWithCredential(prisma, target, { isDefault: true });
   return preference ? withVoicePreference(preference) : null;
@@ -183,13 +188,17 @@ export function findNewestUserVoiceCredential(
   });
 }
 
-/** A provider's connection with its choice in the copy that applies, or the one requested. */
+/**
+ * A provider's connection with its choice in the copy that applies, or the one requested. None
+ * on hosted SaaS, as for the default connection.
+ */
 export async function findVoiceCredential(
   prisma: VoiceReadClient,
   scope: VoiceCredentialScope,
   provider: string,
   requested?: SettingsScope,
 ) {
+  if (await isHostedSaas(prisma)) return null;
   const target = await voicePreferenceTarget(prisma, scope, requested);
   const preference = await findPreferenceWithCredential(prisma, target, {
     credential: { provider },

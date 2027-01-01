@@ -308,7 +308,7 @@ export class Dictation {
     }
     this.set({
       ...IDLE,
-      error: t`This browser has no on-device dictation. Connect a voice provider with transcription, or use Chrome / the desktop app.`,
+      error: t`This browser can't turn speech into text. Use Chrome or the desktop app.`,
     });
   }
 

@@ -27,6 +27,7 @@ import {
   startCall,
 } from "../calls/call-session";
 import { loadCallGreetingEnabled } from "../calls/call-sounds";
+import { managedVoiceNotice } from "../calls/managed-voice";
 import {
   loadCallCallerName,
   probeProviderTranscribe,
@@ -160,8 +161,11 @@ export function useSpeakMessages({
       });
       if (items.length === 0) return;
       void speakQueue(items)
-        .then((spoken) => {
-          if (!spoken)
+        .then(async (spoken) => {
+          if (spoken) return;
+          const status = await bestEffort("read aloud: voice status", rpc("voice/status"));
+          if (status?.managed) Alert.alert(t`Could not speak`, managedVoiceNotice(status));
+          else
             Alert.alert(t`Could not speak`, t`Add a voice provider in Voice settings.`, [
               { text: t`Cancel`, style: "cancel" },
               { text: t`Open Voice`, onPress: () => router.push("/voice") },
@@ -245,6 +249,10 @@ export function useThreadVoiceCall({
         ]),
       );
       if (!stillHere()) return;
+      if (plan.kind === "unavailable") {
+        Alert.alert(t`Could not start the call`, managedVoiceNotice(plan));
+        return;
+      }
       if (plan.kind === "settings") {
         // The call read the selected Space's own voice when it has one, so open that copy.
         const overrides = spaceId

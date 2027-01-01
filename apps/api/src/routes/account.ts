@@ -28,6 +28,7 @@ import {
   commitBotUpdate,
   deploymentModelChangesScope,
   findDefaultVoiceCredential,
+  isHostedSaas,
   isRecordNotFound,
   listApprovalRules,
   listAuditEvents,
@@ -58,14 +59,17 @@ import {
 } from "../auth/access-grants.js";
 import { requireAdmin } from "../auth/admins.js";
 import {
-  disconnectVoiceCredential,
   effectiveVoiceStatus,
+  refuseManagedVoiceSetup,
+  toVoiceStatus,
+} from "../calls/included-voice.js";
+import {
+  disconnectVoiceCredential,
   loadDefaultVoiceCredential,
   loadVoiceCredential,
   persistVoiceCredential,
   prepareVoice,
   toVoiceCredential,
-  toVoiceStatus,
   updateVoiceSpeechModel,
   voiceContext,
   voiceProviderFor,
@@ -740,12 +744,13 @@ export function accountRoutes(ctx: RouterContext) {
     },
     voice: {
       catalog: authed.voice.catalog.handler(async ({ context }) =>
-        accountVoiceCatalog(deps, context.actor),
+        (await isHostedSaas(deps.prisma)) ? [] : accountVoiceCatalog(deps, context.actor),
       ),
       status: authed.voice.status.handler(async ({ context, input }) => {
         return effectiveVoiceStatus(deps, context.actor, input?.scope);
       }),
       credentials: authed.voice.credentials.handler(async ({ context, input }) => {
+        if (await isHostedSaas(deps.prisma)) return [];
         const target = await voicePreferenceTarget(deps.prisma, context.actor, input?.scope);
         const [rows, preferences] = await Promise.all([
           deps.prisma.userVoiceCredential.findMany({
@@ -768,6 +773,7 @@ export function accountRoutes(ctx: RouterContext) {
         });
       }),
       connect: authed.voice.connect.handler(async ({ context, input }) => {
+        await refuseManagedVoiceSetup(deps);
         const credential = await persistVoiceCredential(deps, context.actor, {
           provider: input.provider,
           plaintext: input.apiKey,
@@ -794,6 +800,7 @@ export function accountRoutes(ctx: RouterContext) {
         return result;
       }),
       setVoice: authed.voice.setVoice.handler(async ({ context, input }) => {
+        await refuseManagedVoiceSetup(deps);
         const cred = await withTransactionRetry(() =>
           deps.prisma.$transaction(
             async (tx) => {
@@ -819,6 +826,7 @@ export function accountRoutes(ctx: RouterContext) {
         return toVoiceStatus(cred);
       }),
       setSpeechModel: authed.voice.setSpeechModel.handler(async ({ context, input }) => {
+        await refuseManagedVoiceSetup(deps);
         const credential = await updateVoiceSpeechModel(deps, context.actor, {
           ...input,
           signal: context.signal,

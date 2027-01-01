@@ -167,6 +167,25 @@ it.each([false, true])(
   },
 );
 
+it.each([
+  { deviceVoice: false, purpose: "call", limitReached: true },
+  { deviceVoice: true, purpose: "call", limitReached: false },
+  { deviceVoice: false, purpose: "dictation", limitReached: false },
+] as const)(
+  "never sends a member to voice setup the service owns (%o)",
+  async ({ deviceVoice, purpose, limitReached }) => {
+    const fakes = deps({
+      deviceVoice,
+      dictation: false,
+      status: { ready: false, transcribe: false, managed: true, limitReached },
+    });
+    await expect(resolveVoiceCallPlan(fakes, purpose)).resolves.toEqual({
+      kind: "unavailable",
+      limitReached,
+    });
+  },
+);
+
 describe("probeProviderTranscribe", () => {
   it("is true only when the provider is ready to transcribe", async () => {
     const loadVoiceStatus = vi.fn(async () => ({ ready: true, transcribe: true }));

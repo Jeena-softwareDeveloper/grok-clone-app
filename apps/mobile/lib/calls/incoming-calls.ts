@@ -29,6 +29,7 @@ import {
   setupWithCallAutoLanguage,
 } from "./call-language-preference";
 import { endCall, getSnapshot, startCall, subscribe as subscribeCall } from "./call-session";
+import { managedVoiceNotice } from "./managed-voice";
 
 type Ringing = NonNullable<ReturnType<typeof ringingCall>>;
 export function usesNativeIncomingCallRingtone() {
@@ -300,6 +301,8 @@ export async function respondToMobileCall(call: IncomingBotCall, action: "answer
           loadDeviceVoiceEnabled().catch(() => true),
         ]),
       );
+      if (voice.managed && ((autoLanguage && !voice.transcribe) || (!voice.ready && !deviceVoice)))
+        throw new Error(managedVoiceNotice(voice));
       if (autoLanguage && !voice.transcribe) throw new Error(autoLanguageNeedsTranscription());
       if (!voice.ready && !deviceVoice) throw new Error(t`Add a voice provider in Voice settings.`);
       if (generation !== currentSessionGeneration())
