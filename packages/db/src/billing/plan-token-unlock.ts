@@ -86,8 +86,88 @@ async function expireLotsForSources(
   });
 }
 
+async function hostedTopUpPaymentIds(prisma: PrismaClient, organizationId: string) {
+  const payments = await runAsSystem("read hosted payments for top-up lots", () =>
+    prisma.billingPaymentRecord.findMany({
+      where: { organizationId },
+      select: {
+        providerPaymentId: true,
+        kind: true,
+        planId: true,
+        amountMinor: true,
+        status: true,
+        createdAt: true,
+      },
+    }),
+  );
+  const plans = await loadHostedPlans(prisma);
+  return new Set(
+    payments
+      .filter((payment) => !hostedPlanForPayment(payment, plans))
+      .map((payment) => payment.providerPaymentId),
+  );
+}
+
+async function restoreExpiredTopUpLots(prisma: PrismaClient, organizationId: string, now: Date) {
+  const topUpIds = await hostedTopUpPaymentIds(prisma, organizationId);
+  if (topUpIds.size === 0) return;
+  const sources = [...topUpIds].map((id) => `${LEGACY_PLAN_SOURCE}${id}`);
+  await creditAccount(prisma, organizationId);
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "organizationId" FROM model_credit_accounts WHERE "organizationId"=${organizationId} FOR UPDATE`;
+    await prepareCreditLots(tx, organizationId, now);
+    const entries = await tx.modelCreditEntry.findMany({
+      where: { organizationId, source: { in: sources } },
+      select: { id: true },
+    });
+    for (const entry of entries) {
+      const lot = await tx.modelCreditLot.findUnique({ where: { id: entry.id } });
+      if (!lot) continue;
+      const restored = lot.amountMicros - lot.usedMicros;
+      if (lot.expiresAt === null && lot.expiredMicros === 0n && lot.availableMicros === restored)
+        continue;
+      await tx.modelCreditLot.update({
+        where: { id: lot.id },
+        data: {
+          availableMicros: restored > 0n ? restored : 0n,
+          expiredMicros: 0n,
+          expiresAt: null,
+        },
+      });
+      await setExpiredCredits(tx, lot.id, 0n);
+    }
+    await expireCreditLots(tx, organizationId, now);
+  });
+}
+
 async function freezeLegacyPlanLots(prisma: PrismaClient, organizationId: string, now: Date) {
-  await expireLotsForSources(prisma, organizationId, { startsWith: LEGACY_PLAN_SOURCE }, now);
+  const topUpIds = await hostedTopUpPaymentIds(prisma, organizationId);
+  await creditAccount(prisma, organizationId);
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "organizationId" FROM model_credit_accounts WHERE "organizationId"=${organizationId} FOR UPDATE`;
+    await prepareCreditLots(tx, organizationId, now);
+    const entries = await tx.modelCreditEntry.findMany({
+      where: { organizationId, source: { startsWith: LEGACY_PLAN_SOURCE } },
+      select: { id: true, source: true },
+    });
+    for (const entry of entries) {
+      const paymentId = entry.source.slice(LEGACY_PLAN_SOURCE.length);
+      if (topUpIds.has(paymentId)) continue;
+      const lot = await tx.modelCreditLot.findUnique({ where: { id: entry.id } });
+      if (!lot || lot.availableMicros <= 0n) continue;
+      const expiredMicros = lot.expiredMicros + lot.availableMicros;
+      await tx.modelCreditLot.update({
+        where: { id: lot.id },
+        data: {
+          availableMicros: 0n,
+          expiredMicros,
+          expiresAt: lot.expiresAt && lot.expiresAt <= now ? lot.expiresAt : now,
+        },
+      });
+      await setExpiredCredits(tx, lot.id, expiredMicros);
+    }
+    await expireCreditLots(tx, organizationId, now);
+  });
 }
 
 async function freezePlanPaymentTopUpLots(prisma: PrismaClient, organizationId: string, now: Date) {
@@ -173,6 +253,7 @@ export async function unlockPlanTokens(
 ): Promise<PlanTokenWindow | null> {
   if (!(await isHostedSaas(prisma))) return null;
   await activatePrepaidPlanPeriod(prisma, organizationId, now);
+  await restoreExpiredTopUpLots(prisma, organizationId, now);
   await freezeLegacyPlanLots(prisma, organizationId, now);
   await freezePlanPaymentTopUpLots(prisma, organizationId, now);
   const window = await activePlanEntitlement(prisma, organizationId, now);

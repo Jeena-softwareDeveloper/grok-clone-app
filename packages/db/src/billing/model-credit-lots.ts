@@ -266,6 +266,58 @@ export async function expireCreditLots(tx: Tx, organizationId: string, now: Date
   }
 }
 
+/**
+ * Charge usage against lots that were spendable at `at`, including unused value that expired
+ * after that moment. Later grants stay untouched.
+ */
+export async function allocateCreditLotsAt(
+  tx: Tx,
+  organizationId: string,
+  amount: bigint,
+  at: Date,
+  now: Date,
+): Promise<CreditAllocation[]> {
+  const allocations: CreditAllocation[] = [];
+  while (amount > 0n) {
+    const lots = await tx.modelCreditLot.findMany({
+      where: {
+        organizationId,
+        createdAt: { lte: at },
+        OR: [{ expiresAt: null }, { expiresAt: { gt: at } }],
+      },
+      orderBy: [{ expiresAt: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }, { id: "asc" }],
+    });
+    let progressed = false;
+    for (const lot of lots) {
+      if (amount === 0n) break;
+      const reclaimable = lot.expiresAt && lot.expiresAt <= now ? lot.expiredMicros : 0n;
+      const capacity = lot.availableMicros + reclaimable;
+      if (capacity <= 0n) continue;
+      const used = amount < capacity ? amount : capacity;
+      // biome-ignore lint/complexity/useMathMinMax: Math.min does not take bigints.
+      const fromAvailable = used < lot.availableMicros ? used : lot.availableMicros;
+      const fromExpired = used - fromAvailable;
+      await tx.modelCreditLot.update({
+        where: { id: lot.id },
+        data: {
+          availableMicros: { decrement: fromAvailable },
+          usedMicros: { increment: used },
+          ...(fromExpired > 0n ? { expiredMicros: { decrement: fromExpired } } : {}),
+        },
+      });
+      if (fromExpired > 0n) {
+        const updated = await tx.modelCreditLot.findUniqueOrThrow({ where: { id: lot.id } });
+        await setExpiredCredits(tx, lot.id, updated.expiredMicros);
+      }
+      allocations.push({ lotId: lot.id, amountMicros: used.toString() });
+      amount -= used;
+      progressed = true;
+    }
+    if (!progressed) break;
+  }
+  return allocations;
+}
+
 /** Spend expiring credits first, preserving purchased top-ups. Undefined time also covers legacy debits. */
 export async function allocateCreditLots(
   tx: Tx,

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   assertSpaceOrganizationNotSuspended,
   assertTopUpAmount,
+  resolvePlanPriceMinor,
   SUSPENDED_ORGANIZATION_MESSAGE,
   seedDefaultSaasPlans,
   selfHostedCreditPurchases,
@@ -116,6 +117,23 @@ describe("seedDefaultSaasPlans", () => {
     await seedDefaultSaasPlans(prisma, "inr");
 
     expect(createMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("resolvePlanPriceMinor", () => {
+  const plan = {
+    monthlyPriceMinor: 49_900,
+    annualPriceMinor: 499_000,
+  };
+
+  it("uses the yearly price for a yearly checkout", () => {
+    expect(resolvePlanPriceMinor(plan as never, "year")).toBe(499_000);
+  });
+
+  it("rejects a yearly checkout when the plan has no yearly price", () => {
+    expect(() =>
+      resolvePlanPriceMinor({ ...plan, annualPriceMinor: null } as never, "year"),
+    ).toThrow("This plan has no yearly price");
   });
 });
 

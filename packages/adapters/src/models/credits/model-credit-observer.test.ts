@@ -2,9 +2,12 @@ import type { ModelCallObserver } from "@rakazo/adapter-kit";
 import {
   claimFirstGrantSpend,
   creditAccount,
+  isHostedSaas,
   organizationForMember,
   recordModelCreditReceipt,
   reserveModelCredits,
+  settleHostedPlatformUsage,
+  unlockPlanTokens,
 } from "@rakazo/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpDecisionProvider } from "../../approvals/http-decisions.js";
@@ -16,12 +19,16 @@ vi.mock("@rakazo/db", () => ({
   creditAccount: vi.fn(),
   reserveModelCredits: vi.fn(),
   recordModelCreditReceipt: vi.fn(),
+  isHostedSaas: vi.fn(),
+  unlockPlanTokens: vi.fn(),
+  settleHostedPlatformUsage: vi.fn(),
 }));
 
 const scope = { userId: "user-1", spaceId: "space-1" };
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(organizationForMember).mockResolvedValue({ organizationId: "org-1" } as never);
+  vi.mocked(isHostedSaas).mockResolvedValue(false);
 });
 
 describe("hosted model credit gate", () => {
@@ -40,6 +47,13 @@ describe("hosted model credit gate", () => {
   it("lets a BYOK account with a balance reserve credits", async () => {
     vi.mocked(creditAccount).mockResolvedValue({ mode: "byok", balanceMicros: 1n } as never);
     await expect(hostedModelCreditObserver({} as never, scope)).resolves.toBeDefined();
+  });
+  it("unlocks this week's hosted tokens before refusing a zero balance", async () => {
+    vi.mocked(isHostedSaas).mockResolvedValue(true);
+    vi.mocked(creditAccount).mockResolvedValue({ mode: null, balanceMicros: 5_000_000n } as never);
+    await expect(hostedModelCreditObserver({} as never, scope)).resolves.toBeDefined();
+    expect(unlockPlanTokens).toHaveBeenCalledWith({}, "org-1");
+    expect(settleHostedPlatformUsage).toHaveBeenCalledWith({}, "org-1");
   });
   it("reports the first spend of a grant once", async () => {
     vi.mocked(creditAccount).mockResolvedValue({

@@ -27,6 +27,7 @@ export * from "./billing/plan-token-unlock.js";
 export * from "./billing/platform-tokens.js";
 export * from "./billing/provider-transactions.js";
 export * from "./billing/sandbox-allowance.js";
+export * from "./billing/settle-platform-usage.js";
 export * from "./billing/spending.js";
 export * from "./billing/usage.js";
 export * from "./billing/usage-breakdown.js";

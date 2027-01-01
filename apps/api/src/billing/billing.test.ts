@@ -108,6 +108,38 @@ describe("billing status", () => {
   });
 });
 
+describe("hosted legacy checkout", () => {
+  it("refuses checkout, funding selection and credit purchases in hosted mode", async () => {
+    const prisma = {
+      deploymentSettings: {
+        findUnique: vi.fn().mockResolvedValue({ saasMode: "hosted_only" }),
+      },
+    } as unknown as PrismaClient;
+    const provider = {
+      describe: () => ({ capabilities: { modelCredits: true } }),
+      createCreditCheckout: vi.fn(),
+      createCheckout: vi.fn(),
+    } as unknown as BillingProvider;
+    const billing = createBillingService({
+      prisma,
+      provider,
+      webOrigin: "https://app.example.com",
+    });
+    await expect(billing.checkout(actor)).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+      message: "Use a plan checkout for this hosted deployment",
+    });
+    await expect(billing.selectFunding(actor, "credits")).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+    await expect(
+      billing.purchaseCredits(actor, { amountCents: 2000, monthly: false }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(provider.createCreditCheckout).not.toHaveBeenCalled();
+    expect(provider.createCheckout).not.toHaveBeenCalled();
+  });
+});
+
 describe("model credit checkout", () => {
   it("calls the provider without holding a database transaction", async () => {
     let openTransactions = 0;

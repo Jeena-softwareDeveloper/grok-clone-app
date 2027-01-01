@@ -239,7 +239,9 @@ export async function reserveModelCredits(
   if (!Number.isFinite(maxCostUsd) || maxCostUsd <= 0 || maxCostUsd > 10_000)
     throw new Error(MODEL_UNPRICED_FOR_CREDITS_ERROR);
   const { unlockPlanTokens } = await import("./plan-token-unlock.js");
+  const { settleHostedPlatformUsage } = await import("./settle-platform-usage.js");
   await unlockPlanTokens(prisma, organizationId, now);
+  await settleHostedPlatformUsage(prisma, organizationId, now);
   const amountMicros = BigInt(Math.ceil(maxCostUsd * MICROS_PER_DOLLAR));
   const callId = attribution?.callId ?? randomUUID();
   const source = `call:${callId}`;

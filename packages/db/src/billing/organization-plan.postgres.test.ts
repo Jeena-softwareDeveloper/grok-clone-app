@@ -117,6 +117,17 @@ dbTests("organizationPlan", () => {
   const grant = (tier: "pro" | "max") =>
     prisma.$transaction((tx) => extendByokFreePeriod(tx, organizationId, 30, tier));
 
+  it("keeps a live card subscription on the current tier after a plan change", async () => {
+    await subscribe(organizationId, "max");
+    await pay(organizationId, { planId: "pro", kind: "subscription" });
+    expect(await organizationPlan(prisma, organizationId, now)).toMatchObject({
+      status: "paid",
+      planId: "max",
+      tier: "max",
+      source: "subscription",
+    });
+  });
+
   it("reads a card subscription whose payment has no planId", async () => {
     await subscribe(organizationId, "pro");
     await pay(organizationId, { planId: null, kind: "subscription" });
@@ -142,6 +153,31 @@ dbTests("organizationPlan", () => {
       source: "prepaid",
     });
     const expired = new Date(now.getTime() + 366 * DAY_MS);
+    expect(await organizationPlan(prisma, organizationId, expired)).toMatchObject({
+      status: "free",
+      planId: null,
+    });
+  });
+
+  it("ends a prepaid plan after its paid period even if a subscription id remains", async () => {
+    await prisma.billingAccount.create({
+      data: {
+        organizationId,
+        customerId: `${organizationId}-customer`,
+        subscriptionId: `${organizationId}-leftover`,
+        status: "active",
+        currentPeriodStartsAt: now,
+        currentPeriodEndsAt: new Date(now.getTime() + 31 * DAY_MS),
+      },
+    });
+    await pay(organizationId, { planId: "pro" });
+    await activatePrepaidPlanPeriod(prisma, organizationId, now);
+    expect(await organizationPlan(prisma, organizationId, now)).toMatchObject({
+      status: "paid",
+      planId: "pro",
+      source: "prepaid",
+    });
+    const expired = new Date(now.getTime() + 32 * DAY_MS);
     expect(await organizationPlan(prisma, organizationId, expired)).toMatchObject({
       status: "free",
       planId: null,

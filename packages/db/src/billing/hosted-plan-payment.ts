@@ -4,6 +4,7 @@ import { JsonObject, readJsonColumn } from "../database/json-column.js";
 import { runAsSystem } from "../database/row-security.js";
 
 async function hostedSaas(prisma: PrismaClient): Promise<boolean> {
+  if (typeof prisma.deploymentSettings?.findUnique !== "function") return false;
   const settings = await runAsSystem("read SaaS mode for prepaid plans", () =>
     prisma.deploymentSettings.findUnique({
       where: { id: "default" },
@@ -165,11 +166,10 @@ export async function keepPrepaidBillingPeriod(
     where: { customerId },
     select: {
       organizationId: true,
-      subscriptionId: true,
       currentPeriodEndsAt: true,
     },
   });
-  if (!account || account.subscriptionId) return false;
+  if (!account) return false;
   if (await latestHostedPlanPayment(prisma, account.organizationId, now)) return true;
   if (!account.currentPeriodEndsAt || account.currentPeriodEndsAt <= now) return false;
   const refunded = await runAsSystem("check for a refunded prepaid plan", () =>
@@ -202,7 +202,13 @@ export async function activatePrepaidPlanPeriod(
     }),
   );
   if (!account) return latest.period;
-  if (account.subscriptionId && LIVE_STATUSES.has(account.status ?? "")) return latest.period;
+  // A leftover subscription id from an earlier card plan must not skip prepaid activation.
+  if (
+    latest.payment.kind === "subscription" &&
+    account.subscriptionId &&
+    LIVE_STATUSES.has(account.status ?? "")
+  )
+    return latest.period;
   const periodEnd =
     account.currentPeriodEndsAt && account.currentPeriodEndsAt > latest.period.end
       ? account.currentPeriodEndsAt
