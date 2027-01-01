@@ -477,7 +477,7 @@ export async function organizationHasActivePlan(
   return (await organizationPlan(prisma, organizationId)).planId !== null;
 }
 
-/** Credit packs need an active plan, and the active plan cannot be bought again. */
+/** Credit packs need an active plan, and an active plan cannot buy another subscription. */
 export async function assertPlanCheckoutAllowed(
   prisma: PrismaClient,
   organizationId: string,
@@ -489,7 +489,7 @@ export async function assertPlanCheckoutAllowed(
       throw new ClientError("BAD_REQUEST", "Subscribe to a plan before adding credits");
     return;
   }
-  if (current.planId === plan.id) throw new ClientError("CONFLICT", "Already subscribed");
+  if (current.planId) throw new ClientError("CONFLICT", "Already subscribed");
 }
 
 export function resolvePlanPriceMinor(plan: SaasPlanSummary, interval: ByokInterval): number {

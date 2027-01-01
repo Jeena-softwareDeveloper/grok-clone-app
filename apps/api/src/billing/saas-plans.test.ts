@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import {
+  assertPlanCheckoutAllowed,
   assertSpaceOrganizationNotSuspended,
   assertTopUpAmount,
   resolvePlanPriceMinor,
@@ -134,6 +135,85 @@ describe("resolvePlanPriceMinor", () => {
     expect(() =>
       resolvePlanPriceMinor({ ...plan, annualPriceMinor: null } as never, "year"),
     ).toThrow("This plan has no yearly price");
+  });
+});
+
+describe("assertPlanCheckoutAllowed", () => {
+  const hostedPlans = [
+    {
+      id: "pro",
+      name: "Pro",
+      kind: "subscription",
+      monthlyPriceMinor: 49_900,
+      annualPriceMinor: 499_000,
+    },
+    {
+      id: "max",
+      name: "Max",
+      kind: "subscription",
+      monthlyPriceMinor: 149_900,
+      annualPriceMinor: 1_499_000,
+    },
+  ];
+
+  const prismaFor = (activePlanId: string | null) =>
+    ({
+      organization: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: "org-1",
+            suspendedAt: null,
+            billing: null,
+            modelCredits: null,
+          },
+        ]),
+      },
+      deploymentSettings: {
+        findUnique: vi.fn().mockResolvedValue({ saasMode: "hosted_only" }),
+      },
+      billingPaymentRecord: {
+        findMany: vi.fn().mockResolvedValue(
+          activePlanId
+            ? [
+                {
+                  organizationId: "org-1",
+                  planId: activePlanId,
+                  kind: "subscription",
+                  amountMinor: 49_900,
+                  refundedMinor: 0,
+                  status: "captured",
+                  createdAt: new Date(),
+                  providerPaymentId: "pay_1",
+                  metadata: { interval: "month" },
+                },
+              ]
+            : [],
+        ),
+      },
+      saasPlan: {
+        findMany: vi.fn().mockResolvedValue(hostedPlans),
+      },
+    }) as unknown as PrismaClient;
+
+  it("refuses a different subscription while a hosted plan is active", async () => {
+    await expect(
+      assertPlanCheckoutAllowed(prismaFor("pro"), "org-1", { id: "max", kind: "subscription" }),
+    ).rejects.toMatchObject({ code: "CONFLICT", message: "Already subscribed" });
+  });
+
+  it("still allows adding credits on an active plan", async () => {
+    await expect(
+      assertPlanCheckoutAllowed(prismaFor("pro"), "org-1", { id: "credits", kind: "credit_pack" }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("still requires an active plan before adding credits", async () => {
+    await expect(
+      assertPlanCheckoutAllowed(prismaFor(null), "org-1", { id: "credits", kind: "credit_pack" }),
+    ).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+      message: "Subscribe to a plan before adding credits",
+    });
   });
 });
 
