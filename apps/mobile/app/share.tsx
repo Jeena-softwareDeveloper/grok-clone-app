@@ -19,7 +19,7 @@ import { sharePreview } from "../lib/composer/share-preview";
 import { useSideInsets } from "../lib/layout/side-insets";
 import { useMobileTokens } from "../lib/native/native";
 import { recordMobileShareAction, reportMobileError } from "../lib/platform/monitoring";
-import { HomeSession } from "./index";
+import { HomeSession } from "./chats";
 
 type LeaveAttempt = {
   action: "select" | "close" | "sign_in";

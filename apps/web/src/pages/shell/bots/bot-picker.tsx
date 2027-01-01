@@ -34,7 +34,7 @@ export function BotCreatePicker({
   multiWorkerEnabled?: boolean;
   onCreateBot: () => void;
   /** The other way to get a bot: bring one over from another assistant. */
-  onImportAgent: () => void;
+  onImportAgent?: () => void;
   onOpenBot: (botId: string) => void;
   onCreateGroup: () => void;
   onCreateSection: () => void;
@@ -59,6 +59,7 @@ export function BotCreatePicker({
         terms.every((part) => label.includes(part)),
       ));
   const showImport =
+    Boolean(onImportAgent) &&
     multiWorkerEnabled &&
     (!needle ||
       [importLabel.toLowerCase(), "import an agent"].some((label) =>
@@ -109,7 +110,7 @@ export function BotCreatePicker({
                 value="import-agent"
                 data-testid="create-import-agent"
                 disabled={createLocked}
-                onSelect={() => onImportAgent()}
+                onSelect={() => onImportAgent?.()}
                 className="gap-2"
               >
                 <span className="flex size-[22px] shrink-0 items-center justify-center">

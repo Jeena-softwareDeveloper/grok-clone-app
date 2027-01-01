@@ -140,7 +140,12 @@ export function useAuthPage({
     codeStep && resendSeconds > 0 ? 1000 : null,
     resendSeconds,
   );
-  const providers = reset ? signInProviders(reset) : [];
+  const listed = reset ? signInProviders(reset) : [];
+  // The chooser always offers Google, even when this server has not loaded its keys yet.
+  const providers =
+    !reset || listed.some((provider) => provider.id === "google")
+      ? listed
+      : [{ id: "google", name: "Google" }, ...listed];
   const chooser = Boolean(
     reset?.passwordAuth &&
       !firstAccountSetup &&

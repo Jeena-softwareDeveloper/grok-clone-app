@@ -68,7 +68,7 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
   const sandboxProvider = effectiveSandboxProvider(setup.settings, deps.env.sandboxProvider);
   const deploymentLabs = deps.env.deploymentLabs ?? [];
   const labs = resolveLabs(user.labs, deploymentLabs);
-  return {
+  const me = {
     labs,
     labsAvailable: LAB_FEATURES.filter((feature) => !deploymentLabs.includes(feature)),
     ticketBoardEnabled: labs.includes("board"),
@@ -145,6 +145,19 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
     planCapabilities: setup.planCapabilities,
     hostedModels: setup.hostedModels,
   };
+  // Customers on the hosted service never receive the model or provider the admin chose.
+  if (setup.saasMode === "hosted_only" && !admin) {
+    return {
+      ...me,
+      defaultProvider: null,
+      defaultModel: null,
+      defaultCredentialId: null,
+      hostCredentialProvider: null,
+      hostCredentialSource: null,
+      hostedModels: [],
+    };
+  }
+  return me;
 }
 
 function computerHostFor(

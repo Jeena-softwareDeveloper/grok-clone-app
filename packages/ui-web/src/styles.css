@@ -201,15 +201,10 @@
 }
 
 .assistant-message-card {
-  background-color: var(--muted);
-  border: 1px solid transparent;
+  background-color: transparent;
+  border: 0;
   color: var(--foreground);
-}
-
-[data-theme="light"] .assistant-message-card {
-  background-color: #f7f7f7;
-  border: 1px solid #e6e6e6;
-  color: var(--foreground);
+  padding-inline: 0;
 }
 
 /* Native <details> fold-outs slide open and closed instead of snapping. */

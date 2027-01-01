@@ -144,7 +144,12 @@ export function useSignIn() {
   // The app sells nothing: an account is made, and a plan paid, on the website the email link
   // opens. Another sign-in would end in the app with no way to pay, so email is the only choice.
   const emailOnly = Boolean(reset?.passwordAuth && reset.emailCode);
-  const providers = reset && !emailOnly ? signInProviders(reset) : [];
+  const listed = reset && !emailOnly ? signInProviders(reset) : [];
+  // The chooser always offers Google, even when this server has not loaded its keys yet.
+  const providers =
+    !reset || emailOnly || listed.some((provider) => provider.id === "google")
+      ? listed
+      : [{ id: "google", name: "Google" }, ...listed];
   const codeFlow = Boolean(reset?.passwordAuth && reset.emailCode && mode !== "forgot");
   // A blank password asks for an emailed code, so code-only accounts need no toggle.
   const codeStep = codeFlow && flow.step === "code";

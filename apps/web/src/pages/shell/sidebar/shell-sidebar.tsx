@@ -105,6 +105,8 @@ export function ShellSidebar({
   openNewSection,
   setNewSpaceOpen,
   openAgentImport,
+  allowAgentImport = true,
+  desk = false,
   setCreateBotOpen,
   chatMenu,
   pins,
@@ -140,6 +142,9 @@ export function ShellSidebar({
   openNewSection: () => void;
   setNewSpaceOpen: (open: boolean) => void;
   openAgentImport: () => void;
+  allowAgentImport?: boolean;
+  /** Desk home hides the chat list; Chats shows it. */
+  desk?: boolean;
   setCreateBotOpen: (open: boolean) => void;
   chatMenu: ChatMenuState;
   pins?: {
@@ -240,10 +245,61 @@ export function ShellSidebar({
             openNewSection={openNewSection}
             setNewSpaceOpen={setNewSpaceOpen}
             openAgentImport={openAgentImport}
+            allowAgentImport={allowAgentImport}
             setCreateBotOpen={setCreateBotOpen}
             onOpenMultiWorkerSettings={() => openSettings("organization")}
           />
+          {mini ? null : (
+            <nav aria-label={t`Sections`} className="flex flex-col gap-0.5 px-2.5 pb-2">
+              {(
+                [
+                  [t`Desk`, "/app"],
+                  [t`Chats`, ""],
+                  [t`Files`, "/app/artifacts"],
+                ] as const
+              ).map(([label, path]) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={`rounded-xl px-3 py-2 text-start text-body ${
+                    (path === "/app" && desk) || (path === "" && !desk)
+                      ? "bg-sidebar-accent font-medium"
+                      : "text-sidebar-foreground"
+                  }`}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    if (path) navigate(path);
+                    else if (bots[0]) navigate(`/app/${bots[0].id}`);
+                    else navigate("/app");
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="rounded-xl px-3 py-2 text-start text-body text-sidebar-foreground"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openIntegrations();
+                }}
+              >
+                {t`Apps`}
+              </button>
+              <button
+                type="button"
+                className="rounded-xl px-3 py-2 text-start text-body text-sidebar-foreground"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openSettings("general");
+                }}
+              >
+                {t`Settings`}
+              </button>
+            </nav>
+          )}
           {mini ||
+          desk ||
           !(
             searchOpen ||
             query ||
@@ -309,7 +365,7 @@ export function ShellSidebar({
             onScroll={resetFadeWhenUnscrollable}
             className="rk-scroll scroll-fade-y scroll-fade-12 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 pb-2.5"
           >
-            {showSpaceSearch && !mini ? (
+            {desk ? null : showSpaceSearch && !mini ? (
               <SpaceSearchResults
                 hits={searchHits}
                 loading={searchLoading}

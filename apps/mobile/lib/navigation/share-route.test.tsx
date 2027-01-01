@@ -138,7 +138,7 @@ vi.mock("../../components/native/glass-icon-button", () => ({
     createElement("button", { type: "button", onClick: onPress }, "Close"),
 }));
 vi.mock("../../components/native/native-symbol", () => ({ NativeSymbol: () => null }));
-vi.mock("../../app/index", () => ({
+vi.mock("../../app/chats", () => ({
   HomeSession: ({
     onShareSelect,
   }: {

@@ -203,8 +203,17 @@ describe("model setup gate", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
-      json: expect.objectContaining({ needsModel: false, saasMode: "hosted_only" }),
+      json: expect.objectContaining({
+        needsModel: false,
+        saasMode: "hosted_only",
+        defaultProvider: null,
+        defaultModel: null,
+        hostedModels: [],
+      }),
     });
+    const catalog = await call(handler, actor, "models/list", null);
+    expect(catalog.status).toBe(200);
+    await expect(catalog.json()).resolves.toEqual({ json: [] });
   });
 
   it("skips personal model setup when admin credentials already provide hosted models", async () => {

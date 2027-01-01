@@ -66,7 +66,7 @@ export async function completeOnboarding(page: Page, testInfo?: TestInfo) {
     if (testInfo) await captureScreenshot(page, testInfo, "02-connect-apps");
     await page.getByRole("button", { name: "Skip", exact: true }).click();
   }
-  await page.waitForURL(/\/app\//, { timeout: 20_000 });
+  await page.waitForURL(/\/app(?:\/|$|\?)/, { timeout: 20_000 });
   await expect(page.getByText("Jeenu").first()).toBeVisible();
   if (testInfo) {
     await captureScreenshot(page, testInfo, "03-create-first-bot");

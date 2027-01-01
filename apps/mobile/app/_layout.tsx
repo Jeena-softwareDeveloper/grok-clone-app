@@ -131,7 +131,7 @@ import {
   useTrustedLinkSites,
 } from "../lib/settings/trusted-link-sites";
 import { startUnsentSends } from "../lib/thread/send/unsent-sends";
-import { InboxPane } from "./index";
+import { InboxPane } from "./chats";
 
 // Before anything renders: text grows with the iOS text size only up to a fixed maximum.
 capTextScaling();

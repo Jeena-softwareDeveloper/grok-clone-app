@@ -58,6 +58,7 @@ import {
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
 import { markExpectedFailure } from "@rakazo/logging/hono";
+import { isAdmin } from "../auth/admins.js";
 import {
   assertCompatibleDefaultChange,
   disconnectedModelChoices,
@@ -92,6 +93,20 @@ function secretStoreOutage(error: unknown): unknown {
   return error instanceof SecretStoreUnavailableError
     ? new ClientError("SERVICE_UNAVAILABLE", "Service Unavailable", undefined, { cause: error })
     : error;
+}
+
+/** Hosted customers do not see the admin's model catalog. Admins still do. */
+async function hostedCustomerHidesModels(
+  deps: { prisma: PrismaClient; env: { adminEmails?: string[] } },
+  userId: string,
+) {
+  if (!("deploymentSettings" in deps.prisma) || !deps.prisma.deploymentSettings) return false;
+  const row = await deps.prisma.deploymentSettings.findUnique({
+    where: { id: "default" },
+    select: { saasMode: true },
+  });
+  if (row?.saasMode !== "hosted_only") return false;
+  return !(await isAdmin({ prisma: deps.prisma, env: deps.env }, userId));
 }
 
 async function assertHostedOnlyUnlocked(prisma: PrismaClient) {
@@ -196,14 +211,16 @@ export function modelsRoutes(ctx: RouterContext) {
   return {
     models: {
       organizationConnections: organizationModelConnectionRoutes(ctx),
-      list: authed.models.list.handler(async ({ context }) =>
-        withServingConnections(
+      list: authed.models.list.handler(async ({ context }) => {
+        if (await hostedCustomerHidesModels(deps, context.actor.userId)) return [];
+        return withServingConnections(
           context.actor,
           await chatCatalog(context.actor, "display"),
           "display",
-        ),
-      ),
+        );
+      }),
       credentials: authed.models.credentials.handler(async ({ context }) => {
+        if (await hostedCustomerHidesModels(deps, context.actor.userId)) return [];
         try {
           return await listModelCredentials(
             { prisma: deps.prisma, secretStore: deps.secrets },
@@ -214,9 +231,10 @@ export function modelsRoutes(ctx: RouterContext) {
           throw secretStoreOutage(error);
         }
       }),
-      forRole: authed.models.forRole.handler(async ({ context, input }) =>
-        modelRoleCatalog(context.actor, input.role, "display"),
-      ),
+      forRole: authed.models.forRole.handler(async ({ context, input }) => {
+        if (await hostedCustomerHidesModels(deps, context.actor.userId)) return [];
+        return modelRoleCatalog(context.actor, input.role, "display");
+      }),
       role: authed.models.role.handler(async ({ context, input }) => {
         if (input.expectedUserId && input.expectedUserId !== context.actor.userId)
           throw new ORPCError("FORBIDDEN");

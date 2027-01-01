@@ -135,7 +135,7 @@ function AppRail({
         ) : null}
         {hasApps ? (
           <>
-            <RailLink to="/app" label={t`Chats`} active={activeAppId === null}>
+            <RailLink to="/app" label={t`Desk`} active={activeAppId === null}>
               <MessagesSquare strokeWidth={1.75} />
             </RailLink>
             {apps.map((app) => {

@@ -445,11 +445,9 @@ describe("a roster re-read while the shell opens a chat in another space", () =>
   });
 });
 
-it("keeps the linked pricing plan when the shell opens an existing chat", async () => {
+it("keeps the linked pricing plan on the Desk", async () => {
   await openApp("/app?plans=pro&interval=month");
-  expect(window.location.pathname + window.location.search).toBe(
-    "/app/home?plans=pro&interval=month",
-  );
+  expect(window.location.pathname + window.location.search).toBe("/app?plans=pro&interval=month");
 });
 
 describe("a first load that sends an empty space to onboarding", () => {
@@ -716,6 +714,16 @@ describe("a link to a group chat in another space", () => {
       expect(window.location.pathname).toBe("/app/home");
     },
   );
+});
+
+describe("the Desk home", () => {
+  it("stays on /app when the space already has a chat", async () => {
+    await openApp("/app");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(window.location.pathname).toBe("/app");
+  });
 });
 
 describe("a first load that fails", () => {

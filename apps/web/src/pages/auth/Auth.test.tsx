@@ -249,7 +249,7 @@ it("shows the landing hub and email button even without SSO providers", async ()
   });
   await render("up", "/sign-up");
   expect(host.textContent).toContain("Continue with email");
-  expect(host.textContent).not.toContain("Continue with Google");
+  expect(host.textContent).toContain("Continue with Google");
   expect(host.querySelector('input[name="email"]')).toBeNull();
   await act(async () => button("Continue with email").click());
   expect(host.querySelector('input[name="email"]')).not.toBeNull();

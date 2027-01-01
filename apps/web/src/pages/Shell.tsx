@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Ref } from "react";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
+import { UsageAlert } from "../components/billing/UsageAlert";
 import { CallCard } from "../components/call/CallCard";
 import { IncomingCall } from "../components/call/IncomingCall";
 import { ComputerUpdateProgress } from "../components/computers/ComputerUpdateProgress";
@@ -90,6 +91,7 @@ import { useShellShortcutActions } from "./shell/use-shell-shortcut-actions";
 import { useShellStatus } from "./shell/use-shell-status";
 import { useSpaceActions } from "./shell/use-space-actions";
 import { useOpenSpaceChat } from "./shell/use-space-switch";
+import { Desk, openBotWithDraft } from "./space/Desk";
 
 export function ShellPage() {
   // Reset the Space's shell while keeping the scroll position of the shared roster.
@@ -739,111 +741,126 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
         openIntegrations={() => setOverlay({ kind: "integrations" })}
         openSkills={() => setOverlay({ kind: "skills" })}
         openAgentImport={() => setOverlay({ kind: "import" })}
+        allowAgentImport={bootstrapMe?.saasMode !== "hosted_only"}
+        desk={!botId && !groupId}
         openSpaceChat={openSpaceChat}
       />
 
-      <ChatColumn
-        pinTarget={groupId ? { groupId } : active ? { botId: active.id } : undefined}
-        onJumpToMessage={jumpToReplyMessage}
-        drawerOpen={mobileSidebarOpen}
-        covered={panelCoversChat}
-        findOpen={findOpen}
-        findInputRef={findInputRef}
-        onCloseFind={() => {
-          setFindOpen(false);
-          focusComposer();
-        }}
-        header={
-          <ChatHeader
-            inGroup={inGroup}
-            active={active}
-            activeGroup={activeGroup}
-            activeSnapshot={activeSnapshot}
-            meetingsEnabled={Boolean(bootstrapMe?.meetingsEnabled)}
-            panelOpen={chatPanelOpen}
-            onOpenNavigation={() => setMobileSidebarOpen(true)}
-            onTogglePanel={toggleChatPanel}
+      {botId || groupId ? (
+        <ChatColumn
+          pinTarget={groupId ? { groupId } : active ? { botId: active.id } : undefined}
+          onJumpToMessage={jumpToReplyMessage}
+          drawerOpen={mobileSidebarOpen}
+          covered={panelCoversChat}
+          findOpen={findOpen}
+          findInputRef={findInputRef}
+          onCloseFind={() => {
+            setFindOpen(false);
+            focusComposer();
+          }}
+          header={
+            <ChatHeader
+              inGroup={inGroup}
+              active={active}
+              activeGroup={activeGroup}
+              activeSnapshot={activeSnapshot}
+              meetingsEnabled={Boolean(bootstrapMe?.meetingsEnabled)}
+              panelOpen={chatPanelOpen}
+              onOpenNavigation={() => setMobileSidebarOpen(true)}
+              onTogglePanel={toggleChatPanel}
+            />
+          }
+          composer={
+            <ChatComposerArea
+              composer={composer}
+              inGroup={inGroup}
+              groupId={groupId}
+              active={active}
+              activeGroup={activeGroup}
+              activeSnapshot={activeSnapshot}
+              meId={userId}
+              memberName={view.resolveMemberName}
+              recordingSkill={Boolean(recordingSkill)}
+              running={composerRunning}
+              enterToSend={enterToSend}
+              sendColors={userBubble}
+              modelPicker={showComposerPicker ? modelShortcuts.pickerProps : null}
+              onBotSaved={(updated) =>
+                setBots((current) => current.map((bot) => (bot.id === updated.id ? updated : bot)))
+              }
+              phoneCallsEnabled={bootstrapMe?.phoneCallsEnabled === true}
+              voiceCall={voiceCallFor(inGroup ? undefined : active)}
+              dictationTranscribe={voiceStatus ? Boolean(voiceStatus.transcribe) : undefined}
+              artifactTarget={view.artifactTarget}
+              mentionTargets={composerMentionTargets}
+              agentSkills={agentSkills}
+              onSlashOpen={refreshAgentSkills}
+              openSettings={openSettings}
+              openChatSettings={openChatSettings}
+              setPanel={setPanel}
+              setModelFocusRequest={setModelFocusRequest}
+            />
+          }
+        >
+          {showNewBotPrompt ? (
+            <NewBotPrompt onCreate={() => dialogs.setCreateBotOpen(true)} />
+          ) : (
+            <Transcript
+              key={activeSnapshot?.threadId}
+              meId={userId}
+              scrollRef={thread.messageScroll}
+              scrollRequest={scrollRequest}
+              onScrollRequestHandled={clearScrollRequest}
+              {...view.transcriptProps}
+              {...composer.transcriptProps}
+              markedUnreadMessageId={read.markedUnreadMessageId}
+              showToolActivity={showToolActivity}
+              unreadAfterSeq={read.unreadAfterSeq}
+              loadingOlder={loadingOlder}
+              userBubble={userBubble}
+              onCallBack={
+                bootstrapMe?.phoneCallsEnabled && !inGroup && active
+                  ? () => callBot(active)
+                  : undefined
+              }
+              onLoadOlder={loadOlder}
+              onOpenBot={openBot}
+              onAnswer={composer.answerMessage}
+              onReply={replyToMessage}
+              onMarkUnread={markMessageUnread}
+              onQuote={quoteMessage}
+              onQuoteShortcutChange={registerQuoteShortcut}
+              onReact={composer.reactToMessage}
+              onJumpToMessage={jumpToReplyMessage}
+              onOpenPeerMessages={setPeerConversation}
+              onRefresh={refreshActiveThread}
+              onBotChanged={refreshBots}
+              onAddRoutine={addSkillRoutine}
+              voiceReady={Boolean(voiceStatus?.ready)}
+              speakingMessageId={speakingMessageId}
+              callHoldsSpeaker={callHoldsSpeaker}
+              onSpeak={speakMessage}
+              onOpenComputer={computerControls.onOpenComputer}
+              onReleaseComputer={computerControls.onReleaseComputer}
+              onOpenImportSetup={openImportSetup}
+              onOpenAgentImport={openAgentImport}
+              onOpenApprovalSettings={openApprovalSettings}
+              rpc={rpc}
+            />
+          )}
+        </ChatColumn>
+      ) : (
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="px-6 pt-4">
+            <UsageAlert />
+          </div>
+          <Desk
+            bots={bots}
+            userName={session.data?.user.name ?? ""}
+            onOpenBot={(id, draft) => openBotWithDraft(id, draft, navigate)}
           />
-        }
-        composer={
-          <ChatComposerArea
-            composer={composer}
-            inGroup={inGroup}
-            groupId={groupId}
-            active={active}
-            activeGroup={activeGroup}
-            activeSnapshot={activeSnapshot}
-            meId={userId}
-            memberName={view.resolveMemberName}
-            recordingSkill={Boolean(recordingSkill)}
-            running={composerRunning}
-            enterToSend={enterToSend}
-            sendColors={userBubble}
-            modelPicker={showComposerPicker ? modelShortcuts.pickerProps : null}
-            onBotSaved={(updated) =>
-              setBots((current) => current.map((bot) => (bot.id === updated.id ? updated : bot)))
-            }
-            phoneCallsEnabled={bootstrapMe?.phoneCallsEnabled === true}
-            voiceCall={voiceCallFor(inGroup ? undefined : active)}
-            dictationTranscribe={voiceStatus ? Boolean(voiceStatus.transcribe) : undefined}
-            artifactTarget={view.artifactTarget}
-            mentionTargets={composerMentionTargets}
-            agentSkills={agentSkills}
-            onSlashOpen={refreshAgentSkills}
-            openSettings={openSettings}
-            openChatSettings={openChatSettings}
-            setPanel={setPanel}
-            setModelFocusRequest={setModelFocusRequest}
-          />
-        }
-      >
-        {showNewBotPrompt ? (
-          <NewBotPrompt onCreate={() => dialogs.setCreateBotOpen(true)} />
-        ) : (
-          <Transcript
-            key={activeSnapshot?.threadId}
-            meId={userId}
-            scrollRef={thread.messageScroll}
-            scrollRequest={scrollRequest}
-            onScrollRequestHandled={clearScrollRequest}
-            {...view.transcriptProps}
-            {...composer.transcriptProps}
-            markedUnreadMessageId={read.markedUnreadMessageId}
-            showToolActivity={showToolActivity}
-            unreadAfterSeq={read.unreadAfterSeq}
-            loadingOlder={loadingOlder}
-            userBubble={userBubble}
-            onCallBack={
-              bootstrapMe?.phoneCallsEnabled && !inGroup && active
-                ? () => callBot(active)
-                : undefined
-            }
-            onLoadOlder={loadOlder}
-            onOpenBot={openBot}
-            onAnswer={composer.answerMessage}
-            onReply={replyToMessage}
-            onMarkUnread={markMessageUnread}
-            onQuote={quoteMessage}
-            onQuoteShortcutChange={registerQuoteShortcut}
-            onReact={composer.reactToMessage}
-            onJumpToMessage={jumpToReplyMessage}
-            onOpenPeerMessages={setPeerConversation}
-            onRefresh={refreshActiveThread}
-            onBotChanged={refreshBots}
-            onAddRoutine={addSkillRoutine}
-            voiceReady={Boolean(voiceStatus?.ready)}
-            speakingMessageId={speakingMessageId}
-            callHoldsSpeaker={callHoldsSpeaker}
-            onSpeak={speakMessage}
-            onOpenComputer={computerControls.onOpenComputer}
-            onReleaseComputer={computerControls.onReleaseComputer}
-            onOpenImportSetup={openImportSetup}
-            onOpenAgentImport={openAgentImport}
-            onOpenApprovalSettings={openApprovalSettings}
-            rpc={rpc}
-          />
-        )}
-      </ChatColumn>
+        </div>
+      )}
 
       <PageViewHost />
       <CallCard onSettings={voiceStatus?.managed ? undefined : () => openSettings("voice")} />

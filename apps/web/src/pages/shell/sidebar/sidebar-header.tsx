@@ -34,6 +34,7 @@ export function SidebarHeader({
   openNewSection,
   setNewSpaceOpen,
   openAgentImport,
+  allowAgentImport = true,
   setCreateBotOpen,
   onOpenMultiWorkerSettings,
 }: {
@@ -50,6 +51,7 @@ export function SidebarHeader({
   openNewSection: () => void;
   setNewSpaceOpen: (open: boolean) => void;
   openAgentImport: () => void;
+  allowAgentImport?: boolean;
   setCreateBotOpen: (open: boolean) => void;
   onOpenMultiWorkerSettings?: () => void;
 }) {
@@ -167,11 +169,15 @@ export function SidebarHeader({
                     setMobileSidebarOpen(false);
                     setCreateBotOpen(true);
                   }}
-                  onImportAgent={() => {
-                    setCreateMenuOpen(false);
-                    setMobileSidebarOpen(false);
-                    openAgentImport();
-                  }}
+                  onImportAgent={
+                    allowAgentImport
+                      ? () => {
+                          setCreateMenuOpen(false);
+                          setMobileSidebarOpen(false);
+                          openAgentImport();
+                        }
+                      : undefined
+                  }
                   onOpenBot={(id) => {
                     setCreateMenuOpen(false);
                     setMobileSidebarOpen(false);
@@ -265,11 +271,15 @@ export function SidebarHeader({
                     setMobileSidebarOpen(false);
                     setCreateBotOpen(true);
                   }}
-                  onImportAgent={() => {
-                    setCreateMenuOpen(false);
-                    setMobileSidebarOpen(false);
-                    openAgentImport();
-                  }}
+                  onImportAgent={
+                    allowAgentImport
+                      ? () => {
+                          setCreateMenuOpen(false);
+                          setMobileSidebarOpen(false);
+                          openAgentImport();
+                        }
+                      : undefined
+                  }
                   onOpenBot={(id) => {
                     setCreateMenuOpen(false);
                     setMobileSidebarOpen(false);

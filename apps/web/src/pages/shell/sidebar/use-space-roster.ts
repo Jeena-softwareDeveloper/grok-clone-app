@@ -49,6 +49,9 @@ type Navigation = ReturnType<typeof useShellNavigation>;
 type ChatRoute = NonNullable<ReturnType<typeof initialBootstrapTarget>>;
 
 function routeChatListed(route: ChatRoute, bots: readonly Bot[], groups: readonly Group[]) {
+  // `/app` is the Desk home, not a missing chat. Other chatless paths still leave the shell.
+  if (!route.botId && !route.groupId)
+    return window.location.pathname === "/app" && (bots.length > 0 || groups.length > 0);
   return route.groupId
     ? groups.some((group) => group.id === route.groupId)
     : bots.some((bot) => bot.id === route.botId);

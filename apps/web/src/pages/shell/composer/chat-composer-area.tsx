@@ -9,6 +9,8 @@ import type {
 import { chatThreadKey, messageAuthorName, shownBotThreadId } from "@rakazo/core";
 import type { ComponentProps } from "react";
 import { useEffect } from "react";
+import { useBilling } from "../../../components/billing/SubscriptionGate";
+import { UsageAlert } from "../../../components/billing/UsageAlert";
 import { forwardComposerOffers } from "../../../lib/composer/composer-draft";
 import type { ArtifactTarget } from "../../../lib/pages/artifact-open";
 import type { Panel } from "../right-panel-state";
@@ -88,6 +90,11 @@ export function ChatComposerArea({
     ? chatKey
     : chatThreadKey(chatKey, shownBotThreadId(active?.id, activeSnapshot, active?.threadId));
   useEffect(() => forwardComposerOffers(chatKey, draftKey), [chatKey, draftKey]);
+  const tokens = useBilling().status?.platformTokens;
+  const usageFinished =
+    Boolean(tokens) &&
+    !((tokens?.topUpTokens ?? 0) > 0) &&
+    (tokens?.weekUsedPercent === 100 || tokens?.monthUsedPercent === 100);
   if (!active && !activeGroup) return null;
   const { replyTarget } = composer;
   const authorOf = (message: ThreadMessage) =>
@@ -99,6 +106,7 @@ export function ChatComposerArea({
   return (
     // Dedicated bottom footer container so scrolled messages never hide behind the composer.
     <div className="relative z-20 shrink-0 bg-gradient-to-t from-background via-background to-background/80 px-3 pt-2 pb-4 sm:px-6">
+      <UsageAlert />
       {recordingSkill ? (
         <div className="pointer-events-auto bg-background px-3 pb-2 text-center text-body-sm text-destructive sm:px-6">
           <Trans>Teaching in progress. Stop teaching before sending a new message.</Trans>
@@ -123,7 +131,7 @@ export function ChatComposerArea({
         }
         activeName={inGroup ? (activeGroup?.name ?? activeSnapshot?.groupName) : active?.name}
         running={running}
-        disabled={recordingSkill}
+        disabled={recordingSkill || usageFinished}
         pendingAttachments={composer.activePendingAttachments}
         attachmentNotice={composer.attachmentNotice}
         sendError={composer.sendError}

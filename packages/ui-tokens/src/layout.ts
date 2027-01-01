@@ -26,7 +26,7 @@ export const radius = {
   /** A row on a quiet fill: a search result, a routine. */
   row: 12,
   /** A card, a form field, a full-width button, an attachment. */
-  card: 14,
+  card: 16,
   /** A message bubble and a card in a transcript. */
   bubble: 18,
   composer: 22,

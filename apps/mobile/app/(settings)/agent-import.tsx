@@ -21,8 +21,9 @@ import {
   resolveGrokBotGroups,
   restoreGrokBotGroups,
 } from "@rakazo/core";
+import { useQuery } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -44,7 +45,7 @@ import {
 } from "../../lib/bots/grok-bot-import";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import { useMobileTokens, useThemedStyles } from "../../lib/native/native";
-import { useSave } from "../../lib/query/query";
+import { rpcQuery, useSave } from "../../lib/query/query";
 import { createSettingsPageStyles } from "../../lib/settings/settings-page-styles";
 import { openFromSettingsSheet } from "../../lib/settings/settings-sheet";
 
@@ -67,6 +68,7 @@ export default function AgentImportScreen() {
   const pageStyles = useThemedStyles(createSettingsPageStyles);
   const styles = useThemedStyles(createStyles);
   const stacked = useStackedSettings();
+  const me = useQuery(rpcQuery("me")).data;
 
   const [copied, setCopied] = useState(false);
   useTimeout(() => setCopied(false), copied ? 2000 : null);
@@ -823,6 +825,8 @@ export default function AgentImportScreen() {
       </SafeAreaView>
     );
   }
+
+  if (me?.saasMode === "hosted_only") return <Redirect href="/" />;
 
   return (
     <SafeAreaView edges={["bottom"]} style={pageStyles.screen}>

@@ -4,6 +4,7 @@ import { nativeCalendarDeviceDigest } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import { AttachmentValidationError, ClientError, MODEL_REQUIRED_SEND_ERROR } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
+import { hostedPlatformTokenUsage, organizationForMember, organizationPlan } from "@rakazo/db";
 import { SUSPENDED_ORGANIZATION_MESSAGE } from "../billing/saas-plans.js";
 import { assertTeachingSendAllowed } from "../bots/taught-skills.js";
 import type { RouterDeps } from "../router.js";
@@ -29,6 +30,28 @@ export type UserSendInput = Parameters<typeof sendThreadMessage>[3] & {
  * A message the signed-in person sends into a chat, from the composer or on their behalf: the
  * model and teaching checks every such send passes before the message is saved and routed.
  */
+/** Hosted sends stop before the message is saved when the plan or this week's usage is gone. */
+async function assertHostedUsageAvailable(prisma: PrismaClient, actor: Actor) {
+  if (!prisma.space || !prisma.member || !prisma.modelCreditAccount) return;
+  const membership = await organizationForMember(prisma, actor);
+  if (!membership) throw new ClientError("FORBIDDEN", "Your plan has ended.");
+  const [plan, usage] = await Promise.all([
+    organizationPlan(prisma, membership.organizationId),
+    hostedPlatformTokenUsage(prisma, membership.organizationId),
+  ]);
+  const topUp = (usage.topUpTokens ?? 0) > 0;
+  if (!plan.planId && usage.remainingTokens <= 0 && !topUp) {
+    throw new ClientError("FORBIDDEN", "Your plan has ended.");
+  }
+  if (topUp) return;
+  if (usage.weekRemainingTokens !== undefined && usage.weekRemainingTokens <= 0) {
+    throw new ClientError("FORBIDDEN", "This week's usage is finished.");
+  }
+  if (usage.monthUsedPercent === 100) {
+    throw new ClientError("FORBIDDEN", "This month's usage is finished.");
+  }
+}
+
 export async function sendAsUser(
   deps: RouterDeps & { codexCatalog?: CodexLiveCatalog },
   actor: Actor,
@@ -39,6 +62,9 @@ export async function sendAsUser(
   const setup = await modelSetup(deps, actor);
   if (setup.suspended && !isStopMessage(input)) {
     throw new ClientError("FORBIDDEN", SUSPENDED_ORGANIZATION_MESSAGE);
+  }
+  if (setup.saasMode === "hosted_only" && !isStopMessage(input)) {
+    await assertHostedUsageAvailable(deps.prisma, actor);
   }
   const target = await resolveThreadTarget(deps.prisma, actor, input);
   assertShownThread(target, input.expectedThreadId);
