@@ -67,4 +67,7 @@ export const AR_MESSAGES: Record<string, string> = {
   "Sign in to Jeenora Desk": "سجّل الدخول إلى Jeenora Desk",
   "Continue to sign in or create your account, then return to the app.":
     "تابع لتسجيل الدخول أو إنشاء حسابك، ثم عُد إلى التطبيق.",
+  "Your Jeenora Desk plan is now {plan}": "أصبحت خطتك في Jeenora Desk هي {plan}",
+  "{plan} access is on until {date}. Nothing was charged.":
+    "وصول {plan} مفعّل حتى {date}. لم يتم خصم أي مبلغ.",
 };

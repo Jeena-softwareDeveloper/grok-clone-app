@@ -35,7 +35,7 @@ import {
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
@@ -139,6 +139,18 @@ export function AdminCustomersPage() {
     }),
     enabled: Boolean(selectedOrgId),
   });
+
+  // Opening another customer starts the tier picker on the plan they have now.
+  useEffect(() => {
+    if (!selectedOrgId || detailQuery.data?.organizationId !== selectedOrgId) return;
+    const tier = detailQuery.data.planTier;
+    setGrantTier(
+      tier === "standard" || tier === "pro" || tier === "max" || tier === "ultra"
+        ? tier
+        : "standard",
+    );
+    setGrantMonths("1");
+  }, [selectedOrgId, detailQuery.data?.organizationId, detailQuery.data?.planTier]);
 
   // Every filter's list, the open customer and the summary cards all read the changed customer.
   const stale = [
@@ -776,11 +788,19 @@ export function AdminCustomersPage() {
                 {formatShortDate(planEffect.endsAt)}.
               </Trans>
             ) : planEffect.kind === "extends" ? (
-              <Trans>
-                {tierLabel(grantTier)} limits last until {formatShortDate(planEffect.endsAt)}, then
-                their paid plan's limits return. Nothing is charged and their payment plan does not
-                change.
-              </Trans>
+              detailQuery.data.planStatus === "paid" ||
+              detailQuery.data.planStatus === "trialing" ? (
+                <Trans>
+                  {tierLabel(grantTier)} limits last until {formatShortDate(planEffect.endsAt)},
+                  then their paid plan's limits return. Nothing is charged and their payment plan
+                  does not change.
+                </Trans>
+              ) : (
+                <Trans>
+                  {tierLabel(grantTier)} access lasts until {formatShortDate(planEffect.endsAt)}.
+                  Nothing is charged.
+                </Trans>
+              )
             ) : (
               <Trans>
                 {tierLabel(grantTier)} access starts now and lasts until{" "}

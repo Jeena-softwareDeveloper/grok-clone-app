@@ -70,4 +70,7 @@ export const ID_MESSAGES: Record<string, string> = {
   "Sign in to Jeenora Desk": "Masuk ke Jeenora Desk",
   "Continue to sign in or create your account, then return to the app.":
     "Lanjutkan untuk masuk atau membuat akun, lalu kembali ke aplikasi.",
+  "Your Jeenora Desk plan is now {plan}": "Paket Jeenora Desk Anda sekarang {plan}",
+  "{plan} access is on until {date}. Nothing was charged.":
+    "Akses {plan} aktif sampai {date}. Tidak ada biaya yang dikenakan.",
 };

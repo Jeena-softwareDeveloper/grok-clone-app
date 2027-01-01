@@ -5,7 +5,7 @@ import { canDeleteOrganization } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
 import { botColors, typeScale } from "@rakazo/ui-tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Alert, BackHandler, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BotAvatar } from "../components/bots/bot-avatar";
@@ -20,9 +20,8 @@ import { LoadingIndicator } from "../components/ui/loading-indicator";
 import { errorText } from "../lib/api/user-error";
 import { signOut } from "../lib/auth/api-auth";
 import { replaceWithSignIn } from "../lib/auth/auth-routing";
-import { planEndsAt, setPaywallShown } from "../lib/billing/billing";
+import { setPaywallShown } from "../lib/billing/billing";
 import { endCallBeforeSessionEnd } from "../lib/calls/call-session";
-import { useDateLocale } from "../lib/i18n/i18n";
 import { FORM_COLUMN_WIDTH } from "../lib/layout/adaptive-layout";
 import { useContentBottomInset } from "../lib/layout/content-bottom-inset";
 import { useSideInsets } from "../lib/layout/side-insets";
@@ -47,18 +46,18 @@ const CREW = [
 
 /**
  * Shown over the app until the organization can run bots. The app sells nothing and links to no
- * payment: a plan is arranged on the website, and Refresh picks it up here.
+ * payment: a plan is arranged on the website, and opening the app picks it up here.
  */
 export default function Paywall() {
   const sideInsets = useSideInsets();
   const { t } = useLingui();
-  const dateLocale = useDateLocale();
   const tokens = useMobileTokens();
   const insets = useSafeAreaInsets();
   const contentBottomInset = useContentBottomInset();
   const router = useRouter();
   const dismissible = useLocalSearchParams<{ dismissible?: string }>().dismissible === "1";
   const leaving = useRef(false);
+  const opened = useRef(false);
   const deletion = useAccountDeletion();
   const organizations = useOrganizations(!dismissible).data;
   const organizationAction = useOrganizationMenuAction(organizations);
@@ -69,7 +68,6 @@ export default function Paywall() {
   useEffect(() => {
     if (deletion.error) Alert.alert(deletion.error);
   }, [deletion.error]);
-  const [started, setStarted] = useState(false);
   useEffect(() => {
     setPaywallShown(true);
     return () => setPaywallShown(false);
@@ -81,18 +79,18 @@ export default function Paywall() {
     return () => subscription.remove();
   }, [dismissible]);
 
-  // A plan arranged on the web shows up when the app reads again, as it does on coming back.
-  const statusRead = formRead(rpcQuery("billing/status"));
+  // Opening re-reads the plan, so an account that already paid is not held on this screen.
+  const statusRead = formRead(rpcQuery("billing/refresh"));
   const statusQuery = useScreenQuery(statusRead);
   const status = (statusQuery.isFetchedAfterMount && statusQuery.data) || null;
   const loadFailed = Boolean(statusQuery.error) && !statusQuery.isFetching;
   const { refetch } = statusQuery;
   const load = () => void refetch();
   useEffect(() => {
-    if (!status) return;
-    // Only the required paywall gives way once access lands.
-    if (status.access && !dismissible) setStarted(true);
-  }, [status, dismissible]);
+    if (!status?.access || dismissible || opened.current) return;
+    opened.current = true;
+    router.back();
+  }, [status, dismissible, router]);
 
   const refresh = useSave({
     save: async (_, send) => {
@@ -101,7 +99,9 @@ export default function Paywall() {
       return next;
     },
     onSaved: (next) => {
-      if (dismissible && next.access) router.back();
+      if (!next.access || opened.current) return;
+      opened.current = true;
+      router.back();
     },
     onFailed: (err) => Alert.alert(errorText(err, t`Could not check billing`)),
   });
@@ -185,12 +185,12 @@ export default function Paywall() {
     </View>
   );
 
-  if (!status) {
+  if (!status || (status.access && !dismissible)) {
     return (
       <View style={[styles.screen, { backgroundColor: tokens.background }, sideInsets]}>
         {topBar}
         <View style={[styles.screen, styles.center]}>
-          {loadFailed ? (
+          {loadFailed && !status ? (
             <LoadFailure
               message={t`Could not load billing`}
               actionLabel={t`Try again`}
@@ -200,43 +200,6 @@ export default function Paywall() {
           ) : (
             <LoadingIndicator accessibilityLabel={t`Loading…`} />
           )}
-        </View>
-      </View>
-    );
-  }
-
-  if (started) {
-    const endsAt = planEndsAt(status);
-    const freeUntil = endsAt
-      ? new Date(endsAt).toLocaleDateString(dateLocale, { month: "long", day: "numeric" })
-      : null;
-    return (
-      <View
-        style={[
-          styles.screen,
-          styles.center,
-          { backgroundColor: tokens.background, paddingBottom: contentBottomInset + 16 },
-          sideInsets,
-        ]}
-      >
-        <View style={styles.done}>
-          <NativeSymbol
-            ios="checkmark.circle.fill"
-            android="checkmark-circle"
-            size={64}
-            color={tokens.success}
-          />
-          <Text accessibilityRole="header" style={[styles.title, { color: tokens.foreground }]}>
-            {status.state === "trialing" ? t`Your free trial has started` : t`You're all set`}
-          </Text>
-          {status.state === "trialing" && freeUntil ? (
-            <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
-              {t`Free until ${freeUntil}`}
-            </Text>
-          ) : null}
-        </View>
-        <View style={styles.footer}>
-          <NativeActionButton label={t`Start using Jeenora Desk`} onPress={() => router.back()} />
         </View>
       </View>
     );

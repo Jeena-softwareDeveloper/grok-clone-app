@@ -48,7 +48,10 @@ vi.mock("react-native", () => {
     Platform: { OS: "ios" },
     StyleSheet: { create: <T extends Record<string, unknown>>(styles: T): T => styles },
     Linking: { openURL: vi.fn(async () => undefined) },
-    Keyboard: { dismiss: vi.fn() },
+    Keyboard: {
+      dismiss: vi.fn(),
+      addListener: () => ({ remove: vi.fn() }),
+    },
     AccessibilityInfo: { announceForAccessibility: vi.fn() },
     TouchableWithoutFeedback: Container,
     ActivityIndicator: ({ accessibilityLabel }: { accessibilityLabel?: string }) => (
@@ -114,6 +117,9 @@ vi.mock("react-native", () => {
 });
 vi.mock("react-native-keyboard-controller", () => ({
   KeyboardAwareScrollView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  KeyboardStickyView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  AndroidSoftInputModes: { SOFT_INPUT_ADJUST_NOTHING: 48 },
+  KeyboardController: { setInputMode: () => undefined, setDefaultMode: () => undefined },
 }));
 vi.mock("react-native-safe-area-context", () => ({
   SafeAreaView: ({ children }: { children: ReactNode }) => <div>{children}</div>,

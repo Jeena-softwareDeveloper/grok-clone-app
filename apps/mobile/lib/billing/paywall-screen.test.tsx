@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { notifyManager } from "@tanstack/react-query";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import type { ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
@@ -113,10 +113,8 @@ afterEach(async () => {
 
 const sent = (method: string) => mocks.rpc.mock.calls.filter(([name]) => name === method);
 
-it("shows no prices or purchase actions and lets a paid account refresh into the app", async () => {
+it("opens the app when the signed-in account already has a plan", async () => {
   mocks.rpc.mockImplementation(async (method: string) => {
-    if (method === "billing/status")
-      return { state: "none", access: false, canManage: true, hasCustomer: false, referral: null };
     if (method === "billing/refresh")
       return {
         state: "active",
@@ -130,6 +128,31 @@ it("shows no prices or purchase actions and lets a paid account refresh into the
   });
 
   await act(async () => root.render(<Paywall />));
+  await vi.waitFor(() => expect(vi.mocked(router.back)).toHaveBeenCalled());
+  expect(container.textContent).not.toContain("No plan yet");
+  expect(sent("billing/refresh").length).toBeGreaterThan(0);
+  expect(sent("billing/plans")).toHaveLength(0);
+  expect(sent("billing/startPlanCheckout")).toHaveLength(0);
+});
+
+it("shows no prices or purchase actions and lets a paid account refresh into the app", async () => {
+  let paid = false;
+  mocks.rpc.mockImplementation(async (method: string) => {
+    if (method === "billing/refresh")
+      return paid
+        ? {
+            state: "active",
+            access: true,
+            canManage: true,
+            hasCustomer: true,
+            funding: "credits",
+            referral: null,
+          }
+        : { state: "none", access: false, canManage: true, hasCustomer: false, referral: null };
+    throw new Error(`Unexpected ${method}`);
+  });
+
+  await act(async () => root.render(<Paywall />));
   await vi.waitFor(() => expect(container.textContent).toContain("No plan yet"));
 
   expect(container.textContent).not.toContain("₹");
@@ -137,6 +160,7 @@ it("shows no prices or purchase actions and lets a paid account refresh into the
   expect(sent("billing/plans")).toHaveLength(0);
   expect(sent("billing/startPlanCheckout")).toHaveLength(0);
 
+  paid = true;
   const buttons = () => [...container.querySelectorAll("button")];
   await act(async () =>
     buttons()
@@ -144,6 +168,6 @@ it("shows no prices or purchase actions and lets a paid account refresh into the
       .click(),
   );
 
-  expect(sent("billing/refresh")).toHaveLength(1);
-  await vi.waitFor(() => expect(container.textContent).toContain("You're all set"));
+  await vi.waitFor(() => expect(vi.mocked(router.back)).toHaveBeenCalled());
+  expect(container.textContent).not.toContain("You're all set");
 });

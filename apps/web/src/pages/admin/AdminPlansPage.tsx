@@ -139,10 +139,12 @@ export function AdminPlansPage() {
           t`Use lowercase letters, numbers, hyphens, or underscores for the plan id.`,
         );
       }
-      if (!payload.monthlyPriceMinor || payload.monthlyPriceMinor <= 0) {
+      // A plan kept off pricing can be free. Customers still get it only by an admin grant.
+      if (payload.active && (!payload.monthlyPriceMinor || payload.monthlyPriceMinor <= 0)) {
         throw new Error(t`Enter a price greater than zero.`);
       }
       if (
+        payload.active &&
         payload.kind === "subscription" &&
         (!payload.includedPlatformTokens || payload.includedPlatformTokens <= 0)
       ) {

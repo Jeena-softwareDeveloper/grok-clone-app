@@ -67,4 +67,7 @@ export const ZH_CN_MESSAGES: Record<string, string> = {
   "Sign in to Jeenora Desk": "登录 Jeenora Desk",
   "Continue to sign in or create your account, then return to the app.":
     "继续登录或创建账户，然后返回应用。",
+  "Your Jeenora Desk plan is now {plan}": "你的 Jeenora Desk 方案现为 {plan}",
+  "{plan} access is on until {date}. Nothing was charged.":
+    "{plan} 权限有效期至 {date}。未收取任何费用。",
 };

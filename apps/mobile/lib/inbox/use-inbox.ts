@@ -130,7 +130,14 @@ export function useInbox(
       } else {
         // Filed under the Space it was fetched for, so a late answer never shows in another.
         const spaceId = selectedSpaceId();
-        void rpc("billing/status")
+        void (async () => {
+          let billing = await rpc("billing/status");
+          // A plan paid on the website can still look missing until the provider is read again.
+          if (!billing.access && nextMe.saasMode === "hosted_only") {
+            billing = await rpc("billing/refresh").catch(() => billing);
+          }
+          return billing;
+        })()
           .then((billing) => {
             const current =
               requestId === inboxRequestId.current &&

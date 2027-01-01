@@ -34,6 +34,7 @@ export function HostedBillingSettings({
     queryFn: () => client.billing.plans(),
   });
   const plans = (plansRead.data ?? []).filter((plan) => plan.kind === "subscription");
+  const currentPlanListed = plans.some((plan) => plan.name === status.hostedPlanName);
   const creditsPlan = (plansRead.data ?? []).find((plan) => plan.kind === "credit_pack");
   const hasActiveSubscription = Boolean(status.hostedPlanId);
   const topUpCurrency = (creditsPlan?.currency ?? plans[0]?.currency ?? "inr").toLowerCase();
@@ -147,12 +148,26 @@ export function HostedBillingSettings({
 
   return (
     <div data-testid="hosted-billing-settings" className="space-y-8">
+      {!plansRead.isPending && status.access && status.hostedPlanName && !currentPlanListed ? (
+        <SettingsGroup>
+          <SettingsRow
+            label={status.hostedPlanName}
+            control={
+              <span className="text-body-sm text-muted-foreground">
+                <Trans>Active</Trans>
+              </span>
+            }
+          />
+        </SettingsGroup>
+      ) : null}
       {plansRead.isPending ? (
         <Skeleton className="h-32 w-full" />
       ) : plans.length ? (
         <SettingsGroup>
           {plans.map((plan) => {
-            const current = status.hostedPlanId === plan.id;
+            const current = status.hostedPlanName
+              ? plan.name === status.hostedPlanName
+              : status.hostedPlanId === plan.id;
             const price = formatSaasPrice(plan.monthlyPriceMinor ?? 0, plan.currency, i18n.locale);
             return (
               <SettingsRow
