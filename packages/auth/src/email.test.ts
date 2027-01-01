@@ -20,6 +20,7 @@ import {
   organizationInvitationEmail,
   spaceInvitationEmail,
 } from "./organization-invitation-email.js";
+import { planGrantEmail } from "./plan-grant-email.js";
 import {
   integrationClaimConfirmEmail,
   pluginSubmissionAdminEmail,
@@ -277,6 +278,21 @@ describe("email languages", () => {
     expect(english.subject).toBe("Test subject");
     expect(english.text).toContain("Hi Ana,");
     expect(english.text).toContain("Test apps iPhone");
+  });
+
+  it("tells the owner which plan is on and until when", async () => {
+    const grant = {
+      plan: "Ultra",
+      endsAt: new Date("2027-01-31T00:00:00Z"),
+      url: "https://example.test/",
+    };
+    const english = await planGrantEmail("owner@example.test", grant);
+    expect(english.subject).toBe("Your Jeenora Desk plan is now Ultra");
+    expect(english.text).toContain("Ultra access is on until Jan 31, 2027. Nothing was charged.");
+    expect(english.text).toContain(grant.url);
+    const hindi = await planGrantEmail("owner@example.test", grant, "hi");
+    expect(hindi.subject).toContain("Ultra");
+    expect(hindi.text).not.toContain("Nothing was charged");
   });
 
   it("names a Space invitation's Space, never an organization, in every language", async () => {

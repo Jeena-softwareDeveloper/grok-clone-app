@@ -1,12 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { ORPCError } from "@orpc/server";
 import type { RealtimeFanout } from "@rakazo/adapter-kit";
+import { emailLocale, planGrantEmail } from "@rakazo/auth";
 import type {
   AdminCustomerDetail,
   AdminCustomerFilter,
   AdminCustomerRow,
   AdminCustomerSetPlanInput,
+  ByokTier,
 } from "@rakazo/contracts";
+import { BYOK_TIERS } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
 import type { OrganizationPlan, Prisma } from "@rakazo/db";
 import {
@@ -525,7 +528,10 @@ export async function adjustAdminCustomerCredits(
 }
 
 export async function setAdminCustomerPlan(
-  deps: Pick<RouterDeps, "prisma"> & { realtime?: RealtimeFanout },
+  deps: Pick<RouterDeps, "prisma" | "email" | "onEmailError"> & {
+    realtime?: RealtimeFanout;
+    env?: Pick<RouterDeps["env"], "webOrigin">;
+  },
   actor: { userId: string; spaceId: string },
   input: AdminCustomerSetPlanInput,
 ): Promise<AdminCustomerDetail> {
@@ -595,8 +601,52 @@ export async function setAdminCustomerPlan(
     spaceId: actor.spaceId,
     metadata: { action: "admin.customers.setPlan", ...input, tier },
   });
+  // Unlock this week's tokens before members re-read billing, then tell the owner.
+  const detail = await getAdminCustomerDetail(deps, organizationId);
   await publishOrganizationChange(deps.prisma, deps.realtime, organizationId);
-  return getAdminCustomerDetail(deps, organizationId);
+  if (input.freeMonths > 0) await tellOwnerOfPlanGrant(deps, detail, tier);
+  return detail;
+}
+
+async function tellOwnerOfPlanGrant(
+  deps: Pick<RouterDeps, "prisma" | "email" | "onEmailError"> & {
+    env?: Pick<RouterDeps["env"], "webOrigin">;
+  },
+  detail: AdminCustomerDetail,
+  tier: ByokTier,
+) {
+  const webOrigin = deps.env?.webOrigin;
+  if (
+    !deps.email ||
+    !webOrigin ||
+    !detail.ownerEmail ||
+    !detail.compExpiresAt ||
+    detail.planTier !== tier
+  )
+    return;
+  try {
+    const owner = detail.ownerUserId
+      ? await runAsSystem("read the customer language for a plan email", () =>
+          deps.prisma.user.findUnique({
+            where: { id: detail.ownerUserId ?? "" },
+            select: { locale: true },
+          }),
+        )
+      : null;
+    await deps.email.send(
+      await planGrantEmail(
+        detail.ownerEmail,
+        {
+          plan: BYOK_TIERS[tier].name,
+          endsAt: new Date(detail.compExpiresAt),
+          url: new URL("/", webOrigin).href,
+        },
+        emailLocale(owner?.locale),
+      ),
+    );
+  } catch (error) {
+    deps.onEmailError?.(error);
+  }
 }
 
 export async function setAdminCustomerSuspended(

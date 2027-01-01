@@ -69,4 +69,7 @@ export const HI_MESSAGES: Record<string, string> = {
   "Sign in to Jeenora Desk": "Jeenora Desk में साइन इन करें",
   "Continue to sign in or create your account, then return to the app.":
     "साइन इन करने या अपना खाता बनाने के लिए आगे बढ़ें, फिर ऐप पर लौटें।",
+  "Your Jeenora Desk plan is now {plan}": "आपका Jeenora Desk प्लान अब {plan} है",
+  "{plan} access is on until {date}. Nothing was charged.":
+    "{plan} की पहुँच {date} तक चालू है। कोई शुल्क नहीं लिया गया।",
 };

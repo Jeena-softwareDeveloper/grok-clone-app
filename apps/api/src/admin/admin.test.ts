@@ -641,7 +641,7 @@ describe("admin config & credentials", () => {
               byokFreeUntil: expiresAt,
               freeByokTiers: [{ tier: "pro", expiresAt }],
             },
-            members: [],
+            members: [{ user: { id: "owner-1", name: "Owner", email: "owner@example.test" } }],
             spaces: [],
             paymentRecords: [],
           }),
@@ -676,6 +676,7 @@ describe("admin config & credentials", () => {
       }),
       user: {
         updateMany: vi.fn(async () => ({ count: 1 })),
+        findUnique: vi.fn().mockResolvedValue({ locale: "en" }),
       },
       space: {
         findMany: vi.fn().mockResolvedValue([]),
@@ -685,12 +686,21 @@ describe("admin config & credentials", () => {
       $transaction: vi.fn(async (fn: (tx: PrismaClient) => Promise<unknown>) => fn(prisma)),
     });
 
-    const customer = await setAdminCustomerPlan({ prisma }, actor, {
-      organizationId: "org-1",
-      tier: "pro",
-      freeMonths: 1,
-      bonusCreditCents: 0,
-    });
+    const send = vi.fn(async () => undefined);
+    const customer = await setAdminCustomerPlan(
+      {
+        prisma,
+        email: { send },
+        env: { webOrigin: "https://app.example.test" },
+      },
+      actor,
+      {
+        organizationId: "org-1",
+        tier: "pro",
+        freeMonths: 1,
+        bonusCreditCents: 0,
+      },
+    );
     expect(calls.slice(0, 3)).toEqual(["upsert", "extendFreeTier", "updateMode"]);
     // Starter credits leave wallets in credits mode; a spent wallet still switches to own-key mode.
     expect(updateMode).toHaveBeenCalledWith(
@@ -712,6 +722,12 @@ describe("admin config & credentials", () => {
       planTier: "pro",
       compExpiresAt: expiresAt.toISOString(),
     });
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "owner@example.test",
+        subject: "Your Jeenora Desk plan is now Pro",
+      }),
+    );
   });
 
   it("refuses a plan save that grants nothing", async () => {

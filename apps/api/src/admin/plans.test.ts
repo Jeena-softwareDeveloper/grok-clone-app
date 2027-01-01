@@ -30,4 +30,15 @@ describe("assertAdminPlan", () => {
   it("accepts a subscription with a monthly price and included tokens", () => {
     expect(() => assertAdminPlan(plan)).not.toThrow();
   });
+
+  it("accepts a hidden offer with no price or tokens", () => {
+    expect(() =>
+      assertAdminPlan({
+        ...plan,
+        active: false,
+        monthlyPriceMinor: 0,
+        includedPlatformTokens: 0,
+      }),
+    ).not.toThrow();
+  });
 });

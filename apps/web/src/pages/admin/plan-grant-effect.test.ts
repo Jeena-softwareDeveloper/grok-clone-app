@@ -30,3 +30,15 @@ it("grants access to a customer who is not paying, and waits for valid months", 
   expect(planGrantEffect(free, "pro", "0", now)).toBeNull();
   expect(planGrantEffect(undefined, "pro", "1", now)).toBeNull();
 });
+
+it("extends a complimentary grant of the same tier from its end", () => {
+  const complimentary = {
+    planStatus: "complimentary",
+    planTier: "ultra",
+    compExpiresAt: "2027-01-31T00:00:00Z",
+  } as const;
+  expect(planGrantEffect(complimentary, "ultra", "1", now)).toEqual({
+    kind: "extends",
+    endsAt: "2027-03-02T00:00:00.000Z",
+  });
+});

@@ -74,4 +74,7 @@ export const FR_MESSAGES: Record<string, string> = {
   "Sign in to Jeenora Desk": "Connectez-vous à Jeenora Desk",
   "Continue to sign in or create your account, then return to the app.":
     "Continuez pour vous connecter ou créer votre compte, puis revenez dans l’app.",
+  "Your Jeenora Desk plan is now {plan}": "Votre offre Jeenora Desk est maintenant {plan}",
+  "{plan} access is on until {date}. Nothing was charged.":
+    "L’accès {plan} est actif jusqu’au {date}. Aucun montant n’a été débité.",
 };

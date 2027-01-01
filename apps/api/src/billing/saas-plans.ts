@@ -2,6 +2,7 @@ import { ORPCError } from "@orpc/server";
 import type { BillingProvider } from "@rakazo/adapter-kit";
 import type { ByokInterval, ByokTier, SaasPlanSummary } from "@rakazo/contracts";
 import {
+  BYOK_TIERS,
   ComputerSizeSchema,
   platformTokensToMicros,
   quoteTopUpTokens,
@@ -449,11 +450,14 @@ export async function hostedBillingDetails(
       DEFAULT_HOSTED_PLANS.find((entry) => entry.id === plan.planId))
     : undefined;
   const endsAt = plan.status === "complimentary" ? plan.grantEndsAt : plan.period?.end;
+  // Ultra uses Max's plan when the catalog has no Ultra plan; the customer still sees Ultra.
+  const hostedPlanName =
+    plan.tier === "ultra" && plan.planId === "max" ? BYOK_TIERS.ultra.name : (named?.name ?? null);
   return {
     access: hasHostedAccess(plan, balanceMicros),
     byokTier: plan.tier && plan.tier !== "credits" ? plan.tier : "standard",
     hostedPlanId: plan.planId,
-    hostedPlanName: named?.name ?? null,
+    hostedPlanName,
     ...(endsAt ? { currentPeriodEndsAt: endsAt.toISOString() } : {}),
     recentPayments: payments.map((payment) => ({
       id: payment.id,

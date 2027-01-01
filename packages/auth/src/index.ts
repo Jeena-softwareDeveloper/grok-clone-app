@@ -122,6 +122,7 @@ export {
   spaceInvitationEmail,
 } from "./organization-invitation-email.js";
 export { passkeyRelyingParty } from "./passkey.js";
+export { planGrantEmail } from "./plan-grant-email.js";
 export {
   integrationClaimConfirmEmail,
   pluginSubmissionAdminEmail,

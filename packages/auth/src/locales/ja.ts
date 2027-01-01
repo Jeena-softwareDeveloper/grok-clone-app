@@ -71,4 +71,7 @@ export const JA_MESSAGES: Record<string, string> = {
   "Sign in to Jeenora Desk": "Jeenora Deskにサインイン",
   "Continue to sign in or create your account, then return to the app.":
     "続行してサインインまたはアカウントを作成し、アプリに戻ってください。",
+  "Your Jeenora Desk plan is now {plan}": "Jeenora Deskのプランが{plan}になりました",
+  "{plan} access is on until {date}. Nothing was charged.":
+    "{plan}の利用は{date}まで有効です。料金は発生していません。",
 };

@@ -69,4 +69,7 @@ export const UK_MESSAGES: Record<string, string> = {
   "Sign in to Jeenora Desk": "Вхід у Jeenora Desk",
   "Continue to sign in or create your account, then return to the app.":
     "Продовжте, щоб увійти або створити обліковий запис, а потім поверніться в застосунок.",
+  "Your Jeenora Desk plan is now {plan}": "Ваш план Jeenora Desk тепер {plan}",
+  "{plan} access is on until {date}. Nothing was charged.":
+    "Доступ {plan} діє до {date}. Кошти не списувалися.",
 };

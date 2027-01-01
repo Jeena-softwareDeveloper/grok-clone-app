@@ -71,4 +71,7 @@ export const KO_MESSAGES: Record<string, string> = {
   "Sign in to Jeenora Desk": "Jeenora Desk에 로그인",
   "Continue to sign in or create your account, then return to the app.":
     "계속해서 로그인하거나 계정을 만든 다음 앱으로 돌아가세요.",
+  "Your Jeenora Desk plan is now {plan}": "Jeenora Desk 플랜이 이제 {plan}입니다",
+  "{plan} access is on until {date}. Nothing was charged.":
+    "{plan} 이용은 {date}까지입니다. 요금은 청구되지 않았습니다.",
 };

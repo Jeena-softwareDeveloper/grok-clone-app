@@ -70,4 +70,7 @@ export const TR_MESSAGES: Record<string, string> = {
   "Sign in to Jeenora Desk": "Jeenora Desk’da oturum aç",
   "Continue to sign in or create your account, then return to the app.":
     "Oturum açmak veya hesabınızı oluşturmak için devam edin, ardından uygulamaya dönün.",
+  "Your Jeenora Desk plan is now {plan}": "Jeenora Desk planınız artık {plan}",
+  "{plan} access is on until {date}. Nothing was charged.":
+    "{plan} erişimi {date} tarihine kadar açık. Ücret alınmadı.",
 };

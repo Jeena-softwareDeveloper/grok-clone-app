@@ -22,8 +22,16 @@ export function planGrantEffect(
       ? Math.max(now, Date.parse(customer.compExpiresAt))
       : now;
   const endsAt = new Date(from + count * GRANT_MONTH_MS).toISOString();
-  if (customer.planStatus !== "paid" && customer.planStatus !== "trialing")
+  if (customer.planStatus !== "paid" && customer.planStatus !== "trialing") {
+    // The same complimentary tier already running extends from its end.
+    if (
+      customer.planTier === tier &&
+      customer.compExpiresAt &&
+      Date.parse(customer.compExpiresAt) > now
+    )
+      return { kind: "extends", endsAt };
     return { kind: "grants", endsAt };
+  }
   // A paid customer showing a grant's end is already raised by one.
   if (customer.compExpiresAt) return { kind: "extends", endsAt };
   const paidTier = customer.planTier ?? "standard";
