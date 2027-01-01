@@ -703,4 +703,319 @@ describe("RazorpayBillingProvider", () => {
     expect(bodies["/v1/plans"]).toMatchObject({ item: { amount: 149_900 } });
     expect(bodies["/v1/subscriptions"]).toMatchObject({ plan_id: "plan_new" });
   });
+
+  it("syncs a customer from stored checkout ids instead of the account-wide lists", async () => {
+    const seen: string[] = [];
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const target = new URL(String(url));
+      seen.push(`${target.pathname}${target.search}`);
+      if (target.pathname === "/v1/orders/order_1") {
+        return Response.json({
+          id: "order_1",
+          amount: 49900,
+          currency: "INR",
+          notes: { customerId: "cust_rzp_1", creditPurchase: "true", planId: "pro" },
+        });
+      }
+      if (target.pathname === "/v1/orders/order_1/payments") {
+        return Response.json({
+          items: [
+            {
+              id: "pay_1",
+              amount: 49900,
+              currency: "INR",
+              status: "captured",
+              order_id: "order_1",
+              created_at: 1_700_000_000,
+              notes: [],
+            },
+          ],
+        });
+      }
+      return new Response("{}", { status: 404 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+      checkouts: {
+        list: async () => ["order_1"],
+        remember: async () => undefined,
+      },
+    });
+
+    expect(await provider.listCustomerPayments("cust_rzp_1")).toEqual([
+      expect.objectContaining({ id: "pay_1", orderId: "order_1", planId: "pro" }),
+    ]);
+    expect(seen).not.toContain("/v1/payments?count=100");
+    expect(seen).not.toContain("/v1/orders?count=100");
+  });
+
+  it("finds a payment made through a stored QR code or payment link", async () => {
+    const seen: string[] = [];
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const target = new URL(String(url));
+      seen.push(`${target.pathname}${target.search}`);
+      if (target.pathname === "/v1/payment_links/plink_1") {
+        return Response.json({
+          id: "plink_1",
+          short_url: "https://rzp.io/i/plink_1",
+          notes: { customerId: "cust_rzp_1", creditPurchase: "true", planId: "pro" },
+          payments: [{ payment_id: "pay_link" }],
+        });
+      }
+      if (target.pathname === "/v1/payments/pay_link") {
+        return Response.json({
+          id: "pay_link",
+          amount: 49900,
+          currency: "INR",
+          status: "captured",
+          created_at: 1_700_000_000,
+          notes: [],
+        });
+      }
+      if (target.pathname === "/v1/payments/qr_codes/qr_1") {
+        return Response.json({
+          id: "qr_1",
+          image_url: "https://rzp.io/i/qr_1.png",
+          notes: { customerId: "cust_rzp_1", creditPurchase: "true", planId: "pro" },
+        });
+      }
+      if (
+        `${target.pathname}${target.search}` === "/v1/payments/qr_codes/qr_1/payments?count=100"
+      ) {
+        return Response.json({
+          items: [
+            {
+              id: "pay_qr",
+              amount: 49900,
+              currency: "INR",
+              status: "captured",
+              created_at: 1_700_000_100,
+              notes: [],
+            },
+          ],
+        });
+      }
+      return new Response("{}", { status: 404 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+      checkouts: {
+        list: async () => ["plink_1", "qr_1"],
+        remember: async () => undefined,
+      },
+    });
+
+    expect(await provider.listCustomerPayments("cust_rzp_1")).toEqual([
+      expect.objectContaining({ id: "pay_link", planId: "pro" }),
+      expect.objectContaining({ id: "pay_qr", planId: "pro" }),
+    ]);
+    expect(seen).not.toContain("/v1/payments?count=100");
+  });
+
+  it("still finds a live subscription when only order ids are stored", async () => {
+    const remembered: string[] = [];
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const target = new URL(String(url));
+      if (`${target.pathname}${target.search}` === "/v1/subscriptions?count=100") {
+        return Response.json({
+          items: [
+            {
+              id: "sub_live",
+              status: "active",
+              created_at: 2,
+              notes: { customerId: "cust_rzp_1", planId: "pro" },
+            },
+          ],
+        });
+      }
+      if (target.pathname === "/v1/subscriptions/sub_live") {
+        return Response.json({
+          id: "sub_live",
+          status: "active",
+          created_at: 2,
+          notes: { customerId: "cust_rzp_1", planId: "pro" },
+        });
+      }
+      return new Response("{}", { status: 404 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+      checkouts: {
+        list: async () => ["order_1", ...remembered],
+        remember: async (_customerId, ids) => {
+          remembered.push(...ids);
+        },
+      },
+    });
+    await expect(provider.getCustomerSubscription("cust_rzp_1")).resolves.toMatchObject({
+      subscriptionId: "sub_live",
+      status: "active",
+    });
+    expect(remembered).toContain("sub_live");
+  });
+
+  it("stores the order, payment link and QR ids created for a checkout", async () => {
+    const remembered: string[] = [];
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const { pathname } = new URL(String(url));
+      if (pathname === "/v1/orders" && init?.method === "POST") {
+        return Response.json({ id: "order_1", amount: 50000, currency: "INR" });
+      }
+      if (pathname === "/v1/payment_links" && init?.method === "POST") {
+        return Response.json({ id: "plink_1", short_url: "https://rzp.io/i/plink_1" });
+      }
+      if (pathname === "/v1/payments/qr_codes" && init?.method === "POST") {
+        return Response.json({
+          id: "qr_1",
+          image_url: "https://rzp.io/i/qr_1.png",
+        });
+      }
+      return new Response("{}", { status: 404 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+      checkouts: {
+        list: async () => remembered,
+        remember: async (_customerId, ids) => {
+          remembered.push(...ids);
+        },
+      },
+    });
+    await provider.createCreditCheckout({
+      customerId: "cust_rzp_1",
+      amountCents: 50000,
+      monthly: false,
+      currency: "INR",
+      successUrl: "https://app.example.com/api/v1/billing/return",
+      cancelUrl: "https://app.example.com/app",
+    });
+    expect(remembered).toEqual(expect.arrayContaining(["order_1", "plink_1", "qr_1"]));
+  });
+
+  it("does not retry a refund after a provider error", async () => {
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 500 }));
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+    });
+    await expect(
+      provider.refundPayment({
+        paymentId: "pay_123",
+        amountMinor: 1000,
+        idempotencyKey: "rfnd_once",
+      }),
+    ).rejects.toThrow(/Razorpay HTTP 500/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes an abandoned unpaid checkout stored for the customer", async () => {
+    const calls: string[] = [];
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const target = new URL(String(url));
+      calls.push(`${init?.method ?? "GET"} ${target.pathname}`);
+      if (target.pathname === "/v1/subscriptions/sub_open") {
+        return Response.json({
+          id: "sub_open",
+          status: "created",
+          notes: { customerId: "cust_rzp_1" },
+        });
+      }
+      if (target.pathname === "/v1/payment_links/plink_1/cancel") {
+        return Response.json({ id: "plink_1", status: "cancelled" });
+      }
+      if (target.pathname === "/v1/subscriptions/sub_open/cancel") {
+        return Response.json({ id: "sub_open", status: "cancelled" });
+      }
+      return new Response("{}", { status: 404 });
+    });
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+      checkouts: {
+        list: async () => ["plink_1", "sub_open"],
+        remember: async () => undefined,
+      },
+    });
+    await provider.expireOpenCheckouts("cust_rzp_1");
+    expect(calls).toEqual(
+      expect.arrayContaining([
+        "POST /v1/payment_links/plink_1/cancel",
+        "GET /v1/subscriptions/sub_open",
+        "POST /v1/subscriptions/sub_open/cancel",
+      ]),
+    );
+  });
+
+  it("lets a card subscriber start checkout for a different plan", async () => {
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const target = new URL(String(url));
+      if (target.pathname === "/v1/subscriptions/sub_pro") {
+        return Response.json({
+          id: "sub_pro",
+          status: "active",
+          created_at: 1,
+          notes: { customerId: "cust_rzp_1", planId: "pro", interval: "month" },
+        });
+      }
+      if (target.pathname === "/v1/plans" && init?.method === "POST") {
+        return Response.json({ id: "plan_max", item: { amount: 149_900, currency: "INR" } });
+      }
+      if (target.pathname === "/v1/subscriptions" && init?.method === "POST") {
+        return Response.json({
+          id: "sub_max",
+          status: "created",
+          short_url: "https://rzp.io/i/sub_max",
+        });
+      }
+      return new Response("{}", { status: 404 });
+    });
+    const remembered: string[] = [];
+    const provider = new RazorpayBillingProvider({
+      keyId: "rzp_test_123",
+      keySecret: "secret_123",
+      webhookSecret: "whsec_123",
+      fetch: fetchMock as unknown as typeof fetch,
+      sleep: async () => undefined,
+      checkouts: {
+        list: async () => ["sub_pro", ...remembered],
+        remember: async (_customerId, ids) => {
+          remembered.push(...ids);
+        },
+      },
+    });
+    await expect(
+      provider.createByokCheckout({
+        customerId: "cust_rzp_1",
+        amountCents: 1500,
+        amountMinor: 149_900,
+        tier: "max",
+        planId: "max",
+        currency: "INR",
+        successUrl: "https://app.example.com/api/v1/billing/return",
+        cancelUrl: "https://app.example.com/app",
+      }),
+    ).resolves.toMatchObject({ id: "sub_max" });
+  });
 });

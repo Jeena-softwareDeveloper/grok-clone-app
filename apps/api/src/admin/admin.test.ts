@@ -186,6 +186,36 @@ describe("admin refunds", () => {
     expect(preview.estimatedCreditClawbackCents).toBe(300);
   });
 
+  it("estimates clawback from the hosted saas-payment credit source", async () => {
+    const findUnique = vi.fn(async ({ where }: { where: { source: string } }) =>
+      where.source === "purchase:saas-payment:pay_ext_1" ? { amountMicros: 8_000_000n } : null,
+    );
+    const prisma = {
+      billingPaymentRecord: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "pay-1",
+          provider: "razorpay",
+          providerPaymentId: "pay_ext_1",
+          organizationId: "org-1",
+          currency: "inr",
+          amountMinor: 50000,
+          refundedMinor: 0,
+        }),
+      },
+      modelCreditAccount: {
+        findUnique: vi.fn().mockResolvedValue({ balanceMicros: 8_000_000n }),
+      },
+      modelCreditEntry: { findUnique },
+    } as unknown as PrismaClient;
+
+    const preview = await previewAdminRefund({ prisma }, "pay-1");
+    expect(findUnique).toHaveBeenCalledWith({
+      where: { source: "purchase:saas-payment:pay_ext_1" },
+      select: { amountMicros: true },
+    });
+    expect(preview.estimatedCreditClawbackCents).toBe(800);
+  });
+
   it("executes a partial refund and claws back proportional credits", async () => {
     const createEntry = vi.fn();
     const updateAccount = vi.fn();
@@ -264,6 +294,47 @@ describe("admin refunds", () => {
     expect(createAudit).toHaveBeenCalledTimes(1);
     // The clawback entry already journals the wallet change the reconciler sums.
     expect(createAudit.mock.calls[0]?.[0].data).not.toHaveProperty("amountMicros");
+  });
+
+  it("syncs the customer after a hosted refund instead of clawing back by hand", async () => {
+    const updatePayment = vi.fn();
+    const createEntry = vi.fn();
+    const prisma = {
+      billingPaymentRecord: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "pay-1",
+          provider: "razorpay",
+          providerPaymentId: "pay_ext_1",
+          organizationId: "org-1",
+          customerId: "cust_1",
+          currency: "inr",
+          amountMinor: 50000,
+          refundedMinor: 0,
+        }),
+        update: updatePayment,
+      },
+      deploymentSettings: {
+        findUnique: vi.fn().mockResolvedValue({ saasMode: "hosted_only" }),
+      },
+      billingAuditEvent: { create: vi.fn() },
+      organization: { update: vi.fn().mockResolvedValue({ syncVersion: 2 }) },
+    } as unknown as PrismaClient;
+    const billing = {
+      refundPayment: vi.fn().mockResolvedValue({
+        refundId: "rfnd_1",
+        amountMinor: 50000,
+        status: "processed",
+      }),
+      sync: vi.fn().mockResolvedValue(undefined),
+    };
+
+    await executeAdminRefund({ prisma, billing: billing as unknown as BillingService }, actor, {
+      paymentId: "pay-1",
+      clawbackCredits: true,
+    });
+
+    expect(billing.sync).toHaveBeenCalledWith("cust_1");
+    expect(createEntry).not.toHaveBeenCalled();
   });
 });
 

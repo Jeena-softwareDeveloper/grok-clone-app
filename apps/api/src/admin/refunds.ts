@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 import { ORPCError } from "@orpc/server";
 import type { RealtimeFanout } from "@rakazo/adapter-kit";
 import type { AdminPaymentRow, AdminRefundPreview } from "@rakazo/contracts";
-import { publishOrganizationChange, recordSecurityEvent, runAsSystem } from "@rakazo/db";
+import {
+  isHostedSaas,
+  publishOrganizationChange,
+  recordSecurityEvent,
+  runAsSystem,
+} from "@rakazo/db";
 import type { RouterDeps } from "../router.js";
 
 export async function listAdminPayments(
@@ -100,10 +105,7 @@ export async function previewAdminRefund(
       Math.round(Number(creditAccount?.balanceMicros ?? 0n) / 10_000),
     );
     const creditLot = row.organizationId
-      ? await deps.prisma.modelCreditEntry.findUnique({
-          where: { source: `purchase:${row.providerPaymentId}` },
-          select: { amountMicros: true },
-        })
+      ? await hostedPaymentCreditLot(deps.prisma, row.providerPaymentId)
       : null;
     const lotCents = creditLot
       ? Math.max(0, Math.round(Number(creditLot.amountMicros) / 10_000))
@@ -119,6 +121,18 @@ export async function previewAdminRefund(
       currentCreditBalanceCents,
       estimatedCreditClawbackCents: Math.min(currentCreditBalanceCents, lotCents),
     };
+  });
+}
+
+async function hostedPaymentCreditLot(prisma: RouterDeps["prisma"], providerPaymentId: string) {
+  const hosted = await prisma.modelCreditEntry.findUnique({
+    where: { source: `purchase:saas-payment:${providerPaymentId}` },
+    select: { amountMicros: true },
+  });
+  if (hosted) return hosted;
+  return prisma.modelCreditEntry.findUnique({
+    where: { source: `purchase:${providerPaymentId}` },
+    select: { amountMicros: true },
   });
 }
 
@@ -165,16 +179,14 @@ export async function executeAdminRefund(
       },
     });
 
-    if (input.clawbackCredits && record.organizationId && remaining > 0) {
+    const hosted = await isHostedSaas(deps.prisma);
+    if (input.clawbackCredits && !hosted && record.organizationId && remaining > 0) {
       const account = await deps.prisma.modelCreditAccount.findUnique({
         where: { organizationId: record.organizationId },
         select: { balanceMicros: true },
       });
       if (account && account.balanceMicros > 0n) {
-        const entry = await deps.prisma.modelCreditEntry.findUnique({
-          where: { source: `purchase:${record.providerPaymentId}` },
-          select: { amountMicros: true },
-        });
+        const entry = await hostedPaymentCreditLot(deps.prisma, record.providerPaymentId);
         if (entry && entry.amountMicros > 0n) {
           const proportion = BigInt(refund.amountMinor) * 10_000n;
           const total = BigInt(record.amountMinor) * 10_000n;
@@ -230,6 +242,10 @@ export async function executeAdminRefund(
       refundedMinor: newRefundedMinor,
     },
   });
+
+  if (typeof deps.billing?.sync === "function") {
+    await deps.billing.sync(record.customerId);
+  }
 
   if (record.organizationId) {
     await publishOrganizationChange(deps.prisma, deps.realtime, record.organizationId);

@@ -1,12 +1,27 @@
 import type { BillingProvider, SecretStore } from "@rakazo/adapter-kit";
 import { ClientError } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
-import { runAsSystem } from "@rakazo/db";
+import { listBillingCheckoutIds, rememberBillingCheckoutIds, runAsSystem } from "@rakazo/db";
 import { decryptDeploymentCredentialSecret } from "../../models/deployment-model.js";
 import { RazorpayBillingProvider } from "./razorpay/razorpay-billing.js";
 import { StripeBillingProvider } from "./stripe/stripe-billing.js";
 
-type BillingPrisma = Partial<Pick<PrismaClient, "deploymentCredential" | "deploymentSettings">>;
+type BillingPrisma = Partial<
+  Pick<
+    PrismaClient,
+    "deploymentCredential" | "deploymentSettings" | "billingAccount" | "billingPaymentRecord"
+  >
+>;
+
+function razorpayCheckoutStore(prisma: BillingPrisma) {
+  if (!prisma.billingAccount || !prisma.billingPaymentRecord) return undefined;
+  const db = prisma as PrismaClient;
+  return {
+    list: (customerId: string) => listBillingCheckoutIds(db, customerId),
+    remember: (customerId: string, ids: readonly string[]) =>
+      rememberBillingCheckoutIds(db, customerId, ids),
+  };
+}
 
 const UNCONFIGURED_DESCRIPTOR = {
   id: "unconfigured",
@@ -140,6 +155,7 @@ class ConfiguredBillingProvider implements BillingProvider {
         keySecret: secondaryIsKeyId ? rawKey : rawSecondary,
         webhookSecret: secret.webhookSecret.trim(),
         currency,
+        checkouts: razorpayCheckoutStore(this.prisma),
       });
     } else if (providerId === "stripe") {
       if (!secret.webhookSecret) {

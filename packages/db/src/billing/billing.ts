@@ -354,6 +354,7 @@ export async function replaceBillingCustomer(
       cancellationReason: null,
       cancellationComment: null,
       syncedAt: null,
+      checkoutIds: [],
     },
   });
   return prisma.billingAccount.findUniqueOrThrow({

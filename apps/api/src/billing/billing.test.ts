@@ -28,6 +28,7 @@ function service(getPrice: BillingProvider["getPrice"], role = "owner") {
       findMany: vi.fn().mockResolvedValue([{ userId: "owner-1", role: "owner" }]),
     },
     billingAccount: { findUnique: vi.fn().mockResolvedValue(null) },
+    deploymentSettings: { findUnique: vi.fn().mockResolvedValue(null) },
     user: { findUnique: vi.fn().mockResolvedValue({ billingTrialUsedAt: null }) },
     deploymentSettings: { findUnique: vi.fn().mockResolvedValue({ saasMode: "byok" }) },
   } as unknown as PrismaClient;

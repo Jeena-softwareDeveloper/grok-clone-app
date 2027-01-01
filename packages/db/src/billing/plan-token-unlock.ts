@@ -170,6 +170,16 @@ async function freezeLegacyPlanLots(prisma: PrismaClient, organizationId: string
   });
 }
 
+/** Drops this period's remaining plan tokens after a full plan refund. */
+export async function expireRemainingPlanTokens(
+  prisma: PrismaClient,
+  organizationId: string,
+  now = new Date(),
+): Promise<void> {
+  await expireLotsForSources(prisma, organizationId, { startsWith: PLAN_WEEK_PREFIX }, now);
+  await expireLotsForSources(prisma, organizationId, { startsWith: LEGACY_PLAN_SOURCE }, now);
+}
+
 async function freezePlanPaymentTopUpLots(prisma: PrismaClient, organizationId: string, now: Date) {
   const payments = await runAsSystem("read plan payments granted as top-ups", () =>
     prisma.billingPaymentRecord.findMany({

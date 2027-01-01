@@ -78,7 +78,9 @@ import {
   createDb,
   createPool,
   databaseOutage,
+  listBillingCheckoutIds,
   parsePositiveInteger,
+  rememberBillingCheckoutIds,
   runAsSystem,
 } from "@rakazo/db";
 import {
@@ -345,13 +347,18 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   if (localBillingEmulator && !isLocalhostOrLoopbackIp(env.apiHost)) {
     throw new Error("BILLING_EMULATOR requires API_HOST to be a loopback host");
   }
+  const razorpayCheckouts = {
+    list: (customerId: string) => listBillingCheckoutIds(prisma, customerId),
+    remember: (customerId: string, ids: readonly string[]) =>
+      rememberBillingCheckoutIds(prisma, customerId, ids),
+  };
   const preferredBilling =
     env.billingProvider === "razorpay" && razorpayBilling
-      ? new RazorpayBillingProvider(razorpayBilling)
+      ? new RazorpayBillingProvider({ ...razorpayBilling, checkouts: razorpayCheckouts })
       : env.billingProvider === "stripe" && stripeBilling
         ? new StripeBillingProvider(stripeBilling)
         : razorpayBilling && !stripeBilling
-          ? new RazorpayBillingProvider(razorpayBilling)
+          ? new RazorpayBillingProvider({ ...razorpayBilling, checkouts: razorpayCheckouts })
           : stripeBilling
             ? new StripeBillingProvider(stripeBilling)
             : localBillingEmulator;
