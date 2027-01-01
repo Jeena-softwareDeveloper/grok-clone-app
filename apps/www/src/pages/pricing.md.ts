@@ -1,11 +1,6 @@
 import type { APIRoute } from "astro";
 import { markdownResponse } from "../agent-content";
+import { fetchPublicPlans, publicPlansMarkdown } from "../public-plans";
 
-export const GET: APIRoute = ({ request }) =>
-  markdownResponse(
-    `# Jeenora Desk pricing
-
-Hosted plans are set in the Jeenora Desk admin panel. Sign in at https://desk.jeenora.com to see the current plans and prices.
-`,
-    request.method,
-  );
+export const GET: APIRoute = async ({ request }) =>
+  markdownResponse(publicPlansMarkdown(await fetchPublicPlans()), request.method);

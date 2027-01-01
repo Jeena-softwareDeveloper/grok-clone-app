@@ -74,7 +74,7 @@ ${home.cta.copy}
 - [Integration platforms for AI agents](https://jeenora.com/integration-platforms/)
 - [Voice providers for AI agents](https://jeenora.com/voice-providers/)
 - [Blog](https://jeenora.com/blog/)
-- [Pricing](https://jeenora.com/pricing/): free to self-host, or hosted with your own model or Jeenora Desk credits.
+- [Pricing](https://jeenora.com/pricing/): current hosted plans and prices.
 - [Enterprise](https://jeenora.com/enterprise/): SSO, SCIM, audit log, encryption at rest, and approval rules on your own infrastructure.
 - [Download](https://jeenora.com/download/): desktop, mobile, and web apps.
 - [About](https://jeenora.com/about/)
