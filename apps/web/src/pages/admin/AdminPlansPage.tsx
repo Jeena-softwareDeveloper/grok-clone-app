@@ -139,6 +139,24 @@ export function AdminPlansPage() {
           t`Use lowercase letters, numbers, hyphens, or underscores for the plan id.`,
         );
       }
+      if (draft.monthlyPriceMajor.trim() && !Number.isFinite(Number(draft.monthlyPriceMajor))) {
+        throw new Error(t`Enter a valid price.`);
+      }
+      if (draft.annualPriceMajor.trim() && !Number.isFinite(Number(draft.annualPriceMajor))) {
+        throw new Error(t`Enter a valid annual price.`);
+      }
+      if (!Number.isFinite(payload.includedPlatformTokens)) {
+        throw new Error(t`Enter a valid token amount.`);
+      }
+      if ((payload.monthlyPriceMinor ?? 0) < 0 || (payload.annualPriceMinor ?? 0) < 0) {
+        throw new Error(t`Price cannot be negative.`);
+      }
+      if (payload.includedPlatformTokens < 0) {
+        throw new Error(t`Included tokens cannot be negative.`);
+      }
+      if (payload.annualPriceMinor !== null && payload.annualPriceMinor <= 0) {
+        throw new Error(t`Enter an annual price greater than zero, or leave it blank.`);
+      }
       // A plan kept off pricing can be free. Customers still get it only by an admin grant.
       if (payload.active && (!payload.monthlyPriceMinor || payload.monthlyPriceMinor <= 0)) {
         throw new Error(t`Enter a price greater than zero.`);
@@ -422,6 +440,7 @@ export function AdminPlansPage() {
                     id="plan-monthly"
                     size="sm"
                     type="number"
+                    min="0"
                     step="0.01"
                     value={editing.monthlyPriceMajor}
                     onChange={(e) => setEditing({ ...editing, monthlyPriceMajor: e.target.value })}
@@ -435,6 +454,7 @@ export function AdminPlansPage() {
                     id="plan-annual"
                     size="sm"
                     type="number"
+                    min="0"
                     step="0.01"
                     value={editing.annualPriceMajor}
                     onChange={(e) => setEditing({ ...editing, annualPriceMajor: e.target.value })}

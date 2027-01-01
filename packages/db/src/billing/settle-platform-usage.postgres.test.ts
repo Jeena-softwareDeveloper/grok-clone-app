@@ -154,6 +154,7 @@ dbTests("hosted platform usage settlement", () => {
       where: { organizationId },
     });
     expect(afterWeek1.balanceMicros).toBeLessThan(before.balanceMicros);
+    expect(afterWeek1.balanceMicros).toBeGreaterThanOrEqual(0n);
 
     await unlockPlanTokens(prisma, organizationId, week2);
     await settleHostedPlatformUsage(prisma, organizationId, week2);
@@ -200,6 +201,28 @@ dbTests("hosted platform usage settlement", () => {
     expect(weekLots.length).toBeGreaterThanOrEqual(2);
     expect(weekLots[0]?.usedMicros).toBeGreaterThan(0n);
     expect(weekLots[1]?.usedMicros).toBeGreaterThan(0n);
+  });
+
+  it("does not charge an account below zero", async () => {
+    await unlockPlanTokens(prisma, organizationId, periodStart);
+    const before = await prisma.modelCreditAccount.findUniqueOrThrow({
+      where: { organizationId },
+    });
+    expect(before.balanceMicros).toBeGreaterThan(0n);
+    await prisma.mediaCharge.create({
+      data: {
+        organizationId,
+        source: `media:${organizationId}-over`,
+        kind: "image",
+        amountMicros: 2_000_000_000,
+        createdAt: periodStart,
+      },
+    });
+    await settleHostedPlatformUsage(prisma, organizationId, periodStart);
+    const after = await prisma.modelCreditAccount.findUniqueOrThrow({
+      where: { organizationId },
+    });
+    expect(after.balanceMicros).toBe(0n);
   });
 
   it("does not keep a platform fee after a reserved call settles to zero", async () => {

@@ -27,6 +27,20 @@ export function assertAdminPlan(input: AdminPlanUpsert, existing = false): void 
       message: "Plans are fixed to Base, Credits, Pro and Max",
     });
   }
+  if (input.monthlyPriceMinor != null && input.monthlyPriceMinor < 0) {
+    throw new ORPCError("BAD_REQUEST", { message: "Price cannot be negative" });
+  }
+  if (input.annualPriceMinor != null && input.annualPriceMinor < 0) {
+    throw new ORPCError("BAD_REQUEST", { message: "Annual price cannot be negative" });
+  }
+  if (input.annualPriceMinor === 0) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: "Enter an annual price greater than zero, or leave it blank",
+    });
+  }
+  if (input.includedPlatformTokens != null && input.includedPlatformTokens < 0) {
+    throw new ORPCError("BAD_REQUEST", { message: "Included tokens cannot be negative" });
+  }
   if (input.id === "credits" && input.kind !== "credit_pack") {
     throw new ORPCError("BAD_REQUEST", { message: "Credits stays a credit pack" });
   }

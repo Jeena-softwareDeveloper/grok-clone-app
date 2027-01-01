@@ -473,10 +473,13 @@ export async function adjustAdminCustomerCredits(
         const [current] = await tx.$queryRaw<[{ balanceMicros: bigint }]>`
           SELECT "balanceMicros" FROM model_credit_accounts
           WHERE "organizationId" = ${input.organizationId} FOR UPDATE`;
-        let debit = -appliedMicros;
-        if (current.balanceMicros < debit) debit = current.balanceMicros;
-        if (debit <= 0n)
+        const debit = -appliedMicros;
+        if (current.balanceMicros <= 0n)
           throw new ORPCError("BAD_REQUEST", { message: "This wallet has no credits to deduct" });
+        if (current.balanceMicros < debit)
+          throw new ORPCError("BAD_REQUEST", {
+            message: "Deduction is more than the current balance",
+          });
         await tx.modelCreditEntry.create({
           data: {
             organizationId: input.organizationId,

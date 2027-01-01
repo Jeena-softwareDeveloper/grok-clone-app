@@ -41,4 +41,19 @@ describe("assertAdminPlan", () => {
       }),
     ).not.toThrow();
   });
+
+  it("refuses a negative price or token amount even when the plan is hidden", () => {
+    expect(() => assertAdminPlan({ ...plan, active: false, monthlyPriceMinor: -100 })).toThrow(
+      /cannot be negative/,
+    );
+    expect(() => assertAdminPlan({ ...plan, annualPriceMinor: -100 })).toThrow(
+      /cannot be negative/,
+    );
+    expect(() => assertAdminPlan({ ...plan, annualPriceMinor: 0 })).toThrow(
+      /annual price greater than zero/,
+    );
+    expect(() => assertAdminPlan({ ...plan, active: false, includedPlatformTokens: -1 })).toThrow(
+      /cannot be negative/,
+    );
+  });
 });

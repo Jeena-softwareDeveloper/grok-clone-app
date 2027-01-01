@@ -167,6 +167,10 @@ export function AdminCustomersPage() {
       if (!creditDeltaValue.trim() || !Number.isFinite(tokens) || tokens === 0) {
         throw new Error(t`Enter a non-zero token adjustment.`);
       }
+      const remaining = detailQuery.data?.tokenUsage?.remainingTokens;
+      if (tokens < 0 && remaining !== undefined && -tokens > remaining) {
+        throw new Error(t`Deduction is more than the current token balance.`);
+      }
       await rpc.admin.customers.adjustCredits({
         organizationId: selectedOrgId,
         deltaTokens: tokens,

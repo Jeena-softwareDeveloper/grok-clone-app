@@ -145,7 +145,16 @@ async function applyCharge(
   if (existing && existing.organizationId !== organizationId)
     throw new Error("Platform usage belongs to another account");
   const settled = existing ? -existing.amountMicros : 0n;
-  const delta = charge.micros - settled;
+  const account = await tx.modelCreditAccount.findUniqueOrThrow({
+    where: { organizationId },
+    select: { balanceMicros: true },
+  });
+  // Usage already happened, but an account must not be charged past zero.
+  const room = account.balanceMicros > 0n ? account.balanceMicros : 0n;
+  const payable = settled + room;
+  // biome-ignore lint/complexity/useMathMinMax: Math.min does not take bigints.
+  const micros = charge.micros > payable ? payable : charge.micros;
+  const delta = micros - settled;
   if (delta === 0n) return;
   if (delta < 0n) {
     const relief = -delta;
@@ -174,14 +183,14 @@ async function applyCharge(
     if (existing) {
       await tx.modelCreditEntry.update({
         where: { id: existing.id },
-        data: { amountMicros: -charge.micros },
+        data: { amountMicros: -micros },
       });
     } else if (charge.micros !== 0n) {
       await tx.modelCreditEntry.create({
         data: {
           source: charge.source,
           organizationId,
-          amountMicros: -charge.micros,
+          amountMicros: -micros,
           createdAt: charge.at,
         },
       });
@@ -220,7 +229,7 @@ async function applyCharge(
     await tx.modelCreditEntry.update({
       where: { id: existing.id },
       data: {
-        amountMicros: -charge.micros,
+        amountMicros: -micros,
         allocations: [...previous, ...allocations],
         fundedMicros: allocatedMicros([...previous, ...allocations]),
       },
@@ -230,7 +239,7 @@ async function applyCharge(
       data: {
         source: charge.source,
         organizationId,
-        amountMicros: -charge.micros,
+        amountMicros: -micros,
         allocations,
         fundedMicros: allocatedMicros(allocations),
         createdAt: charge.at,
