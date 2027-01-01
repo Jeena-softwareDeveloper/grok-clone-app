@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   assertSpaceOrganizationNotSuspended,
   assertTopUpAmount,
+  listActiveSaasPlans,
   SUSPENDED_ORGANIZATION_MESSAGE,
   seedDefaultSaasPlans,
   selfHostedCreditPurchases,
@@ -116,6 +117,23 @@ describe("seedDefaultSaasPlans", () => {
     await seedDefaultSaasPlans(prisma, "inr");
 
     expect(createMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("listActiveSaasPlans", () => {
+  it("returns no plans when every stored plan is turned off", async () => {
+    const prisma = {
+      saasPlan: {
+        findMany: vi
+          .fn()
+          .mockResolvedValueOnce([{ id: "base" }, { id: "credits" }, { id: "pro" }, { id: "max" }])
+          .mockResolvedValueOnce([]),
+        createMany: vi.fn(),
+        count: vi.fn().mockResolvedValue(4),
+      },
+    } as unknown as PrismaClient;
+
+    await expect(listActiveSaasPlans(prisma, "inr")).resolves.toEqual([]);
   });
 });
 

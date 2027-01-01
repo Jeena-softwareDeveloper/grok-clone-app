@@ -56,6 +56,7 @@ function fixture({
   AuthEnv,
   | "admitsSignup"
   | "hasPlanAccess"
+  | "reviewerAccess"
   | "blockDisposableEmails"
   | "afterDeleteSession"
   | "afterReplaceSession"
@@ -1602,8 +1603,7 @@ describe("mobile email-link sign-in", () => {
   });
 
   it("signs in on the website, then hands a one-time code to the asking app only", async () => {
-    let plan = false;
-    const f = fixture({ hasPlanAccess: async () => plan });
+    const f = fixture();
     const { verifier, token } = await requestLink(f);
 
     const accepted = await f.request("/mobile-email-link/accept", { token });
@@ -1613,11 +1613,6 @@ describe("mobile email-link sign-in", () => {
     const session = accepted.headers.get("set-auth-token")!;
     expect(session).toBeTruthy();
 
-    const refused = await f.request("/mobile-email-link/handoff", { token }, session);
-    expect(refused.status).toBe(402);
-    expect(await refused.json()).toMatchObject({ code: "NO_ACTIVE_PLAN" });
-
-    plan = true;
     const handoff = await f.request("/mobile-email-link/handoff", { token }, session);
     expect(handoff.status).toBe(200);
     const { code } = (await handoff.json()) as { code: string };
@@ -1639,6 +1634,20 @@ describe("mobile email-link sign-in", () => {
     expect((await f.request("/mobile-email-link/exchange", { code: next, verifier })).status).toBe(
       400,
     );
+  });
+
+  it("lets the configured reviewer sign in with the fixed code and sends no email", async () => {
+    const f = fixture({
+      reviewerAccess: { email: "reviewer@example.test", otp: "654321" },
+    });
+    f.policy.signupsEnabled = false;
+    expect((await f.sendCode("reviewer@example.test")).status).toBe(200);
+    expect(f.messages).toHaveLength(0);
+    expect((await f.codeSignIn("000000", "reviewer@example.test")).status).toBe(400);
+    const signedIn = await f.codeSignIn("654321", "reviewer@example.test");
+    expect(signedIn.status, await signedIn.clone().text()).toBe(200);
+    expect((await f.sendCode("other@example.test")).status).toBe(200);
+    expect(f.messages).toHaveLength(0);
   });
 
   it("refuses a hand-off by an account the link was not sent to", async () => {

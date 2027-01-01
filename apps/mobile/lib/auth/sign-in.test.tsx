@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
-import { Linking } from "react-native";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import SignIn from "../../app/sign-in";
 import { rpc } from "../api/api";
@@ -16,9 +15,10 @@ import { confirmUnsentSendLoss } from "../thread/send/unsent-send-warning";
 import {
   finishEmailLink,
   passwordResetCapabilities,
+  sendEmailCode,
   signIn,
+  signInWithEmailCode,
   signUp,
-  startEmailLink,
 } from "./api-auth";
 import { continueWithSso } from "./sso";
 
@@ -204,7 +204,8 @@ vi.mock("./api-auth", () => ({
   passwordResetCapabilities: vi.fn(),
   requestPasswordReset: vi.fn(),
   finishEmailLink: vi.fn(),
-  startEmailLink: vi.fn(),
+  sendEmailCode: vi.fn(),
+  signInWithEmailCode: vi.fn(),
   signIn: vi.fn(),
   signUp: vi.fn(),
 }));
@@ -379,18 +380,18 @@ it("hides SSO and computer pairing during password recovery", async () => {
 
 it("drops the check-your-email step when the server changes", async () => {
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
-  vi.mocked(startEmailLink).mockResolvedValue();
+  vi.mocked(sendEmailCode).mockResolvedValue();
   await renderEmail();
   await type(input("Email")!, "ada@example.test");
-  await press("Send sign-in link");
+  await press("Send Verification Code");
   expect(button("Pair with computer")).toBeUndefined();
-  expect(host.textContent).toContain("Check your email");
+  expect(host.textContent).toContain("Enter 6-Digit Code");
 
   server.base = "https://other.invalid";
   await act(async () => server.refocus());
   expect(button("Pair with computer")).toBeUndefined();
-  expect(host.textContent).not.toContain("Check your email");
-  expect(button("Send sign-in link")).toBeDefined();
+  expect(host.textContent).not.toContain("Enter 6-Digit Code");
+  expect(button("Send Verification Code")).toBeDefined();
 });
 
 it("asks only for the email when the server signs in by email, even with other providers", async () => {
@@ -403,7 +404,7 @@ it("asks only for the email when the server signs in by email, even with other p
   await render();
   expect(host.textContent).toContain("Your AI Desk, Always On");
   expect(input("Email")).not.toBeNull();
-  expect(button("Send sign-in link")).toBeDefined();
+  expect(button("Send Verification Code")).toBeDefined();
   expect(button("Continue with email")).toBeUndefined();
   expect(button("Continue with Google")).toBeUndefined();
   expect(button("Continue with Example")).toBeUndefined();
@@ -413,46 +414,56 @@ it("asks only for the email when the server signs in by email, even with other p
 
 it("ignores a link sent by the previous server", async () => {
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
-  vi.mocked(startEmailLink).mockImplementation(async () => {
+  vi.mocked(sendEmailCode).mockImplementation(async () => {
     server.base = "https://other.invalid";
   });
   await renderEmail();
   await type(input("Email")!, "ada@example.test");
-  await press("Send sign-in link");
-  expect(host.textContent).not.toContain("Check your email");
+  await press("Send Verification Code");
+  expect(host.textContent).not.toContain("Enter 6-Digit Code");
 });
 
-it.each(["in", "up"])("asks for an emailed link by default in %s mode", async (mode) => {
+it.each(["in", "up"])("asks for an emailed code by default in %s mode", async (mode) => {
   route.mode = mode;
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
-  vi.mocked(startEmailLink).mockResolvedValue();
+  vi.mocked(sendEmailCode).mockResolvedValue();
+  vi.mocked(signInWithEmailCode).mockResolvedValue({ verificationRequired: false });
+  vi.mocked(rpc).mockResolvedValue({ needsSetup: false } as never);
   await renderEmail();
   expect(button("Use password")).toBeUndefined();
   expect(input("Name")).toBeNull();
   expect(input("Password")).toBeNull();
   await type(input("Email")!, " ada@example.test ");
-  await press("Send sign-in link");
-  expect(startEmailLink).toHaveBeenCalledWith("ada@example.test");
-  expect(host.textContent).toContain("Check your email");
+  await press("Send Verification Code");
+  expect(sendEmailCode).toHaveBeenCalledWith("ada@example.test");
+  expect(host.textContent).toContain("Enter 6-Digit Code");
   expect(host.textContent).toContain("Resend in 02:00");
   expect(host.textContent).toContain("Check spam or promotions if not in inbox");
-  expect(input("Code")).toBeNull();
+  expect(input("Code")).not.toBeNull();
+  expect(host.textContent).not.toContain("Subscribe");
+  expect(host.textContent).not.toContain("₹");
 
-  await press("Open mail app");
-  expect(Linking.openURL).toHaveBeenCalledWith("message://");
+  await type(input("Code")!, "123456");
+  await vi.waitFor(() =>
+    expect(signInWithEmailCode).toHaveBeenCalledWith(
+      "ada@example.test",
+      "123456",
+      mode === "up" ? "ada" : undefined,
+    ),
+  );
 });
 
 it("returns from the check-your-email step with the email kept", async () => {
   vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, emailCode: true });
-  vi.mocked(startEmailLink).mockResolvedValue();
+  vi.mocked(sendEmailCode).mockResolvedValue();
   await renderEmail();
   await type(input("Email")!, "ada@example.test");
-  await press("Send sign-in link");
+  await press("Send Verification Code");
   await press("Back");
-  expect(host.textContent).not.toContain("Check your email");
+  expect(host.textContent).not.toContain("Enter 6-Digit Code");
   expect(input("Email")!.value).toBe("ada@example.test");
-  await press("Send sign-in link");
-  expect(startEmailLink).toHaveBeenCalledTimes(2);
+  await press("Send Verification Code");
+  expect(sendEmailCode).toHaveBeenCalledTimes(2);
 });
 
 it("hides sign up when the app cannot create accounts", async () => {
@@ -516,7 +527,7 @@ it("hides password and forgot password when email code auth is enabled", async (
   expect(button("Forgot password?")).toBeUndefined();
   expect(input("Password")).toBeNull();
   expect(input("Name")).toBeNull();
-  expect(button("Send sign-in link")).toBeDefined();
+  expect(button("Send Verification Code")).toBeDefined();
 });
 
 it("signs in with the code the website hands back, without password state", async () => {

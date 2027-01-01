@@ -1,6 +1,5 @@
 import { MenuView } from "@expo/ui/community/menu";
 import { useLingui } from "@lingui/react/macro";
-import { paymentOverdue } from "@rakazo/contracts";
 import { canDeleteOrganization } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
 import { botColors, typeScale } from "@rakazo/ui-tokens";
@@ -47,7 +46,7 @@ const CREW = [
 
 /**
  * Shown over the app until the organization can run bots. The app sells nothing and links to no
- * payment: a plan is arranged on the website, and Refresh picks it up here.
+ * payment.
  */
 export default function Paywall() {
   const sideInsets = useSideInsets();
@@ -242,7 +241,6 @@ export default function Paywall() {
     );
   }
 
-  const overdue = paymentOverdue(status) && !dismissible;
   return (
     <View
       style={[
@@ -270,12 +268,7 @@ export default function Paywall() {
           ))}
         </View>
         <Text accessibilityRole="header" style={[styles.title, { color: tokens.foreground }]}>
-          {overdue ? t`Payment failed` : t`No plan yet`}
-        </Text>
-        <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
-          {overdue
-            ? t`Your last payment didn't go through. Once it's resolved, tap Refresh.`
-            : t`Sign in with an account that has an active plan, then tap Refresh.`}
+          {t`Your account doesn't have an active plan yet`}
         </Text>
       </View>
       <View style={styles.footer}>
@@ -284,7 +277,12 @@ export default function Paywall() {
           busy={refresh.pending}
           onPress={() => refresh.run()}
         />
-        <LegalLinks pages={["terms", "privacy", "refunds"]} />
+        <NativeActionButton
+          label={t`Sign out`}
+          prominence="secondary"
+          onPress={() => void leave()}
+        />
+        <LegalLinks pages={["terms", "privacy"]} />
       </View>
     </View>
   );

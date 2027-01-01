@@ -1,14 +1,8 @@
 import { ORPCError } from "@orpc/server";
 import type {
   BillingPrice,
-  BillingProvider,
   BillingSubscriptionSnapshot,
   BillingSubscriptionStatus,
-  MediaGenerationProvider,
-  PartnerProgram,
-  ProductAnalytics,
-  RealtimeFanout,
-  SandboxProvider,
 } from "@rakazo/adapter-kit";
 import { BillingCheckoutCompletedError, BillingCustomerNotFoundError } from "@rakazo/adapter-kit";
 import {
@@ -36,7 +30,7 @@ import {
   TRIAL_DAYS,
 } from "@rakazo/contracts";
 import { ClientError, retry } from "@rakazo/core";
-import type { BillingAccount, PrismaClient } from "@rakazo/db";
+import type { BillingAccount } from "@rakazo/db";
 import {
   activeFreeByokTier,
   billingAccountForOrganization,
@@ -72,9 +66,9 @@ import {
 } from "@rakazo/db";
 import { bestEffort, getLogger, runWithLogContext } from "@rakazo/logging";
 import { applyAccessGrants, grantCreditCode } from "../auth/access-grants.js";
-import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
+import { grantReviewerAccess } from "../auth/reviewer-access.js";
 import { createBillingReporter } from "./billing-reporting.js";
-import type { BillingService } from "./billing-service.js";
+import type { BillingService, BillingServiceDeps } from "./billing-service.js";
 import { createByokPlanChanger } from "./byok-plan-changes.js";
 import {
   byokTierOffers,
@@ -117,22 +111,7 @@ const PRICE_CACHE_MS = 60 * 60 * 1000;
 
 /** Stripe returns here after checkout; served by the API through the web origin. */
 export const BILLING_RETURN_PATH = "/api/v1/billing/return";
-
-export function createBillingService(deps: {
-  prisma: PrismaClient;
-  provider: BillingProvider;
-  /** Prices computer time for the monthly allowance; without it none is shown. */
-  sandbox?: SandboxProvider;
-  /** The deployment's hosted media provider; without one no media balance is shown. */
-  mediaGeneration?: MediaGenerationProvider;
-  realtime?: RealtimeFanout;
-  managedModelsAvailable?: boolean;
-  /** The session cookie lives on the web origin, which also proxies /api to this server. */
-  webOrigin: string;
-  analytics?: ProductAnalytics;
-  partnerProgram?: PartnerProgram;
-  scheduleLifecycleEmail?: ScheduleLifecycleEmail;
-}): BillingService {
+export function createBillingService(deps: BillingServiceDeps): BillingService {
   const { prisma, provider } = deps;
   const appUrl = `${deps.webOrigin}/app`;
   const returnUrl = `${deps.webOrigin}${BILLING_RETURN_PATH}`;
@@ -654,6 +633,10 @@ export function createBillingService(deps: {
           await applyAccessGrants(prisma, { ...actor, organizationId }).catch((error) =>
             getLogger().error("access grant failed", error),
           );
+        await grantReviewerAccess(prisma, {
+          email: actor.email,
+          reviewerEmail: deps.reviewerEmail,
+        }).catch((error) => getLogger().error("reviewer access grant failed", error));
         await ensureStarterCreditsIfEnabled(prisma, organizationId).catch((error) =>
           getLogger().error("starter credit grant failed", error),
         );

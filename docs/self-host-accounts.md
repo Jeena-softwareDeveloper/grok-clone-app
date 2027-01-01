@@ -79,6 +79,15 @@ also removes its SSO links, passkeys and paired devices.
 Allowlisted signup requires mailbox verification and email delivery, including the first account.
 Without email delivery, use the server-side account bootstrap described below; public signup never marks an address verified or assigns server permissions.
 
+## Store review sign-in
+
+App stores sometimes need one account that can sign in without reading email. Set both
+`REVIEWER_EMAIL` and `REVIEWER_OTP` on the API host. The email must match exactly
+(case-insensitive). The code must be 6 digits. That address can request a sign-in code without
+any email being sent, and the fixed code signs it in. The account is admitted even when signup
+is closed or the address is not on the allowlist. After sign-in it receives complimentary full
+access. Leave both variables unset to turn this off. Do not commit the code.
+
 ## First-account setup link
 
 For a fresh browser-accessible installation, configure its HTTPS address (or a local loopback

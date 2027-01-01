@@ -114,6 +114,7 @@ import {
 } from "./auth/auth-library-failures.js";
 import { scimDirectory } from "./auth/directory-route.js";
 import { preventSessionResponseCaching, requestSessions } from "./auth/request-session.js";
+import { grantReviewerAccessOnSignIn } from "./auth/reviewer-access.js";
 import { createAuthResponseAudit } from "./auth/security-audit.js";
 import { accountDeletionRuntime } from "./auth/session-hooks.js";
 import { signupAdmitter } from "./auth/signup-admission.js";
@@ -121,7 +122,6 @@ import { isTrustedOrigin, mobileAuthOrigins } from "./auth/trusted-origins.js";
 import { mountUserDeviceRoutes } from "./auth/user-devices.js";
 import { isBillingConfigured } from "./billing/billing-service.js";
 import { mountBillingRoutes } from "./billing/billing-webhook.js";
-import { userHasPlanAccess } from "./billing/plan-access.js";
 import { setupDeploymentBilling } from "./billing/setup-billing.js";
 import { mountBotAccess, prepareMcpAuthorization } from "./bot-access/public-api-routes.js";
 import { mountBotAvatarFiles } from "./bots/bot-avatar-file.js";
@@ -511,28 +511,28 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       billed: isBillingConfigured(billing),
       base: env.desktopStackToken ? localSignupAdmitter(env.desktopStackToken) : undefined,
     }),
-    hasPlanAccess: isBillingConfigured(billing)
-      ? (userId) => userHasPlanAccess(prisma, billing!, userId)
-      : undefined,
+    reviewerAccess: env.reviewerAccess,
     phonePairingEnabled: env.desktopPhonePairing === true,
     email,
     logger: authLibraryLogger("auth.request.failed"),
     onEmailError,
-    afterSignIn:
-      email && emailCopyAvailable("welcome")
-        ? (userId, headers) =>
-            sendWelcomeEmail(
-              {
-                prisma,
-                email,
-                origin: env.authUrl,
-                secret: env.authSecret,
-                onError: emailErrorLogger("welcome email delivery failed"),
-              },
-              userId,
-              headers,
-            )
-        : undefined,
+    afterSignIn: async (userId, headers) => {
+      await grantReviewerAccessOnSignIn(prisma, userId, env.reviewerAccess?.email).catch((error) =>
+        getLogger().error("reviewer access grant failed", error),
+      );
+      if (email && emailCopyAvailable("welcome"))
+        await sendWelcomeEmail(
+          {
+            prisma,
+            email,
+            origin: env.authUrl,
+            secret: env.authSecret,
+            onError: emailErrorLogger("welcome email delivery failed"),
+          },
+          userId,
+          headers,
+        );
+    },
     extraOrigins: [...mobileAuthOrigins(env.nodeEnv), ...env.extraAuthOrigins],
     androidAppCertFingerprints: env.passkeyAndroidCertFingerprints,
     ...deletion.hooks,

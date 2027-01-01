@@ -20,7 +20,7 @@ export async function setupDeploymentBilling(input: {
   sandbox: SandboxProvider | undefined;
   mediaGeneration: MediaGenerationProvider | undefined;
   realtime: RealtimeFanout;
-  env: Pick<AppEnv, "webOrigin" | "authUrl" | "authSecret">;
+  env: Pick<AppEnv, "webOrigin" | "authUrl" | "authSecret" | "reviewerAccess">;
   analytics: ProductAnalytics | undefined;
   partnerProgram: PartnerProgram | undefined;
   lifecycleEmailKinds: Parameters<typeof lifecycleEmailScheduler>[0]["kinds"];
@@ -61,6 +61,7 @@ export async function setupDeploymentBilling(input: {
                 secret: env.authSecret,
               })
             : undefined,
+        reviewerEmail: env.reviewerAccess?.email,
       })
     : undefined;
 

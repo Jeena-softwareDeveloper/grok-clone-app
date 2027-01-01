@@ -110,6 +110,22 @@ async function authenticate(
 export function signIn(email: string, password: string) {
   return authenticate("sign-in/email", { email, password }, t`Sign-in did not return a session`);
 }
+export async function sendEmailCode(email: string): Promise<void> {
+  const { response, body, invalidJson } = await postAuth("email-otp/send-verification-otp", {
+    email,
+    type: "sign-in",
+  });
+  if (!response.ok || invalidJson) {
+    throw new Error(authResponseErrorText(response.status, body, invalidJson));
+  }
+}
+export function signInWithEmailCode(email: string, otp: string, name?: string) {
+  return authenticate(
+    "sign-in/email-otp",
+    { email, otp, ...(name ? { name } : {}) },
+    t`Sign-in did not return a session`,
+  );
+}
 export function signUp(email: string, password: string, name: string) {
   return authenticate(
     "sign-up/email",

@@ -84,6 +84,8 @@ import type { OidcConfig } from "./oidc.js";
 import { isCurrentOidcAccount, oidcDiscovery } from "./oidc.js";
 import { passkeyRelyingParty } from "./passkey.js";
 import { PHONE_PAIRING_CODE_PREFIX, phonePairing } from "./phone-pairing.js";
+import type { ReviewerAccess } from "./reviewer-access.js";
+import { isReviewerEmail } from "./reviewer-access.js";
 import { signupAdmission } from "./signup/admission.js";
 import type { AppleProviderConfig, GoogleProviderConfig, SocialAuthConfig } from "./social.js";
 import {
@@ -129,6 +131,11 @@ export {
   pluginSubmissionReviewedEmail,
 } from "./plugin-submission-email.js";
 export { referralEmail } from "./referral-email.js";
+export {
+  isReviewerEmail,
+  parseReviewerAccess,
+  type ReviewerAccess,
+} from "./reviewer-access.js";
 export type { SocialAuthConfig } from "./social.js";
 export { publicSignInProviders, socialAuthFromFields } from "./social.js";
 export { welcomeEmail } from "./welcome-email.js";
@@ -153,9 +160,11 @@ export interface AuthEnv {
   admitsSignup?: (headers: Headers | undefined) => boolean;
   /**
    * Whether the account may be handed to a mobile app by email link. Omitted when nothing is
-   * billed; otherwise the account needs an active plan, which it pays for on the website.
+   * billed. Hosted installs leave this unset so a phone can finish sign-in without a plan.
    */
   hasPlanAccess?: (userId: string) => Promise<boolean>;
+  /** Store-review account: fixed OTP, no email, admitted even when signup is otherwise closed. */
+  reviewerAccess?: ReviewerAccess;
   /** False on desktop `This computer` stacks while phone access is turned off. */
   phonePairingEnabled?: boolean;
   extraOrigins?: string[];
@@ -294,7 +303,9 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     }
   };
   const discovery = env.oidc ? oidcDiscovery(env.oidc) : undefined;
-  const { admission, signupEmailAllowed } = signupAdmission(env);
+  const { admission, signupEmailAllowed: signupEmailAllowedByPolicy } = signupAdmission(env);
+  const signupEmailAllowed = (email: string, allowlist: string[]) =>
+    isReviewerEmail(email, env.reviewerAccess) || signupEmailAllowedByPolicy(email, allowlist);
   /** The directory provisioned this account, so it is admitted whatever the signup policy. */
   const provisioned = async (userId: string) =>
     Boolean(env.directoryProvisioning) &&
@@ -589,7 +600,10 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
               expiresIn: SIGN_IN_CODE_EXPIRES_IN_SECONDS,
               allowedAttempts: 3,
               storeOTP: "hashed",
+              generateOTP: ({ email }) =>
+                isReviewerEmail(email, env.reviewerAccess) ? env.reviewerAccess!.otp : undefined,
               sendVerificationOTP: async ({ email, otp }, ctx) => {
+                if (isReviewerEmail(email, env.reviewerAccess)) return;
                 // Like password reset, do not wait on delivery: a refused address
                 // answers at once, so waiting would reveal which addresses are admitted.
                 void emailLocaleOf({ email }, ctx?.headers)
@@ -606,10 +620,12 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
                 await env.email?.send(await mobileSignInLinkEmail(email, url, locale));
               },
               mayRegister: (email) => {
+                if (isReviewerEmail(email, env.reviewerAccess)) return true;
                 const policy = signupPolicyFromEnv(env);
                 return policy.enabled && signupEmailAllowed(email, policy.allowlist);
               },
               admitsNewAccount: (email, headers) => {
+                if (isReviewerEmail(email, env.reviewerAccess)) return true;
                 const policy = admission(headers);
                 return policy.enabled && signupEmailAllowed(email, policy.allowlist);
               },
@@ -733,7 +749,10 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
             .toLowerCase();
           if (!(await ctx.context.internalAdapter.findUserByEmail(email))) {
             const policy = admission(ctx.headers);
-            if (!policy.enabled || !signupEmailAllowed(email, policy.allowlist)) {
+            if (
+              !isReviewerEmail(email, env.reviewerAccess) &&
+              (!policy.enabled || !signupEmailAllowed(email, policy.allowlist))
+            ) {
               if (ctx.path === SEND_SIGN_IN_CODE_PATH) return ctx.json({ success: true });
               throw new APIError("BAD_REQUEST", { code: "INVALID_OTP", message: "Invalid OTP" });
             }
@@ -915,6 +934,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
             const membership = await prisma.spaceMember.findFirst({ where: { userId: user.id } });
             if (!membership) {
               if (
+                !isReviewerEmail(user.email, env.reviewerAccess) &&
                 (!policy.enabled ||
                   (!bypassAllowlist && !emailAllowed(user.email, policy.allowlist))) &&
                 !(await provisioned(user.id))

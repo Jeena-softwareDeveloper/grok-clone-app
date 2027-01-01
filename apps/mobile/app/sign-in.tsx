@@ -7,7 +7,6 @@ import {
   authFlow,
   credentialIssue,
   EMAIL_CODE_RESEND_SECONDS,
-  formatEmailCodeCountdown,
   initialAuthFlow,
   MAX_PASSWORD_LENGTH,
   PASSWORD_RULES,
@@ -49,6 +48,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
+import { EmailCodeStep } from "../components/auth/email-code-step";
 import { WelcomeHubHero } from "../components/auth/welcome-hub-hero";
 import { LegalLinks } from "../components/legal/legal-links";
 import { NativeActionButton } from "../components/native/native-action-button";
@@ -65,9 +65,10 @@ import {
   finishEmailLink,
   passwordResetCapabilities,
   requestPasswordReset,
+  sendEmailCode,
   signIn,
+  signInWithEmailCode,
   signUp,
-  startEmailLink,
 } from "../lib/auth/api-auth";
 import { initialAuthMode } from "../lib/auth/auth-routing";
 import { continueWithSso } from "../lib/auth/sso";
@@ -75,7 +76,6 @@ import { CallKeyboardContext } from "../lib/calls/call-keyboard-context";
 import { hasIncomingShare } from "../lib/composer/incoming-share";
 import { FORM_COLUMN_WIDTH } from "../lib/layout/adaptive-layout";
 import { useMobileTokens } from "../lib/native/native";
-import { openMailInbox } from "../lib/platform/open-url";
 import { queryClient, rpcQuery } from "../lib/query/query";
 import { confirmUnsentSendLoss } from "../lib/thread/send/unsent-send-warning";
 
@@ -120,6 +120,7 @@ export default function SignIn() {
   const emailStep = flow.step === "email";
   const resetSent = flow.step === "sent";
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
   const [emailBlurred, setEmailBlurred] = useState(false);
   const [warnedEmail, setWarnedEmail] = useState<string | null>(null);
   const emailSuggestion = mode === "up" ? suggestEmailCorrection(email) : null;
@@ -186,12 +187,11 @@ export default function SignIn() {
 
   useEffect(() => {
     if (flow.step === "sent" || flow.step === "code") {
-      AccessibilityInfo.announceForAccessibility(t`Check your email`);
+      AccessibilityInfo.announceForAccessibility(t`Enter 6-Digit Code`);
     }
   }, [flow.step, t]);
 
-  // The app sells nothing: an account is made, and a plan paid, on the website the email link
-  // opens. Another sign-in would end in the app with no way to pay, so email is the only choice.
+  // Email code stays in the app. The phone never opens checkout or a website payment page.
   const emailOnly = Boolean(reset?.passwordAuth && reset.emailCode);
   const providers = reset && !emailOnly ? signInProviders(reset) : [];
   const codeFlow = Boolean(reset?.passwordAuth && reset.emailCode && mode !== "forgot");
@@ -252,8 +252,33 @@ export default function SignIn() {
   }
   if (hasSession) return <Redirect href={hasIncomingShare() ? "/share" : "/"} />;
 
+  async function verifyCode(otp = code) {
+    if (pending || !codeStep || otp.trim().length < 6) return;
+    setPending(true);
+    setError(null);
+    try {
+      if (!(await confirmUnsentSendLoss("sign-in"))) return;
+      const trimmedEmail = email.trim();
+      await signInWithEmailCode(
+        trimmedEmail,
+        otp.trim(),
+        mode === "up" ? trimmedEmail.split("@")[0] || "User" : undefined,
+      );
+      await openApp();
+    } catch (err) {
+      setError(errorText(err, t`Could not continue`));
+      setCode("");
+    } finally {
+      setPending(false);
+    }
+  }
+
   async function submit() {
-    if (pending || codeStep || !reset?.passwordAuth) return;
+    if (pending || !reset?.passwordAuth) return;
+    if (codeStep) {
+      await verifyCode();
+      return;
+    }
     const issue = credentialIssue({
       email,
       password: mode === "forgot" || usingCode ? undefined : password,
@@ -283,7 +308,8 @@ export default function SignIn() {
       }
       if (usingCode) {
         const sentFrom = apiBase;
-        await startEmailLink(email.trim());
+        await sendEmailCode(email.trim());
+        setCode("");
         if (currentApiBase() !== sentFrom) return;
         setResendSeconds(EMAIL_CODE_RESEND_SECONDS);
         dispatch({ type: "codeSent" });
@@ -310,19 +336,13 @@ export default function SignIn() {
     }
   }
 
-  function openMailApp() {
-    // Some devices have no mail app; the link is in the email either way.
-    setError(null);
-    void openMailInbox().catch((err) => setError(errorText(err, t`Could not continue`)));
-  }
-
-  async function resendLink() {
+  async function resendCode() {
     if (pending || !codeStep || resendSeconds > 0 || !reset?.passwordAuth) return;
     setPending(true);
     setError(null);
     try {
       const sentFrom = apiBase;
-      await startEmailLink(email.trim());
+      await sendEmailCode(email.trim());
       if (currentApiBase() !== sentFrom) return;
       setResendSeconds(EMAIL_CODE_RESEND_SECONDS);
     } catch (err) {
@@ -502,7 +522,7 @@ export default function SignIn() {
                         fontWeight: "600",
                       }}
                     >
-                      {pending ? t`Working…` : t`Send sign-in link`}
+                      {pending ? t`Working…` : t`Send Verification Code`}
                     </Text>
                     {!pending ? (
                       <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
@@ -528,221 +548,25 @@ export default function SignIn() {
                 </View>
               </View>
             ) : otpScreen ? (
-              <View style={{ flex: 1, justifyContent: "space-between" }}>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t`Back`}
-                    disabled={pending}
-                    hitSlop={8}
-                    onPress={() => {
-                      setError(null);
-                      dispatch({ type: "back" });
-                    }}
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 20,
-                      borderWidth: 1,
-                      borderColor: tokens.border,
-                      backgroundColor: tokens.popover,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      shadowColor: tokens.foreground,
-                      shadowOpacity: 0.05,
-                      shadowRadius: 6,
-                      shadowOffset: { width: 0, height: 2 },
-                      elevation: 1,
-                    }}
-                  >
-                    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                      <Path
-                        d="M19 12H5m6-6-6 6 6 6"
-                        stroke={tokens.foreground}
-                        strokeWidth={1.9}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </Svg>
-                  </Pressable>
-                </View>
-
-                <View
-                  style={{
-                    flex: 1,
-                    justifyContent: "center",
-                    paddingVertical: compact ? 14 : 20,
-                  }}
-                >
-                  <View style={{ alignItems: "center", marginBottom: compact ? 16 : 22 }}>
-                    <View
-                      style={{
-                        width: compact ? 60 : 72,
-                        height: compact ? 60 : 72,
-                        borderRadius: compact ? 30 : 36,
-                        backgroundColor: tokens.muted,
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <View
-                        style={{
-                          width: compact ? 44 : 52,
-                          height: compact ? 44 : 52,
-                          borderRadius: compact ? 14 : 16,
-                          borderWidth: 1,
-                          borderColor: tokens.border,
-                          backgroundColor: tokens.popover,
-                          alignItems: "center",
-                          justifyContent: "center",
-                          shadowColor: tokens.foreground,
-                          shadowOpacity: 0.08,
-                          shadowRadius: 10,
-                          shadowOffset: { width: 0, height: 4 },
-                          elevation: 2,
-                        }}
-                      >
-                        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-                          <Path
-                            d="M12 3 5 6v6c0 4.5 3 8.2 7 9 4-.8 7-4.5 7-9V6l-7-3Zm-2.5 9 1.7 1.7 3.6-3.6"
-                            stroke={tokens.success}
-                            strokeWidth={1.9}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </Svg>
-                      </View>
-                    </View>
-                    <Text
-                      accessibilityRole="header"
-                      style={{
-                        marginTop: compact ? 12 : 18,
-                        fontSize: compact ? 24 : 28,
-                        fontWeight: "700",
-                        letterSpacing: -0.4,
-                        textAlign: "center",
-                        color: tokens.foreground,
-                      }}
-                    >
-                      {t`Check your email`}
-                    </Text>
-                    <View
-                      style={{
-                        marginTop: 8,
-                        flexDirection: "row",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 5,
-                      }}
-                    >
-                      <Text style={{ fontSize: 14.5, color: tokens.mutedForeground }}>
-                        {t`Sent to`}
-                      </Text>
-                      <Text style={{ fontSize: 14.5, fontWeight: "600", color: tokens.foreground }}>
-                        {email.trim() || t`your email`}
-                      </Text>
-                      <Pressable
-                        accessibilityRole="button"
-                        disabled={pending}
-                        hitSlop={8}
-                        onPress={() => {
-                          setError(null);
-                          dispatch({ type: "back" });
-                        }}
-                      >
-                        <Text style={{ fontSize: 14.5, fontWeight: "600", color: tokens.primary }}>
-                          {t`Change`}
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </View>
-
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      marginTop: 14,
-                    }}
-                  >
-                    <Text style={{ fontSize: 13.5, color: tokens.mutedForeground }}>
-                      {t`Didn’t get the email?`}
-                    </Text>
-                    {resendSeconds > 0 ? (
-                      <Text
-                        style={{
-                          fontSize: 13.5,
-                          fontWeight: "600",
-                          color: tokens.foreground,
-                          fontVariant: ["tabular-nums"],
-                        }}
-                      >
-                        {t`Resend in ${formatEmailCodeCountdown(resendSeconds)}`}
-                      </Text>
-                    ) : (
-                      <Pressable
-                        accessibilityRole="button"
-                        disabled={pending}
-                        hitSlop={8}
-                        onPress={() => void resendLink()}
-                      >
-                        <Text style={{ fontSize: 13.5, fontWeight: "600", color: tokens.primary }}>
-                          {t`Resend link`}
-                        </Text>
-                      </Pressable>
-                    )}
-                  </View>
-
-                  {error ? (
-                    <Text
-                      accessibilityRole="alert"
-                      style={{ color: tokens.destructive, marginTop: 12, textAlign: "center" }}
-                    >
-                      {error}
-                    </Text>
-                  ) : null}
-
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={pending}
-                    onPress={openMailApp}
-                    style={{
-                      marginTop: 20,
-                      height: 52,
-                      borderRadius: 999,
-                      backgroundColor: tokens.primary,
-                      opacity: pending ? 0.55 : 1,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      paddingHorizontal: 20,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: tokens.primaryForeground,
-                        fontSize: 16,
-                        fontWeight: "600",
-                      }}
-                    >
-                      {pending ? t`Working…` : t`Open mail app`}
-                    </Text>
-                  </Pressable>
-                </View>
-
-                <View style={{ alignItems: "center", gap: 6, paddingTop: 12 }}>
-                  <Text
-                    style={{
-                      color: tokens.mutedForeground,
-                      fontSize: 12.5,
-                      textAlign: "center",
-                    }}
-                  >
-                    {t`Check spam or promotions if not in inbox`}
-                  </Text>
-                  <LegalLinks />
-                </View>
-              </View>
+              <EmailCodeStep
+                compact={compact}
+                email={email}
+                code={code}
+                pending={pending}
+                error={error}
+                resendSeconds={resendSeconds}
+                onBack={() => {
+                  setError(null);
+                  dispatch({ type: "back" });
+                }}
+                onCode={(value) => {
+                  const next = value.replace(/\D/g, "").slice(0, 6);
+                  setCode(next);
+                  if (next.length === 6) void verifyCode(next);
+                }}
+                onResend={() => void resendCode()}
+                onVerify={() => void verifyCode()}
+              />
             ) : (
               <View
                 style={

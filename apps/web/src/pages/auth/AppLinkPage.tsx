@@ -2,7 +2,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@rakazo/ui-web";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { SubscriptionGate } from "../../components/billing/SubscriptionGate";
 import { Notice } from "../../components/Notice";
 import {
   APP_LINK_CONTINUE_PATH,
@@ -43,7 +42,6 @@ export function AppLinkPage() {
     const next = `${APP_LINK_CONTINUE_PATH}?token=${encodeURIComponent(token)}`;
     acceptAppLink(token)
       .then(() => {
-        // After a plan is paid the paywall returns here, then the app opens.
         rememberPaymentReturn(next);
         // A full load, so the new session is what the whole app reads.
         window.location.replace(next);
@@ -102,14 +100,10 @@ function Handoff({ token }: { token: string }) {
   );
 }
 
-/** Behind the plan gate: an account without a plan pays here, then the phone app opens. */
+/** Hands the signed-in account back to the phone app. Plans are not sold on this path. */
 export function AppLinkContinuePage() {
   const [params] = useSearchParams();
   const token = params.get("token");
   if (!token) return <Problem />;
-  return (
-    <SubscriptionGate fallback={null}>
-      <Handoff token={token} />
-    </SubscriptionGate>
-  );
+  return <Handoff token={token} />;
 }

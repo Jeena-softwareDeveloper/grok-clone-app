@@ -151,10 +151,14 @@ it("shows no prices or purchase actions and lets a paid account refresh into the
   });
 
   await act(async () => root.render(<Paywall />));
-  await vi.waitFor(() => expect(container.textContent).toContain("No plan yet"));
+  await vi.waitFor(() =>
+    expect(container.textContent).toContain("Your account doesn't have an active plan yet"),
+  );
 
   expect(container.textContent).not.toContain("₹");
   expect(container.textContent).not.toContain("Subscribe");
+  expect(container.textContent).not.toContain("website");
+  expect(container.textContent).toContain("Sign out");
   expect(sent("billing/plans")).toHaveLength(0);
   expect(sent("billing/startPlanCheckout")).toHaveLength(0);
 

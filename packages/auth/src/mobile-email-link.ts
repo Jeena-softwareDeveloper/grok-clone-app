@@ -29,7 +29,7 @@ interface MobileEmailLinkOptions {
   admitsNewAccount: (email: string, headers: Headers | undefined) => boolean;
   /** Drops what an unverified account held under an address its owner has now proven. */
   onEmailProven: (userId: string) => Promise<void>;
-  /** The plan check before an app is handed a session. Omitted when nothing is billed. */
+  /** Kept for older callers. Sign-in no longer waits on a paid plan. */
   hasPlanAccess?: (userId: string) => Promise<boolean>;
 }
 
@@ -59,9 +59,8 @@ async function readLink(
 }
 
 /**
- * Email-link sign-in for the mobile apps. The app asks for a link, the person finishes on the
- * website (signing in or creating the account, and paying a plan), and the website hands back a
- * one-time code that only the asking app can exchange, because only it was given the verifier.
+ * Email-link sign-in for older mobile apps. The app asks for a link, the person finishes on the
+ * website, and the website hands back a one-time code that only the asking app can exchange.
  */
 export function mobileEmailLink(options: MobileEmailLinkOptions): BetterAuthPlugin {
   return {
@@ -133,12 +132,6 @@ export function mobileEmailLink(options: MobileEmailLinkOptions): BetterAuthPlug
           const { user } = ctx.context.session;
           const link = await readLink(ctx, (ctx.body as { token?: unknown } | null)?.token);
           if (user.email.toLowerCase() !== link.email) throw invalidLink();
-          if (options.hasPlanAccess && !(await options.hasPlanAccess(user.id))) {
-            throw new APIError("PAYMENT_REQUIRED", {
-              code: "NO_ACTIVE_PLAN",
-              message: "This account has no active plan.",
-            });
-          }
           const code = randomBytes(32).toString("base64url");
           await ctx.context.internalAdapter.createVerificationValue({
             identifier: MOBILE_LINK_CODE_PREFIX + code,

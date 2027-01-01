@@ -2,7 +2,7 @@ import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { isCancelledTrial } from "@rakazo/contracts";
 import { ownKeySubscriptionCents, subscribedTier } from "@rakazo/core";
-import { formatBillingAmount, formatBillingDate } from "@rakazo/i18n/billing";
+import { formatBillingDate } from "@rakazo/i18n/billing";
 import { computerUsageDetails, tierComputerDescription } from "@rakazo/i18n/computer-usage";
 import { useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -59,8 +59,6 @@ export default function BillingScreen() {
   if (!status) return null;
   const usageDetails =
     status.canManage && showComputerUsage ? computerUsageDetails(computerUsage, locale) : null;
-  const usd = (cents: number) =>
-    formatBillingAmount(cents, (me?.billingCurrency ?? "usd").toLowerCase(), locale);
   const formatDate = (iso: string) => formatBillingDate(iso, locale);
 
   const plan = currentPlan(status);
@@ -83,13 +81,7 @@ export default function BillingScreen() {
       <SettingsGroup>
         <SettingsRow
           title={t`Plan`}
-          detail={
-            ownKeyCents
-              ? status.byokInterval === "year"
-                ? t`${ph({ price: usd(ownKeyCents) })} / year`
-                : t`${ph({ price: usd(ownKeyCents) })} / month`
-              : undefined
-          }
+          detail={undefined}
           value={
             hostedOnly
               ? (status.hostedPlanName ?? (status.hostedPlanId ? t`Subscription` : t`None`))
@@ -186,29 +178,12 @@ export default function BillingScreen() {
           }
         >
           {status.planUsage ? (
-            <>
-              <SettingsRow
-                title={t`Used this month`}
-                value={t`${ph({ percent: Math.round(status.planUsage.usedPercent) })}%`}
-              />
-              {status.planUsage.extraUsd ? (
-                <SettingsRow
-                  title={t`Extra usage left`}
-                  value={new Intl.NumberFormat(locale, {
-                    style: "currency",
-                    currency: (me?.billingCurrency ?? "usd").toUpperCase(),
-                  }).format(status.planUsage.extraUsd)}
-                />
-              ) : null}
-            </>
-          ) : (
             <SettingsRow
-              title={t`Available credits`}
-              value={new Intl.NumberFormat(locale, {
-                style: "currency",
-                currency: (me?.billingCurrency ?? "usd").toUpperCase(),
-              }).format(status.balanceUsd ?? 0)}
+              title={t`Used this month`}
+              value={t`${ph({ percent: Math.round(status.planUsage.usedPercent) })}%`}
             />
+          ) : (
+            <SettingsRow title={t`Available credits`} />
           )}
         </SettingsGroup>
       ) : null}
@@ -231,7 +206,7 @@ export default function BillingScreen() {
                           ? t`Failed`
                           : payment.status
               }`}
-              value={formatBillingAmount(payment.amountMinor, payment.currency, locale)}
+              value={undefined}
             />
           ))}
         </SettingsGroup>

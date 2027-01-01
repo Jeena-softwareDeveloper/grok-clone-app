@@ -544,6 +544,14 @@ describe("OIDC environment", () => {
     expect(() => loadEnv({ ...base, AUTH_PASSWORD_ENABLED: "false" })).toThrow(/requires OIDC/);
     expect(loadEnv({ ...base, ...oidc, AUTH_PASSWORD_ENABLED: "false" }).passwordAuth).toBe(false);
   });
+  it("reads the store-review sign-in only when both values are set", () => {
+    expect(loadEnv(base).reviewerAccess).toBeUndefined();
+    expect(
+      loadEnv({ ...base, REVIEWER_EMAIL: "reviewer@example.test", REVIEWER_OTP: "123456" })
+        .reviewerAccess,
+    ).toEqual({ email: "reviewer@example.test", otp: "123456" });
+    expect(() => loadEnv({ ...base, REVIEWER_EMAIL: "reviewer@example.test" })).toThrow(/together/);
+  });
   it("leaves the breached password check off unless explicitly enabled", () => {
     expect(loadEnv(base).breachedPasswordCheck).toBe(false);
     expect(
