@@ -764,6 +764,55 @@ export async function resolveConnectedRunModel(
   };
 }
 
+/** Hosted-only deployments ignore personal and bot models; other modes keep the usual order. */
+export async function selectConfiguredRunModel(
+  deps: Pick<ExecutorDeps, "prisma" | "billingEnabled" | "deploymentModelConfigured">,
+  scope: { userId: string; spaceId: string },
+  input: {
+    override: Parameters<typeof selectConfiguredModel>[0]["override"];
+    overrideCredential: Parameters<typeof selectConfiguredModel>[0]["overrideCredential"];
+    main: Parameters<typeof selectConfiguredModel>[0]["main"];
+    settings: Parameters<typeof selectConfiguredModel>[0]["defaults"]["settings"];
+    /** A Space lock is shared policy, so hosted-only selection still applies it. */
+    honorSpaceLock?: boolean;
+  },
+) {
+  const hostedOnly = input.settings?.saasMode === "hosted_only";
+  const billingEnabled = await modelCreditBillingEnabled(deps);
+  const selected = hostedOnly
+    ? selectConfiguredModel({
+        override: input.honorSpaceLock ? input.override : null,
+        overrideCredential: null,
+        main: null,
+        hostedProvider: input.honorSpaceLock
+          ? (input.override?.modelProvider ?? undefined)
+          : undefined,
+        defaults: {
+          settings: input.settings,
+          deployment: deps.deploymentModelConfigured ? resolveDeploymentModel() : null,
+          unspentCreditGrant: false,
+        },
+      })
+    : selectConfiguredModel({
+        override: input.override,
+        overrideCredential: input.overrideCredential,
+        main: input.main,
+        hostedProvider: billingEnabled ? resolveDeploymentModel().provider : undefined,
+        defaults: {
+          settings: input.settings,
+          deployment: deps.deploymentModelConfigured ? resolveDeploymentModel() : null,
+          unspentCreditGrant:
+            billingEnabled && (await memberHoldsUnspentCreditGrant(deps.prisma, scope)),
+        },
+      });
+  if (selected.provider && selected.id) return selected;
+  if (!hostedOnly || !("deploymentCredential" in deps.prisma && deps.prisma.deploymentCredential))
+    return selected;
+  const hosted = await listHostedModels(deps.prisma);
+  if (!hosted[0]) return selected;
+  return { ...selected, provider: hosted[0].provider, id: hosted[0].modelId, credential: null };
+}
+
 export async function resolveRunModel(
   deps: ExecutorDeps,
   scope: {
@@ -815,42 +864,15 @@ export async function resolveRunModel(
       where: { id: "default" },
     }),
   ]);
-  const hostedOnly = settings?.saasMode === "hosted_only";
-  const selected = hostedOnly
-    ? selectConfiguredModel({
-        override: null,
-        overrideCredential: null,
-        main: null,
-        defaults: {
-          settings,
-          deployment: deps.deploymentModelConfigured ? resolveDeploymentModel() : null,
-          unspentCreditGrant: false,
-        },
-      })
-    : selectConfiguredModel({
-        override,
-        overrideCredential,
-        main,
-        hostedProvider: (await modelCreditBillingEnabled(deps))
-          ? resolveDeploymentModel().provider
-          : undefined,
-        defaults: {
-          settings,
-          deployment: deps.deploymentModelConfigured ? resolveDeploymentModel() : null,
-          unspentCreditGrant:
-            (await modelCreditBillingEnabled(deps)) &&
-            (await memberHoldsUnspentCreditGrant(deps.prisma, scope)),
-        },
-      });
+  const selected = await selectConfiguredRunModel(deps, scope, {
+    override,
+    overrideCredential,
+    main,
+    settings,
+    honorSpaceLock: Boolean(locked),
+  });
   const { credential, thinkingLevel } = selected;
   let { provider, id } = selected;
-  if ((!provider || !id) && settings?.saasMode === "hosted_only") {
-    const hosted = await listHostedModels(deps.prisma);
-    if (hosted[0]) {
-      provider = hosted[0].provider;
-      id = hosted[0].modelId;
-    }
-  }
   if (!provider || !id) {
     const runtimeFallback = runtimeFallbackModel(deps.runtime);
     provider ??= runtimeFallback?.provider;

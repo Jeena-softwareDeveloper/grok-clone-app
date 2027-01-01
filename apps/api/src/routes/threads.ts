@@ -342,6 +342,7 @@ export function threadsRoutes(ctx: RouterContext) {
       ),
       sendWithRoutines: authed.threads.sendWithRoutines.handler(async ({ context, input }) => {
         const { actor } = context;
+        await assertSpaceOrganizationNotSuspended(deps.prisma, actor.spaceId);
         // The same checks as routines/testRun, all before anything is written.
         const targets = await Promise.all(
           [...new Set(input.routineIds)].map((routineId) =>
@@ -403,6 +404,7 @@ export function threadsRoutes(ctx: RouterContext) {
         };
       }),
       react: authed.threads.react.handler(async ({ context, input }) => {
+        await assertSpaceOrganizationNotSuspended(deps.prisma, context.actor.spaceId);
         const target = await resolveThreadTarget(deps.prisma, context.actor, input);
         // Without a model or while teaching, the reaction is still saved; it just starts no turn.
         const mayStartTurn =

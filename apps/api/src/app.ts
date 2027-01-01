@@ -597,7 +597,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
           userCloudAgents,
           paymentWallet,
           mediaGeneration,
-          billingEnabled: modelCreditsEnabled,
         },
         {},
         { messagingDelivery, teamChat },
@@ -657,7 +656,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       runtime: meetingRuntime,
       resolveModel: executor.resolveModel,
       config: meetingMediaConfig,
-      billingEnabled: modelCreditsEnabled,
       providerId: meetingProvider.describe().id,
       enabled: (spaceId) => meetings.enabled(spaceId),
     });
@@ -677,7 +675,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       runtime: meetingRuntime,
       resolveModel: executor.resolveModel,
       offline: meetingProvider?.describe().capabilities.offline === true,
-      billingEnabled: modelCreditsEnabled,
     }),
     speechSummary:
       env.voiceSummaryMinChars === undefined
@@ -813,7 +810,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     afterDeparture: (actor, departure) =>
       afterSpaceDeparture({ ...departureDeps, meetingCalendar }, actor, departure),
   });
-  mountAuthCapabilities(app, { env, auth, email, billing, prisma });
+  mountAuthCapabilities(app, { env, auth, email, billing, prisma, clientIp: requestClientIp });
   app.on(["GET", "POST"], "/api/auth/*", async (c) => {
     const path = new URL(c.req.url).pathname.replace("/api/auth", "");
     if (isBlockedAuthPath(path)) {

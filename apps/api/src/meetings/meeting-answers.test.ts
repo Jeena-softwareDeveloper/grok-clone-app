@@ -170,6 +170,45 @@ describe("meeting answers", () => {
     expect(run).not.toHaveBeenCalled();
   });
 
+  it("reads whether billing is enabled at request time", async () => {
+    let credits = true;
+    const usage = vi.fn(async () => ({ count: 1 }));
+    const runtime: AgentRuntime = {
+      abort: vi.fn(async () => {}),
+      describe: () => ({
+        id: "fixture-runtime",
+        contractVersion: "1",
+        adapterVersion: "0.1.0",
+        capabilities: { streaming: true, compaction: true, tools: true, scripted: false },
+      }),
+      run: vi.fn<AgentRuntime["run"]>(async function* () {
+        yield { type: "done", text: '{"answer":"The draft is due Friday."}' };
+      }),
+    };
+    const prisma = {
+      $transaction: (work: (tx: { usageRecord: { createMany: typeof usage } }) => Promise<void>) =>
+        work({ usageRecord: { createMany: usage } }),
+      deploymentSettings: {
+        findUnique: async () => ({ modelCreditsEnabled: credits }),
+      },
+      spaceMember: { findUnique: async () => null },
+    } as unknown as PrismaClient;
+    const answer = createMeetingAnswers({
+      prisma,
+      runtime,
+      resolveModel: async () => model,
+      offline: false,
+    });
+    await expect(answer(actor, "meeting-bot", shortTranscript, question)).rejects.toMatchObject({
+      kind: "FORBIDDEN",
+    });
+    credits = false;
+    await expect(answer(actor, "meeting-bot", shortTranscript, question)).resolves.toBe(
+      "The draft is due Friday.",
+    );
+    expect(runtime.run).toHaveBeenCalled();
+  });
+
   it("keeps the emulator deterministic without touching a model connection", async () => {
     const { answer, run, resolveModel } = fixture(() => undefined, {
       offline: true,

@@ -39,6 +39,7 @@ vi.mock("@rakazo/db", async (original) => ({
 function fixture({
   allowlist = "",
   delivery = true,
+  saasMode,
   baseURL = "http://auth.example.test",
   webOrigin = "http://web.example.test",
   requestOrigin,
@@ -47,6 +48,7 @@ function fixture({
 }: {
   allowlist?: string;
   delivery?: boolean;
+  saasMode?: string;
   baseURL?: string;
   webOrigin?: string;
   requestOrigin?: string;
@@ -76,11 +78,13 @@ function fixture({
     signupAllowlist: string;
     signupPolicyInitialized: boolean;
     ownerUserId: string | null;
+    saasMode?: string;
   } = {
     signupsEnabled: true,
     signupAllowlist: allowlist,
     signupPolicyInitialized: true,
     ownerUserId: null,
+    ...(saasMode ? { saasMode } : {}),
   };
   const messages: TransactionalEmail[] = [];
   const members = new Set<string>();
@@ -926,6 +930,35 @@ describe("verification email without blocking", () => {
     expect((await f.signin()).status).toBe(200);
     expect(await f.sessionFor(token)).not.toBeNull();
     expect(f.messages).toHaveLength(0);
+  });
+});
+
+describe("hosted password signup", () => {
+  it("requires mailbox proof before a hosted password signup can sign in", async () => {
+    const f = fixture({ saasMode: "hosted_only" });
+    const response = await f.signup();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(await response.json()).toMatchObject({ token: null, user: { emailVerified: false } });
+    expect(f.data.session).toHaveLength(0);
+    expect(bootstrapUserSpace).not.toHaveBeenCalled();
+    expect((await f.signin()).status).toBe(403);
+    expect(f.messages).toHaveLength(2);
+    await f.verify();
+    expect(f.data.user![0]!.emailVerified).toBe(true);
+    const signedIn = await f.signin();
+    expect(signedIn.status).toBe(200);
+    expect(bootstrapUserSpace).toHaveBeenCalledTimes(1);
+  });
+
+  it("still signs a hosted password signup in at once when mail cannot be sent", async () => {
+    const f = fixture({ saasMode: "hosted_only", delivery: false });
+    const response = await f.signup();
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { token: string; user: { emailVerified: boolean } };
+    expect(body.token).toEqual(expect.any(String));
+    expect(body.user.emailVerified).toBe(false);
+    expect((await f.signin()).status).toBe(200);
   });
 });
 

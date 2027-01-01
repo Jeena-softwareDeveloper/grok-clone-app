@@ -9,15 +9,27 @@ export function appMeetingMedia(
     config: NonNullable<ReturnType<typeof configuredMeetingMedia>>;
     providerId: string;
     enabled: (spaceId: string) => boolean;
-    billingEnabled: boolean;
+    billingEnabled?: boolean;
   },
 ) {
   const { prisma, config, providerId, enabled } = deps;
+  const billingEnabled = async () => {
+    if (deps.billingEnabled !== undefined) return deps.billingEnabled;
+    if (typeof prisma.deploymentSettings?.findUnique !== "function") return false;
+    return (
+      (
+        await prisma.deploymentSettings.findUnique({
+          where: { id: "default" },
+          select: { modelCreditsEnabled: true },
+        })
+      )?.modelCreditsEnabled === true
+    );
+  };
   return createMeetingMedia({
     ...deps,
     ...config,
     voiceReady: async ({ actor, botId }, signal) =>
-      (!deps.billingEnabled ||
+      (!(await billingEnabled()) ||
         (await runAsTenant(actor, () => memberHasModelAccess(prisma, actor)))) &&
       (await meetingVoiceReady(deps, actor, botId, signal)),
     loadSession: async (id) => {

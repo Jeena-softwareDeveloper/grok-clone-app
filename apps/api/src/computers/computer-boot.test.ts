@@ -98,6 +98,38 @@ beforeEach(() => {
 });
 
 describe("computer boot", () => {
+  it("refuses to wake a computer when the organization is suspended", async () => {
+    const prisma = {
+      bot: { findFirst: vi.fn() },
+    } as unknown as PrismaClient;
+    const handler = new RPCHandler(
+      createRouter({
+        ...routerDeps(prisma),
+        prisma: Object.assign(prisma, {
+          space: {
+            findUnique: vi.fn(async () => ({
+              organization: { suspendedAt: new Date("2026-12-17T00:00:00Z") },
+            })),
+          },
+        }),
+      }),
+      {
+        clientInterceptors: [onError((error, { path }) => handleRpcError(error, path))],
+      },
+    );
+    const { response } = await handler.handle(
+      new Request("https://api.example.test/rpc/computer/boot", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ json: { botId: "bot-1" } }),
+      }),
+      { prefix: "/rpc", context: { actor } },
+    );
+    expect(response?.status).toBe(403);
+    expect(prisma.bot.findFirst).not.toHaveBeenCalled();
+    expect(lifecycle.provisionComputer).not.toHaveBeenCalled();
+  });
+
   it.each([
     { scenario: "paused", starts: 1 },
     { scenario: "probe limited", starts: 0 },

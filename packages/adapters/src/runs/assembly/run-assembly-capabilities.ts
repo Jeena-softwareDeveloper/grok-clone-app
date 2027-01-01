@@ -44,7 +44,6 @@ import { resolveDeploymentModel } from "../../models/deployment-model.js";
 import {
   memberHoldsUnspentCreditGrant,
   ORGANIZATION_MODEL_CONNECTION_PREFIX,
-  selectConfiguredModel,
 } from "../../models/model-roles.js";
 import {
   findConnectedModelCredential,
@@ -98,6 +97,7 @@ import {
   modelCreditBillingEnabled,
   resolvedModelRunFields,
   runtimeFallbackModel,
+  selectConfiguredRunModel,
 } from "../turn/run-model.js";
 import { runModelBackups, startRunModel } from "../turn/run-model-start.js";
 import { RECENT_TURN_IMAGE_TURNS } from "../turn/run-turn-images.js";
@@ -129,9 +129,11 @@ export async function startTurnModel(
       (await memberHoldsUnspentCreditGrant(deps.prisma, run)),
   };
   const runtimeFallback = runtimeFallbackModel(deps.runtime);
+  // Hosted-only deployments ignore personal and bot models, the same as background work.
+  const hostedOnly = settings?.saasMode === "hosted_only";
+  const pinMustHold = !pinnedTurnModels && (modelLocked || (run.modelPinned && !hostedOnly));
   const pinError =
-    !pinnedTurnModels &&
-    (run.modelPinned || modelLocked) &&
+    pinMustHold &&
     !(
       (await modelCreditBillingEnabled(deps)) &&
       (modelChoice.modelProvider === runDeployment?.provider ||
@@ -150,14 +152,12 @@ export async function startTurnModel(
         connectionId: pinnedTurnModels.main.connectionId,
         fixedPersonalConnection: pinnedTurnModels.main.fixedPersonalConnection,
       }
-    : selectConfiguredModel({
+    : await selectConfiguredRunModel(deps, run, {
         override: modelChoice,
         overrideCredential,
         main,
-        hostedProvider: (await modelCreditBillingEnabled(deps))
-          ? resolveDeploymentModel().provider
-          : undefined,
-        defaults,
+        settings,
+        honorSpaceLock: modelLocked,
       });
   const selectedProvider = selected.provider ?? runtimeFallback?.provider;
   const selectedModelId = selected.id ?? runtimeFallback?.id;
@@ -190,8 +190,7 @@ export async function startTurnModel(
     return;
   }
   if (
-    !pinnedTurnModels &&
-    (run.modelPinned || modelLocked) &&
+    pinMustHold &&
     (selected.provider !== modelChoice.modelProvider || selected.id !== modelChoice.modelId)
   ) {
     await failRunBeforeModel(PINNED_PROVIDER_NOT_CONNECTED, true);

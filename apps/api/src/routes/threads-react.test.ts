@@ -69,3 +69,50 @@ it("reports a failed teaching lookup instead of treating the bot as being taught
   await expect(react()).rejects.toThrow("database unavailable");
   expect(reactToThreadMessage).not.toHaveBeenCalled();
 });
+
+it("refuses a routine-only send when the organization is suspended", async () => {
+  const router = createRouter({
+    prisma: {
+      space: {
+        findUnique: async () => ({
+          organization: { suspendedAt: new Date("2026-12-17T00:00:00Z") },
+        }),
+      },
+      $queryRaw: vi.fn().mockResolvedValue([{ bypass: null }]),
+    },
+    env: { webOrigin: "http://localhost:5173", defaultProvider: "fake", defaultModel: "fake" },
+    dataDir: "/tmp/thread-react-test",
+  } as unknown as RouterDeps);
+  await expect(
+    createRouterClient(router, { context: { actor } }).threads.sendWithRoutines({
+      botId: "bot-1",
+      routineIds: ["routine-1"],
+      clientNonce: "nonce-1",
+    }),
+  ).rejects.toMatchObject({ code: "FORBIDDEN" });
+});
+
+it("refuses a reaction when the organization is suspended", async () => {
+  const router = createRouter({
+    prisma: {
+      space: {
+        findUnique: async () => ({
+          organization: { suspendedAt: new Date("2026-12-17T00:00:00Z") },
+        }),
+      },
+      $queryRaw: vi.fn().mockResolvedValue([{ bypass: null }]),
+      taughtSkill: { findFirst: teaching },
+    },
+    env: { webOrigin: "http://localhost:5173", defaultProvider: "fake", defaultModel: "fake" },
+    dataDir: "/tmp/thread-react-test",
+  } as unknown as RouterDeps);
+  await expect(
+    createRouterClient(router, { context: { actor } }).threads.react({
+      botId: "bot-1",
+      messageId: "message-1",
+      reaction: "👍",
+      clientNonce: "nonce-1",
+    }),
+  ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  expect(reactToThreadMessage).not.toHaveBeenCalled();
+});

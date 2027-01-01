@@ -32,6 +32,19 @@ interface MeetingAnswerDeps {
   billingEnabled?: boolean;
 }
 
+async function meetingBillingEnabled(deps: MeetingAnswerDeps): Promise<boolean> {
+  if (deps.billingEnabled !== undefined) return deps.billingEnabled;
+  if (typeof deps.prisma.deploymentSettings?.findUnique !== "function") return false;
+  return (
+    (
+      await deps.prisma.deploymentSettings.findUnique({
+        where: { id: "default" },
+        select: { modelCreditsEnabled: true },
+      })
+    )?.modelCreditsEnabled === true
+  );
+}
+
 export function createMeetingAnswers(deps: MeetingAnswerDeps) {
   return async (
     actor: Actor,
@@ -43,7 +56,7 @@ export function createMeetingAnswers(deps: MeetingAnswerDeps) {
     signal?.throwIfAborted();
     if (deps.offline) return "The launch draft is due Friday. Sam will check the final copy.";
     const scope = { userId: actor.userId, spaceId: actor.spaceId, botId };
-    if (deps.billingEnabled && !(await memberHasModelAccess(deps.prisma, scope))) {
+    if ((await meetingBillingEnabled(deps)) && !(await memberHasModelAccess(deps.prisma, scope))) {
       throw new ClientError("FORBIDDEN", "An active plan is required to use this bot’s model.");
     }
     const model = await resolveMeetingModel(deps, scope);

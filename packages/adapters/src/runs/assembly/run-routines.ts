@@ -22,6 +22,7 @@ import {
   isPrivateBot,
   isUniqueViolation,
   SpaceDeletionInProgressError,
+  spaceOrganizationSuspended,
   spaceTakesWork,
   THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@rakazo/db";
@@ -190,6 +191,7 @@ export async function wakeRoutine(deps: ExecutorDeps, routineId: string, schedul
       await deps.jobs.enqueue(routineWakeupJob(routine.id, nextRunAt));
   };
   if (await accountDeactivated(deps.prisma, routine.userId)) return skipOccurrence();
+  if (await spaceOrganizationSuspended(deps.prisma, routine.spaceId)) return skipOccurrence();
   const bot = await deps.prisma.bot.findUnique({
     where: { id: routine.botId },
     include: { thread: true },
