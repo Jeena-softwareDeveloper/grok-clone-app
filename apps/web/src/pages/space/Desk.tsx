@@ -46,6 +46,9 @@ export function Desk({
     const bot = bots.find((item) => !working.has(item.id)) ?? bots[0];
     if (bot) onOpenBot(bot.id);
   };
+  const askLabel = bots.length === 1 && bots[0] ? t`Ask ${bots[0].name}` : t`Start a chat`;
+  const card =
+    "flex w-full items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-start transition-colors duration-150 hover:bg-accent/50";
 
   return (
     <main data-testid="desk" className="rk-scroll h-full overflow-y-auto bg-background px-6 py-8">
@@ -60,7 +63,7 @@ export function Desk({
             </h1>
           </div>
           <Button size="lg" onClick={giveWork} disabled={bots.length === 0}>
-            <Trans>Give work</Trans>
+            {askLabel}
           </Button>
         </header>
 
@@ -74,11 +77,7 @@ export function Desk({
                 const bot = botsById.get(run.botId);
                 return (
                   <li key={run.runId}>
-                    <button
-                      type="button"
-                      className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-start"
-                      onClick={() => onOpenBot(run.botId)}
-                    >
+                    <button type="button" className={card} onClick={() => onOpenBot(run.botId)}>
                       {bot ? (
                         <BotAvatar
                           identity={bot.id}
@@ -113,11 +112,7 @@ export function Desk({
             <ul className="grid gap-3 sm:grid-cols-2">
               {bots.map((bot) => (
                 <li key={bot.id}>
-                  <button
-                    type="button"
-                    className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-start"
-                    onClick={() => onOpenBot(bot.id)}
-                  >
+                  <button type="button" className={card} onClick={() => onOpenBot(bot.id)}>
                     <BotAvatar
                       identity={bot.id}
                       color={bot.color}
@@ -151,7 +146,7 @@ export function Desk({
                 <li key={example}>
                   <button
                     type="button"
-                    className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-start"
+                    className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-start transition-colors duration-150 hover:bg-accent/50"
                     onClick={() => onOpenBot(bots[0]!.id, example)}
                   >
                     {example}
@@ -172,7 +167,7 @@ export function Desk({
                   <li key={run.runId}>
                     <button
                       type="button"
-                      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-start"
+                      className={`${card} justify-between`}
                       onClick={() => onOpenBot(run.botId)}
                     >
                       <span className="truncate">

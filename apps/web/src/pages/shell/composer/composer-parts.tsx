@@ -393,7 +393,7 @@ export function ComposerActions({
               aria-label={t`Stop`}
               disabled={stopping}
               onClick={onStop}
-              className="rounded-full border border-border bg-muted text-foreground/80 shadow-sm transition-colors hover:bg-accent hover:text-foreground"
+              className="rounded-full text-foreground/75"
             >
               <Square
                 size={11}

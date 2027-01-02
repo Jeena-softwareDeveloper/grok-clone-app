@@ -386,6 +386,7 @@ export const MCP_SOURCE_PRESETS: SourcePreset[] = [
     id: "slack",
     name: "Slack",
     description: "Search and send messages",
+    logo: mcpAppLogo("https://mcp.slack.com/mcp") ?? undefined,
     site: "https://slack.com",
     url: "https://mcp.slack.com/mcp",
     signIn: true,

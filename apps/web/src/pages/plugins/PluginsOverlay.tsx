@@ -480,7 +480,7 @@ export function PluginsOverlay({
                             className="h-6 w-6 rounded-lg bg-favicon-plate object-contain p-0.5"
                           />
                         ) : (
-                          <span className="grid h-6 w-6 place-items-center rounded-lg border border-border/60 bg-favicon-plate text-caption font-semibold text-foreground">
+                          <span className="grid h-6 w-6 place-items-center rounded-lg border border-border/60 bg-favicon-plate text-caption font-semibold text-foreground dark:text-background">
                             {Array.from(mark.name)[0]?.toUpperCase()}
                           </span>
                         )}

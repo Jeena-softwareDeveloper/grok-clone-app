@@ -223,8 +223,8 @@ export function ArtifactsPage() {
 
   const serverFilterActive = activeBotId !== null || madeByBots;
   const filtersActive = serverFilterActive || clientFilterActive;
-  // Nothing to narrow down yet, so the page stays a clean empty state.
-  const showFilters = serverFilterActive || (items !== null && (items.length > 0 || !!nextCursor));
+  // Search stays available once the list has loaded, including when it is empty.
+  const showFilters = items !== null || serverFilterActive;
 
   function clearFilters() {
     setSearchQuery("");
@@ -583,7 +583,7 @@ function SearchToggle({
     return (
       <IconTooltip label={t`Search`}>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           aria-label={t`Search`}
           className="text-muted-foreground"

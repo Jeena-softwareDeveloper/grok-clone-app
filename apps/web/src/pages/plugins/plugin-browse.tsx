@@ -23,6 +23,7 @@ import {
 import { Button, SectionHeading, Spinner } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
+import { AppLogo } from "../../components/integrations/AppLogo";
 import type { PluginSelection } from "../../components/integrations/plugin-marketplace";
 import { PluginRow, pluginSelection } from "../../components/integrations/plugin-marketplace";
 import { useSpaceQueries } from "../../lib/query/query";
@@ -293,9 +294,7 @@ export function PluginBrowse({
                     disabled ? "opacity-70" : ""
                   }`}
                 >
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-body font-semibold text-foreground">
-                    {tile.label[0]}
-                  </div>
+                  <AppLogo name={tile.label} fallback={tile.label[0]} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-body-lg font-medium text-foreground">
                       {tile.label}

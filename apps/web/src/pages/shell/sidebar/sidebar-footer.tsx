@@ -349,7 +349,7 @@ export function SidebarFooter({
               ref={pillRef}
               onClick={onIntegrations}
               size="icon-sm"
-              className={`shrink-0 gap-1 rounded-lg border border-border bg-card text-foreground/80 shadow-2xs hover:bg-accent hover:text-foreground dark:bg-secondary dark:shadow-none ${logos.length > 0 && markCount > 0 ? "w-auto px-1.5" : ""}`}
+              className={`shrink-0 gap-1 text-muted-foreground hover:text-foreground ${logos.length > 0 && markCount > 0 ? "w-auto px-1.5" : ""}`}
             >
               <LayoutGrid className="size-4" strokeWidth={1.75} aria-hidden="true" />
               <span ref={labelRef} className="sr-only">
@@ -368,7 +368,7 @@ export function SidebarFooter({
               size="icon-sm"
               aria-label={t`Settings`}
               onClick={onSettings}
-              className="shrink-0 rounded-lg border border-border bg-card text-foreground/80 shadow-2xs hover:bg-accent hover:text-foreground dark:bg-secondary dark:shadow-none"
+              className="shrink-0 text-muted-foreground hover:text-foreground"
             >
               <Settings className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </Button>

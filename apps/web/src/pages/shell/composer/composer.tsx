@@ -769,14 +769,12 @@ const ComposerBody = memo(function Composer({
         />
         <Button
           ref={attachButtonRef}
-          variant="ghost"
+          variant="outline"
           size="icon"
           aria-label={t`Attach file`}
           disabled={disabled}
           onClick={() => fileInputRef.current?.click()}
-          className={`col-start-1 shrink-0 rounded-full border border-border bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${
-            grid.secondRow
-          }`}
+          className={`col-start-1 shrink-0 rounded-full text-foreground/75 ${grid.secondRow}`}
         >
           <Plus size={16} strokeWidth={2} />
         </Button>

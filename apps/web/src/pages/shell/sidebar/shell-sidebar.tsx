@@ -47,6 +47,7 @@ import { isWideAppRail, SIDEBAR_TOOLTIP_DELAY_MS, useAppRail } from "../app-rail
 import type { ChatMenuState } from "../chat/chat-context-menu";
 import type { Panel } from "../right-panel-state";
 import type { SettingsSection } from "../shell-overlay-url";
+import { SectionNav } from "./section-nav";
 import { SidebarFooter } from "./sidebar-footer";
 import { SidebarHeader } from "./sidebar-header";
 import { SidebarPins } from "./sidebar-pins";
@@ -250,53 +251,30 @@ export function ShellSidebar({
             onOpenMultiWorkerSettings={() => openSettings("organization")}
           />
           {mini ? null : (
-            <nav aria-label={t`Sections`} className="flex flex-col gap-0.5 px-2.5 pb-2">
-              {(
-                [
-                  [t`Desk`, "/app"],
-                  [t`Chats`, ""],
-                  [t`Files`, "/app/artifacts"],
-                ] as const
-              ).map(([label, path]) => (
-                <button
-                  key={label}
-                  type="button"
-                  className={`rounded-xl px-3 py-2 text-start text-body ${
-                    (path === "/app" && desk) || (path === "" && !desk)
-                      ? "bg-sidebar-accent font-medium"
-                      : "text-sidebar-foreground"
-                  }`}
-                  onClick={() => {
-                    setMobileOpen(false);
-                    if (path) navigate(path);
-                    else if (bots[0]) navigate(`/app/${bots[0].id}`);
-                    else navigate("/app");
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="rounded-xl px-3 py-2 text-start text-body text-sidebar-foreground"
-                onClick={() => {
-                  setMobileOpen(false);
-                  openIntegrations();
-                }}
-              >
-                {t`Apps`}
-              </button>
-              <button
-                type="button"
-                className="rounded-xl px-3 py-2 text-start text-body text-sidebar-foreground"
-                onClick={() => {
-                  setMobileOpen(false);
-                  openSettings("general");
-                }}
-              >
-                {t`Settings`}
-              </button>
-            </nav>
+            <SectionNav
+              current={desk ? "desk" : "chats"}
+              onDesk={() => {
+                setMobileOpen(false);
+                navigate("/app");
+              }}
+              onChats={() => {
+                setMobileOpen(false);
+                if (bots[0]) navigate(`/app/${bots[0].id}`);
+                else navigate("/app");
+              }}
+              onFiles={() => {
+                setMobileOpen(false);
+                navigate("/app/artifacts");
+              }}
+              onApps={() => {
+                setMobileOpen(false);
+                openIntegrations();
+              }}
+              onSettings={() => {
+                setMobileOpen(false);
+                openSettings("general");
+              }}
+            />
           )}
           {mini ||
           desk ||

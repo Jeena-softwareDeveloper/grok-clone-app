@@ -6,6 +6,7 @@ import { catalogItemAccounts, catalogItemKey } from "@rakazo/core";
 import { Button, FormActions, Input, Spinner } from "@rakazo/ui-web";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useState } from "react";
+import { AppLogo } from "../../components/integrations/AppLogo";
 import { ConnectionOwnerPicker } from "../../components/integrations/connection-owner-picker";
 import { SettingsGroup } from "../../components/settings/SettingsRows";
 import { ChatAppLink } from "./parts";
@@ -82,19 +83,7 @@ export function ConnectorDetail({
           >
             <ArrowLeft className="rtl:rotate-180" />
           </Button>
-          {item.logo ? (
-            <img
-              src={item.logo}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-9 w-9 shrink-0 rounded-xl bg-accent object-contain"
-            />
-          ) : (
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-body font-semibold text-foreground">
-              {Array.from(item.name)[0]}
-            </div>
-          )}
+          <AppLogo name={item.name} logo={item.logo} fallback={Array.from(item.name)[0]} />
           <div className="truncate text-heading3 font-medium text-foreground">{item.name}</div>
         </div>
         {!shared && !adding ? (

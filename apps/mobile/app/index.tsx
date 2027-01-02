@@ -108,9 +108,9 @@ export default function DeskScreen() {
               paddingVertical: 10,
             }}
           >
-            <Text
-              style={{ color: tokens.primaryForeground, fontWeight: "600" }}
-            >{t`Give work`}</Text>
+            <Text style={{ color: tokens.primaryForeground, fontWeight: "600" }}>
+              {bots.length === 1 && bots[0] ? t`Ask ${bots[0].name}` : t`Start a chat`}
+            </Text>
           </Pressable>
         </View>
 
