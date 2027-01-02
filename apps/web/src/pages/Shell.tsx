@@ -742,7 +742,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
         openSkills={() => setOverlay({ kind: "skills" })}
         openAgentImport={() => setOverlay({ kind: "import" })}
         allowAgentImport={bootstrapMe?.saasMode !== "hosted_only"}
-        desk={!botId && !groupId}
         openSpaceChat={openSpaceChat}
       />
 

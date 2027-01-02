@@ -734,6 +734,38 @@
   }
 }
 
+/* Chat brand faces stay alive at rest, then change pose with what the bot is doing. */
+@keyframes jeenora-chat-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+.rakazo-bot-avatar[data-brand-logo="true"][data-motion="true"]
+  .jeenora-emblem[data-emotion="idle"]
+  .jeenora-emblem-rig {
+  animation: jeenora-chat-breathe 3.2s ease-in-out infinite;
+}
+
+.rakazo-bot-avatar[data-brand-logo="true"][data-motion="true"][data-activity="writing"]
+  .jeenora-emblem-antenna-left {
+  animation: jeenora-antenna-bob 1.1s ease-in-out infinite;
+}
+
+.rakazo-bot-avatar[data-brand-logo="true"][data-motion="true"][data-activity="writing"]
+  .jeenora-emblem-antenna-right {
+  animation: jeenora-antenna-bob 1.1s ease-in-out -0.35s infinite;
+}
+
+.rakazo-bot-avatar[data-brand-logo="true"][data-motion="true"][data-activity="reading"]
+  .jeenora-emblem-eyes {
+  animation: jeenora-emblem-blink 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .jeenora-emblem-eyes,
   .jeenora-emblem-arm-left,
@@ -754,6 +786,8 @@
   .jeenora-companion .jeenora-emblem-antenna-left,
   .jeenora-companion .jeenora-emblem-antenna-right,
   .jeenora-emblem[data-greeting="true"] .jeenora-emblem-arm-right,
+  .rakazo-bot-avatar[data-brand-logo="true"] .jeenora-emblem-antenna-left,
+  .rakazo-bot-avatar[data-brand-logo="true"] .jeenora-emblem-antenna-right,
   .jeenora-emblem[data-emotion] .jeenora-emblem-rig,
   .jeenora-emblem[data-emotion] .jeenora-emblem-sparkles,
   .jeenora-emblem[data-emotion] .jeenora-emblem-anger,
@@ -768,7 +802,16 @@
   .jeenora-companion[data-dropped="true"] .jeenora-emblem[data-emotion] .jeenora-emblem-rig,
   .jeenora-companion[data-dropped="true"] .jeenora-companion-shadow,
   .jeenora-companion[data-dragging="true"] .jeenora-emblem[data-emotion] .jeenora-emblem-rig,
-  .jeenora-companion[data-dragging="true"] .jeenora-companion-shadow {
+  .jeenora-companion[data-dragging="true"] .jeenora-companion-shadow,
+  .rakazo-bot-avatar[data-brand-logo="true"][data-motion="true"][data-activity="reading"]
+    .jeenora-emblem-eyes,
+  .rakazo-bot-avatar[data-brand-logo="true"][data-motion="true"][data-activity="writing"]
+    .jeenora-emblem-antenna-left,
+  .rakazo-bot-avatar[data-brand-logo="true"][data-motion="true"][data-activity="writing"]
+    .jeenora-emblem-antenna-right,
+  .rakazo-bot-avatar[data-brand-logo="true"][data-motion="true"]
+    .jeenora-emblem[data-emotion="idle"]
+    .jeenora-emblem-rig {
     animation: none;
     transform: none;
     transition: none;

@@ -234,6 +234,31 @@ describe("BotAvatar", () => {
     );
     expect(workingLogo).toContain('data-working="true"');
     expect(workingLogo).toContain('data-emotion="curious"');
+    expect(workingLogo).toContain('data-activity="working"');
+
+    const readingLogo = renderToString(
+      <BotAvatar
+        color={DEFAULT_BOT_AVATAR_COLOR}
+        identity="chief"
+        brandLogo
+        activity="reading"
+        size={42}
+      />,
+    );
+    expect(readingLogo).toContain('data-emotion="shy"');
+    expect(readingLogo).toContain('data-activity="reading"');
+
+    const waitingLogo = renderToString(
+      <BotAvatar
+        color={DEFAULT_BOT_AVATAR_COLOR}
+        identity="chief"
+        brandLogo
+        activity="waiting"
+        size={42}
+      />,
+    );
+    expect(waitingLogo).toContain('data-emotion="greeting"');
+    expect(waitingLogo).toContain('data-working="false"');
 
     const photo = renderToString(
       <BotAvatar color="data:image/png;base64,abc" identity="chief" brandLogo size={42} />,

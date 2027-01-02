@@ -47,7 +47,6 @@ import { isWideAppRail, SIDEBAR_TOOLTIP_DELAY_MS, useAppRail } from "../app-rail
 import type { ChatMenuState } from "../chat/chat-context-menu";
 import type { Panel } from "../right-panel-state";
 import type { SettingsSection } from "../shell-overlay-url";
-import { SectionNav } from "./section-nav";
 import { SidebarFooter } from "./sidebar-footer";
 import { SidebarHeader } from "./sidebar-header";
 import { SidebarPins } from "./sidebar-pins";
@@ -107,7 +106,6 @@ export function ShellSidebar({
   setNewSpaceOpen,
   openAgentImport,
   allowAgentImport = true,
-  desk = false,
   setCreateBotOpen,
   chatMenu,
   pins,
@@ -144,8 +142,6 @@ export function ShellSidebar({
   setNewSpaceOpen: (open: boolean) => void;
   openAgentImport: () => void;
   allowAgentImport?: boolean;
-  /** Desk home hides the chat list; Chats shows it. */
-  desk?: boolean;
   setCreateBotOpen: (open: boolean) => void;
   chatMenu: ChatMenuState;
   pins?: {
@@ -250,34 +246,7 @@ export function ShellSidebar({
             setCreateBotOpen={setCreateBotOpen}
             onOpenMultiWorkerSettings={() => openSettings("organization")}
           />
-          {mini ? null : (
-            <SectionNav
-              current={desk ? "desk" : "chats"}
-              onDesk={() => {
-                setMobileOpen(false);
-                navigate("/app");
-              }}
-              onChats={() => {
-                setMobileOpen(false);
-                if (bots[0]) navigate(`/app/${bots[0].id}`);
-                else navigate("/app");
-              }}
-              onFiles={() => {
-                setMobileOpen(false);
-                navigate("/app/artifacts");
-              }}
-              onApps={() => {
-                setMobileOpen(false);
-                openIntegrations();
-              }}
-              onSettings={() => {
-                setMobileOpen(false);
-                openSettings("general");
-              }}
-            />
-          )}
           {mini ||
-          desk ||
           !(
             searchOpen ||
             query ||
@@ -343,7 +312,7 @@ export function ShellSidebar({
             onScroll={resetFadeWhenUnscrollable}
             className="rk-scroll scroll-fade-y scroll-fade-12 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 pb-2.5"
           >
-            {desk ? null : showSpaceSearch && !mini ? (
+            {showSpaceSearch && !mini ? (
               <SpaceSearchResults
                 hits={searchHits}
                 loading={searchLoading}

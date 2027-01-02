@@ -14,6 +14,7 @@ import {
   botEyeTone,
   DEFAULT_BOT_AVATAR_COLOR,
   isRunWorking,
+  logoAvatarStatusActivity,
   ORGANIC_AVATAR_EYES,
   ORGANIC_AVATAR_VIEWBOX,
   organicAvatarEyeTilt,
@@ -178,19 +179,18 @@ export const BotAvatar = memo(function BotAvatar({
   }
 
   if (brandLogo && shapeIndex === undefined) {
-    return (
-      <span
-        className={cn(
-          "rakazo-bot-avatar relative inline-flex shrink-0 items-center justify-center select-none",
-          className,
-        )}
-        data-working={isWorking}
-        data-brand-logo="true"
-        style={{ width: size, height: size }}
-      >
-        <JeenoraEmblem size={size} emotion={isWorking ? "curious" : "idle"} />
-      </span>
-    );
+    if (activity === undefined) {
+      return (
+        <LiveBrandAvatar
+          identity={effectiveId}
+          status={status}
+          size={size}
+          motion={motion}
+          className={className}
+        />
+      );
+    }
+    return <BrandAvatar activity={activity} size={size} motion={motion} className={className} />;
   }
 
   if (shapeIndex === undefined && avatarSet === "rakazo") {
@@ -236,6 +236,84 @@ export const BotAvatar = memo(function BotAvatar({
     />
   );
 });
+
+function brandAvatarEmotion(activity: LogoAvatarActivity): MascotEmotion {
+  if (activity === "error") return "error";
+  if (activity === "waiting") return "greeting";
+  if (activity === "reading") return "shy";
+  if (
+    activity === "thinking" ||
+    activity === "writing" ||
+    activity === "computer" ||
+    activity === "working"
+  ) {
+    return "curious";
+  }
+  return "idle";
+}
+
+function brandAvatarBusy(activity: LogoAvatarActivity): boolean {
+  return (
+    activity === "thinking" ||
+    activity === "reading" ||
+    activity === "writing" ||
+    activity === "computer" ||
+    activity === "working"
+  );
+}
+
+function BrandAvatar({
+  activity,
+  size,
+  motion,
+  className,
+}: {
+  activity: LogoAvatarActivity;
+  size: number;
+  motion: boolean;
+  className?: string;
+}) {
+  const moving = motion && size >= 24;
+  return (
+    <span
+      className={cn(
+        "rakazo-bot-avatar relative inline-flex shrink-0 items-center justify-center select-none",
+        className,
+      )}
+      data-working={brandAvatarBusy(activity)}
+      data-brand-logo="true"
+      data-activity={activity}
+      data-motion={moving}
+      style={{ width: size, height: size }}
+    >
+      <JeenoraEmblem size={size} emotion={brandAvatarEmotion(activity)} />
+    </span>
+  );
+}
+
+function LiveBrandAvatar({
+  identity,
+  status,
+  size,
+  motion,
+  className,
+}: {
+  identity: string;
+  status?: string;
+  size: number;
+  motion: boolean;
+  className?: string;
+}) {
+  const activity = useBotAvatarActivity(identity, status);
+  return (
+    <BrandAvatar
+      activity={activity === "idle" ? logoAvatarStatusActivity(status) : activity}
+      size={size}
+      motion={motion}
+      className={className}
+    />
+  );
+}
 
 /** Only live Rakazo consumers subscribe to public activity updates. */
 function LiveLogoAvatar({
