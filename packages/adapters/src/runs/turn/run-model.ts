@@ -251,7 +251,12 @@ export async function resolveModelKey(...args: Parameters<typeof resolveModelKey
   if (apiKey) args[6]?.([apiKey]);
   const callObserver =
     !credential && billingEnabled
-      ? await hostedModelCreditObserver(deps.prisma, scope, deps.analytics)
+      ? await hostedModelCreditObserver(
+          deps.prisma,
+          scope,
+          deps.analytics,
+          () => deps.events.publishSpaceChange?.(scope.spaceId, "usage") ?? Promise.resolve(),
+        )
       : undefined;
   const fundingOfferingId =
     creditOfferingId ??
@@ -571,7 +576,12 @@ async function resolveModelKeyMaterial(
   const creditsActive =
     !operatorFunded && (hostedOnly || Boolean(admin)) && (await modelCreditBillingEnabled(deps));
   const callObserver = creditsActive
-    ? await hostedModelCreditObserver(deps.prisma, { userId, spaceId }, deps.analytics)
+    ? await hostedModelCreditObserver(
+        deps.prisma,
+        { userId, spaceId },
+        deps.analytics,
+        () => deps.events.publishSpaceChange?.(spaceId, "usage") ?? Promise.resolve(),
+      )
     : undefined;
   if (pooled) {
     registerSecrets?.(pooled.redact);

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   compactRosterStatusLabel,
   rosterHasUndismissedRunError,
+  rosterStatusFromRun,
   rosterWorkStatusLabel,
 } from "./roster-status";
 
@@ -10,6 +11,15 @@ describe("rosterHasUndismissedRunError", () => {
     expect(rosterHasUndismissedRunError("run-failed", new Set())).toBe(true);
     expect(rosterHasUndismissedRunError("run-failed", new Set(["run-failed"]))).toBe(false);
     expect(rosterHasUndismissedRunError(null, new Set())).toBe(false);
+  });
+});
+
+describe("rosterStatusFromRun", () => {
+  it("keeps an active run on the roster and returns idle when the run has ended", () => {
+    expect(rosterStatusFromRun("leased")).toBe("leased");
+    expect(rosterStatusFromRun("running")).toBe("running");
+    expect(rosterStatusFromRun("cancelled")).toBe("idle");
+    expect(rosterStatusFromRun(null)).toBe("idle");
   });
 });
 

@@ -238,7 +238,7 @@ export default function Paywall() {
         <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
           {overdue
             ? t`Your last payment didn't go through. Once it's resolved, tap Refresh.`
-            : t`Sign in with an account that has an active plan, then tap Refresh.`}
+            : t`Choose a plan on the Jeenora Desk website, then tap Refresh.`}
         </Text>
       </View>
       <View style={styles.footer}>

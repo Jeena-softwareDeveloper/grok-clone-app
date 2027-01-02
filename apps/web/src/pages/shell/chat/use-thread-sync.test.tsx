@@ -82,6 +82,7 @@ function syncInput({
     botsRef: ref([]),
     searchParamsRef: ref(new URLSearchParams()),
     refreshBots,
+    setBots: vi.fn(),
     notifyBrowserForEvent: vi.fn(),
     markBotReadIfVisible: vi.fn(),
     markGroupReadOnReply: vi.fn(),

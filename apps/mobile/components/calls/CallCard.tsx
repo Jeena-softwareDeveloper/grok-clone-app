@@ -143,6 +143,17 @@ export function CallCard() {
           </Text>
         </Pressable>
         <Waveform phase={call.phase} />
+        <Text style={[styles.line, { color: tokens.mutedForeground }]}>
+          {call.phase === "listening"
+            ? t`Listening`
+            : call.phase === "thinking"
+              ? t`Thinking`
+              : call.phase === "speaking"
+                ? t`Speaking`
+                : call.phase === "muted"
+                  ? t`Muted`
+                  : t`Calling…`}
+        </Text>
         <View style={[styles.initial, { backgroundColor: tokens.muted }]}>
           <Text style={[styles.initialText, { color: tokens.mutedForeground }]}>{initial}</Text>
         </View>

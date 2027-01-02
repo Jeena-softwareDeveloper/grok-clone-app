@@ -36,6 +36,7 @@ export async function hostedModelCreditObserver(
   prisma: PrismaClient,
   scope: { userId: string; spaceId: string },
   analytics?: ProductAnalytics,
+  onUsageChanged?: () => Promise<void>,
 ): Promise<ModelCallObserver> {
   const membership = await organizationForMember(prisma, scope);
   if (!membership) throw new ModelCreditAccountUnavailableError();
@@ -91,6 +92,7 @@ export async function hostedModelCreditObserver(
         },
       );
       if (offering?.price) snapshots.set(reservation, offering);
+      await onUsageChanged?.();
       return reservation;
     },
     afterCall: async (reservationId, usage) => {
@@ -111,6 +113,7 @@ export async function hostedModelCreditObserver(
         ));
         if (!grantUnspent) analytics?.capture(scope.userId, { name: "model_credit_grant_spent" });
       }
+      await onUsageChanged?.();
       return priced ?? undefined;
     },
     onRequestId: async (id, providerRequestId) => {

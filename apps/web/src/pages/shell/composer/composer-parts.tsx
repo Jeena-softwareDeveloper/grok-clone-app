@@ -368,7 +368,10 @@ export function ComposerActions({
                 style={sendStyle}
                 className={sendClassName}
               >
-                <AudioLines className="size-[18px]" strokeWidth={2.4} />
+                <AudioLines
+                  className={`size-[18px] ${voiceCall.ready ? "" : "animate-pulse motion-reduce:animate-none"}`}
+                  strokeWidth={2.4}
+                />
               </Button>
             </IconTooltip>
           ) : (
@@ -392,7 +395,12 @@ export function ComposerActions({
               onClick={onStop}
               className="rounded-full border border-border bg-muted text-foreground/80 shadow-sm transition-colors hover:bg-accent hover:text-foreground"
             >
-              <Square size={11} strokeWidth={0} fill="currentColor" />
+              <Square
+                size={11}
+                strokeWidth={0}
+                fill="currentColor"
+                className="animate-pulse motion-reduce:animate-none"
+              />
             </Button>
           ) : null}
         </>

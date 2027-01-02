@@ -285,6 +285,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     botsRef,
     searchParamsRef,
     refreshBots,
+    setBots,
     notifyBrowserForEvent,
     markBotReadIfVisible: read.markBotReadIfVisible,
     markGroupReadOnReply: read.markGroupReadOnReply,
@@ -396,7 +397,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     openSpaceChatRef.current = openSpaceChat;
   }, [openSpaceChat]);
   useRailSpaceSwitch(openSpaceChat);
-
   const view = useTranscriptView({
     snapshot,
     inGroup,

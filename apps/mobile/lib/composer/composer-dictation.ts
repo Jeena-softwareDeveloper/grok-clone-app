@@ -5,6 +5,7 @@ import {
   requestDeadline,
   VOICE_RESPONSE_TIMEOUT_MS,
 } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import { useNavigation, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AppState } from "react-native";
@@ -172,6 +173,12 @@ export function useComposerDictation({
     }
     if (plan.kind === "settings") {
       end(mine);
+      const me = await bestEffort("dictation: read account mode", rpc("me"));
+      if (session.current !== mine) return;
+      if (me?.saasMode === "hosted_only") {
+        Alert.alert(t`Could not dictate`, managedVoiceNotice({}));
+        return;
+      }
       router.push("/voice");
       return;
     }

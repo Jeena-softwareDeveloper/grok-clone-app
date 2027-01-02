@@ -99,12 +99,16 @@ export function usePaletteActions({
       icon: LayoutTemplate,
       onSelect: () => setOverlay({ kind: "templates" }),
     },
-    {
-      id: "import-agent",
-      label: t`Import an agent`,
-      icon: Import,
-      onSelect: () => setOverlay({ kind: "import" }),
-    },
+    ...(me?.saasMode === "hosted_only"
+      ? []
+      : [
+          {
+            id: "import-agent",
+            label: t`Import an agent`,
+            icon: Import,
+            onSelect: () => setOverlay({ kind: "import" }),
+          },
+        ]),
     {
       id: "keyboard-shortcuts",
       label: t`Keyboard shortcuts`,

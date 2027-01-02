@@ -187,7 +187,7 @@ export default function BillingScreen() {
           )}
         </SettingsGroup>
       ) : null}
-      {hostedOnly && status.recentPayments?.length ? (
+      {!hostedOnly && status.recentPayments?.length ? (
         <SettingsGroup>
           {status.recentPayments.map((payment) => (
             <SettingsRow

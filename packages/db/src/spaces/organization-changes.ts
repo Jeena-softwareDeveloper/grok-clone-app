@@ -5,6 +5,7 @@ import type { PrismaClient } from "../database/client.js";
 import { retryWhileDatabaseUnavailable } from "../database/database-outage.js";
 import { runAsSystem } from "../database/row-security.js";
 import { ChangeLatch } from "../threads/event-stream.js";
+import { publishOrganizationUsage } from "./space-changes.js";
 
 const IDLE_WAIT_MS = 60_000;
 const PUBLISH_RETRY_MS = 15_000;
@@ -36,6 +37,7 @@ export function publishOrganizationChange(
     await Promise.all(
       [...userIds].map((userId) => realtime.publish(organizationChangesTopic(userId), "")),
     );
+    await publishOrganizationUsage(prisma, realtime, organizationId);
   };
   const published = retryWhileDatabaseUnavailable(publish, {
     source: "organization signal",

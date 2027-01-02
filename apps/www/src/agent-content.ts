@@ -1,4 +1,4 @@
-import { getHomeCopy, HOME_CHANNELS, HOME_FEATURE_KINDS, HOME_MODEL_PROVIDERS } from "./i18n/home";
+import { getHomeCopy, HOME_CHANNELS, HOME_FEATURE_KINDS } from "./i18n/home";
 import { DEFAULT_LOCALE, isLocale } from "./i18n/locales";
 import { APP_URL } from "./site";
 
@@ -37,7 +37,7 @@ ${home.security.items.map((item) => `- **${item.title}:** ${item.body}`).join("\
 
 ${home.selfHost.copy}
 
-${home.models.heading}: ${HOME_MODEL_PROVIDERS.join(", ")}.
+${home.models.heading}
 
 ## ${home.openSource.heading}
 

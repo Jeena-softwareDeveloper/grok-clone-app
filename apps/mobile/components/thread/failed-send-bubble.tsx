@@ -16,6 +16,7 @@ export function FailedSendBubble({
   onRetry,
   onDelete,
   needsModel,
+  hostedOnly,
   userBubble,
 }: {
   attempt: SendAttempt;
@@ -23,6 +24,7 @@ export function FailedSendBubble({
   onDelete: () => void;
   /** Whether the account still has no model; unknown keeps the saved send error. */
   needsModel?: boolean;
+  hostedOnly?: boolean;
   userBubble?: UserBubble;
 }) {
   const { t } = useLingui();
@@ -31,7 +33,8 @@ export function FailedSendBubble({
   const sending = state === "pending";
   const retryable = state === "failed" || state === "queued";
   // Once a model is connected, the saved missing-model error is stale and retrying can work.
-  const modelRequired = isModelRequiredSendError(attempt.error) && needsModel !== false;
+  const modelRequired =
+    !hostedOnly && isModelRequiredSendError(attempt.error) && needsModel !== false;
   // A missing model isn't fixed by retrying, so the caption names the cause instead.
   const caption = sending
     ? t`Sending…`

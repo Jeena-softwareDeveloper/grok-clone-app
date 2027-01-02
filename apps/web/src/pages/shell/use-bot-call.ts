@@ -18,6 +18,7 @@ export function useBotCall({
   const voice = useCallVoice(phoneCallsEnabled ? voiceStatus : null);
   function callBot(bot: Bot) {
     if (!phoneCallsEnabled) return;
+    if (!voiceStatus) return;
     if (!voice.ready) {
       const notice = managedVoiceNotice(voiceStatus);
       if (notice) toast.error(notice, { id: "voice-unavailable" });

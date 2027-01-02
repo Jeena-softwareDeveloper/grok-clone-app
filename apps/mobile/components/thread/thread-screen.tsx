@@ -30,6 +30,7 @@ import { useLiveStream } from "../../lib/api/roster-signals";
 import { errorText } from "../../lib/api/user-error";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import type { MobileArtifactTarget } from "../../lib/artifacts/artifact-open";
+import { hostedUsageFinished, useHostedUsage } from "../../lib/billing/hosted-usage";
 import { CallKeyboardContext } from "../../lib/calls/call-keyboard-context";
 import { useCallSession } from "../../lib/calls/call-session";
 import { composerDraftScope } from "../../lib/composer/composer-draft";
@@ -78,6 +79,7 @@ import { useThreadPaging } from "../../lib/thread/thread-paging";
 import { useThreadRead } from "../../lib/thread/thread-read";
 import { useThreadSelection } from "../../lib/thread/thread-selection";
 import { threadGroupMembers } from "../../lib/thread/thread-snapshot";
+import { useStopThread } from "../../lib/thread/thread-stop";
 import { useThreadSync } from "../../lib/thread/thread-sync";
 import { useThreadTranscript } from "../../lib/thread/thread-transcript";
 import {
@@ -184,6 +186,16 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   activeGroupId.current = groupId;
   // Refresh chat preferences and model availability on focus and when the app returns.
   const uploadConfig = useScreenQuery(rpcQuery("me")).data;
+  const hostedUsage = useHostedUsage(uploadConfig?.saasMode === "hosted_only");
+  const stopThread = useStopThread();
+  const usageFinished = hostedUsageFinished(hostedUsage);
+  const usageTokens = hostedUsage?.platformTokens;
+  const usageAlert =
+    usageFinished && usageTokens
+      ? usageTokens.monthUsedPercent === 100
+        ? t`This month's usage is finished.`
+        : t`This week's usage is finished.`
+      : null;
   const history = useThreadSnapshot(uploadConfig?.chatPreferences?.streamReplies);
   const { snap, composingBots, showingSaved } = history;
   // Highest sequence actually rendered. The read ack is capped here so a cached snapshot cannot
@@ -681,6 +693,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
       key={attempt.clientNonce}
       attempt={attempt}
       needsModel={needsModel}
+      hostedOnly={uploadConfig?.saasMode === "hosted_only"}
       onRetry={() => composer.retry(attempt)}
       onDelete={() => feedback.discard(attempt)}
       userBubble={userBubble}
@@ -695,7 +708,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
       error={null}
       summary={visibleRunError?.summary ?? null}
       resetAt={visibleRunError?.resetAt}
-      onDetails={() => setDetailsOpen(true)}
+      onDetails={uploadConfig?.saasMode === "hosted_only" ? undefined : () => setDetailsOpen(true)}
       action={visibleRunError ? runErrorAction : null}
       retry={visibleRetry}
     />
@@ -740,15 +753,23 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
           keyboardProgress={keyboard.progress}
           columnPadding={columnPadding}
           notice={
-            <ThreadFetchErrorNotice
-              error={error}
-              showingSaved={showingSaved && errorFromFetch}
-              retry={
-                errorFromFetch && (showingSaved || !snap)
-                  ? { onPress: () => retryRefresh.run(), busy: retryRefresh.pending }
-                  : undefined
-              }
-            />
+            <>
+              <ThreadFetchErrorNotice
+                error={error}
+                showingSaved={showingSaved && errorFromFetch}
+                retry={
+                  errorFromFetch && (showingSaved || !snap)
+                    ? { onPress: () => retryRefresh.run(), busy: retryRefresh.pending }
+                    : undefined
+                }
+              />
+              {usageAlert ? (
+                <ThreadErrorNotice
+                  error={t`You can't send a message until usage is available again.`}
+                  summary={usageAlert}
+                />
+              ) : null}
+            </>
           }
           onHeight={setDockHeight}
           replyTarget={replyTarget}
@@ -798,7 +819,18 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
             botId={botId}
             onCall={onCall}
             // Until the bot's chat is known, a send could land in a chat a mode switch replaced.
-            sending={attachments.shareImporting || Boolean(botId && !shownThreadId)}
+            sending={
+              usageFinished || attachments.shareImporting || Boolean(botId && !shownThreadId)
+            }
+            running={
+              inGroup
+                ? workingGroupBots.length > 0
+                : Boolean(currentBotStatus && isRunWorking(currentBotStatus))
+            }
+            onStop={() => {
+              const target = inGroup && groupId ? { groupId } : botId ? { botId } : null;
+              if (target) stopThread.run(target);
+            }}
             styles={styles}
             attachActions={attachments.attachActions}
             attachFrom={attachments.attachFrom}

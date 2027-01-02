@@ -155,6 +155,9 @@ it("shows no prices or purchase actions and lets a paid account refresh into the
   await act(async () => root.render(<Paywall />));
   await vi.waitFor(() => expect(container.textContent).toContain("No plan yet"));
 
+  expect(container.textContent).toContain(
+    "Choose a plan on the Jeenora Desk website, then tap Refresh.",
+  );
   expect(container.textContent).not.toContain("₹");
   expect(container.textContent).not.toContain("Subscribe");
   expect(sent("billing/plans")).toHaveLength(0);

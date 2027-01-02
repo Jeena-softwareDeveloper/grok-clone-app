@@ -95,7 +95,15 @@ export function ChatHeader({
               </span>
               {!inGroup && active ? (
                 <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-0.5 text-label font-medium text-foreground sm:inline-flex">
-                  <span aria-hidden="true" className="size-2 rounded-full bg-working-dot" />
+                  <span
+                    aria-hidden="true"
+                    className={`size-2 rounded-full bg-working-dot ${
+                      activeSnapshot?.run &&
+                      ["queued", "leased", "running"].includes(activeSnapshot.run.status)
+                        ? "animate-pulse motion-reduce:animate-none"
+                        : ""
+                    }`}
+                  />
                   {activeSnapshot?.run?.status === "waiting_input" ||
                   activeSnapshot?.run?.status === "waiting_takeover"
                     ? t`Needs you`

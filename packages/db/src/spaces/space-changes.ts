@@ -1,7 +1,9 @@
 import type { RealtimeFanout } from "@rakazo/adapter-kit";
 import { SpaceChangeKind } from "@rakazo/contracts";
 import { getLogger } from "@rakazo/logging";
+import type { PrismaClient } from "../database/client.js";
 import { retryWhileDatabaseUnavailable } from "../database/database-outage.js";
+import { runAsSystem } from "../database/row-security.js";
 import { ChangeLatch } from "../threads/event-stream.js";
 
 const IDLE_WAIT_MS = 60_000;
@@ -68,4 +70,17 @@ export async function* followSpaceChanges(
   } finally {
     await unsubscribe();
   }
+}
+
+/** Tells every Space in the organization to read hosted usage again. */
+export async function publishOrganizationUsage(
+  prisma: PrismaClient,
+  realtime: RealtimeFanout | undefined,
+  organizationId: string,
+): Promise<void> {
+  if (!realtime) return;
+  const spaces = await runAsSystem("list Spaces for a usage signal", () =>
+    prisma.space.findMany({ where: { organizationId }, select: { id: true } }),
+  );
+  await Promise.all(spaces.map((space) => publishSpaceChange(realtime, space.id, "usage")));
 }

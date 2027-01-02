@@ -151,10 +151,10 @@ export function AdminPlansPage() {
       if ((payload.monthlyPriceMinor ?? 0) < 0 || (payload.annualPriceMinor ?? 0) < 0) {
         throw new Error(t`Price cannot be negative.`);
       }
-      if (payload.includedPlatformTokens < 0) {
+      if ((payload.includedPlatformTokens ?? 0) < 0) {
         throw new Error(t`Included tokens cannot be negative.`);
       }
-      if (payload.annualPriceMinor !== null && payload.annualPriceMinor <= 0) {
+      if (payload.annualPriceMinor != null && payload.annualPriceMinor <= 0) {
         throw new Error(t`Enter an annual price greater than zero, or leave it blank.`);
       }
       // A plan kept off pricing can be free. Customers still get it only by an admin grant.

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { computerHoursOut } from "@rakazo/contracts";
 import { canRetryRun, runErrorOffersRetry } from "@rakazo/core";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ import { errorText } from "../../lib/api/user-error";
 import { computerHoursOutCopy, runErrorActionLabel } from "../../lib/cards/run-error-presentation";
 import { openModelSettings } from "../../lib/models/model-settings";
 import { queryClient, rpcQuery, useSave } from "../../lib/query/query";
+import { useScreenQuery } from "../../lib/query/screen-query";
 import { useRunError } from "../cards/run-error-sheet";
 
 /** The chat's failed run: its error, the recovery action, retry, and whether its details are open. */
@@ -45,13 +47,21 @@ export function useThreadRunError(
   }, [asksBilling, failedRunId, refetch]);
   const billing = billingQuery.data ?? null;
   const hoursOut = needsPlan && billing ? computerHoursOutCopy(computerHoursOut(billing)) : null;
+  const hostedOnly = useScreenQuery(rpcQuery("me")).data?.saasMode === "hosted_only";
+  const hideModelRecovery =
+    hostedOnly && (classified?.recovery === "model" || classified?.recovery === "connection");
   const normalizedRunError =
-    classified && hoursOut ? { ...classified, summary: hoursOut.summary } : classified;
-  const label = needsPlan
-    ? null
-    : normalizedRunError
-      ? runErrorActionLabel(normalizedRunError)
-      : null;
+    classified && hoursOut
+      ? { ...classified, summary: hoursOut.summary }
+      : hideModelRecovery && classified
+        ? { ...classified, summary: t`AI is busy. Try again.` }
+        : classified;
+  const label =
+    needsPlan || hideModelRecovery
+      ? null
+      : normalizedRunError
+        ? runErrorActionLabel(normalizedRunError)
+        : null;
   const runBotId = run?.botId ?? botId;
   const runErrorAction = label
     ? {

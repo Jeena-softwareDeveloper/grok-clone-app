@@ -1,10 +1,17 @@
 import { t } from "@lingui/core/macro";
+import type { RunStatus } from "@rakazo/contracts";
+import { isActive } from "@rakazo/core";
 
 export function rosterHasUndismissedRunError(
   runErrorId: string | null | undefined,
   dismissedRunErrorIds: ReadonlySet<string>,
 ): boolean {
   return Boolean(runErrorId && !dismissedRunErrorIds.has(runErrorId));
+}
+
+/** Roster status for the open chat, taken from its live snapshot. */
+export function rosterStatusFromRun(status: string | null | undefined): string {
+  return status && isActive(status as RunStatus) ? status : "idle";
 }
 
 /** Short sidebar label while a bot is queued, starting, or running. Null keeps the message preview. */

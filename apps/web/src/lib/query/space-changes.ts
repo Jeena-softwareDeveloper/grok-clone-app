@@ -100,6 +100,7 @@ const READS: Record<ReadChangeKind, readonly Procedure[]> = {
     ["mail", "threads"],
     ["mail", "thread"],
   ],
+  usage: [],
 };
 
 export const isReadChangeKind = (kind: string): kind is ReadChangeKind =>

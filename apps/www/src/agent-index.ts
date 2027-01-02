@@ -8,12 +8,12 @@ import { SITE_URL } from "./site";
 
 const AGENT_INSTRUCTIONS_INTRO = `# Jeenora Desk
 
-> Open source AI bots, each with its own job and a sandboxed browser and shell. Use your own model and computer.
+> Open source AI bots, each with its own job and a sandboxed browser and shell. AI is included with a Jeenora Desk plan.
 
 ## Canonical resources
 
 - [AI Catalog](https://jeenora.com/.well-known/ai-catalog.json): machine-readable index of the public agent resources.
-- [Website](https://jeenora.com/): product overview, supported models, and common questions.
+- [Website](https://jeenora.com/): product overview and common questions.
 - [Website Markdown](https://jeenora.com/index.md): the English product overview as Markdown.
 - [Docs](https://jeenora.com/docs/): getting started, using Jeenora Desk, and self-hosting. Each page has a Markdown version.
 - [Source](https://github.com/Jeena-softwareDeveloper/grok-clone-app)
@@ -81,7 +81,7 @@ export function aiCatalog(groups: readonly AgentResourceGroup[]) {
         displayName: "Jeenora Desk overview",
         type: "text/markdown",
         url: `${SITE_URL}/index.md`,
-        description: "Features, model choices, self-hosting, and common questions.",
+        description: "Features, self-hosting, and common questions.",
       },
       ...agentIntegrationCatalogEntries,
       ...marketing.agentCatalogEntries,

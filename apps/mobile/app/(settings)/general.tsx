@@ -419,12 +419,14 @@ export default function General() {
           value={loadRemoteImages}
           onChange={(checked) => void setRemoteImagesPreference(checked ? "on" : "off")}
         />
-        <SettingsRow
-          accessibilityRole="button"
-          chevron="right"
-          onPress={() => router.push("/agent-import")}
-          title={t`Import an agent`}
-        />
+        {me?.saasMode === "hosted_only" ? null : (
+          <SettingsRow
+            accessibilityRole="button"
+            chevron="right"
+            onPress={() => router.push("/agent-import")}
+            title={t`Import an agent`}
+          />
+        )}
         <SettingsRow
           accessibilityRole="button"
           chevron="right"

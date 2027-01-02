@@ -54,6 +54,7 @@ import { NativeSymbol } from "../native/native-symbol";
 import { ComposerKeyboard } from "./composer-keyboard";
 import { ComposerMentionPicker } from "./composer-mention-picker";
 import { ModelChip, TrailingControls } from "./composer-model-chip";
+import { ComposerStopButton } from "./composer-stop";
 import { DictationBar } from "./dictation-bar";
 
 type NativeEdit = {
@@ -96,6 +97,8 @@ type ThreadComposerProps = {
   botId?: string;
   onCall: boolean;
   sending: boolean;
+  running?: boolean;
+  onStop?: () => void;
   styles: { composerFill: ViewStyle };
   attachActions: MenuAction[];
   attachFrom: (source: string) => void;
@@ -121,6 +124,8 @@ export function ThreadComposer({
   botId,
   onCall,
   sending,
+  running,
+  onStop,
   styles,
   attachActions,
   attachFrom,
@@ -975,6 +980,14 @@ export function ThreadComposer({
               ) : (
                 sendButton
               )}
+              {running && onStop ? (
+                <ComposerStopButton
+                  hitSlop={pillHitSlop}
+                  pillStyle={composerPillStyle}
+                  marginBottom={pillInset}
+                  onStop={onStop}
+                />
+              ) : null}
             </TrailingControls>
           )}
         </View>

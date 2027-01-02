@@ -250,7 +250,11 @@ export function SettingsOverlays({
             }
           }}
           onAccountImported={refreshSpaces}
-          onImportAgent={() => setOverlay({ kind: "import" })}
+          onImportAgent={
+            bootstrapMe?.saasMode === "hosted_only"
+              ? undefined
+              : () => setOverlay({ kind: "import" })
+          }
           onOpenBot={onOpenBot}
           onVoiceStatusMaybeChanged={async () => {
             invalidateVoiceConsent();

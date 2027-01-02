@@ -165,6 +165,8 @@ export const SpaceChangeKind = z.enum([
   "vault",
   /** Work is waiting for one of the user's paired phones. */
   "deviceWork",
+  /** Hosted usage or the plan changed. Apps re-read billing status. */
+  "usage",
 ]);
 export type SpaceChangeKind = z.infer<typeof SpaceChangeKind>;
 

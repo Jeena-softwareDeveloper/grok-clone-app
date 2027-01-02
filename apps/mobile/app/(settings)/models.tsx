@@ -153,6 +153,10 @@ export default function Models() {
 
   useFocusEffect(
     useCallback(() => {
+      if (me?.saasMode === "hosted_only") {
+        router.replace("/account");
+        return;
+      }
       const pickerId = pickerRequestRef.current;
       if (pickerId) {
         closeModelPicker(pickerId);
@@ -161,7 +165,7 @@ export default function Models() {
       }
       void load(!openedRef.current || pickerId !== null);
       openedRef.current = true;
-    }, [load]),
+    }, [load, me?.saasMode, router]),
   );
 
   function pickerRoute(request: ModelPickerRequest) {

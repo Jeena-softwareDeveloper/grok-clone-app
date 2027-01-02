@@ -48,6 +48,7 @@ import { RowMenu } from "../../components/ui/row-menu";
 import { currentApiBase, rpc } from "../../lib/api/api";
 import { displaySavedServer } from "../../lib/api/endpoint";
 import type { MobileMe } from "../../lib/api/mobile-types";
+import { useSpaceChanges } from "../../lib/api/roster-signals";
 import { savedServers } from "../../lib/api/saved-servers";
 import {
   accountSwitchActions,
@@ -176,13 +177,7 @@ export default function Account() {
     }, []),
   );
 
-  useEffect(() => {
-    void rpc("usage/breakdown", { range: "30d" })
-      .then(setUsage)
-      .catch(() => undefined);
-    void rpc("usage/limits", { includeUnavailable: true })
-      .then(setPlans)
-      .catch(() => undefined);
+  const loadBilling = useCallback(() => {
     void rpc("billing/refresh")
       .then((status) => {
         setPlatformTokens(status.platformTokens);
@@ -194,6 +189,16 @@ export default function Account() {
       })
       .catch(() => undefined);
   }, []);
+  useEffect(() => {
+    void rpc("usage/breakdown", { range: "30d" })
+      .then(setUsage)
+      .catch(() => undefined);
+    void rpc("usage/limits", { includeUnavailable: true })
+      .then(setPlans)
+      .catch(() => undefined);
+    loadBilling();
+  }, [loadBilling]);
+  useSpaceChanges("usage", loadBilling, true);
 
   // Checked on every visit, so a failed check never hides Messaging for good.
   useFocusEffect(
@@ -224,7 +229,8 @@ export default function Account() {
     />
   );
   const planReset = planUsage ? formatResetWait(planUsage.resetsAt) : "";
-  const creditsRow = planUsage ? (
+  const hostedOnly = me?.saasMode === "hosted_only";
+  const creditsRow = hostedOnly ? null : planUsage ? (
     <SettingsRow
       key="credits"
       accessible
@@ -404,19 +410,21 @@ export default function Account() {
               </SettingsGroup>
             ) : null}
             {platformTokens ? (
-              <>
-                <SettingsGroup>{usageBlock}</SettingsGroup>
-                {usageBots}
-              </>
+              hostedOnly ? null : (
+                <>
+                  <SettingsGroup>{usageBlock}</SettingsGroup>
+                  {usageBots}
+                </>
+              )
             ) : (
               <>
                 <SettingsGroup>
                   {usageBlock}
                   {creditsRow}
-                  {mediaRow}
+                  {hostedOnly ? null : mediaRow}
                 </SettingsGroup>
-                {planGroups}
-                {usageBots}
+                {hostedOnly ? null : planGroups}
+                {hostedOnly ? null : usageBots}
               </>
             )}
           </>
@@ -626,17 +634,21 @@ export default function Account() {
 
         {focus !== "usage" ? (
           <>
-            <SettingsGroup>
-              {usageBlock}
-              {creditsRow}
-            </SettingsGroup>
-            {planGroups}
+            {hostedOnly && platformTokens ? (
+              <PlatformTokenRows tokens={platformTokens} />
+            ) : (
+              <SettingsGroup>
+                {usageBlock}
+                {creditsRow}
+              </SettingsGroup>
+            )}
+            {hostedOnly ? null : planGroups}
           </>
         ) : null}
 
         {me?.billingEnabled || parseLabs(me?.labsAvailable).length ? (
           <SettingsGroup>
-            {me?.billingEnabled
+            {me?.billingEnabled && !hostedOnly
               ? settingsLink({
                   title: t`Billing`,
                   href: "/billing",
@@ -665,7 +677,7 @@ export default function Account() {
           {me ? (
             <SettingsRow
               accessibilityRole="button"
-              chevron={me.billingEnabled ? "right" : undefined}
+              chevron={me.billingEnabled && !hostedOnly ? "right" : undefined}
               leading={icon(
                 { ios: "bubble.left", android: "chatbubble-ellipses-outline" },
                 tokens.primary,

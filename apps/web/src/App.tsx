@@ -107,8 +107,8 @@ const OnboardingPage = lazyComponent(() =>
 const NotFoundPage = lazyComponent(() =>
   import("./pages/NotFound").then((module) => module.NotFoundPage),
 );
-const ArtifactsPage = lazyComponent(() =>
-  import("./pages/space/Artifacts").then((module) => module.ArtifactsPage),
+const FilesPage = lazyComponent(() =>
+  import("./pages/space/files-page").then((module) => module.FilesPage),
 );
 const BoardPage = lazyComponent(() =>
   import("./pages/space/Board").then((module) => module.BoardPage),
@@ -597,11 +597,13 @@ function SessionApp() {
                       <Route path="/app/collections/:collectionId" element={<CollectionsPage />} />
                     </Route>
                   ) : null}
+                  <Route element={<CallLayout />}>
+                    <Route path="/app/artifacts" element={<FilesPage />} />
+                    <Route path="/app/artifacts/:artifactId" element={<FilesPage />} />
+                  </Route>
                 </Route>
                 <Route element={<CallLayout />}>
                   <Route path="/onboarding/:step?" element={<OnboardingPage />} />
-                  <Route path="/app/artifacts" element={<ArtifactsPage />} />
-                  <Route path="/app/artifacts/:artifactId" element={<ArtifactsPage />} />
                   <Route path="/app/x/:linkId" element={<NavLinkPage />} />
                   <Route path="/app/c/:conversationId" element={<ConversationAsksPage />} />
                 </Route>

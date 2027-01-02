@@ -61,6 +61,7 @@ vi.mock("./lib/auth/auth", () => ({
 vi.mock("./lib/bootstrap", () => ({
   getLabs: () => [],
   subscribeLabs: () => () => {},
+  takeInitialBootstrap: async () => ({ bots: [] }),
 }));
 vi.mock("./lib/query/rpc", () => {
   const client = {

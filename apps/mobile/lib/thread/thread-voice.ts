@@ -254,6 +254,12 @@ export function useThreadVoiceCall({
         return;
       }
       if (plan.kind === "settings") {
+        const me = await bestEffort("voice call: read account mode", rpc("me"));
+        if (!stillHere()) return;
+        if (me?.saasMode === "hosted_only") {
+          Alert.alert(t`Could not start the call`, managedVoiceNotice({}));
+          return;
+        }
         // The call read the selected Space's own voice when it has one, so open that copy.
         const overrides = spaceId
           ? await bestEffort(
@@ -283,6 +289,12 @@ export function useThreadVoiceCall({
         return;
       }
       if (plan.kind === "dictation") {
+        const me = await bestEffort("voice call: read account mode", rpc("me"));
+        if (!stillHere()) return;
+        if (me?.saasMode === "hosted_only") {
+          Alert.alert(t`Could not start the call`, managedVoiceNotice({}));
+          return;
+        }
         Alert.alert(
           t`Calls need transcription`,
           autoLanguage

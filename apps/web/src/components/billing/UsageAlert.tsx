@@ -8,20 +8,33 @@ export function UsageAlert() {
   const { t } = useLingui();
   const { status } = useBilling();
   const tokens = status?.platformTokens;
-  const week = tokens?.weekUsedPercent;
-  if (week === undefined) return null;
-  const left = limitLeftPercent(week);
-  if (left > 10) return null;
-  const reset = tokens?.weekResetsAt ? formatResetWait(tokens.weekResetsAt) : "";
+  if (!tokens) return null;
+  const week = tokens.weekUsedPercent;
+  const month = tokens.monthUsedPercent;
+  const weekLeft = week === undefined ? undefined : limitLeftPercent(week);
+  const monthDone = month === 100;
+  const weekDone = weekLeft === 0;
+  const extraLeft = (tokens.topUpTokens ?? 0) > 0;
+  if (extraLeft) {
+    if (weekLeft === undefined || weekLeft > 10 || weekDone) return null;
+  } else if (!weekDone && !monthDone && (weekLeft === undefined || weekLeft > 10)) return null;
+  const resetAt = monthDone && !extraLeft ? tokens.monthResetsAt : tokens.weekResetsAt;
+  const reset = resetAt ? formatResetWait(resetAt) : "";
+  const finished = !extraLeft && (weekDone || monthDone);
   const text =
-    left === 0 ? t`This week's usage is finished.` : t`${left}% of this week's usage left.`;
+    !extraLeft && monthDone
+      ? t`This month's usage is finished.`
+      : !extraLeft && weekDone
+        ? t`This week's usage is finished.`
+        : t`${weekLeft}% of this week's usage left.`;
   return (
     <p
       role="status"
       data-testid="usage-alert"
-      className="rounded-2xl border border-border bg-card px-4 py-3 text-body text-foreground"
+      className={`rounded-2xl border border-border bg-card px-4 py-3 text-body text-foreground ${finished ? "animate-in fade-in-0 duration-150 motion-reduce:animate-none" : ""}`}
     >
       {text}
+      {finished ? ` ${t`You can't send a message until usage is available again.`}` : null}
       {reset ? ` ${t`Resets in ${reset}`}` : null}
     </p>
   );

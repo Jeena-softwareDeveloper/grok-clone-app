@@ -30,6 +30,7 @@ import {
   webLogoAvatarActivity,
 } from "../../../lib/bots/logo-avatar-activity.js";
 import { noteThreadCached, takeInflightThread } from "../../../lib/chat/preload-chats";
+import { rosterStatusFromRun } from "../../../lib/chat/roster-status";
 import {
   firstVisibleTranscriptRow,
   transcriptCanSnapAfterFrame,
@@ -83,6 +84,7 @@ export function useThreadSync({
   botsRef,
   searchParamsRef,
   refreshBots,
+  setBots,
   notifyBrowserForEvent,
   markBotReadIfVisible,
   markGroupReadOnReply,
@@ -102,6 +104,7 @@ export function useThreadSync({
   botsRef: RefObject<Bot[]>;
   searchParamsRef: RefObject<URLSearchParams>;
   refreshBots: (includeArchived?: boolean) => Promise<void>;
+  setBots: (update: (current: Bot[]) => Bot[]) => void;
   notifyBrowserForEvent: ReturnType<typeof useBrowserNotifications>["notifyBrowserForEvent"];
   markBotReadIfVisible: (botId: string) => void;
   markGroupReadOnReply: (groupId: string) => void;
@@ -111,7 +114,7 @@ export function useThreadSync({
   const {
     snapshot,
     snapshotRef,
-    commitSnapshot,
+    commitSnapshot: commitThreadSnapshot,
     updateSnapshot,
     setRoutines,
     setRoutinesBotId,
@@ -135,6 +138,19 @@ export function useThreadSync({
     isOwnControlEvent,
     isOwnAnswer,
   } = computerState;
+  function commitSnapshot(next: ThreadSnapshot | null, defer?: boolean) {
+    if (defer) commitThreadSnapshot(next, true);
+    else commitThreadSnapshot(next);
+    if (!next?.botId) return;
+    const status = rosterStatusFromRun(next.run?.status);
+    setBots((current) =>
+      current.map((bot) =>
+        bot.id === next.botId && (bot.status !== status || bot.threadStatus !== status)
+          ? { ...bot, status, threadStatus: status }
+          : bot,
+      ),
+    );
+  }
   function readControlEventScreen(botId: string, event: ProductEvent) {
     const own =
       event.payload.answered === true
@@ -512,13 +528,13 @@ export function useThreadSync({
           isRunTerminalEvent(event) ||
           event.type === "thread.cleared"
         ) {
-          void sidebarRefresh.invalidate().catch(() => undefined);
+          void bestEffort("refresh roster after bot event", sidebarRefresh.invalidate());
         }
         if (event.type === "thread.message.created") {
           const blocks = (event.payload.blocks as Array<{ kind?: string }>) ?? [];
           relistPagesForBlocks(queries, queryClient, blocks);
           if (blocks.some((block) => block.kind === "child_bot")) {
-            void sidebarRefresh.invalidate().catch(() => undefined);
+            void bestEffort("refresh roster after child bot", sidebarRefresh.invalidate());
           }
           if (messageUnreadFor(event.payload, meId)) markBotReadIfVisible(active.id);
         }
@@ -646,7 +662,7 @@ export function useThreadSync({
           event.type === "group.updated" ||
           isRunTerminalEvent(event)
         ) {
-          void sidebarRefresh.invalidate().catch(() => undefined);
+          void bestEffort("refresh roster after group event", sidebarRefresh.invalidate());
         }
         if (needsThreadSnapshotAfterEvent(event)) {
           // waiting_input: reconcile ask cards if a stale post-send refresh raced SSE.

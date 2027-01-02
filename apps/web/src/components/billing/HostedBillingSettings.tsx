@@ -194,7 +194,7 @@ export function HostedBillingSettings({
                     <span className="text-body-sm text-muted-foreground">
                       <Trans>Active</Trans>
                     </span>
-                  ) : status.canManage ? (
+                  ) : status.canManage && !hasActiveSubscription ? (
                     <Button
                       variant="secondary"
                       size="sm"

@@ -190,7 +190,10 @@ export function useBrowserNotifications(
           // A new role can change which shared skills and plugins the person manages.
           void spaceChanged("capabilities");
         } else if (frame.type === "computerUpdates") computerUpdates.signalled();
-        else if (isReadChangeKind(frame.type)) void spaceChanged(frame.type);
+        else if (frame.type === "usage") {
+          window.dispatchEvent(new Event("jeenora-usage-changed"));
+          void spaceChanged("usage");
+        } else if (isReadChangeKind(frame.type)) void spaceChanged(frame.type);
         else if (frame.alert) show(frame.alert);
       },
     );

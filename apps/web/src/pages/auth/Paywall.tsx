@@ -78,7 +78,7 @@ function LegacyPaywallPage({ status, client }: { status: BillingStatus; client: 
   const included = [
     t`Bots with their own computer and browser`,
     t`Routines that run while you're away`,
-    t`Any model, with your own key`,
+    t`AI included with your plan`,
     t`Web, desktop and mobile apps`,
   ];
   const title = resumable

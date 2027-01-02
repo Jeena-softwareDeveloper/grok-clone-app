@@ -135,7 +135,7 @@ export function ComposerError({
           ? t`This month's computer hours are used up.`
           : null;
   const recoveryAction =
-    recovery === "model"
+    recovery === "model" && !hostedOnly
       ? { label: t`Choose a model`, onClick: onOpenModels }
       : recovery === "connection" && !hostedOnly
         ? {
@@ -173,8 +173,11 @@ export function ComposerError({
           >
             {sendError}
           </Button>
-        ) : hostedOnly && (isModelRequiredSendError(sendError) || recovery === "connection") ? (
-          t`AI models are not configured yet on this deployment.`
+        ) : hostedOnly &&
+          (isModelRequiredSendError(sendError) ||
+            recovery === "connection" ||
+            recovery === "model") ? (
+          t`AI is busy. Try again.`
         ) : (
           (sendError ?? hoursOutSummary ?? normalizedRunError?.summary ?? null)
         )}
@@ -190,9 +193,11 @@ export function ComposerError({
               <FileIcon data-icon="inline-start" aria-hidden="true" />
               {t`Send as file`}
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={onOpenModels}>
-              {t`Change model`}
-            </Button>
+            {hostedOnly ? null : (
+              <Button type="button" variant="outline" size="sm" onClick={onOpenModels}>
+                {t`Change model`}
+              </Button>
+            )}
             <p id={fileNoteId} className="basis-full text-label text-muted-foreground">
               {t`The bot can use the file but won't see the picture.`}
             </p>
@@ -212,7 +217,7 @@ export function ComposerError({
             </Button>
           </>
         ) : null}
-        {!sendError && runError ? (
+        {!hostedOnly && !sendError && runError ? (
           <Disclosure key={runError} className="mt-1" summary={t`Details`}>
             <pre className="mt-2 whitespace-pre-wrap break-words text-label">
               {normalizedRunError?.details}

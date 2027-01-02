@@ -177,6 +177,9 @@ export function SubscriptionGate({
   };
   useEventListener(billed ? window : null, "focus", () => recheck());
   useEventListener(billed ? document : null, "visibilitychange", () => recheck());
+  useEventListener<EventTarget, string>(billed ? window : null, "jeenora-usage-changed", () =>
+    recheck(),
+  );
   // Another Space can belong to another organization with its own invite link and plan: the
   // previous one's link is dropped at once, and billing reloads for the new one.
   // If the new Space's read fails, nothing of the previous one stays: the app opens without a

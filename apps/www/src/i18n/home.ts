@@ -1,16 +1,6 @@
 import type { RosterBot } from "../demo";
 import { SITE_DESCRIPTION } from "../site";
-import { CLAUDE_CHATGPT_SUBSCRIPTION_FAQ } from "../subscription-faq";
 import type { Locale } from "./locales";
-
-export const HOME_MODEL_PROVIDERS = [
-  "Claude",
-  "ChatGPT",
-  "OpenRouter",
-  "Grok",
-  "Ollama",
-  "LM Studio",
-];
 
 export const HOME_CHANNELS = [
   { id: "slack", name: "Slack", selfHosted: false, docsAnchor: "slack" },
@@ -934,8 +924,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   pl: {
     title: "Jeenora Desk | Otwarte boty AI, które należą do Ciebie",
     description:
-      "Jeenora Desk to otwarta przestrzeń robocza dla botów AI. Daj każdemu botowi zadanie. Pracuje na własnym komputerze, pamięta, czego się nauczył, i działa na wybranym przez Ciebie modelu.",
-    ogImageAlt: "Jeenora Desk. Twój zespół AI na Twoim komputerze, z Twoimi kluczami i modelem.",
+      "Jeenora Desk to otwarta przestrzeń robocza dla botów AI. Daj każdemu botowi zadanie. Pracuje na własnym komputerze, pamięta, czego się nauczył, i działa dalej, gdy Ciebie nie ma.",
+    ogImageAlt: "Jeenora Desk. Zespół AI, który naprawdę wykonuje pracę.",
     availableLanguage: "Polish",
     skipToContent: "Przejdź do treści",
     nav: {
@@ -970,11 +960,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "Dołącz do ponad 18 000 profesjonalistów, w tym osób z:",
     },
     models: {
-      heading: "Działa z każdym modelem",
+      heading: "AI w cenie",
     },
     selfHost: {
       heading: "Na własnym serwerze",
-      copy: "Uruchom Jeenora Desk na swoim komputerze i wybierz modele dla swoich botów.",
+      copy: "Uruchom Jeenora Desk na swoim komputerze lub serwerze.",
     },
     platforms: {
       heading: "Gdziekolwiek jesteś",
@@ -1060,14 +1050,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Pytania i odpowiedzi",
       items: [
         {
-          question: "Czy mogę używać subskrypcji Claude Pro/Max lub ChatGPT Plus/Pro?",
-          answer:
-            "Tak. W ustawieniach modeli Jeenora Desk zaloguj się planem Claude Pro lub Max albo odpowiednim planem ChatGPT. Możesz też połączyć klucz API. Szczegóły opisano na stronie Model subscriptions w dokumentacji.",
-        },
-        {
-          question: "Czy mogę uruchomić model lokalnie?",
-          answer:
-            "Tak. Połącz bota z lokalnym serwerem zgodnym z OpenAI, np. Ollama lub LM Studio. Każdy bot może korzystać z innego modelu.",
+          question: "Czy AI jest wliczone?",
+          answer: "Tak. AI jest wliczone w plan Jeenora Desk.",
         },
         {
           question: "Co obejmuje plan w chmurze?",
@@ -1119,7 +1103,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   en: {
     title: "Jeenora Desk | Open source AI bots you own",
     description: SITE_DESCRIPTION,
-    ogImageAlt: "Jeenora Desk. AI teammates you actually own. Your keys, your model, your machine.",
+    ogImageAlt: "Jeenora Desk. AI teammates that get real work done.",
     availableLanguage: "English",
     skipToContent: "Skip to content",
     nav: {
@@ -1154,11 +1138,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "Join 18,000+ professionals, including people at:",
     },
     models: {
-      heading: "Works with any model",
+      heading: "AI included",
     },
     selfHost: {
       heading: "Self-hosted",
-      copy: "Run Jeenora Desk on your own computer or server, with any model.",
+      copy: "Run Jeenora Desk on your own computer or server.",
     },
     platforms: {
       heading: "Wherever you are",
@@ -1243,11 +1227,9 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     faq: {
       heading: "FAQ",
       items: [
-        CLAUDE_CHATGPT_SUBSCRIPTION_FAQ,
         {
-          question: "Can I run a local model?",
-          answer:
-            "Yes. Point a bot at a local OpenAI-compatible server such as Ollama or LM Studio. Each bot can use a different model.",
+          question: "Is AI included?",
+          answer: "Yes. AI is included with your Jeenora Desk plan.",
         },
         {
           question: "What does the hosted plan include?",
@@ -1299,9 +1281,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   de: {
     title: "Jeenora Desk | Open-Source-KI-Bots, die dir gehören",
     description:
-      "Jeenora Desk ist ein Open-Source-Arbeitsplatz für KI-Bots. Gib jedem Bot eine Aufgabe. Er arbeitet auf seinem eigenen Computer, merkt sich, was er lernt, und läuft mit dem Modell deiner Wahl.",
-    ogImageAlt:
-      "Jeenora Desk. KI-Teamkollegen, die dir wirklich gehören. Deine Keys, dein Modell, deine Maschine.",
+      "Jeenora Desk ist ein Open-Source-Arbeitsplatz für KI-Bots. Gib jedem Bot eine Aufgabe. Er arbeitet auf seinem eigenen Computer, merkt sich, was er lernt, und macht weiter, während du weg bist.",
+    ogImageAlt: "Jeenora Desk. KI-Teamkollegen, die echte Arbeit erledigen.",
     availableLanguage: "German",
     skipToContent: "Zum Inhalt springen",
     nav: {
@@ -1336,11 +1317,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "Schließ dich über 18.000 Profis an, darunter Leute von:",
     },
     models: {
-      heading: "Funktioniert mit jedem Modell",
+      heading: "KI inklusive",
     },
     selfHost: {
       heading: "Self-hosted",
-      copy: "Betreibe Jeenora Desk auf deinem eigenen Computer oder Server, mit jedem Modell.",
+      copy: "Betreibe Jeenora Desk auf deinem eigenen Computer oder Server.",
     },
     platforms: {
       heading: "Überall, wo du bist",
@@ -1426,14 +1407,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "FAQ",
       items: [
         {
-          question: "Kann ich mein Claude Pro/Max- oder ChatGPT Plus/Pro-Abo nutzen?",
-          answer:
-            "Ja. Melde dich in den Modelleinstellungen von Jeenora Desk mit deinem Claude Pro- oder Max-Plan oder einem passenden ChatGPT-Plan an. Du kannst auch einen API-Schlüssel verbinden. Details findest du unter Model subscriptions in der Dokumentation.",
-        },
-        {
-          question: "Kann ich ein lokales Modell nutzen?",
-          answer:
-            "Ja. Richte einen Bot auf einen lokalen OpenAI-kompatiblen Server wie Ollama oder LM Studio. Jeder Bot kann ein anderes Modell nutzen.",
+          question: "Ist KI enthalten?",
+          answer: "Ja. KI ist in Ihrem Jeenora Desk-Plan enthalten.",
         },
         {
           question: "Was ist im gehosteten Plan enthalten?",
@@ -1485,8 +1460,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   ko: {
     title: "Jeenora Desk | 내 것이 되는 오픈소스 AI 봇",
     description:
-      "Jeenora Desk는 AI 봇을 위한 오픈소스 작업 공간입니다. AI 봇마다 일을 맡기세요. 봇은 자기 컴퓨터에서 일하고, 배운 것을 기억하며, 원하는 모델로 실행됩니다.",
-    ogImageAlt: "Jeenora Desk. 진짜로 내 것인 AI 팀원. 키, 모델, 머신, 모두 당신 것.",
+      "Jeenora Desk는 AI 봇을 위한 오픈소스 작업 공간입니다. AI 봇마다 일을 맡기세요. 봇은 자기 컴퓨터에서 일하고, 배운 것을 기억하며, 자리를 비운 동안에도 계속 일합니다.",
+    ogImageAlt: "Jeenora Desk. 실제 일을 해내는 AI 팀원.",
     availableLanguage: "Korean",
     skipToContent: "본문으로 건너뛰기",
     nav: {
@@ -1521,11 +1496,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "18,000명 이상의 전문가와 함께하세요. 다음 회사의 사람들도 사용합니다:",
     },
     models: {
-      heading: "모든 모델과 함께 작동",
+      heading: "AI 포함",
     },
     selfHost: {
       heading: "셀프 호스트",
-      copy: "내 컴퓨터나 서버에서 원하는 모델로 Jeenora Desk를 실행하세요.",
+      copy: "내 컴퓨터나 서버에서 Jeenora Desk를 실행하세요.",
     },
     platforms: {
       heading: "어디서든",
@@ -1611,14 +1586,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "질문",
       items: [
         {
-          question: "Claude Pro/Max 또는 ChatGPT Plus/Pro 구독을 쓸 수 있나요?",
-          answer:
-            "네. Jeenora Desk의 모델 설정에서 Claude Pro 또는 Max 요금제나 해당 ChatGPT 요금제로 로그인하세요. API 키를 연결해도 됩니다. 자세한 내용은 문서의 Model subscriptions를 확인하세요.",
-        },
-        {
-          question: "로컬 모델을 쓸 수 있나요?",
-          answer:
-            "네. Ollama나 LM Studio 같은 로컬 OpenAI 호환 서버에 봇을 연결하세요. 봇마다 다른 모델을 쓸 수 있습니다.",
+          question: "AI가 포함되나요?",
+          answer: "네. Jeenora Desk 요금제에 AI가 포함됩니다.",
         },
         {
           question: "호스팅 플랜에는 무엇이 포함되나요?",
@@ -1670,8 +1639,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   zh: {
     title: "Jeenora Desk | 属于你的开源 AI Bot",
     description:
-      "Jeenora Desk 是开源的 AI Bot 工作台。给每个 AI Bot 分配一份工作。它在自己的电脑上干活，记住学到的东西，模型由你选。",
-    ogImageAlt: "Jeenora Desk：真正属于你的 AI 队友。密钥、模型、机器，都归你所有。",
+      "Jeenora Desk 是开源的 AI Bot 工作台。给每个 AI Bot 分配一份工作。它在自己的电脑上干活，记住学到的东西，你不在时也会继续工作。",
+    ogImageAlt: "Jeenora Desk：真正把事情做成的 AI 队友。",
     availableLanguage: "Chinese",
     skipToContent: "跳到主要内容",
     nav: {
@@ -1706,11 +1675,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "加入 18,000+ 位专业人士，其中包括来自以下公司的人：",
     },
     models: {
-      heading: "支持任何模型",
+      heading: "已包含 AI",
     },
     selfHost: {
       heading: "自托管",
-      copy: "在你自己的电脑或服务器上运行 Jeenora Desk，模型随你选。",
+      copy: "在你自己的电脑或服务器上运行 Jeenora Desk。",
     },
     platforms: {
       heading: "随时随地",
@@ -1787,14 +1756,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "常见问题",
       items: [
         {
-          question: "可以用我的 Claude Pro/Max 或 ChatGPT Plus/Pro 订阅吗？",
-          answer:
-            "可以。在 Jeenora Desk 的模型设置中，用你的 Claude Pro 或 Max 套餐，或符合条件的 ChatGPT 套餐登录。你也可以连接 API 密钥。详情见文档中的 Model subscriptions。",
-        },
-        {
-          question: "可以用本地模型吗？",
-          answer:
-            "可以。把 Bot 指向 Ollama 或 LM Studio 这类本地 OpenAI 兼容服务。每个 Bot 可以使用不同的模型。",
+          question: "是否包含 AI？",
+          answer: "是的。Jeenora Desk 套餐包含 AI。",
         },
         {
           question: "托管套餐包含什么？",
@@ -1845,9 +1808,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   ja: {
     title: "Jeenora Desk | 自分のものにできるオープンソースの AI ボット",
     description:
-      "Jeenora Desk は AI ボットのためのオープンソースのワークスペースです。AI ボットごとに仕事を任せましょう。ボットは自分のコンピューターで作業し、学んだことを覚え、好きなモデルで動きます。",
-    ogImageAlt:
-      "Jeenora Desk。本当に自分のものにできる AI チームメイト。キーもモデルもマシンも、すべてあなたのもの。",
+      "Jeenora Desk は AI ボットのためのオープンソースのワークスペースです。AI ボットごとに仕事を任せましょう。ボットは自分のコンピューターで作業し、学んだことを覚え、あなたが離れている間も動き続けます。",
+    ogImageAlt: "Jeenora Desk。実際に仕事を進める AI チームメイト。",
     availableLanguage: "Japanese",
     skipToContent: "本文へスキップ",
     nav: {
@@ -1882,11 +1844,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "18,000人以上のプロフェッショナルが利用中。利用者の所属先:",
     },
     models: {
-      heading: "どのモデルでも使えます",
+      heading: "AI込み",
     },
     selfHost: {
       heading: "セルフホスト",
-      copy: "自分のパソコンやサーバーで、好きなモデルを使って Jeenora Desk を動かせます。",
+      copy: "自分のパソコンやサーバーで Jeenora Desk を動かせます。",
     },
     platforms: {
       heading: "どこにいても",
@@ -1972,14 +1934,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "よくある質問",
       items: [
         {
-          question: "Claude Pro/Max や ChatGPT Plus/Pro のサブスクリプションを使えますか？",
-          answer:
-            "はい。Jeenora Desk のモデル設定で、Claude Pro または Max のプラン、あるいは対象の ChatGPT プランでサインインしてください。API キーを接続することもできます。詳しくはドキュメントの Model subscriptions をご覧ください。",
-        },
-        {
-          question: "ローカルモデルを使えますか？",
-          answer:
-            "はい。Ollama や LM Studio などのローカルの OpenAI 互換サーバーにボットを接続できます。ボットごとに別のモデルを使えます。",
+          question: "AIは含まれますか？",
+          answer: "はい。Jeenora Desk のプランに AI が含まれます。",
         },
         {
           question: "ホスト型プランには何が含まれますか？",
@@ -2031,9 +1987,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   es: {
     title: "Jeenora Desk | Bots de IA de código abierto que son tuyos",
     description:
-      "Jeenora Desk es un espacio de trabajo de código abierto para bots de IA. Dale un trabajo a cada bot. Trabaja en su propio ordenador, recuerda lo que aprende y usa el modelo que elijas.",
-    ogImageAlt:
-      "Jeenora Desk. Compañeros de IA que de verdad son tuyos. Tus claves, tu modelo, tu máquina.",
+      "Jeenora Desk es un espacio de trabajo de código abierto para bots de IA. Dale un trabajo a cada bot. Trabaja en su propio ordenador, recuerda lo que aprende y sigue trabajando mientras no estás.",
+    ogImageAlt: "Jeenora Desk. Compañeros de IA que hacen el trabajo de verdad.",
     availableLanguage: "Spanish",
     skipToContent: "Saltar al contenido",
     nav: {
@@ -2068,11 +2023,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "Únete a más de 18.000 profesionales, incluidas personas de:",
     },
     models: {
-      heading: "Funciona con cualquier modelo",
+      heading: "IA incluida",
     },
     selfHost: {
       heading: "Autoalojado",
-      copy: "Ejecuta Jeenora Desk en tu propio ordenador o servidor, con el modelo que quieras.",
+      copy: "Ejecuta Jeenora Desk en tu propio ordenador o servidor.",
     },
     platforms: {
       heading: "Dondequiera que estés",
@@ -2158,14 +2113,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Preguntas frecuentes",
       items: [
         {
-          question: "¿Puedo usar mi suscripción a Claude Pro/Max o ChatGPT Plus/Pro?",
-          answer:
-            "Sí. En la configuración de modelos de Jeenora Desk, inicia sesión con tu plan Claude Pro o Max, o con un plan compatible de ChatGPT. También puedes conectar una clave de API. Consulta Model subscriptions en la documentación para más detalles.",
-        },
-        {
-          question: "¿Puedo usar un modelo local?",
-          answer:
-            "Sí. Conecta un bot a un servidor local compatible con OpenAI, como Ollama o LM Studio. Cada bot puede usar un modelo distinto.",
+          question: "¿El plan incluye IA?",
+          answer: "Sí. La IA está incluida en tu plan de Jeenora Desk.",
         },
         {
           question: "¿Qué incluye el plan alojado?",
@@ -2217,9 +2166,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   fr: {
     title: "Jeenora Desk | Des bots IA open source qui vous appartiennent",
     description:
-      "Jeenora Desk est un espace de travail open source pour bots IA. Confiez une mission à chaque bot. Il travaille sur son propre ordinateur, retient ce qu’il apprend et fonctionne avec le modèle de votre choix.",
-    ogImageAlt:
-      "Jeenora Desk. Des coéquipiers IA qui vous appartiennent vraiment. Vos clés, votre modèle, votre machine.",
+      "Jeenora Desk est un espace de travail open source pour bots IA. Confiez une mission à chaque bot. Il travaille sur son propre ordinateur, retient ce qu’il apprend et continue pendant votre absence.",
+    ogImageAlt: "Jeenora Desk. Des coéquipiers IA qui font vraiment le travail.",
     availableLanguage: "French",
     skipToContent: "Aller au contenu",
     nav: {
@@ -2254,11 +2202,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "Rejoignez plus de 18 000 professionnels, dont des personnes de :",
     },
     models: {
-      heading: "Compatible avec tous les modèles",
+      heading: "IA incluse",
     },
     selfHost: {
       heading: "Auto-hébergé",
-      copy: "Exécutez Jeenora Desk sur votre propre ordinateur ou serveur, avec le modèle de votre choix.",
+      copy: "Exécutez Jeenora Desk sur votre propre ordinateur ou serveur.",
     },
     platforms: {
       heading: "Où que vous soyez",
@@ -2344,14 +2292,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "FAQ",
       items: [
         {
-          question: "Puis-je utiliser mon abonnement Claude Pro/Max ou ChatGPT Plus/Pro ?",
-          answer:
-            "Oui. Dans les réglages des modèles de Jeenora Desk, connectez-vous avec votre offre Claude Pro ou Max, ou avec une offre ChatGPT éligible. Vous pouvez aussi connecter une clé API. Consultez Model subscriptions dans la documentation pour en savoir plus.",
-        },
-        {
-          question: "Puis-je utiliser un modèle local ?",
-          answer:
-            "Oui. Reliez un bot à un serveur local compatible OpenAI comme Ollama ou LM Studio. Chaque bot peut utiliser un modèle différent.",
+          question: "L'IA est-elle incluse ?",
+          answer: "Oui. L'IA est incluse dans votre offre Jeenora Desk.",
         },
         {
           question: "Que comprend l’offre hébergée ?",
@@ -2403,9 +2345,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   "pt-br": {
     title: "Jeenora Desk | Bots de IA de código aberto que são seus",
     description:
-      "Jeenora Desk é um espaço de trabalho de código aberto para bots de IA. Dê um trabalho a cada bot. Ele trabalha no próprio computador, lembra do que aprende e roda com o modelo que você escolher.",
-    ogImageAlt:
-      "Jeenora Desk. Colegas de IA que são realmente seus. Suas chaves, seu modelo, sua máquina.",
+      "Jeenora Desk é um espaço de trabalho de código aberto para bots de IA. Dê um trabalho a cada bot. Ele trabalha no próprio computador, lembra do que aprende e segue trabalhando enquanto você está fora.",
+    ogImageAlt: "Jeenora Desk. Colegas de IA que fazem o trabalho de verdade.",
     availableLanguage: "Portuguese",
     skipToContent: "Pular para o conteúdo",
     nav: {
@@ -2440,11 +2381,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "Junte-se a mais de 18.000 profissionais, incluindo pessoas da:",
     },
     models: {
-      heading: "Funciona com qualquer modelo",
+      heading: "IA incluída",
     },
     selfHost: {
       heading: "Auto-hospedado",
-      copy: "Rode o Jeenora Desk no seu computador ou servidor, com o modelo que quiser.",
+      copy: "Rode o Jeenora Desk no seu computador ou servidor.",
     },
     platforms: {
       heading: "Onde você estiver",
@@ -2530,14 +2471,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Perguntas frequentes",
       items: [
         {
-          question: "Posso usar minha assinatura do Claude Pro/Max ou ChatGPT Plus/Pro?",
-          answer:
-            "Sim. Nas configurações de modelos do Jeenora Desk, entre com seu plano Claude Pro ou Max ou com um plano elegível do ChatGPT. Você também pode conectar uma chave de API. Veja Model subscriptions na documentação para mais detalhes.",
-        },
-        {
-          question: "Posso usar um modelo local?",
-          answer:
-            "Sim. Aponte um bot para um servidor local compatível com OpenAI, como Ollama ou LM Studio. Cada bot pode usar um modelo diferente.",
+          question: "A IA está incluída?",
+          answer: "Sim. A IA está incluída no seu plano Jeenora Desk.",
         },
         {
           question: "O que o plano hospedado inclui?",
@@ -2589,9 +2524,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   nl: {
     title: "Jeenora Desk | Open source AI-bots die van jou zijn",
     description:
-      "Jeenora Desk is een open source werkplek voor AI-bots. Geef elke bot een taak. Hij werkt op zijn eigen computer, onthoudt wat hij leert en draait op het model dat jij kiest.",
-    ogImageAlt:
-      "Jeenora Desk. AI-teamgenoten die echt van jou zijn. Jouw keys, jouw model, jouw machine.",
+      "Jeenora Desk is een open source werkplek voor AI-bots. Geef elke bot een taak. Hij werkt op zijn eigen computer, onthoudt wat hij leert en gaat door terwijl jij weg bent.",
+    ogImageAlt: "Jeenora Desk. AI-teamgenoten die echt werk verzetten.",
     availableLanguage: "Dutch",
     skipToContent: "Naar inhoud springen",
     nav: {
@@ -2626,11 +2560,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "Sluit je aan bij meer dan 18.000 professionals, onder wie mensen van:",
     },
     models: {
-      heading: "Werkt met elk model",
+      heading: "AI inbegrepen",
     },
     selfHost: {
       heading: "Zelf gehost",
-      copy: "Draai Jeenora Desk op je eigen computer of server, met elk model.",
+      copy: "Draai Jeenora Desk op je eigen computer of server.",
     },
     platforms: {
       heading: "Waar je ook bent",
@@ -2716,14 +2650,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "FAQ",
       items: [
         {
-          question: "Kan ik mijn Claude Pro/Max- of ChatGPT Plus/Pro-abonnement gebruiken?",
-          answer:
-            "Ja. Log in via de modelinstellingen van Jeenora Desk met je Claude Pro- of Max-abonnement, of met een geschikt ChatGPT-abonnement. Je kunt ook een API-sleutel koppelen. Zie Model subscriptions in de documentatie voor details.",
-        },
-        {
-          question: "Kan ik een lokaal model draaien?",
-          answer:
-            "Ja. Laat een bot naar een lokale OpenAI-compatibele server wijzen, zoals Ollama of LM Studio. Elke bot kan een ander model gebruiken.",
+          question: "Is AI inbegrepen?",
+          answer: "Ja. AI zit in je Jeenora Desk-abonnement.",
         },
         {
           question: "Wat zit er in het gehoste abonnement?",
@@ -2775,9 +2703,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   ru: {
     title: "Jeenora Desk | ИИ-боты с открытым исходным кодом, которые принадлежат вам",
     description:
-      "Jeenora Desk: рабочее пространство для ИИ-ботов с открытым исходным кодом. Дайте каждому боту работу. Он работает на своём компьютере, запоминает то, чему научился, и использует выбранную вами модель.",
-    ogImageAlt:
-      "Jeenora Desk. ИИ-коллеги, которые действительно принадлежат вам. Ваши ключи, ваша модель, ваш компьютер.",
+      "Jeenora Desk: рабочее пространство для ИИ-ботов с открытым исходным кодом. Дайте каждому боту работу. Он работает на своём компьютере, запоминает то, чему научился, и продолжает работать, пока вас нет.",
+    ogImageAlt: "Jeenora Desk. ИИ-коллеги, которые действительно делают работу.",
     availableLanguage: "Russian",
     skipToContent: "Перейти к содержимому",
     nav: {
@@ -2812,11 +2739,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "Присоединяйтесь к более чем 18 000 профессионалов, включая сотрудников:",
     },
     models: {
-      heading: "Работает с любой моделью",
+      heading: "ИИ включён",
     },
     selfHost: {
       heading: "На своём сервере",
-      copy: "Запускайте Jeenora Desk на своём компьютере или сервере с любой моделью.",
+      copy: "Запускайте Jeenora Desk на своём компьютере или сервере.",
     },
     platforms: {
       heading: "Где бы вы ни были",
@@ -2902,14 +2829,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Частые вопросы",
       items: [
         {
-          question: "Можно ли использовать подписку Claude Pro/Max или ChatGPT Plus/Pro?",
-          answer:
-            "Да. В настройках моделей Jeenora Desk войдите с тарифом Claude Pro или Max либо с подходящим тарифом ChatGPT. Можно также подключить API-ключ. Подробности см. на странице Model subscriptions в документации.",
-        },
-        {
-          question: "Можно ли запустить локальную модель?",
-          answer:
-            "Да. Направьте бота на локальный OpenAI-совместимый сервер, например Ollama или LM Studio. Каждый бот может использовать свою модель.",
+          question: "ИИ входит в тариф?",
+          answer: "Да. ИИ входит в тариф Jeenora Desk.",
         },
         {
           question: "Что входит в облачный тариф?",
@@ -2961,9 +2882,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   tr: {
     title: "Jeenora Desk | Size ait açık kaynaklı yapay zekâ botları",
     description:
-      "Jeenora Desk, yapay zekâ botları için açık kaynaklı bir çalışma alanıdır. Her bota bir iş verin. Kendi bilgisayarında çalışır, öğrendiklerini hatırlar ve seçtiğiniz modeli kullanır.",
-    ogImageAlt:
-      "Jeenora Desk. Gerçekten size ait yapay zekâ ekip arkadaşları. Sizin anahtarlarınız, sizin modeliniz, sizin makineniz.",
+      "Jeenora Desk, yapay zekâ botları için açık kaynaklı bir çalışma alanıdır. Her bota bir iş verin. Kendi bilgisayarında çalışır, öğrendiklerini hatırlar ve siz yokken de çalışmaya devam eder.",
+    ogImageAlt: "Jeenora Desk. Gerçekten iş bitiren yapay zekâ ekip arkadaşları.",
     availableLanguage: "Turkish",
     skipToContent: "İçeriğe geç",
     nav: {
@@ -2999,11 +2919,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         "Aralarında şu şirketlerden kişilerin de olduğu 18.000'den fazla profesyonele katılın:",
     },
     models: {
-      heading: "Her modelle çalışır",
+      heading: "Yapay zekâ dahil",
     },
     selfHost: {
       heading: "Kendi sunucunuzda",
-      copy: "Jeenora Desk'yu kendi bilgisayarınızda veya sunucunuzda, istediğiniz modelle çalıştırın.",
+      copy: "Jeenora Desk'yu kendi bilgisayarınızda veya sunucunuzda çalıştırın.",
     },
     platforms: {
       heading: "Nerede olursanız olun",
@@ -3089,14 +3009,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "SSS",
       items: [
         {
-          question: "Claude Pro/Max veya ChatGPT Plus/Pro aboneliğimi kullanabilir miyim?",
-          answer:
-            "Evet. Jeenora Desk'nun model ayarlarında Claude Pro veya Max planınızla ya da uygun bir ChatGPT planıyla giriş yapın. Bir API anahtarı da bağlayabilirsiniz. Ayrıntılar için belgelerdeki Model subscriptions sayfasına bakın.",
-        },
-        {
-          question: "Yerel bir model çalıştırabilir miyim?",
-          answer:
-            "Evet. Bir botu Ollama veya LM Studio gibi yerel bir OpenAI uyumlu sunucuya yönlendirin. Her bot farklı bir model kullanabilir.",
+          question: "Yapay zekâ dahil mi?",
+          answer: "Evet. Yapay zekâ Jeenora Desk planına dahildir.",
         },
         {
           question: "Barındırılan plana neler dahil?",
@@ -3148,8 +3062,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   he: {
     title: "Jeenora Desk | בוטי AI בקוד פתוח שבבעלותך",
     description:
-      "Jeenora Desk היא סביבת עבודה בקוד פתוח לבוטי AI. נותנים לכל בוט משימה. הוא עובד על מחשב משלו, זוכר מה שלמד ורץ על המודל שבחרת.",
-    ogImageAlt: "Jeenora Desk. עמיתי AI ששייכים לך באמת. המפתחות שלך, המודל שלך, המכונה שלך.",
+      "Jeenora Desk היא סביבת עבודה בקוד פתוח לבוטי AI. נותנים לכל בוט משימה. הוא עובד על מחשב משלו, זוכר מה שלמד וממשיך לעבוד גם כשאתם לא שם.",
+    ogImageAlt: "Jeenora Desk. עמיתי AI שמבצעים עבודה אמיתית.",
     availableLanguage: "Hebrew",
     skipToContent: "דילוג לתוכן",
     nav: {
@@ -3184,11 +3098,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "הצטרפו ליותר מ-18,000 אנשי מקצוע, כולל אנשים מ:",
     },
     models: {
-      heading: "עובד עם כל מודל",
+      heading: "AI כלול",
     },
     selfHost: {
       heading: "באירוח עצמי",
-      copy: "מריצים את Jeenora Desk על המחשב או השרת שלך, עם כל מודל.",
+      copy: "מריצים את Jeenora Desk על המחשב או השרת שלך.",
     },
     platforms: {
       heading: "בכל מקום",
@@ -3271,14 +3185,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "שאלות נפוצות",
       items: [
         {
-          question: "אפשר להשתמש במנוי Claude Pro/Max או ChatGPT Plus/Pro שלי?",
-          answer:
-            "כן. בהגדרות המודלים של Jeenora Desk, התחברו עם תוכנית Claude Pro או Max, או עם תוכנית ChatGPT מתאימה. אפשר גם לחבר מפתח API. לפרטים, ראו את Model subscriptions בתיעוד.",
-        },
-        {
-          question: "אפשר להריץ מודל מקומי?",
-          answer:
-            "כן. מכוונים בוט לשרת מקומי תואם OpenAI כמו Ollama או LM Studio. כל בוט יכול להשתמש במודל אחר.",
+          question: "האם AI כלול?",
+          answer: "כן. AI כלול בתוכנית Jeenora Desk.",
         },
         {
           question: "מה כולל המסלול המנוהל?",
@@ -3330,8 +3238,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   hi: {
     title: "Jeenora Desk | ओपन सोर्स AI बॉट जो आपके अपने हैं",
     description:
-      "Jeenora Desk, AI बॉट के लिए एक ओपन सोर्स वर्कस्पेस है। हर AI बॉट को एक काम दें। वह अपने कंप्यूटर पर काम करता है, जो सीखता है उसे याद रखता है, और आपके चुने हुए मॉडल पर चलता है।",
-    ogImageAlt: "Jeenora Desk. ऐसे AI साथी जो सच में आपके अपने हैं। आपकी कुंजियाँ, आपका मॉडल, आपकी मशीन।",
+      "Jeenora Desk, AI बॉट के लिए एक ओपन सोर्स वर्कस्पेस है। हर AI बॉट को एक काम दें। वह अपने कंप्यूटर पर काम करता है, जो सीखता है उसे याद रखता है, और आपके न रहने पर भी काम करता रहता है।",
+    ogImageAlt: "Jeenora Desk. ऐसे AI साथी जो सच में काम पूरा करते हैं।",
     availableLanguage: "Hindi",
     skipToContent: "सामग्री पर जाएं",
     nav: {
@@ -3366,11 +3274,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "18,000+ पेशेवरों से जुड़ें, जिनमें इन कंपनियों के लोग भी हैं:",
     },
     models: {
-      heading: "किसी भी मॉडल के साथ काम करता है",
+      heading: "AI शामिल है",
     },
     selfHost: {
       heading: "सेल्फ़-होस्टेड",
-      copy: "Jeenora Desk को अपने कंप्यूटर या सर्वर पर, किसी भी मॉडल के साथ चलाएँ।",
+      copy: "Jeenora Desk को अपने कंप्यूटर या सर्वर पर चलाएँ।",
     },
     platforms: {
       heading: "आप जहां भी हों",
@@ -3453,14 +3361,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "अक्सर पूछे जाने वाले सवाल",
       items: [
         {
-          question: "क्या मेरा Claude Pro/Max या ChatGPT Plus/Pro सब्सक्रिप्शन इस्तेमाल हो सकता है?",
-          answer:
-            "हाँ। Jeenora Desk की मॉडल सेटिंग्स में अपने Claude Pro या Max प्लान, या किसी योग्य ChatGPT प्लान से साइन इन करें। आप API कुंजी भी जोड़ सकते हैं। विवरण के लिए डॉक्स में Model subscriptions देखें।",
-        },
-        {
-          question: "क्या लोकल मॉडल चलाया जा सकता है?",
-          answer:
-            "हाँ। बॉट को Ollama या LM Studio जैसे किसी लोकल OpenAI-संगत सर्वर से जोड़ें। हर बॉट अलग मॉडल इस्तेमाल कर सकता है।",
+          question: "क्या AI शामिल है?",
+          answer: "हाँ। आपके Jeenora Desk प्लान में AI शामिल है।",
         },
         {
           question: "होस्टेड प्लान में क्या शामिल है?",
@@ -3512,8 +3414,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   "zh-tw": {
     title: "Jeenora Desk | 屬於你的開源 AI 機器人",
     description:
-      "Jeenora Desk 是開源的 AI 機器人工作空間。給每個 AI 機器人一份工作。它在自己的電腦上工作，記住學到的東西，並使用你選擇的模型。",
-    ogImageAlt: "Jeenora Desk：真正屬於你的 AI 隊友。金鑰、模型、機器，全都屬於你。",
+      "Jeenora Desk 是開源的 AI 機器人工作空間。給每個 AI 機器人一份工作。它在自己的電腦上工作，記住學到的東西，你不在時也會繼續工作。",
+    ogImageAlt: "Jeenora Desk：真正把事情做成的 AI 隊友。",
     availableLanguage: "Chinese (Traditional)",
     skipToContent: "跳至主要內容",
     nav: {
@@ -3548,11 +3450,11 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       usedBy: "加入 18,000+ 位專業人士，其中包括來自以下公司的人：",
     },
     models: {
-      heading: "支援任何模型",
+      heading: "已包含 AI",
     },
     selfHost: {
       heading: "自行託管",
-      copy: "在你自己的電腦或伺服器上執行 Jeenora Desk，模型由你選。",
+      copy: "在你自己的電腦或伺服器上執行 Jeenora Desk。",
     },
     platforms: {
       heading: "隨時隨地",
@@ -3629,14 +3531,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "常見問題",
       items: [
         {
-          question: "可以用我的 Claude Pro/Max 或 ChatGPT Plus/Pro 訂閱嗎？",
-          answer:
-            "可以。在 Jeenora Desk 的模型設定中，以你的 Claude Pro 或 Max 方案，或符合資格的 ChatGPT 方案登入。你也可以連接 API 金鑰。詳情請見文件中的 Model subscriptions。",
-        },
-        {
-          question: "可以執行本機模型嗎？",
-          answer:
-            "可以。將機器人指向 Ollama 或 LM Studio 等本機 OpenAI 相容伺服器。每個機器人都可以使用不同的模型。",
+          question: "是否包含 AI？",
+          answer: "是的。Jeenora Desk 方案包含 AI。",
         },
         {
           question: "託管方案包含哪些內容？",
